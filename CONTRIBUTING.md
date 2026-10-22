@@ -24,18 +24,19 @@ Then on GitHub:
 
 Keep your branch current while you work: `git fetch && git merge origin/main`.
 
-## Sprint 2 branches
+## Sprint 2 branches (Jira: Sprint 2 – Web app MVP, epic SCRUM-17)
 
-| Task | Owner | Branch |
-|---|---|---|
-| B. Suggestion engine (stub scorer, job, progress) | Rudy | `feature/rudy/suggestion-engine` |
-| C. Upload requests and sections | Rudy | `feature/rudy/upload` |
-| D. Demo data generator (`seed_demo`) | Karen | `feature/karen/demo-data` |
-| E. Overview dashboard and exports | Karen | `feature/karen/overview-export` |
-| F. Review queue with filters | Jad | `feature/jad/review-queue` |
-| G. Review screen, schedule preview, decisions | Jad | `feature/jad/review-screen` |
+| Jira | Task | Owner | Branch |
+|---|---|---|---|
+| SCRUM-18 | A. Project foundation | Rudy | `main` (initial commit) |
+| SCRUM-19 | B. Suggestion engine (stub scorer, job, progress) | Rudy | `feature/rudy/suggestion-engine` |
+| SCRUM-20 | C. Upload requests and sections | Rudy | `feature/rudy/upload` |
+| SCRUM-21 | D. Demo data generator (`seed_demo`) | Karen | `feature/karen/demo-data` |
+| SCRUM-22 | E. Overview dashboard and exports | Karen | `feature/karen/overview-export` |
+| SCRUM-23 | F. Review queue with filters | Jad | `feature/jad/review-queue` |
+| SCRUM-24 | G. Review screen, schedule preview, decisions | Jad | `feature/jad/review-screen` |
 
-Task A (project foundation) is the initial commit on `main`.
+Merge **D (demo data) first** when possible: the other screens use it for their demos.
 
 ## Where each task works
 
