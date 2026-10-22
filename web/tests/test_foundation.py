@@ -56,3 +56,7 @@ def test_generate_suggestions_ranks_every_candidate(a_request):
     assert result["done"] == 1
     assert a_request.status == "suggested"
     assert sorted(s.rank for s in a_request.suggestions.all()) == [1, 2]
+
+
+def test_passwords_are_hashed_with_argon2(staff_user):
+    assert staff_user.password.startswith("argon2")
