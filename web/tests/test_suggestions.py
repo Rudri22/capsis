@@ -8,6 +8,7 @@ from django.urls import reverse
 from kombu.exceptions import OperationalError
 
 from core.models import Course, Request, Section, Term
+from engine.feasibility import check_options
 from engine.stub import RuleBasedScorer
 from engine.tasks import generate_suggestions
 
@@ -20,16 +21,53 @@ def test_requested_non_clashing_section_ranks_first(a_request, sections):
     assert all(0 <= option.score <= 1 and 1 <= len(option.reasons) <= 3 for option in options)
 
 
-def test_time_conflict_outweighs_requested_bonus(a_request, sections):
-    other = Course.objects.create(code="MATH 201", level=200)
-    current = Section.objects.create(
-        term=a_request.term, course=other, crn="99999", number="1",
-        days="MWF", start_minute=9 * 60, end_minute=10 * 60,
+def _current(a_request, days="MWF", start=9 * 60, end=10 * 60, code="MATH 201"):
+    course, _ = Course.objects.get_or_create(code=code, defaults={"level": 200})
+    section = Section.objects.create(
+        term=a_request.term, course=course, crn=f"9{start}{code[-3:]}", number="1",
+        days=days, start_minute=start, end_minute=end,
     )
-    a_request.student.current_sections.add(current)
-    options = RuleBasedScorer().score(a_request, sections)
-    assert options[0].score < options[1].score
-    assert any("Time conflict" in reason for reason in options[0].reasons)
+    a_request.student.current_sections.add(section)
+    return section
+
+
+def test_clashing_section_is_rejected_before_scoring(a_request, sections):
+    """SCRUM-13 rule R5: a clash discards the option instead of only lowering its score."""
+    _current(a_request)
+    feasible, rejected = check_options(a_request, sections)
+    assert feasible == [sections[1]]
+    assert [(r.section, r.rule) for r in rejected] == [(sections[0], "R5")]
+    assert "Time conflict" in rejected[0].detail
+
+
+def test_back_to_back_section_is_not_a_clash(a_request, sections):
+    _current(a_request, start=8 * 60, end=9 * 60)  # ends exactly when section 1 starts
+    feasible, rejected = check_options(a_request, sections)
+    assert feasible == sections and not rejected
+
+
+def test_current_section_of_the_requested_course_is_ignored(a_request, sections):
+    """Switching sections: the student's own section of the course is not a clash."""
+    a_request.student.current_sections.add(sections[0])
+    feasible, _ = check_options(a_request, sections)
+    assert feasible == sections
+
+
+def test_job_never_suggests_a_clashing_section(a_request, sections):
+    _current(a_request)
+    result = generate_suggestions.apply(args=[a_request.term_id]).get()
+    assert result["generated"] == 1
+    assert list(a_request.suggestions.values_list("section", flat=True)) == [sections[1].pk]
+
+
+def test_request_clashing_with_every_section_stays_pending(a_request, sections):
+    _current(a_request)
+    _current(a_request, days="TR", start=11 * 60, end=12 * 60, code="PHYS 210")
+    result = generate_suggestions.apply(args=[a_request.term_id]).get()
+    a_request.refresh_from_db()
+    assert result["blocked"] == 1 and result["generated"] == 0
+    assert a_request.status == Request.Status.PENDING
+    assert not a_request.suggestions.exists()
 
 
 def test_enrollment_in_another_term_does_not_create_a_conflict(a_request, sections):

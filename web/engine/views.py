@@ -39,6 +39,16 @@ def _report_success(request, result):
                 skipped,
             ) % {"count": skipped},
         )
+    blocked = result.get("blocked", 0)
+    if blocked:
+        messages.warning(
+            request,
+            ngettext(
+                "%(count)d request clashes with every section; review it manually.",
+                "%(count)d requests clash with every section; review them manually.",
+                blocked,
+            ) % {"count": blocked},
+        )
 
 
 def _start_error(request, text):

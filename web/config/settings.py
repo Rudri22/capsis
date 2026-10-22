@@ -68,6 +68,13 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Postgres in Docker; SQLite fallback so tests and quick local runs work without Docker.
 DATABASES = {"default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}
 
+# Argon2 for staff passwords (SCRUM-14 decision). PBKDF2 stays second so any existing
+# account still logs in; its hash is upgraded to Argon2 automatically at that login.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
