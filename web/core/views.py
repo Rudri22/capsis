@@ -19,5 +19,6 @@ def home(request):
         "approved": by_status.get(Request.Status.APPROVED, 0)
         + by_status.get(Request.Status.REVISED, 0),
         "rejected": by_status.get(Request.Status.REJECTED, 0),
+        "job_id": request.session.get("active_suggestion_job"),
     }
     return render(request, "core/home.html", context)

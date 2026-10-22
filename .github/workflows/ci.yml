@@ -96,6 +96,8 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: Verify asynchronous suggestion generation over HTTP
+        run: docker compose --project-name capsis-ci exec -T web python scripts/verify_suggestions.py
       - name: Show service logs on failure
         if: failure()
         run: docker compose --project-name capsis-ci logs --no-color --tail 100

@@ -10,14 +10,14 @@ revise or reject each one with a full audit log.
 - [Complete file map: what every file does](docs/file-map.md)
 - [Project category guide](docs/README.md)
 
-Task 1 (foundation) is completed. Tasks 2–7 have separate task records and are still to do.
+Task 1 (foundation) is completed. Task 2 (suggestion engine) is implemented and awaiting review.
+Tasks 3–7 have separate task records and are still to do.
 Foundation scaffolding is identified explicitly in each record. Completed task records remain saved.
 
 ## Stack
 Django · HTMX + Bootstrap · PostgreSQL · Celery + Redis · Docker Compose.
 Scoring runs in its own worker container behind a fixed interface
-(`web/engine/scoring.py`). The current scorer is a neutral placeholder; Task 2 adds
-rule-based scoring, and a trained model can replace it in a later task.
+(`web/engine/scoring.py`). The current scorer uses explainable rules (Task 2); a trained model can replace it in a later task.
 
 ```
 web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + optimizer)
