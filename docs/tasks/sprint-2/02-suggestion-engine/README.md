@@ -4,7 +4,7 @@
 
 **Owner:** Rudy
 
-**Status:** In Review (22 October 2026 snapshot)
+**Status:** Done — [PR #5 merged](https://github.com/Rudri22/capsis/pull/5) on 22 October 2026
 
 **Jira:** [SCRUM-19](https://gapsters.atlassian.net/browse/SCRUM-19)
 
@@ -46,8 +46,8 @@ Only the session that started a job can inspect its status. Backend outages show
 - [x] Progress polls every second and refreshes on success.
 - [x] Staff can read ranked options and explanations.
 - [x] Local lint, migration checks, system checks, and 32 tests pass.
-- [ ] GitHub checks, including the real HTTP/worker flow, pass on the PR.
-- [ ] Rudy reviews and merges before Jira moves to Done.
+- [x] GitHub checks, including the real HTTP/worker flow, passed on PR #5.
+- [x] Rudy merged PR #5 on 22 October 2026 (commit ff5e3c1).
 
 ## How to verify
 

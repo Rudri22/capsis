@@ -38,8 +38,8 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/core/migrations/0001_initial.py`](../web/core/migrations/0001_initial.py) | Shared data contract | Initial database migration. | 1 |
 | [`web/core/migrations/__init__.py`](../web/core/migrations/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/core/models.py`](../web/core/models.py) | Shared data contract | Terms, courses, sections, students, requests, suggestions, and decisions. | 1 / 2–7 |
-| [`web/core/urls.py`](../web/core/urls.py) | Reporting and import routes | Home route; task 3 and 5 endpoints will be added here. | 1 / 3 / 5 |
-| [`web/core/views.py`](../web/core/views.py) | Reporting and imports | Basic home counters; upload, charts, and exports remain future work. | 1 / 3 / 5 |
+| [`web/core/urls.py`](../web/core/urls.py) | Reporting and import routes | Home, upload, and template routes; task 5 adds reporting endpoints. | 1 / 3 / 5 |
+| [`web/core/views.py`](../web/core/views.py) | Reporting and imports | Basic home counters and generation integration; task 5 adds charts and exports. | 1 / 3 / 5 |
 | [`web/engine/__init__.py`](../web/engine/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/engine/apps.py`](../web/engine/apps.py) | Django app registration | Registers the engine application. | 1 |
 | [`web/engine/scoring.py`](../web/engine/scoring.py) | Scoring and jobs | Fixed scorer interface and scorer selection. | 1 / 2 |
@@ -63,7 +63,6 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/tests/__init__.py`](../web/tests/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/tests/conftest.py`](../web/tests/conftest.py) | Tests and synthetic fixtures | Small synthetic fixtures for tests, separate from the demo generator. | 1 / all |
 | [`web/tests/test_foundation.py`](../web/tests/test_foundation.py) | Tests and synthetic fixtures | Foundation tests for roles, access, pages, overlaps, and scoring-job storage. | 1 |
-
 | [`web/engine/forms.py`](../web/engine/forms.py) | Scoring and jobs | Validates generation term selection. | 2 |
 | [`web/engine/views.py`](../web/engine/views.py) | Scoring and jobs | Admin generation, scoped status, recovery, and inline mode. | 2 |
 | [`web/templates/engine/generate.html`](../web/templates/engine/generate.html) | Scoring interface | Generation form with CSRF and duplicate-click protection. | 2 |
@@ -72,6 +71,13 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/tests/test_suggestions.py`](../web/tests/test_suggestions.py) | Tests and synthetic fixtures | Scoring, authorization, CSRF, progress, and recovery tests. | 2 |
 | [`web/scripts/verify_suggestions.py`](../web/scripts/verify_suggestions.py) | Full-stack verification | Temporary synthetic HTTP/Celery verification, distinct from demo generation. | 2 |
 | [`docs/tasks/sprint-2/02-suggestion-engine/preview.png`](../docs/tasks/sprint-2/02-suggestion-engine/preview.png) | Task preview | Synthetic ranking screenshot. | 2 |
+| [`web/core/forms.py`](../web/core/forms.py) | Data import and validation | Term, dataset and file form. | 3 |
+| [`web/core/imports.py`](../web/core/imports.py) | Data import and validation | CSV/XLSX parsing, normalization, row validation, atomic save. | 3 |
+| [`web/core/upload_views.py`](../web/core/upload_views.py) | Data import and validation | Admin preview, confirmation, and template downloads. | 3 |
+| [`web/templates/core/upload.html`](../web/templates/core/upload.html) | Data import interface | Upload form, normalized preview and original row errors. | 3 |
+| [`web/tests/test_uploads.py`](../web/tests/test_uploads.py) | Tests and synthetic fixtures | Parser, permissions, sessions, duplicates and transaction tests. | 3 |
+| [`web/scripts/verify_uploads.py`](../web/scripts/verify_uploads.py) | Full-stack verification | Temporary synthetic real HTTP import smoke check. | 3 |
+| [`docs/tasks/sprint-2/03-data-import/preview.png`](../docs/tasks/sprint-2/03-data-import/preview.png) | Task preview | Synthetic import preview screenshot. | 3 |
 
 ## Task records and documentation
 
