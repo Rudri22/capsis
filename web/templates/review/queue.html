@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Review queue · CAP-SIS{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Review queue</h1>
+{# Task F: filter bar (course, status, error type, search) with hx-get into #queue-table #}
+<div id="queue-table" class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Student</th><th>Course</th><th>Reason</th><th>Status</th><th>Submitted</th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+      <tr>
+        <td><code>{{ r.student.pseudonym }}</code> <span class="text-secondary small">{{ r.student.major }} {{ r.student.class_code }}</span></td>
+        <td>{{ r.course.code }}</td>
+        <td>{{ r.get_error_type_display }}</td>
+        <td><span class="badge status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td class="small text-secondary">{{ r.submitted_at|date:"M j, H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-center text-secondary py-4">No requests yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

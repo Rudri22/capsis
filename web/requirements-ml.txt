@@ -1,0 +1,4 @@
+# Extra libraries for the worker container only (scoring model + optimizer).
+# Kept out of the web image so model upgrades never touch the website.
+-r requirements.txt
+# catboost and pandas are added when the real model lands (later sprint).

@@ -1,0 +1,13 @@
+/* CAP-SIS theme on top of Bootstrap. Restyle freely: the look is not tied to the backend. */
+:root {
+  --capsis-accent: #1f5fa8;
+}
+.metric { background: var(--bs-tertiary-bg); border-radius: .5rem; padding: 1rem; }
+.metric-label { font-size: .85rem; color: var(--bs-secondary-color); }
+.metric-value { font-size: 1.6rem; font-weight: 600; }
+
+.badge.status-pending   { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.badge.status-suggested { background: var(--bs-info-bg-subtle);    color: var(--bs-info-text-emphasis); }
+.badge.status-approved,
+.badge.status-revised   { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.badge.status-rejected  { background: var(--bs-danger-bg-subtle);  color: var(--bs-danger-text-emphasis); }

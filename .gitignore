@@ -1,0 +1,32 @@
+# Secrets and local config
+.env
+
+# Student data must never be committed (see SCRUM-8 preprocessing plan)
+data/
+*.xlsx
+*.xls
+*.csv
+!web/core/fixtures/*.csv
+*.parquet
+id_vault*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+db.sqlite3
+
+# Django
+web/media/
+web/staticfiles/
+
+# Models
+*.cbm
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

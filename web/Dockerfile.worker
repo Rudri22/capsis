@@ -1,0 +1,13 @@
+# Worker image: same code as web + ML libraries. Runs the scorer and optimizer as Celery jobs.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+COPY requirements.txt requirements-ml.txt ./
+RUN pip install -r requirements-ml.txt
+
+COPY . .
+CMD ["celery", "-A", "config", "worker", "--loglevel=info"]
