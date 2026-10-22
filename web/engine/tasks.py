@@ -10,7 +10,7 @@ from .scoring import get_scorer
 
 @shared_task(bind=True)
 def generate_suggestions(self, term_id: int) -> dict:
-    """Score every candidate section of every pending request in a term and store ranked suggestions.
+    """Score every candidate section of every pending request in a term; store ranked suggestions.
 
     Task B (Sprint 2) wires this to a "Generate suggestions" button with live progress
     (self.update_state(state="PROGRESS", meta={"done": i, "total": n})).
