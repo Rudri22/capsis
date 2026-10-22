@@ -1,0 +1,87 @@
+# Complete file map
+
+Each tracked source or configuration file is categorized below. Task numbers refer to Sprint 2.
+Existing scaffolds are labeled as scaffolds; planned feature files live in their task pages until they are created.
+
+| File | Category | Purpose / current behavior | Task |
+|---|---|---|---|
+| [`.env.example`](../.env.example) | Local configuration | Example development configuration; copy to an untracked .env. | 1 |
+| [`.github/CODEOWNERS`](../.github/CODEOWNERS) | Review and ownership | Names Rudy as code owner. | 1 |
+| [`.github/pull_request_template.md`](../.github/pull_request_template.md) | Review and ownership | PR checklist, reviewer instructions, and task documentation. | 1 / all |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Quality and startup checks | Lint, tests, migrations, system checks, Docker startup, login form, and worker ping. | 1 / all |
+| [`.gitignore`](../.gitignore) | Repository hygiene | Keeps secrets, student data, generated files, and local environments out of Git. | 1 |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Working rules | Branch assignments, review/merge workflow, and shared contracts. | 1 / all |
+| [`README.md`](../README.md) | Project entry point | Local setup, stack, roles, and links to task categories. | 1 / all |
+| [`docker-compose.yml`](../docker-compose.yml) | Runtime infrastructure | Four-service development stack and volumes. | 1 |
+| [`web/.dockerignore`](../web/.dockerignore) | Runtime infrastructure | Files excluded from Docker build contexts. | 1 |
+| [`web/Dockerfile`](../web/Dockerfile) | Runtime infrastructure | Django web image. | 1 |
+| [`web/Dockerfile.worker`](../web/Dockerfile.worker) | Runtime infrastructure | Celery worker image; model dependencies are isolated here. | 1 |
+| [`web/accounts/__init__.py`](../web/accounts/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/accounts/apps.py`](../web/accounts/apps.py) | Authentication and permissions | Creates role groups after migrations. | 1 |
+| [`web/accounts/context_processors.py`](../web/accounts/context_processors.py) | Authentication and permissions | Role information for templates. | 1 |
+| [`web/accounts/decorators.py`](../web/accounts/decorators.py) | Authentication and permissions | Checks login and permissions on the server. | 1 / all |
+| [`web/accounts/management/__init__.py`](../web/accounts/management/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/accounts/management/commands/__init__.py`](../web/accounts/management/commands/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/accounts/management/commands/setup_roles.py`](../web/accounts/management/commands/setup_roles.py) | Authentication and permissions | Management command for role setup. | 1 |
+| [`web/accounts/roles.py`](../web/accounts/roles.py) | Authentication and permissions | Staff and Admin permission lists. | 1 |
+| [`web/accounts/setup.py`](../web/accounts/setup.py) | Authentication and permissions | Idempotent role/group setup. | 1 |
+| [`web/config/__init__.py`](../web/config/__init__.py) | Django configuration | Exposes the Celery application. | 1 |
+| [`web/config/celery.py`](../web/config/celery.py) | Django configuration | Celery application setup and task discovery. | 1 / 2 |
+| [`web/config/settings.py`](../web/config/settings.py) | Django configuration | Database, login/session, static/media, and scorer settings. | 1 |
+| [`web/config/urls.py`](../web/config/urls.py) | Django configuration | Top-level login, admin, core, review, and engine routes. | 1 / all |
+| [`web/config/wsgi.py`](../web/config/wsgi.py) | Django configuration | WSGI entry point. | 1 |
+| [`web/core/__init__.py`](../web/core/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/core/admin.py`](../web/core/admin.py) | Administration and audit | Model admin pages; decisions are read-only. | 1 / 7 |
+| [`web/core/apps.py`](../web/core/apps.py) | Django app registration | Registers the core application. | 1 |
+| [`web/core/management/__init__.py`](../web/core/management/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/core/management/commands/__init__.py`](../web/core/management/commands/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/core/migrations/0001_initial.py`](../web/core/migrations/0001_initial.py) | Shared data contract | Initial database migration. | 1 |
+| [`web/core/migrations/__init__.py`](../web/core/migrations/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/core/models.py`](../web/core/models.py) | Shared data contract | Terms, courses, sections, students, requests, suggestions, and decisions. | 1 / 2–7 |
+| [`web/core/urls.py`](../web/core/urls.py) | Reporting and import routes | Home route; task 3 and 5 endpoints will be added here. | 1 / 3 / 5 |
+| [`web/core/views.py`](../web/core/views.py) | Reporting and imports | Basic home counters; upload, charts, and exports remain future work. | 1 / 3 / 5 |
+| [`web/engine/__init__.py`](../web/engine/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/engine/apps.py`](../web/engine/apps.py) | Django app registration | Registers the engine application. | 1 |
+| [`web/engine/scoring.py`](../web/engine/scoring.py) | Scoring and jobs | Fixed scorer interface and scorer selection. | 1 / 2 |
+| [`web/engine/stub.py`](../web/engine/stub.py) | Scoring and jobs | Neutral placeholder; task 2 adds actual scoring rules. | 1 / 2 |
+| [`web/engine/tasks.py`](../web/engine/tasks.py) | Scoring and jobs | Background scoring, ranking, storage, and progress reporting. | 1 / 2 |
+| [`web/engine/urls.py`](../web/engine/urls.py) | Scoring and jobs | Empty endpoint scaffold for task 2. | 1 / 2 |
+| [`web/manage.py`](../web/manage.py) | Application entry points | Django command-line entry point. | 1 |
+| [`web/pyproject.toml`](../web/pyproject.toml) | Quality and startup checks | Ruff and pytest configuration. | 1 / all |
+| [`web/requirements-dev.txt`](../web/requirements-dev.txt) | Dependencies | Runtime plus test/lint dependencies. | 1 |
+| [`web/requirements-ml.txt`](../web/requirements-ml.txt) | Dependencies | Worker dependencies; no trained model is installed yet. | 1 / 2 |
+| [`web/requirements.txt`](../web/requirements.txt) | Dependencies | Runtime packages. | 1 |
+| [`web/review/__init__.py`](../web/review/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/review/apps.py`](../web/review/apps.py) | Django app registration | Registers the review application. | 1 |
+| [`web/review/urls.py`](../web/review/urls.py) | Request review | Basic queue route; shared by tasks 6 and 7. | 1 / 6 / 7 |
+| [`web/review/views.py`](../web/review/views.py) | Request review | Basic queue only; search, filters, paging, and decisions remain future work. | 1 / 6 / 7 |
+| [`web/static/css/capsis.css`](../web/static/css/capsis.css) | Shared interface | Shared application styling. | 1 / all |
+| [`web/templates/base.html`](../web/templates/base.html) | Shared interface | Navigation and shared page structure. | 1 / all |
+| [`web/templates/core/home.html`](../web/templates/core/home.html) | Reporting interface | Basic home counters; task 5 expands the dashboard. | 1 / 5 |
+| [`web/templates/registration/login.html`](../web/templates/registration/login.html) | Authentication interface | Login form. | 1 |
+| [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Basic queue table; task 6 adds interactive behavior. | 1 / 6 |
+| [`web/tests/__init__.py`](../web/tests/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
+| [`web/tests/conftest.py`](../web/tests/conftest.py) | Tests and synthetic fixtures | Small synthetic fixtures for tests, separate from the demo generator. | 1 / all |
+| [`web/tests/test_foundation.py`](../web/tests/test_foundation.py) | Tests and synthetic fixtures | Foundation tests for roles, access, pages, overlaps, and scoring-job storage. | 1 |
+
+## Task records and documentation
+
+| Folder or file | Category |
+|---|---|
+| [docs/README.md](README.md) | Documentation entry point and category guide |
+| [docs/file-map.md](file-map.md) | Complete source/configuration inventory |
+| [docs/tasks/sprint-2/README.md](tasks/sprint-2/README.md) | Task, owner, branch, and status directory |
+| [docs/tasks/sprint-2/01-foundation/README.md](tasks/sprint-2/01-foundation/README.md) | Task 1: Platform and shared foundation |
+| [docs/tasks/sprint-2/02-suggestion-engine/README.md](tasks/sprint-2/02-suggestion-engine/README.md) | Task 2: Scoring and background jobs |
+| [docs/tasks/sprint-2/03-data-import/README.md](tasks/sprint-2/03-data-import/README.md) | Task 3: Data import and validation |
+| [docs/tasks/sprint-2/04-demo-data/README.md](tasks/sprint-2/04-demo-data/README.md) | Task 4: Demo data and fixtures |
+| [docs/tasks/sprint-2/05-dashboard/README.md](tasks/sprint-2/05-dashboard/README.md) | Task 5: Reporting and exports |
+| [docs/tasks/sprint-2/06-review-queue/README.md](tasks/sprint-2/06-review-queue/README.md) | Task 6: Review list and navigation |
+| [docs/tasks/sprint-2/07-review-decisions/README.md](tasks/sprint-2/07-review-decisions/README.md) | Task 7: Request decisions and audit trail |
+
+## Shared-file coordination
+
+- Tasks 3 and 5 share core views and routes. Keep upload and reporting functions separate and sync with main before review.
+- Tasks 6 and 7 share review views, routes, and templates. Queue behavior belongs to Task 6; individual request decisions belong to Task 7.
+- The data model, permission decorator, scorer interface, and shared layout are Task 1 contracts used by later tasks.
+- Add new files to this map and the relevant task page. Do not copy shared models or migrations into separate task folders.
