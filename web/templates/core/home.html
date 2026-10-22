@@ -6,6 +6,14 @@
   <span class="text-secondary">{{ term|default:"No term loaded yet" }}</span>
 </div>
 
+{% if perms.core.generate_suggestions %}
+  {% if job_id %}
+    {% include "engine/progress.html" %}
+  {% else %}
+    {% include "engine/generate.html" %}
+  {% endif %}
+{% endif %}
+
 <div class="row g-3 mb-4">
   <div class="col-6 col-lg-3"><div class="metric"><div class="metric-label">Requests</div><div class="metric-value">{{ total }}</div></div></div>
   <div class="col-6 col-lg-3"><div class="metric"><div class="metric-label">Awaiting review</div><div class="metric-value">{{ pending }}</div></div></div>

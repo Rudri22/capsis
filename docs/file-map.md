@@ -43,9 +43,9 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/engine/__init__.py`](../web/engine/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/engine/apps.py`](../web/engine/apps.py) | Django app registration | Registers the engine application. | 1 |
 | [`web/engine/scoring.py`](../web/engine/scoring.py) | Scoring and jobs | Fixed scorer interface and scorer selection. | 1 / 2 |
-| [`web/engine/stub.py`](../web/engine/stub.py) | Scoring and jobs | Neutral placeholder; task 2 adds actual scoring rules. | 1 / 2 |
-| [`web/engine/tasks.py`](../web/engine/tasks.py) | Scoring and jobs | Background scoring, ranking, storage, and progress reporting. | 1 / 2 |
-| [`web/engine/urls.py`](../web/engine/urls.py) | Scoring and jobs | Empty endpoint scaffold for task 2. | 1 / 2 |
+| [`web/engine/stub.py`](../web/engine/stub.py) | Scoring and jobs | Explainable rules for requested sections, conflicts, and room margins (rules-1). | 1 / 2 |
+| [`web/engine/tasks.py`](../web/engine/tasks.py) | Scoring and jobs | Background scoring with row locks, deterministic ranks, reasons, and progress. | 1 / 2 |
+| [`web/engine/urls.py`](../web/engine/urls.py) | Scoring and jobs | Admin generation POST and session-scoped job-status GET routes. | 1 / 2 |
 | [`web/manage.py`](../web/manage.py) | Application entry points | Django command-line entry point. | 1 |
 | [`web/pyproject.toml`](../web/pyproject.toml) | Quality and startup checks | Ruff and pytest configuration. | 1 / all |
 | [`web/requirements-dev.txt`](../web/requirements-dev.txt) | Dependencies | Runtime plus test/lint dependencies. | 1 |
@@ -54,15 +54,24 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/review/__init__.py`](../web/review/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/review/apps.py`](../web/review/apps.py) | Django app registration | Registers the review application. | 1 |
 | [`web/review/urls.py`](../web/review/urls.py) | Request review | Basic queue route; shared by tasks 6 and 7. | 1 / 6 / 7 |
-| [`web/review/views.py`](../web/review/views.py) | Request review | Basic queue only; search, filters, paging, and decisions remain future work. | 1 / 6 / 7 |
+| [`web/review/views.py`](../web/review/views.py) | Request review | Basic queue and ranked suggestions; filters, paging, and decisions remain future work. | 1 / 6 / 7 |
 | [`web/static/css/capsis.css`](../web/static/css/capsis.css) | Shared interface | Shared application styling. | 1 / all |
 | [`web/templates/base.html`](../web/templates/base.html) | Shared interface | Navigation and shared page structure. | 1 / all |
-| [`web/templates/core/home.html`](../web/templates/core/home.html) | Reporting interface | Basic home counters; task 5 expands the dashboard. | 1 / 5 |
+| [`web/templates/core/home.html`](../web/templates/core/home.html) | Reporting interface | Home counters and Admin generation controls; task 5 expands the dashboard. | 1 / 5 |
 | [`web/templates/registration/login.html`](../web/templates/registration/login.html) | Authentication interface | Login form. | 1 |
-| [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Basic queue table; task 6 adds interactive behavior. | 1 / 6 |
+| [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Basic queue with ranked options/reasons; task 6 adds filters, search, and paging. | 1 / 6 |
 | [`web/tests/__init__.py`](../web/tests/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/tests/conftest.py`](../web/tests/conftest.py) | Tests and synthetic fixtures | Small synthetic fixtures for tests, separate from the demo generator. | 1 / all |
 | [`web/tests/test_foundation.py`](../web/tests/test_foundation.py) | Tests and synthetic fixtures | Foundation tests for roles, access, pages, overlaps, and scoring-job storage. | 1 |
+
+| [`web/engine/forms.py`](../web/engine/forms.py) | Scoring and jobs | Validates generation term selection. | 2 |
+| [`web/engine/views.py`](../web/engine/views.py) | Scoring and jobs | Admin generation, scoped status, recovery, and inline mode. | 2 |
+| [`web/templates/engine/generate.html`](../web/templates/engine/generate.html) | Scoring interface | Generation form with CSRF and duplicate-click protection. | 2 |
+| [`web/templates/engine/progress.html`](../web/templates/engine/progress.html) | Scoring interface | One-second polling, progress bar, and error recovery. | 2 |
+| [`web/templates/engine/suggestions.html`](../web/templates/engine/suggestions.html) | Review interface | Ranked sections and explanations. | 2 / 6 / 7 |
+| [`web/tests/test_suggestions.py`](../web/tests/test_suggestions.py) | Tests and synthetic fixtures | Scoring, authorization, CSRF, progress, and recovery tests. | 2 |
+| [`web/scripts/verify_suggestions.py`](../web/scripts/verify_suggestions.py) | Full-stack verification | Temporary synthetic HTTP/Celery verification, distinct from demo generation. | 2 |
+| [`docs/tasks/sprint-2/02-suggestion-engine/preview.png`](../docs/tasks/sprint-2/02-suggestion-engine/preview.png) | Task preview | Synthetic ranking screenshot. | 2 |
 
 ## Task records and documentation
 

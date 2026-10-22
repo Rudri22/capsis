@@ -6,7 +6,7 @@ Status snapshot: 22 October 2026. Jira is the live workflow record; update these
 | Task | Category | Owner | Status | Jira | Branch |
 |---|---|---|---|---|---|
 | [1. Set up the web app](01-foundation/README.md) | Platform and shared foundation | Rudy | Done | [SCRUM-18](https://gapsters.atlassian.net/browse/SCRUM-18) | `rudy-sprint-2-task-1` |
-| [2. Build the suggestion engine](02-suggestion-engine/README.md) | Scoring and background jobs | Rudy | To Do | [SCRUM-19](https://gapsters.atlassian.net/browse/SCRUM-19) | `rudy-sprint-2-task-2` |
+| [2. Build the suggestion engine](02-suggestion-engine/README.md) | Scoring and background jobs | Rudy | In Review | [SCRUM-19](https://gapsters.atlassian.net/browse/SCRUM-19) | `rudy-sprint-2-task-2` |
 | [3. Upload and validate request data](03-data-import/README.md) | Data import and validation | Rudy | To Do | [SCRUM-20](https://gapsters.atlassian.net/browse/SCRUM-20) | `rudy-sprint-2-task-3` |
 | [4. Generate realistic demo data](04-demo-data/README.md) | Demo data and fixtures | Karen | To Do | [SCRUM-21](https://gapsters.atlassian.net/browse/SCRUM-21) | `karen-sprint-2-task-4` |
 | [5. Build the overview dashboard](05-dashboard/README.md) | Reporting and exports | Karen | To Do | [SCRUM-22](https://gapsters.atlassian.net/browse/SCRUM-22) | `karen-sprint-2-task-5` |
@@ -20,7 +20,7 @@ Status snapshot: 22 October 2026. Jira is the live workflow record; update these
 - **Completion criteria** summarize the work; the linked Jira description holds the detailed requirements.
 - **Completion evidence** links merged changes and passing checks for finished work.
 
-Task 1 is complete. Tasks 2–7 have starting points from the foundation but remain unfinished.
+Task 1 is complete. Task 2 is implemented and awaiting review. Tasks 3–7 have foundation starting points but remain unfinished.
 An existing model, neutral scorer, counter, or basic table does not mean the related feature is complete.
 
 ## Completing a task

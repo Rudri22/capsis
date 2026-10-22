@@ -1,0 +1,17 @@
+{% if options %}
+<details>
+  <summary>Top: section {{ options.0.section.number }} ({{ options.0.section.crn }})</summary>
+  <p class="small text-secondary mt-2 mb-1">Rule scores are ranking hints, not approval probabilities.</p>
+  <ol class="small ps-3 mb-0">
+    {% for option in options %}
+    <li class="mb-2">
+      <strong>Section {{ option.section.number }} · {{ option.section.crn }}</strong>
+      <span class="text-secondary">— score {{ option.score|floatformat:2 }}</span>
+      <ul>{% for reason in option.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    </li>
+    {% endfor %}
+  </ol>
+</details>
+{% else %}
+<span class="small text-secondary">Not generated yet</span>
+{% endif %}

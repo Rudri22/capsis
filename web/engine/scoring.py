@@ -31,7 +31,7 @@ def get_scorer() -> Scorer:
     """Pick the scorer named in settings.SCORER."""
     name = settings.SCORER
     if name == "stub":
-        from .stub import RuleBasedScorer  # Task B (Sprint 2) implements this
+        from .stub import RuleBasedScorer  # SCRUM-19: explainable rules until model training.
 
         return RuleBasedScorer()
     raise ValueError(f"Unknown scorer: {name}")

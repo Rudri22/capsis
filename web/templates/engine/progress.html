@@ -1,0 +1,22 @@
+<section id="suggestion-controls" class="border rounded p-3 mb-4" role="status" aria-live="polite"
+  {% if not job_error %}
+    hx-get="{% url 'engine:status' job_id=job_id %}" hx-trigger="every 1s" hx-swap="outerHTML"
+  {% endif %}>
+  <h2 class="h6">Generating section suggestions</h2>
+  {% if job_error %}
+    <p class="text-danger">{{ job_error }}</p>
+    <a href="{% url 'core:home' %}" class="btn btn-outline-primary btn-sm">Return and try again</a>
+  {% else %}
+    <div class="progress mb-2" role="progressbar" aria-label="Suggestion generation"
+         aria-valuenow="{{ percent|default:0 }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar {% if not total %}progress-bar-striped progress-bar-animated{% endif %}"
+           style="width: {% if total %}{{ percent }}{% else %}100{% endif %}%"></div>
+    </div>
+    <p class="small mb-0">
+      {% if job_notice %}{{ job_notice }}
+      {% elif total %}Processed {{ done }} of {{ total }} requests.
+      {% else %}Waiting for the worker to start...{% endif %}
+      The page refreshes when the suggestions are ready.
+    </p>
+  {% endif %}
+</section>

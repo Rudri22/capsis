@@ -1,0 +1,18 @@
+<section id="suggestion-controls" class="border rounded p-3 mb-4">
+  <h2 class="h6">Section suggestions</h2>
+  <p class="small text-secondary mb-3">Rank pending requests using explainable rules. Staff make the final decision.</p>
+  <form method="post" action="{% url 'engine:generate' %}"
+        hx-post="{% url 'engine:generate' %}" hx-target="#suggestion-controls"
+        hx-swap="outerHTML" hx-disabled-elt="find button">
+    {% csrf_token %}
+    <input type="hidden" name="term" value="{{ term.pk }}">
+    <button class="btn btn-primary" type="submit" {% if not term %}disabled{% endif %}>
+      Generate suggestions
+    </button>
+    {% if term %}
+      <span class="small text-secondary ms-2">{{ term }} · pending requests only</span>
+    {% else %}
+      <span class="small text-secondary ms-2">Load a term and requests first.</span>
+    {% endif %}
+  </form>
+</section>
