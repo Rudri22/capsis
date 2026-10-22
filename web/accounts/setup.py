@@ -4,7 +4,7 @@ from .roles import ROLE_PERMISSIONS
 
 
 def ensure_roles(verbosity: int = 0) -> None:
-    """Create the Staff and Admin groups and (re)assign their permissions. Safe to run repeatedly."""
+    """Create the Staff and Admin groups and (re)assign their permissions. Safe to re-run."""
     for role, perms in ROLE_PERMISSIONS.items():
         group, _ = Group.objects.get_or_create(name=role)
         resolved = []

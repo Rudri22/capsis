@@ -4,14 +4,20 @@ SCRUM-
 ## What this changes
 <!-- One or two sentences. -->
 
-## How to check it
-<!-- Steps for the reviewer, e.g. "run seed_demo, open /review/, filter by EECE 430". -->
+## How Rudy can check it
+<!-- Test steps and expected results. -->
 
 ## Screenshot
 <!-- UI changes: paste a screenshot. -->
 
 ## Checklist
-- [ ] Branch is named `feature/SCRUM-xx-short-name` and is up to date with `main`
+- [ ] Work is pushed to the assigned Sprint 2 task branch (`<owner>-sprint-2-task-<number>`)
+- [ ] Branch is up to date with `main`
 - [ ] CI is green (lint, migrations, tests)
 - [ ] New views check permissions on the server (`permission_needed`)
 - [ ] No real student data, IDs or `.env` in the diff
+- [ ] Rudy (`@Rudri22`) has been requested to review and the Jira task is In Review
+
+Rudy reviews and performs the final Squash and merge into `main`.
+Task authors address feedback on this branch and mark the Jira task Done only after merge.
+For Rudy's own pull requests, another teammate supplies the required approval; Rudy performs the merge.

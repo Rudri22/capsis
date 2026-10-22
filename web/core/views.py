@@ -7,7 +7,7 @@ from .models import Request, Term
 
 @login_required
 def home(request):
-    """Landing page after login. Task E (overview dashboard) replaces the placeholder cards with charts."""
+    """Landing page after login. Task E (overview dashboard) replaces these cards with charts."""
     term = Term.objects.filter(is_active=True).first() or Term.objects.first()
     qs = Request.objects.filter(term=term) if term else Request.objects.none()
     by_status = dict(qs.values_list("status").annotate(n=Count("id")))

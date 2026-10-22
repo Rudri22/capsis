@@ -1,41 +1,49 @@
 # Working on CAP-SIS
 
-## The rule
-`main` is protected. Nobody pushes to it directly. Every task is a branch and a pull request,
-reviewed by one teammate, then squash-merged.
+## Sprint 2 rule
+Each person works on the task branch listed below and pushes their completed work to that same branch.
+Open a pull request into `main` and request review from Rudy (`@Rudri22`).
+Rudy checks the changes, requests any fixes, and performs the final **Squash and merge**.
+Task authors leave the merge to Rudy. Do not push task work directly to `main`.
 
-## Workflow for each task
+## Workflow for each Sprint 2 task
 
 ```bash
-git checkout main && git pull                       # start from the latest main
-git checkout feature/<owner>/<task>                 # your task branch (already created)
-git pull origin feature/<owner>/<task>
-# ...work, commit often...
-git add -A && git commit -m "SCRUM-xx: short description"
-git push
+git fetch origin
+git checkout <your-task-branch>
+git pull --ff-only origin <your-task-branch>
+# Work and test on this branch.
+git add -A
+git commit -m "SCRUM-xx: short description"
+git push -u origin <your-task-branch>
 ```
 
-Then on GitHub:
-1. Open a pull request from your branch into `main` (the template fills in).
-2. Put the Jira key in the title: `SCRUM-xx: Review queue filters`.
-3. Wait for CI to go green, and ask one teammate to review.
-4. The reviewer approves (or requests changes). After approval, **Squash and merge**.
-5. Move the Jira task to Done.
+Then on GitHub and Jira:
+1. Open a pull request from your assigned task branch into `main`.
+2. Put the Jira key in the title, explain what changed, and include test steps and UI screenshots.
+3. Request review from Rudy (`@Rudri22`) and move the Jira task to **In Review**.
+4. Wait for CI (lint, migrations, tests) to pass. Push requested fixes to the same task branch.
+5. Rudy reviews the final changes and performs **Squash and merge** into `main` when satisfied.
+6. Move the Jira task to **Done** only after the pull request is merged.
 
-Keep your branch current while you work: `git fetch && git merge origin/main`.
+Keep your branch current while you work: `git fetch origin && git merge origin/main`.
+The existing approval requirement also applies to Rudy's own pull requests: another teammate reviews those,
+and Rudy still performs the merge.
 
 ## Sprint 2 branches
 
-| Task | Owner | Branch |
-|---|---|---|
-| B. Suggestion engine (stub scorer, job, progress) | Rudy | `feature/rudy/suggestion-engine` |
-| C. Upload requests and sections | Rudy | `feature/rudy/upload` |
-| D. Demo data generator (`seed_demo`) | Karen | `feature/karen/demo-data` |
-| E. Overview dashboard and exports | Karen | `feature/karen/overview-export` |
-| F. Review queue with filters | Jad | `feature/jad/review-queue` |
-| G. Review screen, schedule preview, decisions | Jad | `feature/jad/review-screen` |
+| Task | Jira | Owner | Branch |
+|---|---|---|---|
+| 1. Set up the web app | SCRUM-18 | Rudy | `rudy-sprint-2-task-1` |
+| 2. Build the suggestion engine | SCRUM-19 | Rudy | `rudy-sprint-2-task-2` |
+| 3. Upload and validate request data | SCRUM-20 | Rudy | `rudy-sprint-2-task-3` |
+| 4. Generate realistic demo data | SCRUM-21 | Karen | `karen-sprint-2-task-4` |
+| 5. Build the overview dashboard | SCRUM-22 | Karen | `karen-sprint-2-task-5` |
+| 6. Build the request review queue | SCRUM-23 | Jad | `jad-sprint-2-task-6` |
+| 7. Build the request review screen | SCRUM-24 | Jad | `jad-sprint-2-task-7` |
 
-Task A (project foundation) is the initial commit on `main`.
+The foundation's initial implementation is already on `main`; use task 1's branch for follow-up changes.
+The A–G file ownership references below correspond to Sprint 2 tasks 1–7.
 
 ## Where each task works
 

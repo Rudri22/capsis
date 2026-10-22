@@ -50,7 +50,9 @@ class Section(models.Model):
     crn = models.CharField(max_length=10)
     number = models.CharField(max_length=5, help_text="Section number, e.g. 1")
     days = models.CharField(max_length=7, blank=True, help_text="Day letters, e.g. MWF or TR")
-    start_minute = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Minutes after midnight")
+    start_minute = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="Minutes after midnight"
+    )
     end_minute = models.PositiveSmallIntegerField(null=True, blank=True)
     instructor = models.CharField(max_length=120, blank=True)
     room = models.CharField(max_length=40, blank=True)
@@ -88,7 +90,8 @@ class Section(models.Model):
         shared_days = set(self.days) & set(other.days)
         if not shared_days:
             return 0
-        minutes = min(self.end_minute, other.end_minute) - max(self.start_minute, other.start_minute)
+        start = max(self.start_minute, other.start_minute)
+        minutes = min(self.end_minute, other.end_minute) - start
         return max(0, minutes) * len(shared_days)
 
 
@@ -180,7 +183,7 @@ class Suggestion(models.Model):
 
 
 class Decision(models.Model):
-    """Audit log: every approve / revise / reject, with who, when, old and new values. Never edited."""
+    """Audit log: each approve, revise or reject with who, when, old and new value. Never edited."""
 
     class Action(models.TextChoices):
         APPROVE = "approve", "Approve"
