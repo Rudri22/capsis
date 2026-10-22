@@ -56,3 +56,49 @@ jobs:
         run: python manage.py check
       - name: Tests
         run: pytest
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create temporary development configuration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import secrets
+
+          config = Path('.env.example').read_text()
+          config = config.replace('change-me-to-a-long-random-string', secrets.token_hex(32))
+          config = config.replace('POSTGRES_PASSWORD=change-me', 'POSTGRES_PASSWORD=' + secrets.token_hex(24))
+          Path('.env').write_text(config)
+          PY
+      - name: Build and start the complete stack
+        run: docker compose --project-name capsis-ci up --build --detach --wait --wait-timeout 120
+      - name: Verify the login page over HTTP
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --location http://localhost:8000/ > /tmp/capsis-login.html; then
+              grep -q 'name="username"' /tmp/capsis-login.html
+              grep -q 'name="password"' /tmp/capsis-login.html
+              grep -q 'Log in' /tmp/capsis-login.html
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Verify the Celery worker responds
+        run: |
+          for attempt in $(seq 1 10); do
+            if docker compose --project-name capsis-ci exec -T worker celery -A config inspect ping --timeout 5; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose --project-name capsis-ci logs --no-color --tail 100
+      - name: Stop the verification stack
+        if: always()
+        run: docker compose --project-name capsis-ci down --volumes
