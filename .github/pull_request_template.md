@@ -1,6 +1,9 @@
 ## Jira task
 SCRUM-
 
+## Task category and file guide
+<!-- Link docs/tasks/sprint-2/<task-category>/README.md and list changed/shared files. -->
+
 ## What this changes
 <!-- One or two sentences. -->
 
@@ -13,6 +16,7 @@ SCRUM-
 ## Checklist
 - [ ] Work is pushed to the assigned Sprint 2 task branch (`<owner>-sprint-2-task-<number>`)
 - [ ] Branch is up to date with `main`
+- [ ] Task page and file map identify changed files, implementation status, and verification evidence
 - [ ] CI is green (lint, migrations, tests)
 - [ ] New views check permissions on the server (`permission_needed`)
 - [ ] No real student data, IDs or `.env` in the diff

@@ -4,10 +4,20 @@ Course request review for the AUB EECE department: staff upload student course r
 the system suggests sections (scored by a model, then a joint optimizer), and staff approve,
 revise or reject each one with a full audit log.
 
+## Find a task or file
+
+- [Sprint 2 tasks by category, owner, status, and branch](docs/tasks/sprint-2/README.md)
+- [Complete file map: what every file does](docs/file-map.md)
+- [Project category guide](docs/README.md)
+
+Task 1 (foundation) is completed. Tasks 2–7 have separate task records and are still to do.
+Foundation scaffolding is identified explicitly in each record. Completed task records remain saved.
+
 ## Stack
 Django · HTMX + Bootstrap · PostgreSQL · Celery + Redis · Docker Compose.
-The scoring model (CatBoost) runs in its own worker container behind a fixed interface
-(`web/engine/scoring.py`), so the model can change without touching the website.
+Scoring runs in its own worker container behind a fixed interface
+(`web/engine/scoring.py`). The current scorer is a neutral placeholder; Task 2 adds
+rule-based scoring, and a trained model can replace it in a later task.
 
 ```
 web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + optimizer)
@@ -30,7 +40,7 @@ In a second terminal:
 
 ```bash
 docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py seed_demo      # demo data (after Task D is merged)
+docker compose exec web python manage.py seed_demo      # only after Task 4 is merged
 ```
 
 Open http://localhost:8000 and log in.

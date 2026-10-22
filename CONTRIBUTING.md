@@ -43,21 +43,31 @@ and Rudy still performs the merge.
 | 7. Build the request review screen | SCRUM-24 | Jad | `jad-sprint-2-task-7` |
 
 The foundation's initial implementation is already on `main`; use task 1's branch for follow-up changes.
-The A–G file ownership references below correspond to Sprint 2 tasks 1–7.
+For a task's category, existing files, planned files, and completion evidence, use the
+[Sprint 2 task directory](docs/tasks/sprint-2/README.md).
 
 ## Where each task works
 
-| Task | Main files |
+| Task | Category and file guide |
 |---|---|
-| B | `web/engine/stub.py`, `web/engine/views.py`, `web/engine/urls.py`, a button partial |
-| C | `web/core/views.py` (upload), `web/core/forms.py`, `web/templates/core/upload.html` |
-| D | `web/core/management/commands/seed_demo.py` |
-| E | `web/core/views.py` (overview, export), `web/templates/core/home.html` |
-| F | `web/review/views.py` (`queue`), `web/templates/review/` |
-| G | `web/review/views.py` (`detail`, `decide`), `web/templates/review/` |
+| 1. Set up the web app | [Platform and shared foundation](docs/tasks/sprint-2/01-foundation/README.md) |
+| 2. Build the suggestion engine | [Scoring and background jobs](docs/tasks/sprint-2/02-suggestion-engine/README.md) |
+| 3. Upload and validate request data | [Data import and validation](docs/tasks/sprint-2/03-data-import/README.md) |
+| 4. Generate realistic demo data | [Demo data and fixtures](docs/tasks/sprint-2/04-demo-data/README.md) |
+| 5. Build the overview dashboard | [Reporting and exports](docs/tasks/sprint-2/05-dashboard/README.md) |
+| 6. Build the request review queue | [Review list and navigation](docs/tasks/sprint-2/06-review-queue/README.md) |
+| 7. Build the request review screen | [Request decisions and audit trail](docs/tasks/sprint-2/07-review-decisions/README.md) |
 
-Two people touch `web/core/views.py` (C and E): keep your functions separate and merge `main`
-into your branch before opening the PR.
+The [complete file map](docs/file-map.md) identifies shared source files and what is currently implemented.
+Tasks 3 and 5 share core views; tasks 6 and 7 share review files. Coordinate those changes before review.
+
+## Keep task records understandable
+
+- Update the relevant task page when adding or changing files.
+- List planned paths separately from existing implementation.
+- Include the merged PR, passing CI, and demonstration instructions as completion evidence.
+- Update the directory and task-page status when the task is completed; Jira remains the live workflow record.
+- Keep completed task folders, evidence, and branches saved. Do not remove them when moving Jira to Done.
 
 ## Contracts (do not change without telling the team)
 - **Data model**: `web/core/models.py`. Need a new field? Add a migration in your PR and say so in the description.
