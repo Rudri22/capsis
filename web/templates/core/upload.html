@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Upload data · CAP-SIS{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width: 1200px">
+  <h1 class="h3">Upload term data</h1>
+  <p>Upload sections first, then requests. Preview every row before saving the whole file.
+    Existing rows and review decisions are preserved.</p>
+  <div class="card mb-4"><div class="card-body">
+    <h2 class="h5">1. Download a template</h2>
+    <p class="small">Examples are synthetic. Use prepared pseudonyms, not student IDs or names.
+      Create the term in Admin first. Choose its template below, or replace the example term code.</p>
+    {% for term in terms %}
+    <div class="mb-2"><strong>{{ term }} ({{ term.code }})</strong>:
+      <a href="{% url 'core:upload_template' 'sections' 'csv' %}?term={{ term.pk }}">Sections CSV</a> ·
+      <a href="{% url 'core:upload_template' 'sections' 'xlsx' %}?term={{ term.pk }}">Sections XLSX</a> ·
+      <a href="{% url 'core:upload_template' 'requests' 'csv' %}?term={{ term.pk }}">Requests CSV</a> ·
+      <a href="{% url 'core:upload_template' 'requests' 'xlsx' %}?term={{ term.pk }}">Requests XLSX</a>
+    </div>
+    {% empty %}<p>No terms yet. Add one in Admin to get started.</p>{% endfor %}
+  </div></div>
+  <div class="card mb-4"><div class="card-body">
+    <h2 class="h5">2. Upload for preview</h2>
+    <p class="small">Courses become SUBJECT 123; cross-listed aliases use /.
+      Days use MTWRFS (R = Thursday). Times accept HH:MM, AM/PM or 930.
+      Blank/TBA capacities stay unknown. Class codes FR–PG map to E1–GR.
+      Submission dates use ISO date and time; times without an offset use Asia/Beirut.
+      Repeat submissions in a file keep the latest, shown below.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary" type="submit">Preview file</button>
+    </form>
+  </div></div>
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+  {% if rows %}
+  <h2 class="h5">3. Review {{ preview.kind }} for {{ selected_term }}</h2>
+  {% if can_save %}
+  <div class="alert alert-success">{{ import_count }} rows ready to import. Nothing has been saved yet.</div>
+  {% else %}
+  <div class="alert alert-danger">Fix the reported rows and upload again. Nothing has been saved.</div>
+  {% endif %}
+  <div class="table-responsive"><table class="table table-bordered align-top">
+    <thead><tr><th scope="col">File row</th><th scope="col">Normalized values</th><th scope="col">Validation</th></tr></thead>
+    <tbody>{% for row in rows %}<tr class="{% if row.errors %}table-danger{% endif %}">
+      <th scope="row">{{ row.number }}</th>
+      <td>{% for value in row.values %}<div class="small">{{ value }}</div>{% endfor %}
+        {% if row.errors %}<details class="mt-2"><summary>Original row</summary>
+          {% for value in row.original %}<div class="small">{{ value }}</div>{% endfor %}
+        </details>{% endif %}</td>
+      <td>{% for error in row.errors %}<div>{{ error }}</div>{% endfor %}
+        {% for warning in row.warnings %}<div>{{ warning }} Skipped.</div>{% endfor %}
+        {% if not row.errors and row.include %}<span class="badge text-bg-success">Ready</span>{% endif %}
+      </td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if can_save %}<form method="post">{% csrf_token %}
+    <input type="hidden" name="action" value="confirm">
+    <input type="hidden" name="token" value="{{ preview.token }}">
+    <button class="btn btn-success" type="submit">Confirm import ({{ import_count }} rows)</button>
+    <span class="small text-muted ms-2">Preview expires in 15 minutes.</span>
+  </form>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}
