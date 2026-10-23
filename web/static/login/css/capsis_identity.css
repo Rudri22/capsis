@@ -9,19 +9,24 @@
 }
 
 .cl-capsis__mark {
+  position: relative;
   width: min(328px, 100%);
-  aspect-ratio: 328 / 100;
+  /* Box = the visible artwork (1993 x 588 px) inside the supplied 2170 x 725 PNG. */
+  aspect-ratio: 1993 / 588;
 }
 
+/* The PNG is used exactly as supplied; its transparent margin is shifted outside the box. */
 .cl-capsis__logo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  position: absolute;
+  left: calc(-92 / 1993 * 100%);
+  top: calc(-40 / 588 * 100%);
+  width: calc(2170 / 1993 * 100%);
+  max-width: none;
+  height: auto;
 }
 
 .cl-capsis__name {
-  margin: 17px 0 0;
+  margin: 20px 0 0;
   color: var(--cl-subtitle);
   font: 600 25px/26px var(--cl-display);
   letter-spacing: 0.01em;

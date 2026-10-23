@@ -3,7 +3,8 @@
    --cl-photo-x / --cl-photo-y choose which part stays in view. Tune these two values only. */
 
 .cl-campus {
-  --cl-photo-x: 50%;
+  /* 1867 x 838 original: keep College Hall and its clock tower in the left third of the view. */
+  --cl-photo-x: 18%;
   --cl-photo-y: 50%;
 
   margin: 0;

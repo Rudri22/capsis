@@ -6,14 +6,32 @@
   justify-self: start;
   z-index: 1;
   margin: clamp(24px, 7vh, 72px) 0 0 clamp(24px, 10.3vw, 190px);
+  position: relative;
   width: clamp(220px, 22.5vw, 400px);
-  aspect-ratio: 370 / 85;
+  /* Box = the visible artwork (2002 x 488 px) inside the supplied 2159 x 728 PNG. */
+  aspect-ratio: 2002 / 488;
 }
 
+/* The PNG is used untouched; its transparent margin is shifted outside the box. */
 .cl-university__logo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: left center;
+  position: absolute;
+  left: calc(-77 / 2002 * 100%);
+  top: calc(-112 / 488 * 100%);
+  width: calc(2159 / 2002 * 100%);
+  max-width: none;
+  height: auto;
+}
+
+/* The real photo puts sea (not pale sky as in the mockup) behind the logo, so the burgundy
+   artwork sits on a plain ivory backing for legibility. Drawn outside the box: no layout shift. */
+.cl-university::before {
+  content: "";
+  position: absolute;
+  inset: -14px -20px;
+  border-radius: var(--cl-radius);
+  background: rgb(248 240 228 / 0.92);
+  box-shadow: 0 2px 10px rgb(30 20 10 / 0.18);
+}
+.cl-university.is-missing::before {
+  display: none;
 }

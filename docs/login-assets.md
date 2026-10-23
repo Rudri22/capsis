@@ -1,14 +1,14 @@
 # Login page assets
 
 The login page (`web/templates/registration/login.html`) uses only the files below.
-Images that are not in the repository yet show a labelled empty slot ("Missing asset: …").
-Nothing is drawn or generated in their place.
+If an image file is ever removed, the page shows a labelled empty slot ("Missing asset: …").
+Nothing is drawn or generated in its place.
 
 | Asset | Local path (`web/static/login/…`) | Source | Licence / permission | Status |
 |---|---|---|---|---|
-| Campus photograph by Kaoutar Nasser | `images/aub-campus.jpg` | https://bpb-eu-w2.wpmucdn.com/sites.aub.edu.lb/dist/d/225/files/2022/11/CAMPUS-Kaoutar-Nasser.jpg (named on https://sites.aub.edu.lb/outlook/campus/) | **Not cleared.** The publisher's (AUB Outlook) footer says: no part may be reproduced without its written consent. | **Missing.** Needs written consent from Outlook / the photographer, then the original file. |
-| AUB Maroun Semaan Faculty of Engineering and Architecture logo | `images/aub-faculty-logo.svg` | Official faculty brand files (AUB / MSFEA communications) | AUB trademark; use under the faculty's brand rules | **Missing.** Add the official file. Do not redraw. |
-| CAP-SIS logo (cap + "CAP-SIS" lettering) | `images/capsis-logo.svg` | Team's Canva design (DAHXmKqk9us) | Team's own artwork | **Missing.** Export from Canva (SVG, or transparent PNG at 2x or more, and rename the path in `capsis_identity.html`). Export the cap and the wordmark only: the subtitle and "EECE" are live text. |
+| Campus photograph by Kaoutar Nasser | `images/aub-campus.jpg` | Original JPEG (1867 x 838 px) extracted byte-for-byte from the PDF the team supplied, which embeds https://bpb-eu-w2.wpmucdn.com/sites.aub.edu.lb/dist/d/225/files/2022/11/CAMPUS-Kaoutar-Nasser.jpg (named on https://sites.aub.edu.lb/outlook/campus/). No higher-resolution version was found. Not re-encoded, cropped or edited; framed only with CSS. | **Permission still to confirm.** The publisher's (AUB Outlook) footer says no part may be reproduced without its written consent. Get that consent before the page goes live. | Added |
+| AUB Maroun Semaan Faculty of Engineering and Architecture logo | `images/aub-faculty-logo.png` | Transparent PNG (2159 x 728 px) supplied by the team, used unchanged | AUB trademark; use under the faculty's brand rules | Added |
+| CAP-SIS logo (cap + "CAP-SIS" lettering) | `images/capsis-logo.png` | Transparent PNG (2170 x 725 px) exported by the team from its Canva design, used exactly as supplied | Team's own artwork | Added |
 | Icons: user-round, lock-keyhole, eye, eye-off, arrow-right | `icons/*.svg` | https://github.com/lucide-icons/lucide (commit 20aef31), `icons/` folder, unmodified | ISC (`icons/LUCIDE-LICENSE.txt`) | Added |
 | Crimson Pro 400 and 600 | `fonts/crimson-pro-400.woff`, `fonts/crimson-pro-600.woff` | https://github.com/google/fonts `ofl/crimsonpro` (commit e7db6ca); fixed weights, Latin subset | SIL Open Font License 1.1 (`fonts/CrimsonPro-OFL.txt`) | Added |
 | Oswald 600 | `fonts/oswald-600.woff` | https://github.com/google/fonts `ofl/oswald` (commit e7db6ca); fixed weight, Latin subset | SIL Open Font License 1.1 (`fonts/Oswald-OFL.txt`) | Added |
@@ -18,11 +18,15 @@ inside the department network, as decided in Sprint 1 (data-protection point P7)
 
 ## Framing the photograph
 
-When `aub-campus.jpg` is added, frame it only through the two variables in
+Frame the photo only through the two variables in
 `web/static/login/css/background.css`:
 
 ```css
-.cl-campus { --cl-photo-x: 50%; --cl-photo-y: 50%; }
+.cl-campus { --cl-photo-x: 18%; --cl-photo-y: 50%; }  /* current: College Hall in the left third */
 ```
 
 The image is shown with `object-fit: cover`, so it is never stretched. Moving it never moves the form.
+
+The logo PNGs keep their transparent margins. CSS places each box on the visible artwork
+(see the pixel numbers in `university_identity.css` and `capsis_identity.css`). If a logo file
+is replaced, update those numbers.
