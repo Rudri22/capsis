@@ -62,7 +62,7 @@ def test_other_pages_still_use_the_shared_layout(client, staff_user):
 
 
 def test_every_login_asset_exists(client, db):
-    """All static files the page links to are found, so a moved file fails here, not in production."""
+    """Every static file the page links to exists, so a moved file fails here, not live."""
     import re
 
     from django.contrib.staticfiles import finders
