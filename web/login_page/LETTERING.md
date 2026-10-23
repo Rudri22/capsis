@@ -15,3 +15,7 @@ transparent PNG with a small margin.
 
 Refinement prompt: preserve the three text lines and positions; clean rough red fringe and
 stray spikes around the letters, keeping a narrow pink outline and genuine transparency.
+
+Final colour edit, requested by the team: change all pink/coral outlines and shadows to dark
+burgundy (#850000), keeping the white fills, letter shapes, spacing and transparent alpha.
+The colour edit also used built-in imagegen in edit mode with transparency enabled.
