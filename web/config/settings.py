@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # CAP-SIS apps
     "accounts",
+    "login_page",  # the sign-in page UI (templates + static), see web/login_page/README.md
     "core",
     "engine",
     "review",

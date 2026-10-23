@@ -1,0 +1,57 @@
+# Login page (`login_page` app)
+
+Everything for the CAP-SIS sign-in page lives in this folder. It is a UI-only Django app,
+with no models or views. Django's built-in `LoginView` (`/login/` in `config/urls.py`) renders
+`templates/registration/login.html` from here. Sign-in, CSRF, the `next` redirect and logout
+are Django's own and unchanged.
+
+The page is stand-alone. It does not extend `base.html`, and every CSS class starts with
+`cl-`, so changing anything here cannot affect another CAP-SIS screen.
+
+## One folder per feature
+
+Each feature keeps its template, stylesheet, images and phone/tablet rules together.
+
+| Feature | What it is | Template | Static folder (`static/login_page/…`) |
+|---|---|---|---|
+| Layout | Page grid, colour and size tokens, fonts, helpers, phone/tablet arrangement | `registration/login.html` (page shell) | `layout/` (`layout.css`, `asset_check.js`, `fonts/`) |
+| Atmosphere | Corner haze, photo-to-panel blend, panel light, leaf shadows, arch line | none (CSS only) | `atmosphere/` (`atmosphere.css`, `leaf-shadows.svg`) |
+| Campus background | The AUB photograph and its framing | `login_page/campus_background.html` | `campus_background/` (`campus_background.css`, `aub-campus.jpg`) |
+| University identity | AUB faculty logo, top-left | `login_page/university_identity.html` | `university_identity/` (`university_identity.css`, `aub-faculty-logo.png`) |
+| CAP-SIS identity | CAP-SIS logo, subtitle, "EECE" | `login_page/capsis_identity.html` | `capsis_identity/` (`capsis_identity.css`, `capsis-logo.png`) |
+| Authentication form | "Department Access", fields, show/hide password, Sign In, errors | `login_page/authentication_form.html` | `authentication_form/` (`authentication_form.css`, `password_toggle.js`, `icons/`) |
+
+```
+login_page/
+├── README.md                 this guide
+├── ASSETS.md                 source, licence and status of every image, icon and font
+├── apps.py
+├── templates/
+│   ├── registration/login.html          page shell (Django's LoginView looks for this name)
+│   └── login_page/
+│       ├── campus_background.html
+│       ├── university_identity.html
+│       ├── capsis_identity.html
+│       └── authentication_form.html
+└── static/login_page/
+    ├── layout/               layout.css, asset_check.js, fonts/
+    ├── atmosphere/           atmosphere.css, leaf-shadows.svg
+    ├── campus_background/    campus_background.css, aub-campus.jpg
+    ├── university_identity/  university_identity.css, aub-faculty-logo.png
+    ├── capsis_identity/      capsis_identity.css, capsis-logo.png
+    └── authentication_form/  authentication_form.css, password_toggle.js, icons/
+```
+
+## Common edits
+
+| To change… | Edit |
+|---|---|
+| Colours, fonts, panel width, field height | the tokens at the top of `layout/layout.css` |
+| Which part of the photo shows | `--cl-photo-x` / `--cl-photo-y` in `campus_background/campus_background.css` |
+| Leaf shadow strength | `opacity` in block 4 of `atmosphere/atmosphere.css` |
+| Remove an effect | delete its numbered block in `atmosphere/atmosphere.css` |
+| Logo size or position | that logo's own CSS file |
+| Wording, fields, error messages | `templates/login_page/authentication_form.html` |
+| Replace an image | drop the new file into the feature's folder under the same name, then check `ASSETS.md` |
+
+Tests: `web/tests/test_login.py`.

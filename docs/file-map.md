@@ -20,6 +20,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/accounts/apps.py`](../web/accounts/apps.py) | Authentication and permissions | Creates role groups after migrations. | 1 |
 | [`web/accounts/context_processors.py`](../web/accounts/context_processors.py) | Authentication and permissions | Role information for templates. | 1 |
 | [`web/accounts/decorators.py`](../web/accounts/decorators.py) | Authentication and permissions | Checks login and permissions on the server. | 1 / all |
+| [`web/login_page/`](../web/login_page/README.md) | Login page UI | The sign-in page: one folder per feature (layout, atmosphere, campus photo, faculty logo, CAP-SIS logo, form). See its README. | Rudy |
 | [`web/accounts/management/__init__.py`](../web/accounts/management/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/accounts/management/commands/__init__.py`](../web/accounts/management/commands/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/accounts/management/commands/setup_roles.py`](../web/accounts/management/commands/setup_roles.py) | Authentication and permissions | Management command for role setup. | 1 |
