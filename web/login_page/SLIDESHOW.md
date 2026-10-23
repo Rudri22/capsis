@@ -17,14 +17,13 @@ to the entries in `templates/login_page/campus_background.html` when copy is rea
 | 8 | bliss-golden-hour.jpg | The memories | [AUB image](https://linked.aub.edu.lb/collab/images/0/0c/Bliss_bldg.jpg) |
 | 9 | college-hall-evening.jpg | Looking ahead | [AUB Advancement](https://www.aub.edu.lb/advancement/Development/Pages/AUBScholarshipFundraisingCommittee.aspx) |
 
-## Temporary preview selection
+## Current presentation
 
-While the team takes its own campus photographs, only the panorama, College Hall
-arches, Assembly Hall and Bliss Hall lawn are active, in that order. The two small
-ivy/Green Oval photos were excluded at the team's request. The low-resolution
-Post Hall/evening panorama and poorly fitting portrait are also out of rotation.
-All reviewed assets remain saved; no placeholder history is shown. These are
-temporary web-resolution references, not final high-resolution assets.
+The institutional redesign uses only the original panorama as a temporary
+full-screen background. The team is taking its own high-resolution photos for
+the final sequence. Other candidate files remain saved, out of rotation. The
+slideshow script stays available and activates when two or more entries are
+added to the campus template. No history copy is displayed yet.
 
 Files are copied byte-for-byte from the reviewed candidates. Source links provide
 attribution, not a reuse licence; publication permissions remain to be confirmed

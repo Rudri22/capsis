@@ -1,95 +1,24 @@
-/* CAP-SIS login · ATMOSPHERE
-   The quiet effects that make the photo and the panel one composition. Each block is
-   independent: delete one and the rest of the page is unchanged.
-     1. Corner haze      soft light in the photo's top-left, so the faculty logo reads on the sea
-     2. Photo blend      the photo dissolves into the ivory panel (~88 px)
-     3. Panel light      a soft glow behind the form
-     4. Leaf shadows     sunlight through trees, top-right and bottom-right (leaf-shadows.svg) */
-
-/* 1. Corner haze */
-.cl-login__scene::before {
+/* A single quiet wash keeps type readable while the campus remains full bleed. */
+.cl-login::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: -1;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse 88% 40% at 0% 0%,
-    rgb(var(--cl-ivory-rgb) / 0.93) 0%,
-    rgb(var(--cl-ivory-rgb) / 0.86) 45%,
-    rgb(var(--cl-ivory-rgb) / 0.5) 72%,
-    rgb(var(--cl-ivory-rgb) / 0) 100%
-  );
-}
-
-/* 2. Photo blend (eased ramp, so no edge is visible) */
-.cl-login__scene::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--cl-blend-width);
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgb(var(--cl-ivory-rgb) / 0) 0%,
-    rgb(var(--cl-ivory-rgb) / 0.1) 22%,
-    rgb(var(--cl-ivory-rgb) / 0.3) 45%,
-    rgb(var(--cl-ivory-rgb) / 0.62) 68%,
-    rgb(var(--cl-ivory-rgb) / 0.88) 86%,
-    rgb(var(--cl-ivory-rgb) / 1) 100%
-  );
-}
-
-/* 3. Panel light (edges stay solid ivory so the blend meets them exactly) */
-.cl-login__panel {
   background:
-    radial-gradient(ellipse 70% 55% at 50% 46%, var(--cl-ivory-light) 0%, rgb(251 241 225 / 0) 100%),
-    var(--cl-ivory);
+    linear-gradient(180deg, rgb(247 246 242 / 0.5), transparent 48%),
+    radial-gradient(ellipse 65% 85% at 94% 8%, #fbf8f1 12%,
+      rgb(251 248 241 / 0.97) 40%, rgb(251 248 241 / 0.74) 65%, transparent 100%);
 }
-
-/* 4. Leaf shadows (very faint and blurred; the form area stays clear) */
-.cl-login__panel::before {
-  content: "";
-  position: absolute;
-  inset: -110px -24px -10px 0;
-  pointer-events: none;
-  opacity: 0.075;
-  background-color: var(--cl-leaf-shadow);
-  -webkit-mask: url("leaf-shadows.svg") right top / auto 100% no-repeat;
-  mask: url("leaf-shadows.svg") right top / auto 100% no-repeat;
-  filter: blur(4px);
+@media (max-width: 1100px) {
+  .cl-login::before {
+    background: linear-gradient(90deg, rgb(248 246 240 / 0.12),
+      rgb(248 246 240 / 0.94) 62%, #f8f6f0);
+  }
 }
-
-/* Tablet and phone: the photo is a band on top, so haze and blend run downwards
-   and the leaf canopy is smaller, staying in the corner. */
-@media (max-width: 899.98px) {
-  .cl-login__scene::before {
-    background: radial-gradient(
-      ellipse 140% 95% at 0% 0%,
-      rgb(var(--cl-ivory-rgb) / 0.93) 0%,
-      rgb(var(--cl-ivory-rgb) / 0.84) 45%,
-      rgb(var(--cl-ivory-rgb) / 0.45) 72%,
-      rgb(var(--cl-ivory-rgb) / 0) 100%
-    );
-  }
-  .cl-login__scene::after {
-    top: auto;
-    left: 0;
-    width: auto;
-    height: 64px;
-    background: linear-gradient(
-      180deg,
-      rgb(var(--cl-ivory-rgb) / 0) 0%,
-      rgb(var(--cl-ivory-rgb) / 0.3) 40%,
-      rgb(var(--cl-ivory-rgb) / 0.75) 75%,
-      rgb(var(--cl-ivory-rgb) / 1) 100%
-    );
-  }
-  .cl-login__panel::before {
-    inset: -40px -16px -10px 0;
-    -webkit-mask-size: auto 52%;
-    mask-size: auto 52%;
+@media (max-width: 700px) {
+  .cl-login::before {
+    background: linear-gradient(180deg, rgb(248 246 240 / 0.95) 0%,
+      rgb(248 246 240 / 0.96) 52%, rgb(248 246 240 / 0.38) 82%, transparent 100%);
   }
 }

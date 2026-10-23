@@ -1,16 +1,5 @@
-{% load static %}
-{% comment %}
-  Component C · CAP-SIS identity. The cap and the CAP-SIS lettering come only from the exported
-  Canva artwork (capsis-logo.png, used exactly as supplied). The supplied subtitle artwork
-  has a transparent background and descriptive alternative text.
-{% endcomment %}
 <header class="cl-capsis">
-  <div class="cl-capsis__mark" data-asset="capsis-logo.png">
-    <img class="cl-capsis__logo" src="{% static 'login_page/capsis_identity/capsis-logo.png' %}" alt="CAP-SIS">
-  </div>
-  <div class="cl-capsis__lettering" data-asset="placement-lettering.png">
-    <img src="{% static 'login_page/capsis_identity/placement-lettering.png' %}"
-         alt="Student Placement and Capacity Planning — EECE 490">
-  </div>
-  <span class="cl-capsis__rule" aria-hidden="true"></span>
+  <p class="cl-capsis__eyebrow">Department access</p>
+  <p class="cl-capsis__wordmark">CAP-SIS</p>
+  <p class="cl-visually-hidden">Student Placement and Capacity Planning</p>
 </header>

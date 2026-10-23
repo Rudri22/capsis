@@ -1,3 +1,13 @@
+# Current presentation
+
+The institutional redesign renders live CAP-SIS lettering in local Crimson Pro
+Regular, university/department names as text, locally served Lucide eye/arrow
+icons and the existing panorama as a temporary full-screen background. The cartoon
+CAP-SIS logo, supplied placement lettering, faculty logo image, decorative leaves
+and other font weights below are retained historical assets and are not rendered.
+No new photography or generated imagery was introduced. The team will provide
+original high-resolution campus photos for the final background/slideshow.
+
 # Login page assets
 
 The login page uses only the files below. Paths are relative to `web/login_page/static/login_page/`.
