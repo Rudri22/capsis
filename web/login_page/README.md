@@ -16,7 +16,7 @@ Each feature keeps its template, stylesheet, images and phone/tablet rules toget
 |---|---|---|---|
 | Layout | Page grid, colour and size tokens, fonts, helpers, phone/tablet arrangement | `registration/login.html` (page shell) | `layout/` (`layout.css`, `asset_check.js`, `fonts/`) |
 | Atmosphere | Corner haze, photo-to-panel blend, panel light, leaf shadows | none (CSS only) | `atmosphere/` (`atmosphere.css`, `leaf-shadows.svg`) |
-| Campus background | Nine-photo campus story slideshow | `login_page/campus_background.html` | `campus_background/` (`campus_background.css`, `slideshow.js`, nine campus photographs) |
+| Campus background | Campus story slideshow | `login_page/campus_background.html` | `campus_background/` (`campus_background.css`, `slideshow.js`, campus photographs) |
 | University identity | AUB faculty logo, top-left | `login_page/university_identity.html` | `university_identity/` (`university_identity.css`, `aub-faculty-logo.png`) |
 | CAP-SIS identity | CAP-SIS logo, subtitle, "EECE" | `login_page/capsis_identity.html` | `capsis_identity/` (`capsis_identity.css`, `capsis-logo.png`) |
 | Authentication form | Fields, show/hide password, Sign In, errors | `login_page/authentication_form.html` | `authentication_form/` (`authentication_form.css`, `password_toggle.js`, `icons/`) |
@@ -74,3 +74,8 @@ failed images are skipped. Two image layers keep memory and rendering predictabl
 The small pause/play control is keyboard accessible. Reduced-motion preferences
 start the slideshow paused, and hidden tabs stop scheduling transitions. Without
 JavaScript the original panorama remains visible.
+
+The active preview currently uses four landscape placeholders while the team takes
+original campus photos. Small, soft and portrait sources are excluded from rotation;
+the reviewed files remain saved. The final sequence and history copy will be set
+when the team supplies its photographs.

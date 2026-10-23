@@ -1,6 +1,6 @@
 # Campus story slideshow
 
-These nine photographs follow the team's selected story order. The garden/sea
+The original nine photographs below follow the team's selected story order. The garden/sea
 overlook (old option 6) is excluded. Story themes below are editorial placeholders,
 not historical claims. No captions are displayed yet. Add researched history text
 to the entries in `templates/login_page/campus_background.html` when copy is ready.
@@ -16,6 +16,15 @@ to the entries in `templates/login_page/campus_background.html` when copy is rea
 | 7 | green-oval.jpg | Belonging | [Usama al-Khalidi award site](https://usama-alkhalidi.squarespace.com/about-the-award/) |
 | 8 | bliss-golden-hour.jpg | The memories | [AUB image](https://linked.aub.edu.lb/collab/images/0/0c/Bliss_bldg.jpg) |
 | 9 | college-hall-evening.jpg | Looking ahead | [AUB Advancement](https://www.aub.edu.lb/advancement/Development/Pages/AUBScholarshipFundraisingCommittee.aspx) |
+
+## Temporary preview selection
+
+While the team takes its own campus photographs, only the panorama, College Hall
+arches, Assembly Hall and Bliss Hall lawn are active, in that order. The two small
+ivy/Green Oval photos were excluded at the team's request. The low-resolution
+Post Hall/evening panorama and poorly fitting portrait are also out of rotation.
+All reviewed assets remain saved; no placeholder history is shown. These are
+temporary web-resolution references, not final high-resolution assets.
 
 Files are copied byte-for-byte from the reviewed candidates. Source links provide
 attribution, not a reuse licence; publication permissions remain to be confirmed
