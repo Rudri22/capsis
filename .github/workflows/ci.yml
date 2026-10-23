@@ -82,7 +82,7 @@ jobs:
               grep -q 'name="username"' /tmp/capsis-login.html
               grep -q 'name="password"' /tmp/capsis-login.html
               grep -q 'Department Access' /tmp/capsis-login.html
-              curl --fail --silent --output /dev/null http://localhost:8000/static/login/css/layout.css
+              curl --fail --silent --output /dev/null http://localhost:8000/static/login_page/layout/layout.css
               exit 0
             fi
             sleep 2

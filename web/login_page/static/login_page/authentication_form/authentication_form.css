@@ -1,5 +1,22 @@
-/* CAP-SIS login · Component D: "Department Access" form.
-   Fields 375 x 62 px with a 22 px gap, button 375 x 60 px, 6 px corners. */
+/* CAP-SIS login · AUTHENTICATION FORM: "Department Access", fields, Sign In button.
+   Fields 375 x 62 px with a 22 px gap, button 375 x 60 px, 6 px corners.
+   Behaviour: password_toggle.js. Icons: icons/ (Lucide, ISC licence). */
+
+/* Lucide icons, painted with currentColor through a CSS mask. */
+.cl-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--cl-icon-url) center / contain no-repeat;
+  mask: var(--cl-icon-url) center / contain no-repeat;
+}
+.cl-icon--user { --cl-icon-url: url("icons/user-round.svg"); }
+.cl-icon--lock { --cl-icon-url: url("icons/lock-keyhole.svg"); }
+.cl-icon--eye { --cl-icon-url: url("icons/eye.svg"); }
+.cl-icon--eye-off { --cl-icon-url: url("icons/eye-off.svg"); }
+.cl-icon--arrow { --cl-icon-url: url("icons/arrow-right.svg"); }
 
 .cl-auth {
   margin-top: 60px;
@@ -166,4 +183,31 @@
   height: 9px;
   background: var(--cl-gold);
   transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Phone */
+@media (max-width: 479.98px) {
+  .cl-auth {
+    margin-top: 32px;
+  }
+  .cl-auth__title {
+    font-size: 30px;
+    margin-bottom: 16px;
+  }
+  .cl-field {
+    margin-bottom: 18px;
+  }
+  .cl-auth__ornament {
+    margin-top: 24px;
+  }
+}
+
+/* Short desktop windows */
+@media (min-width: 900px) and (max-height: 760px) {
+  .cl-auth {
+    margin-top: 30px;
+  }
+  .cl-field {
+    margin-bottom: 18px;
+  }
 }

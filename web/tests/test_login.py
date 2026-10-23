@@ -59,3 +59,21 @@ def test_other_pages_still_use_the_shared_layout(client, staff_user):
     client.force_login(staff_user)
     html = client.get(reverse("core:home")).content.decode()
     assert "bootstrap" in html and "cl-page" not in html
+
+
+def test_every_login_asset_exists(client, db):
+    """All static files the page links to are found, so a moved file fails here, not in production."""
+    import re
+
+    from django.contrib.staticfiles import finders
+
+    html = client.get(reverse("login")).content.decode()
+    paths = re.findall(r'(?:href|src)="/static/([^"]+)"', html)
+    assert paths and all(p.startswith("login_page/") for p in paths)
+    missing = [p for p in paths if not finders.find(p)]
+    assert not missing, missing
+    for css in [p for p in paths if p.endswith(".css")]:
+        folder = css.rsplit("/", 1)[0]
+        text = open(finders.find(css), encoding="utf-8").read()
+        for ref in re.findall(r'url\("(?!data:)([^"]+)"\)', text):
+            assert finders.find(f"{folder}/{ref}"), f"{css} -> {ref}"

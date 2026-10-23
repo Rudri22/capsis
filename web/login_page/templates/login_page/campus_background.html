@@ -1,10 +1,10 @@
 {% load static %}
 {% comment %}
   Component A · Campus background. Only the photograph and its framing live here.
-  Framing is set in login/css/background.css (--cl-photo-x / --cl-photo-y); the form never moves with it.
+  Framing is set in login_page/campus_background/campus_background.css (--cl-photo-x / --cl-photo-y); the form never moves with it.
   The photo is decorative (empty alt): the page heading and form carry the meaning.
 {% endcomment %}
 <figure class="cl-campus" data-asset="aub-campus.jpg">
-  <img class="cl-campus__photo" src="{% static 'login/images/aub-campus.jpg' %}" alt=""
+  <img class="cl-campus__photo" src="{% static 'login_page/campus_background/aub-campus.jpg' %}" alt=""
        decoding="async" fetchpriority="high">
 </figure>

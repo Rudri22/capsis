@@ -1,4 +1,4 @@
-/* CAP-SIS login · Component C: CAP-SIS identity above the form.
+/* CAP-SIS login · CAPSIS IDENTITY (capsis-logo.png in this folder), above the form.
    Cap + wordmark 384 px wide (about 17% larger than the mockup); two subtitle lines; "EECE"; a gold rule. */
 
 .cl-capsis {
@@ -47,4 +47,26 @@
   margin-top: 22px;
   background: linear-gradient(90deg, rgb(201 164 92 / 0), var(--cl-gold) 12%, var(--cl-gold) 88%, rgb(201 164 92 / 0));
   opacity: 0.9;
+}
+
+/* Phone */
+@media (max-width: 479.98px) {
+  .cl-capsis__mark {
+    width: min(260px, 100%);
+  }
+  .cl-capsis__name {
+    margin-top: 14px;
+    font-size: 20px;
+    line-height: 22px;
+  }
+  .cl-capsis__rule {
+    margin-top: 18px;
+  }
+}
+
+/* Short desktop windows */
+@media (min-width: 900px) and (max-height: 760px) {
+  .cl-capsis__mark {
+    width: min(280px, 100%);
+  }
 }

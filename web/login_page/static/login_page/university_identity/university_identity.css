@@ -1,4 +1,4 @@
-/* CAP-SIS login · Component B: AUB faculty identity, upper-left over the photograph.
+/* CAP-SIS login · UNIVERSITY IDENTITY (aub-faculty-logo.png in this folder), upper-left over the photo.
    At 1648 x 928: about 415 px wide (12% larger than the mockup), 118 px from the left
    and 44 px from the top, close to the corner. */
 
@@ -21,4 +21,12 @@
   width: calc(2159 / 2002 * 100%);
   max-width: none;
   height: auto;
+}
+
+/* Tablet and phone */
+@media (max-width: 899.98px) {
+  .cl-university {
+    margin: 26px 0 0 32px;
+    width: clamp(200px, 46vw, 330px);
+  }
 }
