@@ -19,16 +19,13 @@ Nothing is drawn or generated in its place.
 Fonts are served from the app itself (no Google Fonts or CDN requests), which keeps the page
 inside the department network, as decided in Sprint 1 (data-protection point P7).
 
-## Framing the photograph
+## Campus slideshow photographs
 
-Frame the photo only through the two variables in
-`campus_background/campus_background.css`:
-
-```css
-.cl-campus { --cl-photo-x: 18%; --cl-photo-y: 50%; }  /* current: College Hall in the left third */
-```
-
-The image is shown with `object-fit: cover`, so it is never stretched. Moving it never moves the form.
+The nine approved photos, their order and original sources are recorded in
+[SLIDESHOW.md](SLIDESHOW.md). Images are stored unchanged and served locally.
+Each entry's `data-position` in `templates/login_page/campus_background.html`
+controls its CSS `object-position`; `object-fit: cover` preserves proportions.
+This keeps the login form still throughout every transition.
 
 The logo PNGs keep their transparent margins. CSS places each box on the visible artwork
 (see the pixel numbers in `university_identity/university_identity.css` and

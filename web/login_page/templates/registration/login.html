@@ -14,7 +14,7 @@
   {# One stylesheet per feature. Order: layout first, then each feature. #}
   <link rel="stylesheet" href="{% static 'login_page/layout/layout.css' %}">
   <link rel="stylesheet" href="{% static 'login_page/atmosphere/atmosphere.css' %}?v=2">
-  <link rel="stylesheet" href="{% static 'login_page/campus_background/campus_background.css' %}">
+  <link rel="stylesheet" href="{% static 'login_page/campus_background/campus_background.css' %}?v=3">
   <link rel="stylesheet" href="{% static 'login_page/university_identity/university_identity.css' %}">
   <link rel="stylesheet" href="{% static 'login_page/capsis_identity/capsis_identity.css' %}">
   <link rel="stylesheet" href="{% static 'login_page/authentication_form/authentication_form.css' %}">
@@ -33,6 +33,7 @@
     </div>
   </main>
   <script src="{% static 'login_page/layout/asset_check.js' %}" defer></script>
+  <script src="{% static 'login_page/campus_background/slideshow.js' %}?v=1" defer></script>
   <script src="{% static 'login_page/authentication_form/password_toggle.js' %}" defer></script>
 </body>
 </html>
