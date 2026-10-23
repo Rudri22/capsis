@@ -55,3 +55,12 @@ login_page/
 | Replace an image | drop the new file into the feature's folder under the same name, then check `ASSETS.md` |
 
 Tests: `web/tests/test_login.py`.
+
+## Display typography
+
+The subtitle, EECE label, Department Access heading and Sign In button use locally hosted
+Bangers Regular to approximate the team's comic-lettering reference. Input text and messages
+retain Crimson Pro for readability. Bangers is used at its native 400 weight without synthetic
+bold or italic; its source and bundled OFL licence are recorded in ASSETS.md.
+
+![Comic-style typography preview](preview-typography.png)

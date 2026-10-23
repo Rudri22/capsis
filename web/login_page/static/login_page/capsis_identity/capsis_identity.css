@@ -28,15 +28,15 @@
 .cl-capsis__name {
   margin: 22px 0 0;
   color: var(--cl-subtitle);
-  font: 600 25px/26px var(--cl-display);
-  letter-spacing: 0.01em;
+  font: 400 28px/29px var(--cl-display);
+  letter-spacing: 0.025em;
   text-transform: uppercase;
 }
 
 .cl-capsis__dept {
   margin: 10px 0 0;
   color: var(--cl-subtitle);
-  font: 600 14px/1 var(--cl-display);
+  font: 400 17px/1 var(--cl-display);
   letter-spacing: 0.04em;
 }
 
@@ -56,8 +56,8 @@
   }
   .cl-capsis__name {
     margin-top: 14px;
-    font-size: 20px;
-    line-height: 22px;
+    font-size: 23px;
+    line-height: 25px;
   }
   .cl-capsis__rule {
     margin-top: 18px;
