@@ -69,7 +69,7 @@ def test_every_login_asset_exists(client, db):
     from django.contrib.staticfiles import finders
 
     html = client.get(reverse("login")).content.decode()
-    paths = re.findall(r'(?:href|src)="/static/([^"]+)"', html)
+    paths = [p.split("?", 1)[0] for p in re.findall(r'(?:href|src)="/static/([^"]+)"', html)]
     assert paths and all(p.startswith("login_page/") for p in paths)
     missing = [p for p in paths if not finders.find(p)]
     assert not missing, missing

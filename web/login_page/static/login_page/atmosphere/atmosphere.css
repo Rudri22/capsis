@@ -4,8 +4,7 @@
      1. Corner haze      soft light in the photo's top-left, so the faculty logo reads on the sea
      2. Photo blend      the photo dissolves into the ivory panel (~88 px)
      3. Panel light      a soft glow behind the form
-     4. Leaf shadows     sunlight through trees, top-right and bottom-right (leaf-shadows.svg)
-     5. Arcade           an almost invisible row of College Hall arches at the panel foot */
+     4. Leaf shadows     sunlight through trees, top-right and bottom-right (leaf-shadows.svg) */
 
 /* 1. Corner haze */
 .cl-login__scene::before {
@@ -61,23 +60,6 @@
   -webkit-mask: url("leaf-shadows.svg") right top / auto 100% no-repeat;
   mask: url("leaf-shadows.svg") right top / auto 100% no-repeat;
   filter: blur(4px);
-}
-
-/* 5. Arcade */
-.cl-login__panel::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 58px;
-  pointer-events: none;
-  opacity: 0.08;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M6 50V24a16 16 0 0 1 32 0v26' fill='none' stroke='%237a5a30' stroke-width='1'/%3E%3Cpath d='M0 10.5h44' stroke='%237a5a30' stroke-width='0.75'/%3E%3C/svg%3E")
-    center bottom / 44px 50px repeat-x;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
 }
 
 /* Tablet and phone: the photo is a band on top, so haze and blend run downwards

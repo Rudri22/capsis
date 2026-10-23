@@ -15,7 +15,7 @@ Each feature keeps its template, stylesheet, images and phone/tablet rules toget
 | Feature | What it is | Template | Static folder (`static/login_page/…`) |
 |---|---|---|---|
 | Layout | Page grid, colour and size tokens, fonts, helpers, phone/tablet arrangement | `registration/login.html` (page shell) | `layout/` (`layout.css`, `asset_check.js`, `fonts/`) |
-| Atmosphere | Corner haze, photo-to-panel blend, panel light, leaf shadows, arch line | none (CSS only) | `atmosphere/` (`atmosphere.css`, `leaf-shadows.svg`) |
+| Atmosphere | Corner haze, photo-to-panel blend, panel light, leaf shadows | none (CSS only) | `atmosphere/` (`atmosphere.css`, `leaf-shadows.svg`) |
 | Campus background | The AUB photograph and its framing | `login_page/campus_background.html` | `campus_background/` (`campus_background.css`, `aub-campus.jpg`) |
 | University identity | AUB faculty logo, top-left | `login_page/university_identity.html` | `university_identity/` (`university_identity.css`, `aub-faculty-logo.png`) |
 | CAP-SIS identity | CAP-SIS logo, subtitle, "EECE" | `login_page/capsis_identity.html` | `capsis_identity/` (`capsis_identity.css`, `capsis-logo.png`) |
