@@ -4,8 +4,8 @@
   same field names, CSRF token and hidden "next". The visibility toggle is hidden until
   password_toggle.js runs, so the form works fully without JavaScript.
 {% endcomment %}
-<section class="cl-auth" aria-labelledby="cl-auth-title">
-  <h1 class="cl-auth__title" id="cl-auth-title">Department Access</h1>
+<section class="cl-auth" aria-labelledby="cl-signin-title">
+  <h1 class="cl-visually-hidden" id="cl-signin-title">Sign in</h1>
 
   {% for message in messages %}
     <p class="cl-auth__notice" role="status">{{ message }}</p>

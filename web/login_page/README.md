@@ -19,7 +19,7 @@ Each feature keeps its template, stylesheet, images and phone/tablet rules toget
 | Campus background | The AUB photograph and its framing | `login_page/campus_background.html` | `campus_background/` (`campus_background.css`, `aub-campus.jpg`) |
 | University identity | AUB faculty logo, top-left | `login_page/university_identity.html` | `university_identity/` (`university_identity.css`, `aub-faculty-logo.png`) |
 | CAP-SIS identity | CAP-SIS logo, subtitle, "EECE" | `login_page/capsis_identity.html` | `capsis_identity/` (`capsis_identity.css`, `capsis-logo.png`) |
-| Authentication form | "Department Access", fields, show/hide password, Sign In, errors | `login_page/authentication_form.html` | `authentication_form/` (`authentication_form.css`, `password_toggle.js`, `icons/`) |
+| Authentication form | Fields, show/hide password, Sign In, errors | `login_page/authentication_form.html` | `authentication_form/` (`authentication_form.css`, `password_toggle.js`, `icons/`) |
 
 ```
 login_page/
@@ -59,8 +59,8 @@ Tests: `web/tests/test_login.py`.
 ## Display typography
 
 The subtitle and EECE 490 label use the team's supplied lettering as a transparent PNG.
-Department Access uses locally hosted Crimson Pro Semibold; Sign In, inputs and messages use
-Crimson Pro Regular. These serif styles keep the form distinct from the supplied comic-style
+There is no visible form heading; a hidden Sign in heading labels the section for screen readers.
+Sign In, inputs and messages use Crimson Pro Regular. These serif styles keep the form distinct from the supplied comic-style
 subtitle artwork. The earlier Bangers font and licence are retained but are no longer used.
 
 ![Comic-style typography preview](preview-typography.png)
