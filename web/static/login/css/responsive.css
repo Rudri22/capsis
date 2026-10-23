@@ -45,6 +45,15 @@
     align-items: flex-start;
     padding: 28px 20px 72px;
   }
+
+  /* Smaller canopy that stays in the corners, away from the logo and form. */
+  .cl-login__panel::before {
+    inset: -40px -16px -10px 0;
+    -webkit-mask-size: auto 52%;
+    mask-size: auto 52%;
+    -webkit-mask-position: right top;
+    mask-position: right top;
+  }
 }
 
 @media (max-width: 479.98px) {

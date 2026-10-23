@@ -41,6 +41,7 @@
   --cl-on-burgundy: #fbf5ec;
   --cl-error: #8f1d1a;
   --cl-photo-fallback: #d9d0c4;
+  --cl-leaf-shadow: #5c5440;     /* warm olive-grey, never black */
 
   /* Fonts (self-hosted, OFL; see static/login/fonts) */
   --cl-serif: "CL Crimson Pro", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -138,11 +139,27 @@
     radial-gradient(ellipse 70% 55% at 50% 46%, var(--cl-ivory-light) 0%, rgb(251 241 225 / 0) 100%),
     var(--cl-ivory);
   position: relative;
+  overflow: clip; /* keeps the blurred leaf shadows inside the panel */
 }
 .cl-login__panel-inner {
   position: relative;
   z-index: 1;
   width: min(var(--cl-content-width), 100%);
+}
+
+/* Leaf shadows: sunlight through nearby trees, falling diagonally in from the top-right
+   corner, with a fainter sprig at the bottom right. Blurred and very faint; the form area
+   in the middle stays clear. Shapes: static/login/images/leaf-shadows.svg. */
+.cl-login__panel::before {
+  content: "";
+  position: absolute;
+  inset: -110px -24px -10px 0;
+  pointer-events: none;
+  opacity: 0.075;
+  background-color: var(--cl-leaf-shadow);
+  -webkit-mask: url("../images/leaf-shadows.svg") right top / auto 100% no-repeat;
+  mask: url("../images/leaf-shadows.svg") right top / auto 100% no-repeat;
+  filter: blur(4px);
 }
 
 /* An almost invisible arcade along the foot of the panel, after the arches of College Hall. */
