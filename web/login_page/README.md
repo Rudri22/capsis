@@ -58,8 +58,8 @@ Tests: `web/tests/test_login.py`.
 
 ## Display typography
 
-The subtitle, EECE label, Department Access heading and Sign In button use locally hosted
-Bangers Regular to approximate the team's comic-lettering reference. Input text and messages
+The subtitle and EECE 490 label use the team's supplied lettering as a transparent PNG.
+Department Access and Sign In use locally hosted Bangers Regular. Input text and messages
 retain Crimson Pro for readability. Bangers is used at its native 400 weight without synthetic
 bold or italic; its source and bundled OFL licence are recorded in ASSETS.md.
 

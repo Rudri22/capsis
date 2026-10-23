@@ -25,19 +25,14 @@
   height: auto;
 }
 
-.cl-capsis__name {
+.cl-capsis__lettering {
+  width: 100%;
   margin: 22px 0 0;
-  color: var(--cl-subtitle);
-  font: 400 28px/29px var(--cl-display);
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
 }
-
-.cl-capsis__dept {
-  margin: 10px 0 0;
-  color: var(--cl-subtitle);
-  font: 400 17px/1 var(--cl-display);
-  letter-spacing: 0.04em;
+.cl-capsis__lettering img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .cl-capsis__rule {
@@ -54,10 +49,8 @@
   .cl-capsis__mark {
     width: min(260px, 100%);
   }
-  .cl-capsis__name {
+  .cl-capsis__lettering {
     margin-top: 14px;
-    font-size: 23px;
-    line-height: 25px;
   }
   .cl-capsis__rule {
     margin-top: 18px;
