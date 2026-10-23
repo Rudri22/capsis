@@ -1,0 +1,19 @@
+/* CAP-SIS login · Component B: AUB faculty identity, upper-left over the photograph.
+   Reference: crest + name block 370 x 85 px, 170 px from the left and 65 px from the top. */
+
+.cl-university {
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+  margin: clamp(24px, 7vh, 72px) 0 0 clamp(24px, 10.3vw, 190px);
+  width: clamp(220px, 22.5vw, 400px);
+  aspect-ratio: 370 / 85;
+}
+
+.cl-university__logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}

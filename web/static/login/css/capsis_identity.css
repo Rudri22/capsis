@@ -1,0 +1,45 @@
+/* CAP-SIS login · Component C: CAP-SIS identity above the form.
+   Reference: cap + wordmark 328 x 100 px; two subtitle lines; "EECE"; a short gold rule. */
+
+.cl-capsis {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cl-capsis__mark {
+  width: min(328px, 100%);
+  aspect-ratio: 328 / 100;
+}
+
+.cl-capsis__logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cl-capsis__name {
+  margin: 17px 0 0;
+  color: var(--cl-subtitle);
+  font: 600 25px/26px var(--cl-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.cl-capsis__dept {
+  margin: 10px 0 0;
+  color: var(--cl-subtitle);
+  font: 600 14px/1 var(--cl-display);
+  letter-spacing: 0.04em;
+}
+
+.cl-capsis__rule {
+  display: block;
+  width: 176px;
+  height: 1px;
+  margin-top: 22px;
+  background: linear-gradient(90deg, rgb(201 164 92 / 0), var(--cl-gold) 12%, var(--cl-gold) 88%, rgb(201 164 92 / 0));
+  opacity: 0.9;
+}

@@ -1,26 +1,37 @@
-{% extends "base.html" %}
-{% block title %}Log in · CAP-SIS{% endblock %}
-{% block content %}
-<div class="row justify-content-center mt-5">
-  <div class="col-12 col-sm-8 col-md-5 col-lg-4">
-    <h1 class="h4 mb-1">CAP-SIS</h1>
-    <p class="text-secondary mb-4">Course request review for EECE staff</p>
-    {% if form.errors %}
-      <div class="alert alert-danger">That username and password don't match. Try again.</div>
-    {% endif %}
-    <form method="post">{% csrf_token %}
-      <div class="mb-3">
-        <label class="form-label" for="id_username">Username</label>
-        <input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+{% load static %}<!doctype html>
+{% comment %}
+  CAP-SIS login (Django's built-in LoginView at /login/). Stand-alone page on purpose:
+  it does not extend base.html, so neither the shared Bootstrap styles nor this page's
+  styles affect any other screen. Each visual part is its own include under
+  registration/login_components/ with its own stylesheet under static/login/css/.
+{% endcomment %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · CAP-SIS</title>
+  <link rel="preload" href="{% static 'login/fonts/crimson-pro-400.woff' %}" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{% static 'login/fonts/crimson-pro-600.woff' %}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{% static 'login/css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'login/css/background.css' %}">
+  <link rel="stylesheet" href="{% static 'login/css/university_identity.css' %}">
+  <link rel="stylesheet" href="{% static 'login/css/capsis_identity.css' %}">
+  <link rel="stylesheet" href="{% static 'login/css/authentication_form.css' %}">
+  <link rel="stylesheet" href="{% static 'login/css/responsive.css' %}">
+</head>
+<body class="cl-page">
+  <main class="cl-login">
+    <div class="cl-login__scene">
+      {% include "registration/login_components/campus_background.html" %}
+      {% include "registration/login_components/university_identity.html" %}
+    </div>
+    <div class="cl-login__panel">
+      <div class="cl-login__panel-inner">
+        {% include "registration/login_components/capsis_identity.html" %}
+        {% include "registration/login_components/authentication_form.html" %}
       </div>
-      <div class="mb-3">
-        <label class="form-label" for="id_password">Password</label>
-        <input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required>
-      </div>
-      <input type="hidden" name="next" value="{{ next }}">
-      <button class="btn btn-primary w-100" type="submit">Log in</button>
-    </form>
-    <p class="small text-secondary mt-3">Accounts are created by an admin. There is no self sign-up.</p>
-  </div>
-</div>
-{% endblock %}
+    </div>
+  </main>
+  <script src="{% static 'login/js/login.js' %}" defer></script>
+</body>
+</html>

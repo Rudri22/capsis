@@ -1,0 +1,83 @@
+/* CAP-SIS login · tablet and phone compositions.
+   Below 900 px the photograph becomes a band at the top with the faculty identity on it,
+   and the ivory surface holds the CAP-SIS identity and form at full width. */
+
+@media (max-width: 899.98px) {
+  .cl-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .cl-login__scene {
+    height: clamp(220px, 34vh, 360px);
+  }
+
+  .cl-university {
+    margin: 20px 0 0 20px;
+    width: clamp(200px, 46vw, 330px);
+  }
+
+  .cl-login__panel {
+    align-items: flex-start;
+    padding: 36px 20px 40px;
+    box-shadow: inset 0 1px 0 var(--cl-ivory-edge), 0 -6px 18px rgb(60 36 20 / 0.12);
+  }
+}
+
+@media (max-width: 479.98px) {
+  .cl-login__scene {
+    height: clamp(180px, 28vh, 260px);
+  }
+
+  .cl-login__panel {
+    padding: 28px 16px 32px;
+  }
+
+  .cl-capsis__mark {
+    width: min(260px, 100%);
+  }
+  .cl-capsis__name {
+    margin-top: 14px;
+    font-size: 20px;
+    line-height: 22px;
+  }
+  .cl-capsis__rule {
+    margin-top: 18px;
+  }
+
+  .cl-auth {
+    margin-top: 32px;
+  }
+  .cl-auth__title {
+    font-size: 30px;
+    margin-bottom: 16px;
+  }
+  .cl-field {
+    margin-bottom: 18px;
+  }
+  .cl-auth__ornament {
+    margin-top: 24px;
+  }
+}
+
+/* Short desktop windows: tighten vertical rhythm so nothing is cut off. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .cl-login__panel {
+    padding-top: 32px;
+  }
+  .cl-capsis__mark {
+    width: min(280px, 100%);
+  }
+  .cl-auth {
+    margin-top: 30px;
+  }
+  .cl-field {
+    margin-bottom: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-page * {
+    transition: none !important;
+  }
+}

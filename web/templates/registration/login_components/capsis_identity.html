@@ -1,0 +1,13 @@
+{% load static %}
+{% comment %}
+  Component C · CAP-SIS identity. The cap and the CAP-SIS lettering come only from the exported
+  Canva artwork (capsis-logo.svg); the two text lines below it are real text for screen readers.
+{% endcomment %}
+<header class="cl-capsis">
+  <div class="cl-capsis__mark" data-asset="capsis-logo.svg">
+    <img class="cl-capsis__logo" src="{% static 'login/images/capsis-logo.svg' %}" alt="CAP-SIS">
+  </div>
+  <p class="cl-capsis__name">Student Placement<br>and Capacity Planning</p>
+  <p class="cl-capsis__dept">EECE</p>
+  <span class="cl-capsis__rule" aria-hidden="true"></span>
+</header>
