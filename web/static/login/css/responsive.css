@@ -17,10 +17,33 @@
     width: clamp(200px, 46vw, 330px);
   }
 
+  .cl-login__scene::before {
+    background: radial-gradient(
+      ellipse 140% 95% at 0% 0%,
+      rgb(var(--cl-ivory-rgb) / 0.93) 0%,
+      rgb(var(--cl-ivory-rgb) / 0.84) 45%,
+      rgb(var(--cl-ivory-rgb) / 0.45) 72%,
+      rgb(var(--cl-ivory-rgb) / 0) 100%
+    );
+  }
+
+  .cl-login__scene::after {
+    top: auto;
+    left: 0;
+    width: auto;
+    height: 64px;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--cl-ivory-rgb) / 0) 0%,
+      rgb(var(--cl-ivory-rgb) / 0.3) 40%,
+      rgb(var(--cl-ivory-rgb) / 0.75) 75%,
+      rgb(var(--cl-ivory-rgb) / 1) 100%
+    );
+  }
+
   .cl-login__panel {
     align-items: flex-start;
-    padding: 36px 20px 40px;
-    box-shadow: inset 0 1px 0 var(--cl-ivory-edge), 0 -6px 18px rgb(60 36 20 / 0.12);
+    padding: 28px 20px 72px;
   }
 }
 

@@ -1,5 +1,5 @@
 /* CAP-SIS login · Component C: CAP-SIS identity above the form.
-   Reference: cap + wordmark 328 x 100 px; two subtitle lines; "EECE"; a short gold rule. */
+   Cap + wordmark 368 px wide (about 12% larger than the mockup); two subtitle lines; "EECE"; a gold rule. */
 
 .cl-capsis {
   display: flex;
@@ -10,7 +10,7 @@
 
 .cl-capsis__mark {
   position: relative;
-  width: min(328px, 100%);
+  width: min(368px, 100%);
   /* Box = the visible artwork (1993 x 588 px) inside the supplied 2170 x 725 PNG. */
   aspect-ratio: 1993 / 588;
 }
@@ -26,7 +26,7 @@
 }
 
 .cl-capsis__name {
-  margin: 20px 0 0;
+  margin: 22px 0 0;
   color: var(--cl-subtitle);
   font: 600 25px/26px var(--cl-display);
   letter-spacing: 0.01em;

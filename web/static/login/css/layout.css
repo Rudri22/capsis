@@ -24,13 +24,16 @@
 .cl-page {
   /* Colours sampled from the approved reference */
   --cl-burgundy: #7a1210;        /* button */
-  --cl-burgundy-deep: #681d32;   /* hover / pressed */
+  --cl-burgundy-hover: #8c1714;
+  --cl-burgundy-active: #651012;
   --cl-heading: #7c1414;         /* "Department Access" */
   --cl-subtitle: #7d1210;        /* "Student Placement ..." */
-  --cl-ivory: #f6e9d6;           /* right-hand surface */
-  --cl-ivory-edge: #e6d3b8;      /* where the surface meets the photo */
-  --cl-input-bg: #fefcf8;
-  --cl-input-border: #c2aa90;
+  --cl-ivory: #f7e7cf;           /* right-hand surface (warm ivory) */
+  --cl-ivory-rgb: 247 231 207;   /* same colour, for the photo blend */
+  --cl-ivory-light: #fbf1e1;     /* soft light behind the form */
+  --cl-input-bg: #fffcf7;
+  --cl-input-border: #a98e73;
+  --cl-input-border-hover: #8c7058;
   --cl-text: #372b28;
   --cl-icon: #3d3330;
   --cl-placeholder: #8b827c;
@@ -47,7 +50,8 @@
   --cl-panel-width: clamp(440px, 38.1vw, 720px);
   --cl-content-width: 375px;
   --cl-radius: 6px;
-  --cl-control-height: 56px;
+  --cl-control-height: 62px;
+  --cl-blend-width: 88px;
 
   margin: 0;
   min-height: 100vh;
@@ -81,19 +85,81 @@
   grid-area: 1 / 1;
 }
 
+/* The real photo has sea (not pale sky) behind the faculty logo, so light falls in from the
+   top-left corner: a soft ivory haze with no edge, mirroring the blend on the right. */
+.cl-login__scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 88% 40% at 0% 0%,
+    rgb(var(--cl-ivory-rgb) / 0.93) 0%,
+    rgb(var(--cl-ivory-rgb) / 0.86) 45%,
+    rgb(var(--cl-ivory-rgb) / 0.5) 72%,
+    rgb(var(--cl-ivory-rgb) / 0) 100%
+  );
+}
+.cl-login__scene .cl-university {
+  z-index: 2;
+}
+
+/* The photograph dissolves into the ivory surface over the last ~88 px, with an eased
+   ramp so no edge is visible. The panel itself stays solid for a readable form. */
+.cl-login__scene::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--cl-blend-width);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--cl-ivory-rgb) / 0) 0%,
+    rgb(var(--cl-ivory-rgb) / 0.1) 22%,
+    rgb(var(--cl-ivory-rgb) / 0.3) 45%,
+    rgb(var(--cl-ivory-rgb) / 0.62) 68%,
+    rgb(var(--cl-ivory-rgb) / 0.88) 86%,
+    rgb(var(--cl-ivory-rgb) / 1) 100%
+  );
+}
+
 /* Right: the integrated ivory surface that carries the CAP-SIS identity and the form. */
 .cl-login__panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Content in the reference sits 17px below true centre: 34px more padding on top. */
-  padding: 58px 24px 24px;
-  background: var(--cl-ivory);
-  box-shadow: inset 1px 0 0 var(--cl-ivory-edge), -6px 0 18px rgb(60 36 20 / 0.12);
+  padding: 92px 24px 72px;
+  /* Solid warm ivory at the edges (so the blend meets it exactly) with a soft light
+     behind the form for depth. */
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 46%, var(--cl-ivory-light) 0%, rgb(251 241 225 / 0) 100%),
+    var(--cl-ivory);
   position: relative;
 }
 .cl-login__panel-inner {
+  position: relative;
+  z-index: 1;
   width: min(var(--cl-content-width), 100%);
+}
+
+/* An almost invisible arcade along the foot of the panel, after the arches of College Hall. */
+.cl-login__panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58px;
+  pointer-events: none;
+  opacity: 0.08;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='50' viewBox='0 0 44 50'%3E%3Cpath d='M6 50V24a16 16 0 0 1 32 0v26' fill='none' stroke='%237a5a30' stroke-width='1'/%3E%3Cpath d='M0 10.5h44' stroke='%237a5a30' stroke-width='0.75'/%3E%3C/svg%3E")
+    center bottom / 44px 50px repeat-x;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
 }
 
 /* Shared helpers */
