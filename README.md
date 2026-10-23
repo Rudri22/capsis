@@ -10,8 +10,8 @@ revise or reject each one with a full audit log.
 - [Complete file map: what every file does](docs/file-map.md)
 - [Project category guide](docs/README.md)
 
-Tasks 1 and 2 are merged. Task 3 (data import) is implemented and awaiting review.
-Tasks 4–7 have separate task records and are still to do.
+Tasks 1–3 are merged. Task 8 (shared web UI) is implemented and awaiting review.
+Tasks 4–7, 9 and 10 have separate task records and are still to do.
 Foundation scaffolding is identified explicitly in each record. Completed task records remain saved.
 
 ## Stack

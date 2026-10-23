@@ -78,6 +78,11 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/tests/test_uploads.py`](../web/tests/test_uploads.py) | Tests and synthetic fixtures | Parser, permissions, sessions, duplicates and transaction tests. | 3 |
 | [`web/scripts/verify_uploads.py`](../web/scripts/verify_uploads.py) | Full-stack verification | Temporary synthetic real HTTP import smoke check. | 3 |
 | [`docs/tasks/sprint-2/03-data-import/preview.png`](../docs/tasks/sprint-2/03-data-import/preview.png) | Task preview | Synthetic import preview screenshot. | 3 |
+| [`web/static/js/interface.js`](../web/static/js/interface.js) | Shared interface feedback | Submit feedback, back navigation recovery and readable transport errors. | 8 |
+| [`web/tests/test_interface.py`](../web/tests/test_interface.py) | Interface regression checks | Field-error accessibility, safe login errors and role-aware empty state. | 8 |
+| [`docs/tasks/sprint-2/08-web-ui/login-mobile.png`](../docs/tasks/sprint-2/08-web-ui/login-mobile.png) | Task preview | Synthetic mobile login preview. | 8 |
+| [`docs/tasks/sprint-2/08-web-ui/upload-mobile.png`](../docs/tasks/sprint-2/08-web-ui/upload-mobile.png) | Task preview | Synthetic mobile import preview. | 8 |
+| [`docs/tasks/sprint-2/08-web-ui/upload-desktop.png`](../docs/tasks/sprint-2/08-web-ui/upload-desktop.png) | Task preview | Synthetic desktop import preview. | 8 |
 
 ## Task records and documentation
 
@@ -93,6 +98,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [docs/tasks/sprint-2/05-dashboard/README.md](tasks/sprint-2/05-dashboard/README.md) | Task 5: Reporting and exports |
 | [docs/tasks/sprint-2/06-review-queue/README.md](tasks/sprint-2/06-review-queue/README.md) | Task 6: Review list and navigation |
 | [docs/tasks/sprint-2/07-review-decisions/README.md](tasks/sprint-2/07-review-decisions/README.md) | Task 7: Request decisions and audit trail |
+| [docs/tasks/sprint-2/08-web-ui/README.md](tasks/sprint-2/08-web-ui/README.md) | Task 8: Shared web interface and accessibility |
 
 ## Shared-file coordination
 
