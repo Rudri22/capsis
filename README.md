@@ -40,7 +40,7 @@ In a second terminal:
 
 ```bash
 docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py seed_demo      # only after Task 4 is merged
+docker compose exec web python manage.py seed_demo      # demo data + staff1/admin1
 ```
 
 Open http://localhost:8000 and log in.
