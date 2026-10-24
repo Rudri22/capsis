@@ -5,14 +5,14 @@ const smooth = x => { x = clamp(x); return x*x*(3-2*x); };
 const between = (t,a,b) => smooth((t-a)/(b-a));
 const mix = (a,b,p) => a+(b-a)*p;
 const point = (a,b,p) => [mix(a[0],b[0],p),mix(a[1],b[1],p)];
-const REST=[275,163], CAP=[119,311], HEAD=[207,60], WAIST=[175,190];
+const REST=[275,163], CAP=[139,313], HEAD=[196,64], WAIST=[175,190];
 function rotated(p,angle) { const r=angle*Math.PI/180,x=p[0]-WAIST[0],y=p[1]-WAIST[1];return [WAIST[0]+x*Math.cos(r)-y*Math.sin(r),WAIST[1]+x*Math.sin(r)+y*Math.cos(r)]; }
 function curve(p) {
  if(p>=.8)return point([190,38],HEAD,between(p,.8,1));
  const u=smooth(p/.8),q=1-u;
  return [q*q*q*CAP[0]+3*q*q*u*60+3*q*u*u*80+u*u*u*190,q*q*q*CAP[1]+3*q*q*u*230+3*q*u*u*30+u*u*u*38];
 }
-export function capGrip(cap,angle,facing=1,hold=0) {const a=angle*Math.PI/180,x=mix(-32,32.8,hold)*facing,y=mix(-2,13.6,hold);return [cap[0]+x*Math.cos(a)-y*Math.sin(a),cap[1]+x*Math.sin(a)+y*Math.cos(a)];}
+export function capGrip(cap,angle,facing=1,hold=0) {const a=angle*Math.PI/180,size=1+.24*hold,x=mix(-32,32.8,hold)*facing*size,y=mix(-2,13.6,hold)*size;return [cap[0]+x*Math.cos(a)-y*Math.sin(a),cap[1]+x*Math.sin(a)+y*Math.cos(a)];}
 function releasePath(start,p) {
  if(p<.5)return point(start,[65,160],smooth(p/.5));
  const u=smooth((p-.5)/.5),q=1-u;
@@ -20,10 +20,10 @@ function releasePath(start,p) {
 }
 export function poseAt(seconds) {
  const t=((seconds%DURATION)+DURATION)%DURATION,breathe=Math.sin(t*Math.PI*2/3)*0.45;
- let cap=[...CAP],angle=-25,facing=1,hand=[...REST],lean=0,grasp=0,attached=false,bend=1,hold=0;
- const carry=p=>{cap=curve(p);angle=mix(-25,-4,between(p,0,.8));facing=Math.cos(Math.PI*between(p,.58,.78));hold=between(p,.58,.8);hand=capGrip(cap,angle,facing,hold);lean=mix(-28,0,smooth(p));grasp=1;attached=true;bend=-1;};
- if(t>=3 && t<3.7){const p=between(t,3,3.7);hand=point(REST,capGrip(CAP,-25),p);lean=-28*p;grasp=between(t,3.5,3.7);}
- if(t>=3.7 && t<4.1){hand=capGrip(CAP,-25);lean=-28;grasp=1;attached=true;bend=1-2*between(t,3.7,4.1);}
+ let cap=[...CAP],angle=-32,facing=1,hand=[...REST],lean=0,grasp=0,attached=false,bend=1,hold=0;
+ const carry=p=>{cap=curve(p);angle=mix(-32,-4,between(p,0,.8));facing=Math.cos(Math.PI*between(p,.58,.78));hold=between(p,.58,.8);hand=capGrip(cap,angle,facing,hold);lean=mix(-28,0,smooth(p));grasp=1;attached=true;bend=-1;};
+ if(t>=3 && t<3.7){const p=between(t,3,3.7);hand=point(REST,capGrip(CAP,-32),p);lean=-28*p;grasp=between(t,3.5,3.7);}
+ if(t>=3.7 && t<4.1){hand=capGrip(CAP,-32);lean=-28;grasp=1;attached=true;bend=1-2*between(t,3.7,4.1);}
  if(t>=4.1 && t<5.5)carry(clamp((t-4.1)/1.4));
  if(t>=5.5 && t<9.4){
   if(t<6.6)bend=-1+2*between(t,6.3,6.6);
@@ -33,10 +33,10 @@ export function poseAt(seconds) {
   if(t>=8){const p=clamp((t-8)/1.25);hand=releasePath(capGrip(cap,angle,facing,1),1-p);grasp=between(t,9,9.25);attached=t>=9.25;}
  }
  if(t>=9.4 && t<10.9)carry(1-clamp((t-9.4)/1.5));
- if(t>=10.9 && t<11.15){hand=capGrip(CAP,-25);lean=-28;grasp=1-between(t,10.9,11.15);bend=-1+2*between(t,10.9,11.15);}
- if(t>=11.15 && t<11.7){const p=between(t,11.15,11.7);hand=point(capGrip(CAP,-25),REST,p);lean=-28*(1-p);}
- const down=-lean/28*35,shoulder=rotated([147,136],lean),rightShoulder=rotated([217,132],lean),rightHand=rotated([305,161],lean);
- shoulder[1]+=breathe+down;rightShoulder[1]+=breathe+down;rightHand[1]+=breathe+down;
+ if(t>=10.9 && t<11.15){hand=capGrip(CAP,-32);lean=-28;grasp=1-between(t,10.9,11.15);bend=-1+2*between(t,10.9,11.15);}
+ if(t>=11.15 && t<11.7){const p=between(t,11.15,11.7);hand=point(capGrip(CAP,-32),REST,p);lean=-28*(1-p);}
+ const down=-lean/28*35,shoulder=rotated([147,136],lean),rightShoulder=rotated([215,140],lean),rightHand=[305,161];
+ shoulder[1]+=breathe+down;rightShoulder[1]+=breathe+down;
  const organized=between(t,5.7,7.4)*(1-between(t,8,8.4)),success=between(t,8,8.4)*(1-between(t,12.65,13));
  return {t,cap,angle,facing,hold,hand,lean,down,bend,grasp,attached,shoulder,rightShoulder,rightHand,breathe,organized,success,initial:1-Math.max(organized,success),worry:between(t,1.2,2.2)*(1-between(t,4.4,5.5))};
 }
@@ -54,15 +54,17 @@ export function partTransform(start,end,sourceStart,sourceEnd,width=1) {
 function wristAt(hand,elbow,length) { const dx=hand[0]-elbow[0],dy=hand[1]-elbow[1],d=Math.hypot(dx,dy)||1;return [hand[0]-dx/d*length,hand[1]-dy/d*length]; }
 export function frameAttributes(seconds) {
  const p=poseAt(seconds),e=elbowFor(p.hand,p.shoulder,60,80,p.bend),w=wristAt(p.hand,e,26);
- const fore=partTransform(e,w,[555,548],[655,710],.4),front=1;
+ const covered=between(p.t,5.3,5.5)*(1-between(p.t,9.4,9.6));
+ const fore=partTransform(e,w,[555,548],[655,710],.78),front=1;
  return {
-  cap:{transform:`translate(${p.cap[0]} ${p.cap[1]}) rotate(${p.angle}) scale(${p.facing} 1)`},
+  cap:{transform:`translate(${p.cap[0]} ${p.cap[1]}) rotate(${p.angle}) scale(${p.facing*(1+.24*p.hold)} ${1+.24*p.hold})`},
   body:{transform:`translate(0 ${p.breathe+p.down}) rotate(${p.lean} 175 190)`},
-  upper:{transform:partTransform(p.shoulder,e,[1555,95],[1623,424],.45)},
+  upper:{transform:partTransform(p.shoulder,e,[1555,95],[1623,424],1.05)},
   forearm:{transform:fore,opacity:front},'forearm-back':{transform:fore,opacity:1-front},
-  typing:{transform:partTransform(p.rightShoulder,p.rightHand,[1385,545],[1740,794],.65)},
+  typing:{transform:partTransform(p.rightShoulder,p.rightHand,[1385,545],[1740,794],.95)},
   'hand-rest':{transform:partTransform(w,p.hand,[194,745],[383,789],1),opacity:1-between(p.grasp,.45,.55)},
   'hand-grip':{transform:partTransform(w,p.hand,[650,696],[794,760],1),opacity:between(p.grasp,.45,.55)},
+  'hair-clip':{d:`M0 0H150V${70*covered}L225 ${62*covered}L250 ${50*covered}V0H520V365H0Z`},
   stress:{opacity:p.worry},'screen-start':{opacity:p.initial},'screen-done':{opacity:p.organized},'screen-success':{opacity:p.success}
  };
 }
