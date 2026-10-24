@@ -1,7 +1,9 @@
 # CAP-SIS character animation
 
-The inline SVG has one cap, one character and a persistent wordmark. `brand_motion.js` drives continuous positions with requestAnimationFrame; images and scene slides are not swapped. The cycle lasts 12 seconds: incoming requests, overload, reach, pickup, wear, organize, success, return and release. The final computer screen reads Mission successful before fading to the next cycle. The cap rests at the same coordinates and angle on the C at both ends.
+The refined artwork uses one transparent illustrated puppet atlas: an open-collar torso, chair and legs, compact desk, sleeves, shaped hands and a baseball cap. SVG clips isolate each part without altering the source pixels. The portrait reference itself is not included in source.
 
-The pause control affects only the character scene. Reduced-motion preferences show a still pose; hidden tabs suspend rendering. Form changes and the campus slideshow remain independent. Character geometry is a vector interpretation of the approved storyboard and portrait reference; the portrait itself is not included in source.
+The scene is continuously articulated with requestAnimationFrame. A two-link arm reaches toward the cap; a separate wrist and hand preserve hand size. The pinching fingers contact a defined point on the brim before the cap leaves the C. The same contact point follows the cap throughout pickup and replacement. The torso leans during the reach, while the desk and chair remain still. The cap turns to face forward when worn.
 
-Run `node --test tests/brand-motion.test.mjs` to check cap/wrist continuity, endpoint alignment and the screen sequence. The hosted application build and Django tests validate the integration.
+The 13-second cycle organizes incoming requests, displays Mission successful, returns the cap to the same leaning position against C and releases it. Pause/resume, reduced-motion still mode and hidden-tab suspension remain independent of the form and campus slideshow. The rig image is decoded before movement begins.
+
+Run `node --test tests/*.test.mjs`. Motion tests check cap/wrist continuity, exact resting-cap alignment, the success sequence and brim contact before and during pickup. Production build and Django CI validate integration.
