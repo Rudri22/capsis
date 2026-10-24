@@ -40,8 +40,12 @@ The foundation queue is a scaffold. Task 6 owns list behavior; coordinate shared
 
 ## Completion evidence
 
-- Pull request: to be added after merge.
-- CI: to be added after merge.
+- Pull request: [#12](https://github.com/Rudri22/capsis/pull/12) (merge pending review).
+- CI: lint, test and docker-smoke green on PR #12.
+- Screenshots (synthetic demo data, local run):
+  - [Queue, top](evidence/1-queue-top.png) · [Pagination](evidence/2-queue-pagination.png)
+  - [Filtered by course and class, URL keeps filters](evidence/3-filtered-course-class.png)
+  - [Pseudonym search](evidence/4-search-pseudonym.png)
 - Try it: log in as Staff, open **Review queue**, change any filter or type part of a pseudonym; the table updates without a page reload and the address bar keeps the filters.
 - Tests: `cd web && pytest tests/test_review_queue.py`
 
