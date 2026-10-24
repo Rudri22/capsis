@@ -10,3 +10,13 @@
 @media (prefers-reduced-motion: reduce) { .cl-brand-motion__toggle { display: none; } }
 
 @media (max-height: 800px) and (min-width: 701px) { .cl-brand-motion { max-width: 260px; } }
+
+.cl-brand-motion--3d { max-width: 390px; margin-top: -10px; }
+.cl-rig-viewport { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+.cl-rig-viewport canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; }
+.cl-rig-viewport.is-ready canvas { opacity: 1; }
+.cl-rig-fallback { position:absolute; inset:0; display:flex; gap:2px; align-items:center; justify-content:center; font:700 35px/1 Arial,sans-serif; color:#25282a; }
+.cl-rig-fallback i {color:#d7aa45;font-style:normal;} .cl-rig-fallback b{color:#840034;}
+.cl-rig-viewport.is-ready .cl-rig-fallback { display:none; }
+@media(max-width:700px){.cl-brand-motion--3d{max-width:330px;}}
+@media(max-height:800px) and (min-width:701px){.cl-brand-motion--3d{max-width:300px;}}
