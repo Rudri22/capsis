@@ -6,7 +6,7 @@
  background: #840034; color: #fff;
 }
 .cl-university__brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.cl-university__seal { display: block; width: 64px; height: 64px; flex: 0 0 auto; filter: brightness(0) invert(1); }
+.cl-university__seal { display: block; width: 72px; height: 72px; flex: 0 0 auto; }
 .cl-university__name { color: #fff; font: 700 22px/0.96 Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: 0.025em; }
 .cl-university__name span { display: block; white-space: nowrap; }
 .cl-university__name small { font-size: 0.66em; }
@@ -20,7 +20,7 @@
 .cl-university__control::-webkit-details-marker { display: none; }
 .cl-university__control::marker { content: ''; }
 .cl-university__control svg { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.cl-university__guest span { font: 400 13px/1.4 var(--cl-sans); }
+.cl-university__guest span { display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/1.4 var(--cl-sans); }
 .cl-university__control:hover, .cl-university__menu[open] .cl-university__control { background: rgb(255 255 255 / 0.12); }
 .cl-university__control:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .cl-university__popover {
@@ -37,7 +37,8 @@
  .cl-university__name { font-size: 16px; }
  .cl-university__actions { gap: 4px; }
  .cl-university__control { padding: 9px; min-width: 42px; min-height: 44px; }
- .cl-university__guest span { display: none; }
+ .cl-university__guest { flex-direction: column; gap: 2px; padding: 4px; min-width: 58px; max-width: 74px; }
+ .cl-university__guest span { max-width: 70px; font-size: 10px; }
  .cl-university__popover { top: calc(100% + 12px); max-width: calc(100vw - 32px); }
  .cl-university__menu:first-child .cl-university__popover { right: -46px; }
 }
