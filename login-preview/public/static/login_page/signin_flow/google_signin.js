@@ -76,6 +76,7 @@
     if (window.google && window.google.accounts) window.google.accounts.id.disableAutoSelect();
     configPromise = null;
     restored = true;
+    document.dispatchEvent(new CustomEvent('capsis:google-signed-out'));
   }
   window.capsisGoogle = {render, signOut};
 })();
