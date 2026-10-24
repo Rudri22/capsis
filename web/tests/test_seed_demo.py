@@ -153,3 +153,27 @@ def test_rejects_bad_arguments():
     with pytest.raises(CommandError, match="--requests"):
         seed("--requests", "0")
     assert not Term.objects.exists()
+
+
+def test_existing_user_credentials_and_roles_are_never_overwritten():
+    from django.contrib.auth.models import Group
+
+    existing = User.objects.create_user("staff1", password="keep-this-existing-password")
+    original_group = Group.objects.create(name="Existing custom role")
+    existing.groups.add(original_group)
+    before_hash = existing.password
+    out = seed("--requests", "30")
+    existing.refresh_from_db()
+    assert existing.password == before_hash
+    assert not existing.is_staff
+    assert list(existing.groups.values_list("name", flat=True)) == [original_group.name]
+    assert "Created demo users admin1 (Admin)" in out
+    assert "staff1 (Staff), password:" not in out
+
+    admin = User.objects.get(username="admin1")
+    admin_hash = admin.password
+    out = seed("--reset", "--requests", "30")
+    existing.refresh_from_db()
+    admin.refresh_from_db()
+    assert existing.password == before_hash and admin.password == admin_hash
+    assert "password:" not in out

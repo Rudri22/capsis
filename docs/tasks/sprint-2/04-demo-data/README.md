@@ -28,7 +28,7 @@ python manage.py seed_demo --term 202710       # Fall 2026-2027
 With Docker: `docker compose exec web python manage.py seed_demo`.
 `--term` is one of the four real semesters: 202520 (Spring 2024-2025), 202610 (Fall 2025-2026),
 202620 (Spring 2025-2026) and 202710 (Fall 2026-2027). The command prints a summary, the request
-mix and the password for `staff1` (Staff) and `admin1` (Admin); the password changes every run.
+mix and a random password for newly created `staff1` (Staff) and `admin1` (Admin) accounts. Existing accounts are never changed.
 
 ## What it creates
 
@@ -92,3 +92,7 @@ Known differences from the real data:
 - Pull request, passing CI run and merge: add the links once merged.
 
 [Back to Sprint 2](../README.md) · [Complete file map](../../../file-map.md)
+
+### Review correction
+
+Existing accounts named `staff1` or `admin1` are preserved, including passwords, groups and staff flags. The command creates missing demo users only and prints a random password only for those new users. Re-running or resetting demo data does not reset existing accounts.

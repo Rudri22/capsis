@@ -16,7 +16,7 @@ generated, and instructors appear only as "Demo Instructor <n>".
 Repeat runs: if the term already has sections or requests the command stops without changing
 anything; --reset first deletes that term's sections and requests (with their suggestions and
 decisions) and any demo students left without data. Courses are shared and only updated.
-The same --seed always produces the same data; only the printed password changes.
+The same --seed always produces the same data; only newly created users receive a password.
 """
 
 import random
@@ -121,7 +121,7 @@ class Command(BaseCommand):
             sections = self.make_sections(term, courses)
             students = self.make_students(sections, term.season["classes"])
             requests = self.make_requests(term, courses, sections, students, count)
-            password = self.make_users()
+            created_users, password = self.make_users()
 
         mix = {label: 0 for label in Request.ErrorType.labels}
         for r in requests:
@@ -133,7 +133,11 @@ class Command(BaseCommand):
             )
         )
         self.stdout.write("Request mix: " + ", ".join(f"{k} {v}" for k, v in mix.items()))
-        self.stdout.write(f"Demo users staff1 ({STAFF}) and admin1 ({ADMIN}), password: {password}")
+        if created_users:
+            self.stdout.write(
+                f"Created demo users {', '.join(created_users)}, password: {password}"
+            )
+        self.stdout.write("Existing user passwords, roles and staff flags are left unchanged.")
 
     def make_term(self, code):
         season = SEASONS[code[4:]]
@@ -338,13 +342,17 @@ class Command(BaseCommand):
     def make_users(self):
         ensure_roles()
         password = secrets.token_urlsafe(9)
+        created_users = []
         for username, role in (("staff1", STAFF), ("admin1", ADMIN)):
-            user, _ = User.objects.get_or_create(username=username)
+            user, created = User.objects.get_or_create(username=username)
+            if not created:
+                continue
+            created_users.append(f"{username} ({role})")
             user.is_staff = role == ADMIN  # admin1 manages courses and terms in the admin site
             user.set_password(password)
             user.save()
             user.groups.set([Group.objects.get(name=role)])
-        return password
+        return created_users, password
 
     def weighted(self, mix):
         return self.rng.choices(mix, weights=[row[-1] for row in mix])[0]
