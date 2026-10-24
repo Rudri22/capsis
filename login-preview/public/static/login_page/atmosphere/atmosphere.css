@@ -14,14 +14,17 @@
 .cl-login__panel-inner::before {
   content: "";
   position: absolute;
-  inset: -64px -100px -40px;
+  inset: -110px -180px -65px;
   z-index: -1;
   pointer-events: none;
-  background: rgb(249 245 235 / 0.97);
-  mask-image:
-    linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent),
-    linear-gradient(180deg, transparent, #000 9%, #000 79%, transparent);
-  mask-composite: intersect;
+  background: radial-gradient(ellipse closest-side at 50% 48%,
+    rgb(249 245 235 / 0.98) 0%,
+    rgb(249 245 235 / 0.98) 58%,
+    rgb(249 245 235 / 0.9) 72%,
+    rgb(249 245 235 / 0.52) 86%,
+    transparent 100%);
+  box-shadow: none;
+  filter: none;
 }
 .cl-login__panel-inner::after {
   content: "";
@@ -34,6 +37,6 @@
   mask-image: radial-gradient(ellipse, #000 38%, transparent 72%);
 }
 @media (max-width: 700px) {
-  .cl-login__panel-inner::before { inset: -46px -48px -24px; }
+  .cl-login__panel-inner::before { inset: -100px -105px -60px; }
   .cl-login__panel-inner::after { inset: -24px -28px 0; }
 }
