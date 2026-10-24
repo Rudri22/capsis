@@ -6,6 +6,7 @@ html { scrollbar-gutter: auto; }
   font-display: swap;
 }
 .cl-page {
+  --cl-banner: #840034;
   --cl-burgundy: #631d2c;
   --cl-burgundy-hover: #4d1421;
   --cl-burgundy-active: #40111c;
