@@ -9,7 +9,7 @@ PASSWORD = "pass-1234-word"  # same as conftest._user
 def test_login_page_is_standalone_and_uses_its_components(client, db):
     html = client.get(reverse("login")).content.decode()
     assert "Department access" not in html
-    assert 'alt="CAP-SIS"' in html
+    assert 'aria-label="CAP-SIS"' in html
     assert 'id="cl-signin-title"' in html
     assert "A little closer to what comes next." not in html
     assert 'class="cl-page"' in html

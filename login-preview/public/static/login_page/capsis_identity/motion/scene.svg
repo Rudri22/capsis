@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" class="cl-brand-motion__scene" role="img" aria-label="CAP-SIS" data-brand-motion="">
+<title>CAP-SIS: capacity requests organized with a little cap magic</title>
+<defs><linearGradient id="cap-gold" x2="0.9" y2="1"><stop stop-color="#ffe7a0"/><stop offset="1" stop-color="#dfb95e"/></linearGradient></defs>
+<g stroke="#282529" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<!-- Office chair -->
+<path d="M121 127Q115 114 126 109L153 108Q165 109 165 123L159 188L125 187Z" fill="#840034"/>
+<path d="M128 121L127 180M154 120L151 180" stroke="#aa3f66"/>
+<path d="M119 185Q143 180 174 188L173 198L121 198Z" fill="#6c1734"/>
+<path d="M145 198V238M119 246L145 237L172 246M145 238V250" fill="none" stroke="#44414a" stroke-width="5"/>
+<circle cx="118" cy="248" r="4" fill="#282529"/><circle cx="172" cy="248" r="4" fill="#282529"/><circle cx="145" cy="251" r="4" fill="#282529"/>
+<!-- Trousers and shoes -->
+<path d="M157 177Q178 171 203 183L214 194L202 232L182 232L187 202L160 202Q149 194 157 177Z" fill="#37373d"/>
+<path d="M165 196L163 235L146 235L143 200" fill="#44434b"/>
+<path d="M181 228L201 229L211 239Q214 244 205 245H175Q173 238 181 228Z" fill="#23232a"/>
+<path d="M144 231L162 232L170 241Q171 246 162 247H135Q133 238 144 231Z" fill="#23232a"/>
+<!-- Shirt -->
+<path d="M156 112L179 110Q200 122 202 153L205 181Q180 194 148 180L147 133Q146 120 156 112Z" fill="#fffdfa"/>
+<path d="M155 115L169 131L181 112L174 108L162 108Z" fill="#f4ebe5"/>
+<path d="M169 125L175 132L171 138L179 172L172 182L165 173L166 138L163 132Z" fill="#840034" stroke-width="1.5"/>
+<path d="M157 140L155 173M190 149L196 178" fill="none" stroke="#d7c6bc" stroke-width="1.5"/>
+<!-- Head, recognizable short textured hair and moustache -->
+<g data-motion-head="">
+<path d="M163 102V117Q172 125 180 113L178 100" fill="#d8996f"/>
+<ellipse cx="151" cy="84" rx="7" ry="10" fill="#e6aa7f"/>
+<path d="M155 61Q170 49 190 61L194 88Q194 107 177 112Q158 109 153 92Z" fill="#efb98b"/>
+<path d="M156 87Q156 100 177 108Q188 106 192 97" fill="none" stroke="#d79b73" stroke-width="1.3"/>
+<path d="M151 84Q146 77 147 70Q139 67 146 62Q140 56 150 55Q146 48 157 51Q158 44 165 49Q171 42 177 48Q186 43 188 50Q198 47 196 55Q204 56 198 64Q202 71 193 80L188 68Q185 69 180 75L177 67Q173 71 168 75L167 68Q163 70 158 77L157 90Z" fill="#272328"/>
+<path d="M152 63L161 59M164 61L173 56M179 59L187 55M157 70L164 65M185 67L192 61" stroke="#4e3c32" stroke-width="1.6"/>
+<path data-motion-brow-left="" d="M160 79Q166 76 170 79" fill="none" stroke-width="3"/>
+<path data-motion-brow-right="" d="M180 78Q186 75 190 79" fill="none" stroke-width="3"/>
+<g data-motion-eyes=""><ellipse cx="166" cy="85" rx="3.2" ry="4" fill="#fff" stroke-width="1.3"/><ellipse cx="185" cy="84" rx="3.2" ry="4" fill="#fff" stroke-width="1.3"/><ellipse cx="167" cy="85" rx="1.6" ry="2.4" fill="#322422" stroke="none"/><ellipse cx="186" cy="84" rx="1.6" ry="2.4" fill="#322422" stroke="none"/></g>
+<path d="M177 84L175 93L180 94" fill="none" stroke="#bb7c5c" stroke-width="1.3"/>
+<path d="M168 98Q173 95 177 97Q181 95 186 97L184 99L177 98L169 100Z" fill="#3a2928" stroke="none"/>
+<path data-motion-mouth="" d="M172 103Q179 107 185 102" fill="none" stroke="#874e42" stroke-width="1.7"/>
+<path d="M164 99L166 101M167 105L169 107M172 108L174 109M182 107L184 105M189 99L189 101" stroke="#865d4d" stroke-width="0.7" opacity="0.7"/>
+</g>
+<!-- Keyboard arm -->
+<g data-motion-typing=""><path d="M189 132Q201 143 209 167L238 173" stroke="#30272a" stroke-width="18" fill="none"/><path d="M189 132Q201 143 209 167L224 171" stroke="#fffdfa" stroke-width="14" fill="none"/><path d="M225 171L244 176" stroke="#efb98b" stroke-width="13" fill="none"/><path d="M240 171Q249 168 256 178L254 183L235 181" fill="#efb98b" stroke-width="1.6"/><path d="M245 174L249 180M241 175L245 181" stroke="#bd805f" stroke-width="1"/></g>
+<!-- Desk and computer -->
+<path d="M218 194V252M427 194V252" stroke="#3b3230" stroke-width="8"/>
+<path d="M209 184H437V195H209Z" fill="#bd8b59"/>
+<path d="M214 187H432" stroke="#e0ba86" stroke-width="2"/>
+<path d="M322 172V184M303 184H342" stroke="#393840" stroke-width="6"/>
+<path d="M272 65Q272 61 279 61H415Q421 61 421 68L417 169Q417 174 411 174H279Q273 174 273 168Z" fill="#303038"/>
+<path d="M280 70H412L409 160H281Z" fill="#f3f6f8" stroke="#b4bac0" stroke-width="1.2"/>
+<path d="M280 162H414" stroke="#4e4e58" stroke-width="1.2"/>
+<circle cx="345" cy="167" r="2" fill="#a7a4aa" stroke="none"/>
+<path d="M229 181L266 181L274 185H225Z" fill="#d6d8dd" stroke-width="1.3"/>
+<!-- Screen states cross-fade inside a single monitor -->
+<g data-motion-screen-start=""><rect x="290" y="93" width="109" height="47" rx="3" fill="#fff" stroke="#d6dce2" stroke-width="1"/><path d="M297 107L304 103L311 107L304 111Z" fill="#840034" stroke="none"/><text x="317" y="108" fill="#39323a" stroke="none" font-family="Arial,sans-serif" font-weight="700" font-size="8.5">Capacity request</text><path d="M317 117H388M317 123H371" stroke="#c9ced6" stroke-width="3"/></g>
+<g data-motion-screen-done="" opacity="0"><text x="345" y="85" text-anchor="middle" fill="#840034" stroke="none" font-family="Arial,sans-serif" font-size="8" font-weight="700">REQUESTS ORGANIZED</text><g fill="#fff" stroke="#dce1e5" stroke-width="1"><rect x="290" y="93" width="109" height="17" rx="2"/><rect x="290" y="115" width="109" height="17" rx="2"/><rect x="290" y="137" width="109" height="17" rx="2"/></g><path d="M297 101H364M297 123H359M297 145H368" stroke="#c7cbd2" stroke-width="3"/><g fill="#477e5b" stroke="none"><circle cx="386" cy="101" r="6"/><circle cx="386" cy="123" r="6"/><circle cx="386" cy="145" r="6"/></g><path d="M383 101L385 103L389 99M383 123L385 125L389 121M383 145L385 147L389 143" stroke="#fff" stroke-width="1.6" fill="none"/></g>
+<g data-motion-screen-success="" opacity="0"><circle cx="345" cy="98" r="13" fill="#477e5b" stroke="none"/><path d="M338 98L343 103L352 93" stroke="#fff" stroke-width="3" fill="none"/><text x="345" y="128" text-anchor="middle" fill="#840034" stroke="none" font-family="Arial,sans-serif" font-size="12" font-weight="700">Mission successful!</text></g>
+<!-- Reaching arm is a continuous two-bone rig -->
+<g data-motion-arm=""><path data-motion-upper-outline="" d="M155 131Q164 155 184 177" stroke="#30272a" stroke-width="20" fill="none"/><path data-motion-upper="" d="M155 131Q164 155 184 177" stroke="#fffdfa" stroke-width="16" fill="none"/><path data-motion-forearm-outline="" d="M184 177L235 180" stroke="#30272a" stroke-width="16" fill="none"/><path data-motion-forearm="" d="M184 177L235 180" stroke="#efb98b" stroke-width="12" fill="none"/><g data-motion-hand="" transform="translate(235 180)"><ellipse cx="0" cy="0" rx="9" ry="6" fill="#efb98b" stroke-width="1.5"/><path d="M-1 -2L5 0M-2 1L4 3" stroke="#bd805f" stroke-width="1"/></g></g>
+</g>
+<!-- Crisp centered wordmark -->
+<g data-motion-wordmark=""><path transform="translate(134.708 316) scale(0.064000 -0.064000)" fill="#25282a" d="M682 482C677 545 664 585 633 626C577 700 487 741 378 741C172 741 44 594 44 358C44 123 171 -23 374 -23C556 -23 676 82 685 249H539C529 156 471 103 378 103C262 103 194 197 194 356C194 517 265 613 383 613C470 613 519 571 539 482Z"/><path transform="translate(179.416 316) scale(0.064000 -0.064000)" fill="#25282a" d="M501 147 549 0H703L451 729H285L26 0H179L228 147ZM460 272H270L365 557Z"/><path transform="translate(224.124 316) scale(0.064000 -0.064000)" fill="#25282a" d="M226 260H413C547 260 633 355 633 503C633 649 550 729 398 729H76V0H226ZM226 385V604H366C446 604 483 569 483 495C483 420 446 385 366 385Z"/><path transform="translate(265.312 316) scale(0.064000 -0.064000)" fill="#d7aa45" d="M298 342H26V207H298Z"/><path transform="translate(285.124 316) scale(0.064000 -0.064000)" fill="#840034" d="M607 507C606 658 505 741 321 741C146 741 45 659 45 517C45 404 102 349 250 321L352 301C452 282 489 254 489 195C489 134 433 97 342 97C240 97 183 140 178 218H32C41 62 148 -23 334 -23C522 -23 633 64 633 213C633 328 575 388 440 414L326 436C219 457 188 478 188 531C188 586 236 621 314 621C409 621 462 581 467 507Z"/><path transform="translate(326.312 316) scale(0.064000 -0.064000)" fill="#840034" d="M213 729H63V0H213Z"/><path transform="translate(342.604 316) scale(0.064000 -0.064000)" fill="#840034" d="M607 507C606 658 505 741 321 741C146 741 45 659 45 517C45 404 102 349 250 321L352 301C452 282 489 254 489 195C489 134 433 97 342 97C240 97 183 140 178 218H32C41 62 148 -23 334 -23C522 -23 633 64 633 213C633 328 575 388 440 414L326 436C219 457 188 478 188 531C188 586 236 621 314 621C409 621 462 581 467 507Z"/></g>
+<!-- Exactly one cap travels between the C and the character -->
+<g data-motion-cap="" transform="translate(132 269) rotate(-28)" stroke="#65502b" stroke-width="1.8" stroke-linejoin="round"><path d="M-28 4Q-33 -22 -10 -28Q14 -33 26 -5L28 6Z" fill="#f4d583"/><path d="M-27 -1Q-37 4 -47 15Q-27 21 4 12L28 6L25 0Z" fill="#f1ce76"/><path d="M-8 -27Q0 -13 1 5M-27 4L25 0" fill="none" stroke="#b28c3d" stroke-width="1.2"/><circle cx="-8" cy="-28" r="2" fill="#f7dc92"/><path d="M-34 12Q-19 14 -2 9" fill="none" stroke="#fff0b7" stroke-width="1"/></g>
+<g data-motion-cards="" aria-hidden="true"/>
+</svg>
