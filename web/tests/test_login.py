@@ -8,6 +8,7 @@ PASSWORD = "pass-1234-word"  # same as conftest._user
 
 def test_login_page_is_standalone_and_uses_its_components(client, db):
     html = client.get(reverse("login")).content.decode()
+    assert "Authorized departmental access only" not in html
     assert "Department access" in html
     assert '<p class="cl-capsis__wordmark">CAP-SIS</p>' in html
     assert "capsis-logo.png" not in html and "placement-lettering.png" not in html
@@ -71,7 +72,8 @@ def test_every_login_asset_exists(client, db):
     from django.contrib.staticfiles import finders
 
     html = client.get(reverse("login")).content.decode()
-    paths = [p.split("?", 1)[0] for p in re.findall(r'(?:href|src)="/static/([^"]+)"', html)]
+    refs = re.findall(r'(?:href|src|data-src)="/static/([^"]+)"', html)
+    paths = [p.split("?", 1)[0] for p in refs]
     assert paths and all(p.startswith("login_page/") for p in paths)
     missing = [p for p in paths if not finders.find(p)]
     assert not missing, missing
@@ -80,3 +82,20 @@ def test_every_login_asset_exists(client, db):
         text = open(finders.find(css), encoding="utf-8").read()
         for ref in re.findall(r'url\("(?!data:)([^"]+)"\)', text):
             assert finders.find(f"{folder}/{ref}"), f"{css} -> {ref}"
+
+
+def test_campus_sequence_and_controls(client, db):
+    import re
+
+    html = client.get(reverse("login")).content.decode()
+    scenes = re.findall(r'data-src="[^"]*/([^/"]+)"', html)
+    assert scenes == [
+        "aub-campus.jpg",
+        "college-hall-arches.jpeg",
+        "ivy-lawn.jpg",
+        "college-hall-evening.jpg",
+        "college-hall-night.jpg",
+    ]
+    assert 'aria-label="Choose a campus scene"' in html
+    assert 'aria-label="Pause campus slideshow"' in html
+    assert 'class="cl-campus__controls" hidden' in html

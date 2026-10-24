@@ -28,3 +28,5 @@
   .cl-capsis__wordmark { font-size: clamp(64px, 14vw, 82px); }
   .cl-capsis__eyebrow { font-size: 10px; letter-spacing: 0.3em; }
 }
+/* The wordmark sits directly on the ivory wash, without an opaque logo tile. */
+.cl-capsis, .cl-capsis__wordmark { background: transparent; box-shadow: none; }

@@ -31,7 +31,7 @@ inside the department network, as decided in Sprint 1 (data-protection point P7)
 
 ## Campus slideshow photographs
 
-The nine approved photos, their order and original sources are recorded in
+The original candidates, the active five-scene rotation and original sources are recorded in
 [SLIDESHOW.md](SLIDESHOW.md). Images are stored unchanged and served locally.
 Each entry's `data-position` in `templates/login_page/campus_background.html`
 controls its CSS `object-position`; `object-fit: cover` preserves proportions.
@@ -41,3 +41,6 @@ The logo PNGs keep their transparent margins. CSS places each box on the visible
 (see the pixel numbers in `university_identity/university_identity.css` and
 `capsis_identity/capsis_identity.css`). If a logo file
 is replaced, update those numbers.
+
+The active rotation now runs from daylight to night; its final original photograph
+is credited to the Alumni Relations Office at AUB in SLIDESHOW.md.

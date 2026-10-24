@@ -19,12 +19,23 @@ to the entries in `templates/login_page/campus_background.html` when copy is rea
 
 ## Current presentation
 
-The institutional redesign uses only the original panorama as a temporary
-full-screen background. The team is taking its own high-resolution photos for
-the final sequence. Other candidate files remain saved, out of rotation. The
-slideshow script stays available and activates when two or more entries are
-added to the campus template. No history copy is displayed yet.
+The active rotation is a short daylight-to-night sequence using the existing
+photographs: `aub-campus.jpg`, `college-hall-arches.jpeg`, `ivy-lawn.jpg`,
+`college-hall-evening.jpg`, and `college-hall-night.jpg`. The evening file is a sunset
+photograph; the new final file is an actual night photograph. Other candidates remain saved out
+of rotation. No image is recolored, generated, or substituted for the opening
+panorama. No history copy is displayed.
+
+Five labeled scene buttons, a scene count, and pause/play make the complete
+rotation discoverable. The script advances the scene index separately from its
+two rendering layers, preloads the next photo, and skips broken files. Automatic
+advancement pauses in hidden tabs and for reduced motion; manual selection works
+in either mode. Controls remain hidden if JavaScript is unavailable.
 
 Files are copied byte-for-byte from the reviewed candidates. Source links provide
 attribution, not a reuse licence; publication permissions remain to be confirmed
 with the respective rights holders as recorded for the original photo in ASSETS.md.
+
+## Night photograph
+
+`college-hall-night.jpg`: [AUB College Hall at night, Alumni Relations Office at AUB](https://www.flickr.com/photos/aubalumni/4688594916/). Original 2070 × 2565 JPEG from https://live.staticflickr.com/4052/4688594916_7b9e41a60f_o.jpg, unchanged. Flickr lists all rights reserved; this adds no claim of a reuse licence.

@@ -1,12 +1,20 @@
 {% load static %}
-<figure class="cl-campus" data-slideshow>
+<figure class="cl-campus" data-slideshow data-slide="1" aria-label="AUB campus from daylight to night">
   <img class="cl-campus__photo" src="{% static 'login_page/campus_background/aub-campus.jpg' %}" alt=""
        decoding="async" fetchpriority="high">
-  {# Full-screen panorama until the team supplies high-resolution slideshow photographs. #}
   <ol hidden data-campus-slides>
-    <li data-src="{% static 'login_page/campus_background/aub-campus.jpg' %}" data-title="A new beginning" data-position="18% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/aub-campus.jpg' %}" data-title="Campus in daylight" data-position="18% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/college-hall-arches.jpeg' %}" data-title="College Hall arches" data-position="35% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/ivy-lawn.jpg' %}" data-title="A quiet garden" data-position="35% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/college-hall-evening.jpg' %}" data-title="College Hall at sunset" data-position="35% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/college-hall-night.jpg' %}" data-title="College Hall by night" data-position="25% 50%"></li>
   </ol>
-  <button class="cl-campus__toggle" type="button" hidden aria-label="Pause campus slideshow">
-    <span aria-hidden="true">Ⅱ</span>
-  </button>
+  <div class="cl-campus__controls" hidden>
+    <button class="cl-campus__toggle" type="button" aria-label="Pause campus slideshow">
+      <span aria-hidden="true">Ⅱ</span>
+    </button>
+    <div class="cl-campus__pagination" role="group" aria-label="Choose a campus scene"></div>
+    <span class="cl-campus__count" aria-hidden="true">01 / 05</span>
+    <span class="cl-visually-hidden" data-campus-status role="status" aria-live="polite"></span>
+  </div>
 </figure>

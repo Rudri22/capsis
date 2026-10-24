@@ -84,21 +84,6 @@
 .cl-auth__submit:hover { background: var(--cl-burgundy-hover); }
 .cl-auth__submit:active { background: var(--cl-burgundy-active); }
 .cl-auth__submit:focus-visible { outline: 3px solid var(--cl-burgundy); outline-offset: 3px; }
-.cl-auth__access-note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 34px 0 0;
-  font: 400 10px/1.8 var(--cl-sans);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  text-align: center;
-  color: #575655;
-}
-.cl-auth__access-note::before, .cl-auth__access-note::after {
-  content: ""; flex: 1; min-width: 12px; height: 1px; background: rgb(91 90 89 / 0.42);
-}
 @media (max-width: 700px) {
   .cl-field__input { font-size: 16px; }
-  .cl-auth__access-note { font-size: 9px; letter-spacing: 0.1em; gap: 8px; }
 }

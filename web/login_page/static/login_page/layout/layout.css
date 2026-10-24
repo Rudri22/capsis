@@ -59,3 +59,6 @@
   .cl-login__panel-inner { max-width: 400px; }
 }
 @media (prefers-reduced-motion: reduce) { .cl-page * { transition: none !important; } }
+/* Let the photo controls receive clicks outside the stationary form. */
+.cl-login__panel { pointer-events: none; }
+.cl-login__panel-inner { pointer-events: auto; }

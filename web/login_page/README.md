@@ -20,12 +20,17 @@ The photograph covers the entire viewport; the gradient keeps the form readable.
 At widths below 700px the form centers above a quieter photographic backdrop.
 Inputs use a 16px font on phones to avoid automatic browser zoom.
 
-The current panorama is temporary while the team takes original high-resolution
-photos. Other reviewed files and the previous illustration assets remain saved
-but are not rendered. Add future photographs to `campus_background.html` in story
-order with an appropriate `data-position`. The crossfade script activates only when
-two or more entries are present; it supports pause/play, reduced motion, failed
-image skipping, hidden-tab pausing and a static fallback. See SLIDESHOW.md.
+The opening panorama is followed by College Hall arches, the ivy lawn, College Hall at
+sunset, and its warmly illuminated arches at night. The five scenes are listed explicitly in
+`campus_background.html`; the two image layers are only for crossfading, not a
+limit on the number of scenes. Each photo stays visible for eight seconds before
+a 1.8-second dissolve. Pause/play and five scene buttons allow direct selection,
+including when reduced motion pauses automatic playback. The original photo
+files remain unchanged. The live wordmark has no opaque tile behind it.
+
+Failed photos are skipped with a loading deadline; the current photo stays
+visible while another decodes. Hidden tabs pause automatic advancement.
+See SLIDESHOW.md for the source inventory and current rotation.
 
 Authentication remains Django's own LoginView: CSRF, field names, errors, safe
 `next` redirects and password visibility behaviour are preserved.
