@@ -1,9 +1,5 @@
 {% load static %}
-{% comment %}
-  Component B · University identity: the official faculty crest and name as ONE approved file.
-  Never redrawn here. If the file is missing, a labelled empty slot shows instead.
-{% endcomment %}
-<div class="cl-university" data-asset="aub-faculty-logo.png">
-  <img class="cl-university__logo" src="{% static 'login_page/university_identity/aub-faculty-logo.png' %}"
-       alt="American University of Beirut, Maroun Semaan Faculty of Engineering and Architecture">
-</div>
+<header class="cl-university" aria-label="University and department">
+  <div class="cl-university__emblem"><img src="{% static 'login_page/university_identity/aub-emblem.svg' %}?v=2" alt="American University of Beirut" width="68" height="68"></div>
+  <span class="cl-university__department">EECE Department</span>
+</header>

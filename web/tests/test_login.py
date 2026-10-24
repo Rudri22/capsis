@@ -8,7 +8,10 @@ PASSWORD = "pass-1234-word"  # same as conftest._user
 
 def test_login_page_is_standalone_and_uses_its_components(client, db):
     html = client.get(reverse("login")).content.decode()
-    assert "Department Access" in html
+    assert "Department access" not in html
+    assert 'alt="CAP-SIS"' in html
+    assert 'id="cl-signin-title"' in html
+    assert "A little closer to what comes next." not in html
     assert 'class="cl-page"' in html
     for part in ("cl-campus", "cl-university", "cl-capsis", "cl-auth"):
         assert part in html
@@ -23,7 +26,8 @@ def test_login_form_keeps_django_contract(client, db):
     assert 'name="username"' in html and 'autocomplete="username"' in html
     assert 'name="password"' in html and 'autocomplete="current-password"' in html
     assert 'name="next" value="/review/"' in html
-    assert '<label class="cl-visually-hidden" for="id_username">Username</label>' in html
+    assert 'for="id_username">Email or username</label>' in html
+    assert 'data-django-login' in html
     assert 'aria-label="Show password"' in html
 
 
@@ -68,7 +72,8 @@ def test_every_login_asset_exists(client, db):
     from django.contrib.staticfiles import finders
 
     html = client.get(reverse("login")).content.decode()
-    paths = re.findall(r'(?:href|src)="/static/([^"]+)"', html)
+    refs = re.findall(r'(?:href|src|data-src)="/static/([^"]+)"', html)
+    paths = [p.split("?", 1)[0] for p in refs]
     assert paths and all(p.startswith("login_page/") for p in paths)
     missing = [p for p in paths if not finders.find(p)]
     assert not missing, missing
@@ -77,3 +82,12 @@ def test_every_login_asset_exists(client, db):
         text = open(finders.find(css), encoding="utf-8").read()
         for ref in re.findall(r'url\("(?!data:)([^"]+)"\)', text):
             assert finders.find(f"{folder}/{ref}"), f"{css} -> {ref}"
+
+
+def test_login_help_and_independent_slideshow(client, db):
+    html = client.get(reverse("login")).content.decode()
+    assert 'href="mailto:capsis.aub@gmail.com"' in html
+    assert html.count('data-src=') == 8
+    assert 'django_signin.js' in html
+    assert 'data-password-fields' in html
+    assert 'google_signin.js' not in html  # Separate hosted preview has its own Google session.

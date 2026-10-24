@@ -1,0 +1,21 @@
+/* One compact university signature, leaving the campus view open. */
+.cl-university {
+ position: absolute; z-index: 2; top: 36px; right: clamp(28px, 5vw, 80px);
+ display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 56px);
+}
+.cl-university__emblem {
+ width: 50px; height: 50px; flex-shrink: 0; display: block;
+ background: transparent; border: 0; box-shadow: none;
+}
+.cl-university__emblem img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cl-university__department {
+ display: flex; align-items: center; gap: 16px; color: #63303a;
+ font: 400 10px/1.6 var(--cl-sans); letter-spacing: 0.2em; text-transform: uppercase;
+}
+.cl-university__department::before { content: ""; width: 1px; height: 25px; background: rgb(99 29 44 / 0.25); flex-shrink: 0; }
+@media (max-width: 700px) {
+ .cl-university { top: 28px; right: 28px; gap: 12px; }
+ .cl-university__emblem { width: 44px; height: 44px; }
+ .cl-university__department { gap: 12px; font-size: 9px; letter-spacing: 0.14em; }
+ .cl-university__department::before { height: 22px; }
+}

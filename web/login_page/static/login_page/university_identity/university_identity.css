@@ -1,32 +1,21 @@
-/* CAP-SIS login · UNIVERSITY IDENTITY (aub-faculty-logo.png in this folder), upper-left over the photo.
-   At 1648 x 928: about 415 px wide (12% larger than the mockup), 118 px from the left
-   and 44 px from the top, close to the corner. */
-
+/* One compact university signature, leaving the campus view open. */
 .cl-university {
-  align-self: start;
-  justify-self: start;
-  z-index: 1;
-  margin: clamp(20px, 4.75vh, 52px) 0 0 clamp(24px, 7.2vw, 136px);
-  position: relative;
-  width: clamp(240px, 25.2vw, 450px);
-  /* Box = the visible artwork (2002 x 488 px) inside the supplied 2159 x 728 PNG. */
-  aspect-ratio: 2002 / 488;
+ position: absolute; z-index: 2; top: 36px; right: clamp(28px, 5vw, 80px);
+ display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 56px);
 }
-
-/* The PNG is used untouched; its transparent margin is shifted outside the box. */
-.cl-university__logo {
-  position: absolute;
-  left: calc(-77 / 2002 * 100%);
-  top: calc(-112 / 488 * 100%);
-  width: calc(2159 / 2002 * 100%);
-  max-width: none;
-  height: auto;
+.cl-university__emblem {
+ width: 50px; height: 50px; flex-shrink: 0; display: block;
+ background: transparent; border: 0; box-shadow: none;
 }
-
-/* Tablet and phone */
-@media (max-width: 899.98px) {
-  .cl-university {
-    margin: 26px 0 0 32px;
-    width: clamp(200px, 46vw, 330px);
-  }
+.cl-university__emblem img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cl-university__department {
+ display: flex; align-items: center; gap: 16px; color: #63303a;
+ font: 400 10px/1.6 var(--cl-sans); letter-spacing: 0.2em; text-transform: uppercase;
+}
+.cl-university__department::before { content: ""; width: 1px; height: 25px; background: rgb(99 29 44 / 0.25); flex-shrink: 0; }
+@media (max-width: 700px) {
+ .cl-university { top: 28px; right: 28px; gap: 12px; }
+ .cl-university__emblem { width: 44px; height: 44px; }
+ .cl-university__department { gap: 12px; font-size: 9px; letter-spacing: 0.14em; }
+ .cl-university__department::before { height: 22px; }
 }

@@ -1,0 +1,131 @@
+/* Transparent sign-in states, with the campus and warm wash behind them. */
+.cl-capsis::before { content: none; }
+.cl-capsis__wordmark { letter-spacing: 0.015em; font-size: clamp(64px, 5.4vw, 92px); }
+.cl-flow { margin-top: 30px; background: transparent; }
+.cl-flow__stage { min-height: 350px; background: transparent; isolation: isolate; }
+.cl-flow__title {
+  margin: 0 0 10px;
+  color: #44232a;
+  font: 400 clamp(28px, 2.4vw, 36px)/1.18 var(--cl-serif);
+  letter-spacing: -0.015em;
+}
+.cl-flow__title:focus { outline: none; }
+.cl-flow__description { margin: 0 0 28px; color: #77706a; font: 400 13px/1.7 var(--cl-sans); }
+.cl-flow__form { margin: 0; }
+.cl-flow__label { display: block; margin: 26px 0 11px; color: #645951; font: 400 12px/1.5 var(--cl-sans); }
+.cl-flow .cl-field__input {
+  height: 52px;
+  padding: 0 44px 8px 0;
+  border: 0;
+  border-bottom: 1px solid #bdb0a4;
+  border-radius: 0;
+  background: transparent;
+  font-size: 15px;
+  box-shadow: none;
+}
+.cl-flow .cl-field__input:focus { border-bottom-color: var(--cl-burgundy); box-shadow: 0 1px 0 var(--cl-burgundy); }
+.cl-flow .cl-field { margin-bottom: 15px; }
+.cl-flow .cl-field__toggle { right: 0; bottom: 4px; }
+.cl-flow__actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px; }
+.cl-flow__button {
+  display: inline-flex; justify-content: center; align-items: center; gap: 22px;
+  min-width: 134px; min-height: 48px; padding: 0 23px;
+  border: 1px solid var(--cl-burgundy); border-radius: 2px;
+  background: var(--cl-burgundy); color: #fff9f4;
+  font: 400 11px/1.4 var(--cl-sans); letter-spacing: 0.13em;
+  cursor: pointer; transition: background-color 0.18s, border-color 0.18s;
+}
+.cl-flow__button:hover { background: var(--cl-burgundy-hover); }
+.cl-flow__button--secondary { background: transparent; color: var(--cl-burgundy); border-color: #cbbcb0; }
+.cl-flow__button--secondary:hover { background: rgb(99 29 44 / 0.045); border-color: #a38380; }
+.cl-flow__button:focus-visible, .cl-flow__link:focus-visible, .cl-flow__identity:focus-visible,
+.cl-account__select:focus-visible, .cl-account__options:focus-visible, .cl-account__forget:focus-visible {
+  outline: 2px solid var(--cl-burgundy); outline-offset: 4px;
+}
+.cl-flow__link { border: 0; padding: 5px 0; background: transparent; color: var(--cl-burgundy); font: 400 12px/1.6 var(--cl-sans); cursor: pointer; }
+.cl-flow__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cl-flow__identity {
+  display: inline-flex; align-items: center; gap: 11px; max-width: 100%;
+  margin: 0 0 24px; padding: 4px 0; border: 0; background: transparent;
+  color: #77605d; font: 400 12px/1.5 var(--cl-sans); cursor: pointer;
+}
+.cl-flow__identity span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-flow__arrow { font: 400 20px/1 var(--cl-sans); }
+.cl-flow__preview-hint { margin: 24px 0 0; color: #8b8078; font: 400 11px/1.6 var(--cl-sans); }
+.cl-flow__check { display: flex; align-items: flex-start; gap: 10px; margin: 25px 0; color: #675e58; font: 400 12px/1.6 var(--cl-sans); cursor: pointer; }
+.cl-flow__check input { accent-color: var(--cl-burgundy); width: 17px; height: 17px; margin: 1px 0 0; flex-shrink: 0; }
+.cl-flow__accounts { margin: 8px 0 10px; padding: 0; list-style: none; }
+.cl-account { position: relative; display: flex; align-items: stretch; border-bottom: 1px solid rgb(141 113 102 / 0.2); }
+.cl-account__select {
+  display: flex; align-items: center; gap: 15px; min-width: 0; width: 100%;
+  padding: 18px 9px 18px 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: #4c3938;
+}
+.cl-account__select:hover { color: var(--cl-burgundy); background: rgb(99 29 44 / 0.035); }
+.cl-account__avatar { display: grid; place-items: center; width: 43px; height: 43px; flex-shrink: 0; border: 1px solid #c8b4aa; border-radius: 50%; color: var(--cl-burgundy); font: 400 20px/1 var(--cl-serif); }
+.cl-account__text { min-width: 0; }
+.cl-account__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/1.6 var(--cl-sans); }
+.cl-account__hint { display: block; margin-top: 3px; color: #918078; font: 400 10px/1.5 var(--cl-sans); }
+.cl-account__options { width: 32px; flex-shrink: 0; padding: 0; border: 0; background: transparent; color: #8a726b; font-size: 25px; cursor: pointer; }
+.cl-account__menu { position: absolute; right: 0; top: 65px; z-index: 4; padding: 6px; border: 1px solid #d8c9bd; border-radius: 3px; background: #fbf8f1; box-shadow: 0 8px 20px rgb(63 35 29 / 0.1); }
+.cl-account__menu[hidden] { display: none; }
+.cl-account__forget { padding: 12px 14px; border: 0; background: transparent; color: var(--cl-burgundy); font: 400 12px/1.4 var(--cl-sans); cursor: pointer; }
+.cl-account__another { border-bottom: 0; }
+.cl-account__another .cl-account__avatar { border-style: dashed; font: 300 26px/1 var(--cl-sans); }
+.cl-flow__complete-rule { width: 44px; height: 1px; margin: 25px 0; background: #ac8884; }
+@media (max-width: 700px) {
+  .cl-flow .cl-field__input { font-size: 16px; }
+  .cl-flow__stage { min-height: 340px; }
+  .cl-flow__button { min-width: 116px; }
+  .cl-capsis__wordmark { font-size: clamp(60px, 14vw, 80px); }
+}
+/* The small copy stays legible over every campus photograph. */
+.cl-flow .cl-flow__description, .cl-flow .cl-flow__label { color: #65584f; }
+.cl-flow .cl-flow__identity { color: #65534f; }
+.cl-flow .cl-flow__preview-hint, .cl-flow .cl-account__hint { color: #6e5e52; }
+.cl-flow .cl-field__input::placeholder { color: #6e5e52; opacity: 1; }
+.cl-flow .cl-field__input { color: #3e302e; border-bottom-color: #927e72; }
+.cl-flow .cl-field__toggle { color: #6e5e52; }
+
+/* Compact transparent brand lockup, aligned like a familiar sign-in header.
+   The original artwork is preserved, with room for every edge of the lockup. */
+.cl-capsis__logo { position: relative; width: 160px; height: 42px; overflow: visible; background: transparent; }
+.cl-capsis__logo img { position: absolute; left: -7px; top: -13px; width: 164px; height: auto; max-width: none; display: block; }
+
+/* A familiar Google option below the department-account flow. */
+.cl-flow__divider { display: flex; align-items: center; gap: 14px; margin: 24px 0 18px; color: #75665c; font: 400 11px/1.4 var(--cl-sans); }
+.cl-flow__divider::before, .cl-flow__divider::after { content: ""; height: 1px; flex: 1; background: rgb(112 82 65 / 0.2); }
+.cl-flow__google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #747775; border-radius: 4px; background: #fff; color: #1f1f1f; font: 500 14px/20px Arial, sans-serif; cursor: pointer; transition: background-color 0.18s, box-shadow 0.18s; }
+.cl-flow__google svg { flex-shrink: 0; }
+.cl-flow__google:hover { background: #f8faff; box-shadow: 0 1px 4px rgb(60 64 67 / 0.12); }
+.cl-flow__google:focus-visible { outline: 2px solid var(--cl-burgundy); outline-offset: 4px; }
+.cl-flow__google-status { margin: 14px 0 0; color: #65584f; font: 400 12px/1.7 var(--cl-sans); }
+
+.cl-flow__google-mount { min-height: 44px; width: 100%; }
+.cl-flow__google-loading { color: #65584f; font: 400 12px/44px var(--cl-sans); }
+.cl-flow__google-account { display: flex; align-items: center; gap: 14px; margin: 28px 0; color: #44312e; }
+.cl-flow__google-account strong { display: block; font: 500 15px/1.5 var(--cl-sans); }
+.cl-flow__google-account div > span { display: block; margin-top: 3px; overflow-wrap: anywhere; font: 400 12px/1.6 var(--cl-sans); }
+
+/* The primary step action shares the Google option’s width and visual rhythm. */
+.cl-flow__actions:has(.cl-flow__button--continue) { justify-content: flex-start; margin-top: 24px; }
+.cl-flow__button--continue {
+ width: 100%; max-width: 400px; min-height: 44px; padding: 11px 20px;
+ border-radius: 4px; gap: 12px; font: 500 14px/20px var(--cl-sans);
+ letter-spacing: 0.015em; box-shadow: 0 2px 5px rgb(75 24 35 / 0.1);
+}
+.cl-flow__button--continue .cl-icon { width: 17px; height: 17px; transition: transform 0.18s ease; }
+.cl-flow__button--continue:hover .cl-icon { transform: translateX(2px); }
+.cl-flow__button--continue:active { background: var(--cl-burgundy-active); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .cl-flow__button--continue:hover .cl-icon { transform: none; } }
+
+/* Clear hierarchy between the identity label and its quiet input hint. */
+.cl-flow [data-form="identity"] .cl-flow__label { font-size: 14px; font-weight: 500; color: #53443e; margin-top: 28px; }
+.cl-flow [data-form="identity"] .cl-field__input::placeholder { font-size: 12px; font-weight: 400; color: #9a8f86; opacity: 1; }
+
+/* Google’s embedded button stays outside the animated form content. */
+.cl-flow__google-group { width: 100%; max-width: 400px; }
+.cl-flow__google-mount { width: 100%; min-height: 44px; display: grid; align-items: center; }
+.cl-flow__google-mount iframe { display: block; }
+
+.cl-flow__admin-email { color: var(--cl-burgundy); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.cl-flow__admin-email:focus-visible { outline: 2px solid var(--cl-burgundy); outline-offset: 3px; }

@@ -1,10 +1,16 @@
 {% load static %}
-{% comment %}
-  Component A · Campus background. Only the photograph and its framing live here.
-  Framing is set in login_page/campus_background/campus_background.css (--cl-photo-x / --cl-photo-y); the form never moves with it.
-  The photo is decorative (empty alt): the page heading and form carry the meaning.
-{% endcomment %}
-<figure class="cl-campus" data-asset="aub-campus.jpg">
+<figure class="cl-campus" data-slideshow data-slide="1" aria-label="AUB campus from daylight to night">
   <img class="cl-campus__photo" src="{% static 'login_page/campus_background/aub-campus.jpg' %}" alt=""
        decoding="async" fetchpriority="high">
+  <button type="button" class="cl-campus__pause cl-visually-hidden" aria-label="Pause campus slideshow">Pause campus slideshow</button>
+  <ol hidden data-campus-slides>
+    <li data-src="{% static 'login_page/campus_background/aub-campus.jpg' %}" data-title="AUB and the Mediterranean" data-position="18% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/campus-seafront.webp' %}" data-title="The campus beside the sea" data-position="30% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/campus-coast-overview.webp' %}" data-title="Arriving at campus" data-position="30% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/assembly-hall-daylight.webp' %}" data-title="Assembly Hall in daylight" data-position="55% 45%"></li>
+    <li data-src="{% static 'login_page/campus_background/college-hall-garden-sharp.webp' %}" data-title="College Hall and the gardens" data-position="30% 50%" data-credit="College Hall by marviikad, CC BY-SA 2.0. Resized and converted to WebP. Credits: /photo-credits.html"></li>
+    <li data-src="{% static 'login_page/campus_background/historic-campus-overview.webp' %}" data-title="The historic heart of campus" data-position="40% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/olayan-daylight.webp' %}" data-title="Olayan in the afternoon" data-position="40% 50%"></li>
+    <li data-src="{% static 'login_page/campus_background/olayan-blue-hour.webp' %}" data-title="The campus lights at blue hour" data-position="40% 50%"></li>
+  </ol>
 </figure>

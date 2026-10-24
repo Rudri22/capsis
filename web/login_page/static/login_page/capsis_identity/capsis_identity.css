@@ -1,72 +1,32 @@
-/* CAP-SIS login · CAPSIS IDENTITY (capsis-logo.png in this folder), above the form.
-   Cap + wordmark 384 px wide (about 17% larger than the mockup); two subtitle lines; "EECE"; a gold rule. */
-
-.cl-capsis {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.cl-capsis__mark {
-  position: relative;
-  width: min(384px, 100%);
-  /* Box = the visible artwork (1993 x 588 px) inside the supplied 2170 x 725 PNG. */
-  aspect-ratio: 1993 / 588;
-}
-
-/* The PNG is used exactly as supplied; its transparent margin is shifted outside the box. */
-.cl-capsis__logo {
+/* Editorial wordmark: live serif type, with a fine burgundy accent. */
+.cl-capsis { position: relative; }
+.cl-capsis::before {
+  content: "";
   position: absolute;
-  left: calc(-92 / 1993 * 100%);
-  top: calc(-40 / 588 * 100%);
-  width: calc(2170 / 1993 * 100%);
-  max-width: none;
-  height: auto;
+  left: -32px;
+  top: -58px;
+  bottom: 13px;
+  width: 1px;
+  background: rgb(99 29 44 / 0.65);
 }
-
-.cl-capsis__name {
-  margin: 22px 0 0;
-  color: var(--cl-subtitle);
-  font: 600 25px/26px var(--cl-display);
-  letter-spacing: 0.01em;
+.cl-capsis__eyebrow {
+  margin: 0 0 7px;
+  color: #777372;
+  font: 400 11px/1.5 var(--cl-sans);
+  letter-spacing: 0.38em;
   text-transform: uppercase;
 }
-
-.cl-capsis__dept {
-  margin: 10px 0 0;
-  color: var(--cl-subtitle);
-  font: 600 14px/1 var(--cl-display);
-  letter-spacing: 0.04em;
+.cl-capsis__wordmark {
+  margin: 0;
+  color: var(--cl-burgundy);
+  font: 400 clamp(66px, 5.5vw, 96px)/1.05 var(--cl-serif);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
-
-.cl-capsis__rule {
-  display: block;
-  width: 176px;
-  height: 1px;
-  margin-top: 22px;
-  background: linear-gradient(90deg, rgb(201 164 92 / 0), var(--cl-gold) 12%, var(--cl-gold) 88%, rgb(201 164 92 / 0));
-  opacity: 0.9;
+@media (max-width: 700px) {
+  .cl-capsis::before { left: -16px; top: -24px; bottom: 8px; }
+  .cl-capsis__wordmark { font-size: clamp(64px, 14vw, 82px); }
+  .cl-capsis__eyebrow { font-size: 10px; letter-spacing: 0.3em; }
 }
-
-/* Phone */
-@media (max-width: 479.98px) {
-  .cl-capsis__mark {
-    width: min(260px, 100%);
-  }
-  .cl-capsis__name {
-    margin-top: 14px;
-    font-size: 20px;
-    line-height: 22px;
-  }
-  .cl-capsis__rule {
-    margin-top: 18px;
-  }
-}
-
-/* Short desktop windows */
-@media (min-width: 900px) and (max-height: 760px) {
-  .cl-capsis__mark {
-    width: min(280px, 100%);
-  }
-}
+/* The wordmark sits directly on the ivory wash, without an opaque logo tile. */
+.cl-capsis, .cl-capsis__wordmark { background: transparent; box-shadow: none; }
