@@ -109,13 +109,15 @@
 /* The primary step action shares the Google option’s width and visual rhythm. */
 .cl-flow__actions:has(.cl-flow__button--continue) { justify-content: flex-start; margin-top: 24px; }
 .cl-flow__button--continue {
+ background: var(--cl-banner); border-color: var(--cl-banner);
  width: 100%; max-width: 400px; min-height: 44px; padding: 11px 20px;
  border-radius: 4px; gap: 12px; font: 500 14px/20px var(--cl-sans);
  letter-spacing: 0.015em; box-shadow: 0 2px 5px rgb(75 24 35 / 0.1);
 }
 .cl-flow__button--continue .cl-icon { width: 17px; height: 17px; transition: transform 0.18s ease; }
 .cl-flow__button--continue:hover .cl-icon { transform: translateX(2px); }
-.cl-flow__button--continue:active { background: var(--cl-burgundy-active); box-shadow: none; }
+.cl-flow__button--continue:hover { background: #72002c; border-color: #72002c; }
+.cl-flow__button--continue:active { background: #630026; border-color: #630026; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .cl-flow__button--continue:hover .cl-icon { transform: none; } }
 
 /* Clear hierarchy between the identity label and its quiet input hint. */
