@@ -1,25 +1,77 @@
 {% extends "base.html" %}
 {% block title %}Review queue · CAP-SIS{% endblock %}
 {% block content %}
-<h1 class="h4 mb-4">Review queue</h1>
-{# Task F: filter bar (course, status, error type, search) with hx-get into #queue-table #}
-<div id="queue-table" class="table-responsive">
-  <table class="table table-hover align-middle">
-    <thead><tr><th>Student</th><th>Course</th><th>Reason</th><th>Status</th><th>Ranked suggestions</th><th>Submitted</th></tr></thead>
-    <tbody>
-    {% for r in requests %}
-      <tr>
-        <td><code>{{ r.student.pseudonym }}</code> <span class="text-secondary small">{{ r.student.major }} {{ r.student.class_code }}</span></td>
-        <td>{{ r.course.code }}</td>
-        <td>{{ r.get_error_type_display }}</td>
-        <td><span class="badge status-{{ r.status }}">{{ r.get_status_display }}</span></td>
-        <td>{% include "engine/suggestions.html" with options=r.ranked_suggestions %}</td>
-        <td class="small text-secondary">{{ r.submitted_at|date:"M j, H:i" }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="6" class="text-center text-secondary py-4">No requests yet.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<h1 class="h4 mb-3">Review queue</h1>
+
+{# Filters swap only #queue-results. Without JavaScript the form still works as a normal GET. #}
+<form id="queue-filters" class="row g-2 align-items-end mb-3" method="get" action="{% url 'review:queue' %}"
+      role="search" aria-label="Filter requests"
+      hx-get="{% url 'review:queue' %}" hx-target="#queue-results" hx-trigger="change, submit"
+      hx-indicator="#queue-loading">
+  <div class="col-12 col-md-3">
+    <label class="form-label small text-secondary mb-1" for="filter-q">Search pseudonym</label>
+    <input id="filter-q" class="form-control form-control-sm" type="search" name="q" maxlength="20"
+           value="{{ filters.q|default:'' }}" placeholder="e.g. S-0042" autocomplete="off"
+           hx-get="{% url 'review:queue' %}" hx-target="#queue-results" hx-include="#queue-filters"
+           hx-trigger="input changed delay:300ms, search" hx-indicator="#queue-loading">
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label small text-secondary mb-1" for="filter-course">Course</label>
+    <select id="filter-course" class="form-select form-select-sm" name="course">
+      <option value="">All courses</option>
+      {% for c in courses %}
+        <option value="{{ c.code }}"{% if filters.course == c.code %} selected{% endif %}>{{ c.code }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label small text-secondary mb-1" for="filter-status">Status</label>
+    <select id="filter-status" class="form-select form-select-sm" name="status">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}
+        <option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label small text-secondary mb-1" for="filter-error">Error type</label>
+    <select id="filter-error" class="form-select form-select-sm" name="error_type">
+      <option value="">All error types</option>
+      {% for value, label in error_types %}
+        <option value="{{ value }}"{% if filters.error_type == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-1">
+    <label class="form-label small text-secondary mb-1" for="filter-class">Class</label>
+    <select id="filter-class" class="form-select form-select-sm" name="class">
+      <option value="">All</option>
+      {% for code in class_codes %}
+        <option value="{{ code }}"{% if filters.class == code %} selected{% endif %}>{{ code }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <input type="hidden" id="queue-sort" name="sort" value="{{ sort }}">
+  <div class="col-12 col-md-2 d-flex gap-2">
+    <noscript><button class="btn btn-sm btn-primary" type="submit">Apply</button></noscript>
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'review:queue' %}">Clear</a>
+    <span id="queue-loading" class="htmx-indicator spinner-border spinner-border-sm text-secondary align-self-center"
+          role="status"><span class="visually-hidden">Loading</span></span>
+  </div>
+</form>
+
+<div id="queue-results" aria-live="polite">
+  {% include "review/partials/queue_results.html" %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Whole-row click opens the review screen; the pseudonym link stays the keyboard-accessible target.
+  document.addEventListener("click", function (event) {
+    var row = event.target.closest("tr[data-href]");
+    if (!row || event.target.closest("a, button")) return;
+    window.location.href = row.dataset.href;
+  });
+</script>
 {% endblock %}

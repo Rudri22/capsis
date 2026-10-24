@@ -1,0 +1,77 @@
+{# Swapped into #queue-results by HTMX; also included by review/queue.html on a full page load. #}
+{% if is_htmx %}
+  {# Keep the filter form's sort field in step with the column the user last sorted by. #}
+  <input type="hidden" id="queue-sort" name="sort" value="{{ sort }}" hx-swap-oob="true">
+{% endif %}
+
+<p class="small text-secondary mb-2" id="queue-count">
+  {% if page.paginator.count %}
+    Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }} request{{ page.paginator.count|pluralize }}{% if has_filters %} matching the filters{% endif %}
+  {% else %}
+    0 requests
+  {% endif %}
+</p>
+
+{% with base_url=request.path %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle queue-table">
+    <thead>
+      <tr>
+        <th scope="col">{% include "review/partials/sort_header.html" with key="student" label="Student" link=sort_links.student %}</th>
+        <th scope="col">{% include "review/partials/sort_header.html" with key="course" label="Course" link=sort_links.course %}</th>
+        <th scope="col">Reason</th>
+        <th scope="col">{% include "review/partials/sort_header.html" with key="status" label="Status" link=sort_links.status %}</th>
+        <th scope="col">Ranked suggestions</th>
+        <th scope="col">{% include "review/partials/sort_header.html" with key="submitted" label="Submitted" link=sort_links.submitted %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in page %}
+      <tr{% if r.detail_url %} data-href="{{ r.detail_url }}" class="queue-row-link"{% endif %}>
+        <td>
+          {% if r.detail_url %}
+            <a href="{{ r.detail_url }}" class="text-decoration-none"><code>{{ r.student.pseudonym }}</code></a>
+          {% else %}
+            <code>{{ r.student.pseudonym }}</code>
+          {% endif %}
+          <span class="text-secondary small">{{ r.student.major }} {{ r.student.class_code }}</span>
+        </td>
+        <td>{{ r.course.code }}</td>
+        <td>{{ r.get_error_type_display }}</td>
+        <td><span class="badge status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td>{% include "engine/suggestions.html" with options=r.ranked_suggestions %}</td>
+        <td class="small text-secondary">{{ r.submitted_at|date:"M j, H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-secondary py-4">
+          {% if has_filters %}No requests match these filters.{% else %}No requests yet.{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page.has_other_pages %}
+<nav aria-label="Queue pages">
+  <ul class="pagination pagination-sm mb-0">
+    <li class="page-item{% if not page.has_previous %} disabled{% endif %}">
+      {% if page.has_previous %}
+        <a class="page-link" href="{{ base_url }}?{{ paging_qs }}{% if paging_qs %}&amp;{% endif %}page={{ page.previous_page_number }}"
+           hx-get="{{ base_url }}?{{ paging_qs }}{% if paging_qs %}&amp;{% endif %}page={{ page.previous_page_number }}"
+           hx-target="#queue-results">Previous</a>
+      {% else %}<span class="page-link">Previous</span>{% endif %}
+    </li>
+    <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+    <li class="page-item{% if not page.has_next %} disabled{% endif %}">
+      {% if page.has_next %}
+        <a class="page-link" href="{{ base_url }}?{{ paging_qs }}{% if paging_qs %}&amp;{% endif %}page={{ page.next_page_number }}"
+           hx-get="{{ base_url }}?{{ paging_qs }}{% if paging_qs %}&amp;{% endif %}page={{ page.next_page_number }}"
+           hx-target="#queue-results">Next</a>
+      {% else %}<span class="page-link">Next</span>{% endif %}
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endwith %}

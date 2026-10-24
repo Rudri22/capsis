@@ -1,32 +1,36 @@
-// Five campus views, eight seconds apart. The form never moves during a dissolve.
+// Opaque full-screen frames dissolve without a blank frame or residual photograph.
 (function () {
   "use strict";
   const scene = document.querySelector("[data-slideshow]");
   if (!scene) return;
   const slides = Array.from(scene.querySelectorAll("[data-campus-slides] li"));
   if (slides.length < 2) return;
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const controls = scene.querySelector(".cl-campus__controls");
-  const toggle = scene.querySelector(".cl-campus__toggle");
-  const pagination = scene.querySelector(".cl-campus__pagination");
-  const count = scene.querySelector(".cl-campus__count");
-  const status = scene.querySelector("[data-campus-status]");
   const first = scene.querySelector(".cl-campus__photo");
+  const toggle = scene.querySelector(".cl-campus__pause");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const current = document.createElement("div");
+  current.className = "cl-campus__frame";
+  current.style.opacity = "1";
+  scene.insertBefore(current, first);
+  current.appendChild(first);
+  const incoming = document.createElement("div");
+  incoming.className = "cl-campus__frame";
+  incoming.hidden = true;
+  incoming.style.opacity = "0";
   const second = first.cloneNode(false);
   second.removeAttribute("src");
   second.removeAttribute("fetchpriority");
-  second.style.opacity = "0";
-  scene.insertBefore(second, first.nextSibling);
-  const layers = [first, second];
+  incoming.appendChild(second);
+  scene.insertBefore(incoming, current.nextSibling);
+  const frames = [current, incoming];
+  const photos = [first, second];
+  const images = new Map();
   let active = 0;
   let index = 0;
   let paused = motion.matches;
-  let timer;
   let busy = false;
-  let queued = null;
-  const images = new Map();
+  let timer;
 
-  // Cache decoded photographs, with a deadline so an unavailable file cannot stall rotation.
   function prepare(next) {
     if (images.has(next)) return images.get(next);
     const ready = new Promise(resolve => {
@@ -37,7 +41,7 @@
         image.onload = image.onerror = null;
         resolve(value);
       };
-      deadline = setTimeout(() => finish(false), 10000);
+      deadline = setTimeout(() => finish(false), 15000);
       image.onload = () => image.decode().then(() => finish(true), () => finish(false));
       image.onerror = () => finish(false);
       image.src = slides[next].dataset.src;
@@ -45,83 +49,77 @@
     images.set(next, ready);
     return ready;
   }
-  const buttons = slides.map((slide, next) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "cl-campus__dot";
-    button.setAttribute("aria-label", "Show scene " + (next + 1) + ": " + slide.dataset.title);
-    button.addEventListener("click", () => show(next, true));
-    pagination.appendChild(button);
-    return button;
-  });
-  function updateScene(manual) {
-    scene.dataset.slide = String(index + 1);
-    buttons.forEach((button, next) => {
-      button.setAttribute("aria-pressed", String(next === index));
-    });
-    count.textContent = String(index + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
-    if (manual) status.textContent = slides[index].dataset.title;
-  }
   function schedule() {
     clearTimeout(timer);
-    if (!paused && !document.hidden && !busy) {
-      timer = setTimeout(() => show((index + 1) % slides.length), 8000);
-    }
+    if (!paused && !document.hidden && !busy) timer = setTimeout(advance, 8000);
   }
-  async function show(requested, manual = false) {
+  function dissolve(frame) {
+    return new Promise(resolve => {
+      let deadline;
+      const finish = event => {
+        if (event && (event.target !== frame || event.propertyName !== "opacity")) return;
+        clearTimeout(deadline);
+        frame.removeEventListener("transitionend", finish);
+        resolve();
+      };
+      frame.addEventListener("transitionend", finish);
+      deadline = setTimeout(finish, motion.matches ? 0 : 1350);
+      frame.style.opacity = "1";
+    });
+  }
+  async function advance() {
     clearTimeout(timer);
-    if (busy) {
-      if (manual) queued = requested;
-      return;
-    }
-    if (requested === index) { schedule(); return; }
+    if (busy || paused || document.hidden) return;
     busy = true;
+    const nextLayer = 1 - active;
+    const frame = frames[nextLayer];
     try {
-      // Skip every failed candidate in the same pass, rather than looping on two layers.
-      for (let offset = 0; offset < slides.length; offset += 1) {
-        const next = (requested + offset) % slides.length;
-        if (next === index) continue;
+      for (let offset = 1; offset < slides.length; offset += 1) {
+        // Modulo wraps the final scene to the first on every cycle; playback has no end count.
+        const next = (index + offset) % slides.length;
         const ready = await prepare(next);
-        if (!manual && (paused || document.hidden)) return;
+        if (paused || document.hidden) return;
         if (!ready) continue;
-        const incoming = layers[1 - active];
-        const outgoing = layers[active];
-        incoming.src = slides[next].dataset.src;
-        incoming.style.objectPosition = slides[next].dataset.position;
-        try { await incoming.decode(); } catch (_) { continue; }
-        if (!manual && (paused || document.hidden)) return;
-        incoming.style.zIndex = "1";
-        outgoing.style.zIndex = "0";
-        incoming.getBoundingClientRect();
-        incoming.style.opacity = "1";
-        await new Promise(resolve => setTimeout(resolve, motion.matches ? 0 : 1800));
-        outgoing.style.opacity = "0";
-        active = 1 - active;
+        const photo = photos[nextLayer];
+        // The current frame stays opaque while the replacement loads and decodes.
+        photo.title = slides[next].dataset.credit || "";
+        photo.src = slides[next].dataset.src;
+        photo.style.objectPosition = slides[next].dataset.position;
+        try { await photo.decode(); } catch (_) { continue; }
+        if (paused || document.hidden) return;
+        frame.style.opacity = "0";
+        frame.style.zIndex = "1";
+        frames[active].style.zIndex = "0";
+        frame.hidden = false;
+        frame.getBoundingClientRect();
+        await dissolve(frame);
+        // Hide the old frame immediately, so it cannot bleed through the next scene.
+        frames[active].hidden = true;
+        frames[active].style.opacity = "0";
+        active = nextLayer;
         index = next;
-        updateScene(manual);
+        scene.dataset.slide = String(index + 1);
         prepare((index + 1) % slides.length);
+        prepare((index + 2) % slides.length);
         return;
       }
     } finally {
+      if (active !== nextLayer) frame.hidden = true;
       busy = false;
-      if (queued !== null) {
-        const next = queued;
-        queued = null;
-        show(next, true);
-      } else schedule();
+      schedule();
     }
   }
   function updateControl() {
     toggle.setAttribute("aria-label", paused ? "Play campus slideshow" : "Pause campus slideshow");
-    toggle.firstElementChild.textContent = paused ? "▶" : "Ⅱ";
+    toggle.textContent = paused ? "Play campus slideshow" : "Pause campus slideshow";
     schedule();
   }
-  controls.hidden = false;
   toggle.addEventListener("click", () => { paused = !paused; updateControl(); });
   document.addEventListener("visibilitychange", schedule);
   motion.addEventListener("change", () => { paused = motion.matches; updateControl(); });
   first.style.objectPosition = slides[0].dataset.position;
-  updateScene(false);
+  scene.dataset.slide = "1";
   prepare(1);
+  prepare(2 % slides.length);
   updateControl();
 })();

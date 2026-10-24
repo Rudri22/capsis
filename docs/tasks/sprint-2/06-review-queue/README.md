@@ -2,34 +2,37 @@
 
 **Category:** Review list and navigation  
 **Owner:** Jad  
-**Status:** To Do (22 October 2026 snapshot)  
+**Status:** In Review (24 October 2026)  
 **Jira:** [SCRUM-23](https://gapsters.atlassian.net/browse/SCRUM-23)  
 **Branch:** [`jad-sprint-2-task-6`](https://github.com/Rudri22/capsis/tree/jad-sprint-2-task-6)
 
-## What is already present
+## Files
 
-| File or folder | Purpose |
+| File | Purpose |
 |---|---|
-| [`web/review/views.py`](../../../../web/review/views.py) | Basic permission-protected queue limited to 200 requests. |
-| [`web/review/urls.py`](../../../../web/review/urls.py) | Queue route. |
-| [`web/templates/review/queue.html`](../../../../web/templates/review/queue.html) | Foundation queue table. |
-| [`web/accounts/decorators.py`](../../../../web/accounts/decorators.py) | Shared permission checks. |
+| [`web/review/views.py`](../../../../web/review/views.py) | Queue view: filters, pseudonym search, sorting, 25-row pages, HTMX fragment and `HX-Push-Url`. |
+| [`web/review/urls.py`](../../../../web/review/urls.py) | Queue route (unchanged). |
+| [`web/templates/review/queue.html`](../../../../web/templates/review/queue.html) | Full page with the filter bar; row-click script. |
+| [`web/templates/review/partials/queue_results.html`](../../../../web/templates/review/partials/queue_results.html) | Results fragment swapped by HTMX: count, table, status badges, pagination. |
+| [`web/templates/review/partials/sort_header.html`](../../../../web/templates/review/partials/sort_header.html) | Sortable column header. |
+| [`web/static/css/capsis.css`](../../../../web/static/css/capsis.css) | Row-link cursor and header hover styles. |
+| [`web/tests/test_review_queue.py`](../../../../web/tests/test_review_queue.py) | 30 tests for filters, search, sorting, paging, HTMX and access. |
+| [`web/accounts/decorators.py`](../../../../web/accounts/decorators.py) | Shared permission checks (unchanged; queue still requires `core.view_request`). |
 
-## Planned files
+## How it works
 
-These paths are proposed task deliverables and do not exist yet.
-
-| Planned path | Purpose |
-|---|---|
-| `web/templates/review/partials/` | Proposed HTMX result fragments. |
-| `web/tests/test_review_queue.py` | Proposed filters, search, and pagination tests. |
+- Filters: course, status, error type and class (`student.class_code`), plus a case-insensitive pseudonym search (300 ms debounce). Unknown values are ignored.
+- HTMX requests return only `partials/queue_results.html`; the response's `HX-Push-Url` header puts the cleaned filters in the address bar, so a copied URL reopens the same view as a full page.
+- Sorting by student, course, status or submitted time (click a header again to reverse); filters are kept when sorting or paging, and a new filter returns to page 1.
+- Rows link to the Task 7 review screen automatically once the `review:detail` route exists; until then they are not links, so nothing points to a 404.
+- No model changes and no migration.
 
 ## Completion criteria
 
-- [ ] HTMX filters, search, and pagination operate on the queue.
-- [ ] Results respect the filters specified in Jira.
-- [ ] The queue remains permission-protected.
-- [ ] Tests cover filtering, searching, paging, and unauthorized access.
+- [x] HTMX filters, search, and pagination operate on the queue.
+- [x] Results respect the filters specified in Jira.
+- [x] The queue remains permission-protected.
+- [x] Tests cover filtering, searching, paging, and unauthorized access.
 
 ## Shared files and boundaries
 
@@ -37,6 +40,13 @@ The foundation queue is a scaffold. Task 6 owns list behavior; coordinate shared
 
 ## Completion evidence
 
-No completion evidence yet. Add the merged PR, passing CI run, and demonstration/test instructions when this task is completed.
+- Pull request: [#12](https://github.com/Rudri22/capsis/pull/12) (merge pending review).
+- CI: lint, test and docker-smoke green on PR #12.
+- Screenshots (synthetic demo data, local run):
+  - [Queue, top](evidence/1-queue-top.png) · [Pagination](evidence/2-queue-pagination.png)
+  - [Filtered by course and class, URL keeps filters](evidence/3-filtered-course-class.png)
+  - [Pseudonym search](evidence/4-search-pseudonym.png)
+- Try it: log in as Staff, open **Review queue**, change any filter or type part of a pseudonym; the table updates without a page reload and the address bar keeps the filters.
+- Tests: `cd web && pytest tests/test_review_queue.py`
 
 [Back to Sprint 2](../README.md) · [Complete file map](../../../file-map.md)

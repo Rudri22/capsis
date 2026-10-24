@@ -1,45 +1,36 @@
-{% load static %}
-{% comment %}
-  Component D · Authentication form. Posts to Django's LoginView exactly as before:
-  same field names, CSRF token and hidden "next". The visibility toggle is hidden until
-  password_toggle.js runs, so the form works fully without JavaScript.
-{% endcomment %}
-<section class="cl-auth" aria-labelledby="cl-signin-title">
-  <h1 class="cl-visually-hidden" id="cl-signin-title">Sign in</h1>
-
-  {% for message in messages %}
-    <p class="cl-auth__notice" role="status">{{ message }}</p>
-  {% endfor %}
-  {% if form.non_field_errors %}
-    <p class="cl-auth__error" id="cl-auth-error" role="alert">That username and password don't match. Try again.</p>
-  {% elif form.errors %}
-    <p class="cl-auth__error" id="cl-auth-error" role="alert">Enter your username and password.</p>
-  {% endif %}
-
-  <form class="cl-auth__form" method="post">
-    {% csrf_token %}
-    <div class="cl-field">
-      <label class="cl-visually-hidden" for="id_username">Username</label>
-      <input class="cl-field__input" type="text" name="username" id="id_username"
-             value="{{ form.username.value|default_if_none:'' }}" placeholder="Username"
-             autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="150" required
-             {% if form.errors %}aria-invalid="true" aria-describedby="cl-auth-error"{% endif %}>
+<section class="cl-auth cl-flow" aria-label="CAPSIS sign in" data-login-errors="{{ form.errors|yesno:'true,false' }}">
+  <div class="cl-flow__stage"><div class="cl-flow__content">
+    <div data-signin-view>
+      <button class="cl-flow__identity" type="button" data-signin-back hidden><span aria-hidden="true">←</span><span data-signin-account></span></button>
+      <h1 class="cl-flow__title" id="cl-signin-title" tabindex="-1">Sign in</h1>
+      {% for message in messages %}<p class="cl-auth__notice" role="status">{{ message }}</p>{% endfor %}
+      {% if form.non_field_errors %}
+        <p class="cl-auth__error" id="cl-auth-error" role="alert">That username and password don't match. Try again.</p>
+      {% elif form.errors %}
+        <p class="cl-auth__error" id="cl-auth-error" role="alert">Enter your username and password.</p>
+      {% endif %}
+      <form class="cl-flow__form" method="post" data-form="identity" data-django-login>
+        {% csrf_token %}
+        <div data-identity-fields>
+          <label class="cl-flow__label" for="id_username">Email or username</label>
+          <div class="cl-field"><input class="cl-field__input" type="text" name="username" id="id_username" value="{{ form.username.value|default_if_none:'' }}" placeholder="Your department account" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="150" required{% if form.errors %} aria-invalid="true" aria-describedby="cl-auth-error"{% endif %}></div>
+        </div>
+        <div data-password-fields>
+          <label class="cl-flow__label" for="id_password">Password</label>
+          <div class="cl-field cl-field--password"><input class="cl-field__input" type="password" name="password" id="id_password" placeholder="Password" autocomplete="current-password" required{% if form.errors %} aria-invalid="true" aria-describedby="cl-auth-error"{% endif %}>
+            <button class="cl-field__toggle" type="button" aria-controls="id_password" aria-label="Show password" aria-pressed="false" hidden data-password-toggle><span class="cl-icon cl-icon--eye" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <a class="cl-flow__link" href="mailto:capsis.aub@gmail.com" data-help-link>Need help signing in?</a>
+        <div class="cl-flow__actions"><button class="cl-flow__button cl-flow__button--continue" type="submit" data-signin-submit>Sign in</button></div>
+      </form>
     </div>
-    <div class="cl-field cl-field--password">
-      <label class="cl-visually-hidden" for="id_password">Password</label>
-      <input class="cl-field__input" type="password" name="password" id="id_password"
-             placeholder="Password" autocomplete="current-password" required
-             {% if form.errors %}aria-invalid="true" aria-describedby="cl-auth-error"{% endif %}>
-      <button class="cl-field__toggle" type="button" aria-controls="id_password"
-              aria-label="Show password" aria-pressed="false" hidden>
-        <span class="cl-icon cl-icon--eye" aria-hidden="true"></span>
-      </button>
+    <div data-help-view hidden>
+      <button class="cl-flow__identity" type="button" data-help-back><span aria-hidden="true">←</span><span>Back to sign in</span></button>
+      <h2 class="cl-flow__title" tabindex="-1">A little help</h2>
+      <p class="cl-flow__description">Need access to CAPSIS or help resetting your password? Contact the CAPSIS administrator at <a class="cl-flow__admin-email" href="mailto:capsis.aub@gmail.com">capsis.aub@gmail.com</a>.</p>
+      <div class="cl-flow__actions"><button class="cl-flow__button cl-flow__button--secondary" type="button" data-help-back>Back to sign in</button></div>
     </div>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button class="cl-auth__submit" type="submit">
-      <span>Sign In</span><span class="cl-icon cl-icon--arrow" aria-hidden="true"></span>
-    </button>
-  </form>
-
-  <p class="cl-visually-hidden">Accounts are created by an admin. There is no self sign-up.</p>
+  </div></div>
 </section>

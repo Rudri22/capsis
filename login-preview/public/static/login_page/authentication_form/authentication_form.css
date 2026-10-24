@@ -1,0 +1,89 @@
+/* The form keeps Django's authentication contract; styling stays local to login. */
+.cl-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--cl-icon-url) center / contain no-repeat;
+  mask: var(--cl-icon-url) center / contain no-repeat;
+}
+.cl-icon--eye { --cl-icon-url: url("icons/eye.svg"); }
+.cl-icon--eye-off { --cl-icon-url: url("icons/eye-off.svg"); }
+.cl-icon--arrow { --cl-icon-url: url("icons/arrow-right.svg"); }
+.cl-auth { margin-top: 36px; }
+.cl-auth__error, .cl-auth__notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--cl-input-border);
+  border-radius: var(--cl-radius);
+  background: var(--cl-input-bg);
+  font: 400 14px/1.5 var(--cl-sans);
+}
+.cl-auth__error { color: var(--cl-error); border-color: var(--cl-error); }
+.cl-auth__form { margin: 0; }
+.cl-field { position: relative; display: flex; align-items: center; margin-bottom: 17px; }
+.cl-field__input {
+  width: 100%;
+  height: var(--cl-control-height);
+  margin: 0;
+  padding: 0 19px;
+  border: 1px solid var(--cl-input-border);
+  border-radius: var(--cl-radius);
+  background: var(--cl-input-bg);
+  color: var(--cl-text);
+  font: 400 14px/1 var(--cl-sans);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cl-field__input:hover { border-color: var(--cl-input-border-hover); }
+.cl-field--password .cl-field__input { padding-right: 54px; }
+.cl-field__input::placeholder { color: var(--cl-placeholder); opacity: 1; }
+.cl-field__input:focus {
+  outline: none;
+  border-color: var(--cl-burgundy);
+  box-shadow: 0 0 0 2px rgb(99 29 44 / 0.12);
+}
+.cl-field__input[aria-invalid="true"] { border-color: var(--cl-error); }
+.cl-field__toggle {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cl-radius);
+  background: transparent;
+  color: var(--cl-icon);
+  font-size: 18px;
+  cursor: pointer;
+}
+.cl-field__toggle[hidden] { display: none; }
+.cl-field__toggle:hover { color: var(--cl-burgundy); }
+.cl-field__toggle:focus-visible { outline: 2px solid var(--cl-burgundy); }
+.cl-auth__submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 56px;
+  margin: 23px 0 0;
+  padding: 0 30px 0 38px;
+  border: 0;
+  border-radius: var(--cl-radius);
+  background: var(--cl-burgundy);
+  color: var(--cl-on-burgundy);
+  font: 400 11px/1 var(--cl-sans);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.cl-auth__submit .cl-icon { font-size: 21px; }
+.cl-auth__submit:hover { background: var(--cl-burgundy-hover); }
+.cl-auth__submit:active { background: var(--cl-burgundy-active); }
+.cl-auth__submit:focus-visible { outline: 3px solid var(--cl-burgundy); outline-offset: 3px; }
+@media (max-width: 700px) {
+  .cl-field__input { font-size: 16px; }
+}

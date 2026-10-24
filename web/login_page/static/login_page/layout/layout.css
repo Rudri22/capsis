@@ -1,3 +1,4 @@
+html { scrollbar-gutter: stable; }
 @font-face {
   font-family: "CL Crimson Pro";
   src: url("fonts/crimson-pro-400.woff") format("woff");
@@ -30,7 +31,7 @@
 }
 .cl-page *, .cl-page *::before, .cl-page *::after { box-sizing: border-box; }
 .cl-login { position: relative; min-height: 100vh; min-height: 100svh; isolation: isolate; }
-.cl-login__scene { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.cl-login__scene { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100svh; z-index: -2; overflow: hidden; contain: layout paint; }
 .cl-login__panel {
   position: relative;
   width: 100%;

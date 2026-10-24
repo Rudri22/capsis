@@ -54,13 +54,15 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/requirements.txt`](../web/requirements.txt) | Dependencies | Runtime packages. | 1 |
 | [`web/review/__init__.py`](../web/review/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/review/apps.py`](../web/review/apps.py) | Django app registration | Registers the review application. | 1 |
-| [`web/review/urls.py`](../web/review/urls.py) | Request review | Basic queue route; shared by tasks 6 and 7. | 1 / 6 / 7 |
-| [`web/review/views.py`](../web/review/views.py) | Request review | Basic queue and ranked suggestions; filters, paging, and decisions remain future work. | 1 / 6 / 7 |
+| [`web/review/urls.py`](../web/review/urls.py) | Request review | Queue route; task 7 adds the detail and decision routes. | 1 / 6 / 7 |
+| [`web/review/views.py`](../web/review/views.py) | Request review | Queue with course/status/error-type/class filters, pseudonym search, sorting, paging and HTMX fragments; decisions remain future work. | 1 / 6 / 7 |
 | [`web/static/css/capsis.css`](../web/static/css/capsis.css) | Shared interface | Shared application styling. | 1 / all |
 | [`web/templates/base.html`](../web/templates/base.html) | Shared interface | Navigation and shared page structure. | 1 / all |
 | [`web/templates/core/home.html`](../web/templates/core/home.html) | Reporting interface | Home counters and Admin generation controls; task 5 expands the dashboard. | 1 / 5 |
 | [`web/templates/registration/login.html`](../web/templates/registration/login.html) | Authentication interface | Login form. | 1 |
-| [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Basic queue with ranked options/reasons; task 6 adds filters, search, and paging. | 1 / 6 |
+| [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Queue page with the HTMX filter bar and search; rows open the review screen once task 7 adds it. | 1 / 6 |
+| [`web/templates/review/partials/queue_results.html`](../web/templates/review/partials/queue_results.html) | Review interface | HTMX fragment: result count, table with status badges, and pagination. | 6 |
+| [`web/templates/review/partials/sort_header.html`](../web/templates/review/partials/sort_header.html) | Review interface | Sortable column header that keeps the active filters. | 6 |
 | [`web/tests/__init__.py`](../web/tests/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/tests/conftest.py`](../web/tests/conftest.py) | Tests and synthetic fixtures | Small synthetic fixtures for tests, separate from the demo generator. | 1 / all |
 | [`web/tests/test_foundation.py`](../web/tests/test_foundation.py) | Tests and synthetic fixtures | Foundation tests for roles, access, pages, overlaps, and scoring-job storage. | 1 |
@@ -77,7 +79,11 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/core/upload_views.py`](../web/core/upload_views.py) | Data import and validation | Admin preview, confirmation, and template downloads. | 3 |
 | [`web/templates/core/upload.html`](../web/templates/core/upload.html) | Data import interface | Upload form, normalized preview and original row errors. | 3 |
 | [`web/tests/test_uploads.py`](../web/tests/test_uploads.py) | Tests and synthetic fixtures | Parser, permissions, sessions, duplicates and transaction tests. | 3 |
+| [`web/tests/test_review_queue.py`](../web/tests/test_review_queue.py) | Tests and synthetic fixtures | Queue filters, search, sorting, paging, HTMX fragments, shareable URLs and access. | 6 |
 | [`web/scripts/verify_uploads.py`](../web/scripts/verify_uploads.py) | Full-stack verification | Temporary synthetic real HTTP import smoke check. | 3 |
+| [`web/core/management/commands/seed_demo.py`](../web/core/management/commands/seed_demo.py) | Demo data and fixtures | `seed_demo` command: a real semester's timetable plus synthetic students, requests and demo users. | 4 |
+| [`web/core/management/commands/_demo_terms.py`](../web/core/management/commands/_demo_terms.py) | Demo data and fixtures | Generated real EECE timetables (courses, CRNs, times, rooms, caps) for four semesters. | 4 |
+| [`web/tests/test_seed_demo.py`](../web/tests/test_seed_demo.py) | Tests and synthetic fixtures | Timetable copy, request mix, demo users, repeat-run and per-term tests. | 4 |
 | [`docs/tasks/sprint-2/03-data-import/preview.png`](../docs/tasks/sprint-2/03-data-import/preview.png) | Task preview | Synthetic import preview screenshot. | 3 |
 
 ## Task records and documentation
