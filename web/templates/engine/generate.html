@@ -1,18 +1,20 @@
-<section id="suggestion-controls" class="border rounded p-3 mb-4">
-  <h2 class="h6">Section suggestions</h2>
+<section id="suggestion-controls" class="panel" aria-labelledby="suggestions-title">
+  <p class="eyebrow">Prepare for review</p>
+  <h2 id="suggestions-title" class="h5">Section suggestions</h2>
   <p class="small text-secondary mb-3">Rank pending requests using explainable rules. Staff make the final decision.</p>
   <form method="post" action="{% url 'engine:generate' %}"
         hx-post="{% url 'engine:generate' %}" hx-target="#suggestion-controls"
-        hx-swap="outerHTML" hx-disabled-elt="find button">
+        hx-swap="outerHTML" hx-disabled-elt="find button" class="action-row">
     {% csrf_token %}
     <input type="hidden" name="term" value="{{ term.pk }}">
     <button class="btn btn-primary" type="submit" {% if not term %}disabled{% endif %}>
-      Generate suggestions
+      <span class="request-idle">Generate suggestions</span>
+      <span class="request-spinner"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Starting…</span>
     </button>
     {% if term %}
-      <span class="small text-secondary ms-2">{{ term }} · pending requests only</span>
+      <span class="small text-secondary">{{ term }} · pending requests only</span>
     {% else %}
-      <span class="small text-secondary ms-2">Load a term and requests first.</span>
+      <span class="small text-secondary">Add a term and upload requests to get started.</span>
     {% endif %}
   </form>
 </section>

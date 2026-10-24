@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Overview · CAP-SIS{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-baseline mb-4">
-  <h1 class="h4 mb-0">Overview</h1>
-  <span class="text-secondary">{{ term|default:"No term loaded yet" }}</span>
+<div class="page-heading">
+  <div><p class="eyebrow">Course requests</p><h1>Overview</h1>
+    <p class="page-intro">A clear view of your requests, ready for the next decision.</p></div>
+  <span class="term-pill">{{ term|default:"No term loaded yet" }}</span>
 </div>
 
 {% if perms.core.generate_suggestions %}
@@ -22,9 +23,15 @@
 </div>
 
 {% if not total %}
-<div class="border rounded p-4 text-center text-secondary">
-  <p class="mb-1 fw-semibold text-body">Load some requests to get started</p>
-  <p class="mb-0 small">Run <code>docker compose exec web python manage.py seed_demo</code> for demo data (Task D), or upload a file (Task C).</p>
+<div class="empty-state">
+  <span class="empty-symbol" aria-hidden="true">↥</span>
+  <h2 class="h5">No requests yet</h2>
+  {% if perms.core.upload_data %}
+    <p class="text-secondary">Upload sections and requests to start reviewing this term.</p>
+    <a class="btn btn-outline-primary" href="{% url 'core:upload' %}">Upload data</a>
+  {% else %}
+    <p class="text-secondary mb-0">Your administrator will load the term's requests. Check back once they're ready.</p>
+  {% endif %}
 </div>
 {% endif %}
 {# Task E: charts (requests by course, error type, status) go here. #}

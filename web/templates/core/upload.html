@@ -1,44 +1,61 @@
 {% extends "base.html" %}
 {% block title %}Upload data · CAP-SIS{% endblock %}
 {% block content %}
-<div class="mx-auto" style="max-width: 1200px">
-  <h1 class="h3">Upload term data</h1>
-  <p>Upload sections first, then requests. Preview every row before saving the whole file.
-    Existing rows and review decisions are preserved.</p>
+<div>
+  <div class="page-heading"><div><p class="eyebrow">Data workspace</p>
+    <h1>Upload term data</h1>
+    <p class="page-intro">Upload sections first, then requests. Preview every row before saving the whole file.
+    Existing rows and review decisions are preserved.</p></div></div>
+  <div class="row g-4 mb-4"><div class="col-12 col-lg-5">
   <div class="card mb-4"><div class="card-body">
-    <h2 class="h5">1. Download a template</h2>
+    <h2 class="h5"><span class="step-number" aria-hidden="true">1</span>Download a template</h2>
     <p class="small">Examples are synthetic. Use prepared pseudonyms, not student IDs or names.
       Create the term in Admin first. Choose its template below, or replace the example term code.</p>
     {% for term in terms %}
-    <div class="mb-2"><strong>{{ term }} ({{ term.code }})</strong>:
-      <a href="{% url 'core:upload_template' 'sections' 'csv' %}?term={{ term.pk }}">Sections CSV</a> ·
-      <a href="{% url 'core:upload_template' 'sections' 'xlsx' %}?term={{ term.pk }}">Sections XLSX</a> ·
-      <a href="{% url 'core:upload_template' 'requests' 'csv' %}?term={{ term.pk }}">Requests CSV</a> ·
-      <a href="{% url 'core:upload_template' 'requests' 'xlsx' %}?term={{ term.pk }}">Requests XLSX</a>
-    </div>
-    {% empty %}<p>No terms yet. Add one in Admin to get started.</p>{% endfor %}
+    <div class="template-item"><strong>{{ term }}</strong><div class="small text-secondary">Term {{ term.code }}</div>
+      <div class="template-links">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'core:upload_template' 'sections' 'csv' %}?term={{ term.pk }}">Sections CSV</a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'core:upload_template' 'sections' 'xlsx' %}?term={{ term.pk }}">Sections XLSX</a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'core:upload_template' 'requests' 'csv' %}?term={{ term.pk }}">Requests CSV</a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'core:upload_template' 'requests' 'xlsx' %}?term={{ term.pk }}">Requests XLSX</a>
+      </div></div>
+    {% empty %}<p class="text-secondary">No terms yet. Add one in Admin to get started.</p>
+    <a class="btn btn-outline-primary" href="{% url 'admin:core_term_add' %}">Add a term</a>{% endfor %}
   </div></div>
+  </div><div class="col-12 col-lg-7">
   <div class="card mb-4"><div class="card-body">
-    <h2 class="h5">2. Upload for preview</h2>
-    <p class="small">Courses become SUBJECT 123; cross-listed aliases use /.
+    <h2 class="h5"><span class="step-number" aria-hidden="true">2</span>Upload for preview</h2>
+    <p class="text-secondary small">Choose a term and a file. Nothing is saved until you confirm the preview.</p>
+    <details class="small text-secondary mb-3"><summary>File formats and normalization</summary><p class="mt-2">Courses become SUBJECT 123; cross-listed aliases use /.
       Days use MTWRFS (R = Thursday). Times accept HH:MM, AM/PM or 930.
       Blank/TBA capacities stay unknown. Class codes FR–PG map to E1–GR.
       Submission dates use ISO date and time; times without an offset use Asia/Beirut.
-      Repeat submissions in a file keep the latest, shown below.</p>
-    <form method="post" enctype="multipart/form-data">{% csrf_token %}
-      {{ form.as_p }}
-      <button class="btn btn-primary" type="submit">Preview file</button>
+      Repeat submissions in a file keep the latest, shown below.</p></details>
+    <form method="post" enctype="multipart/form-data" data-busy-form="Preparing preview…">{% csrf_token %}
+      {% if form.errors %}<div class="alert alert-danger" role="alert">Check the highlighted fields and try again.</div>{% endif %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+        {% if field.errors %}<ul class="field-errors" id="{{ field.auto_id }}_error">{% for message in field.errors %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+      </div>{% endfor %}
+      <div class="action-row"><button class="btn btn-primary" type="submit" {% if not terms %}disabled{% endif %}>Preview file</button>
+      <span class="small text-secondary">CSV or Excel · up to 1,000 rows</span></div>
     </form>
+  </div></div>
   </div></div>
   {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
   {% if rows %}
-  <h2 class="h5">3. Review {{ preview.kind }} for {{ selected_term }}</h2>
+  <h2 class="h5"><span class="step-number" aria-hidden="true">3</span>Review {{ preview.kind }} for {{ selected_term }}</h2>
   {% if can_save %}
-  <div class="alert alert-success">{{ import_count }} rows ready to import. Nothing has been saved yet.</div>
+  <div class="alert alert-success" role="status">{{ import_count }} row{{ import_count|pluralize }} ready to import. Nothing has been saved yet.</div>
   {% else %}
-  <div class="alert alert-danger">Fix the reported rows and upload again. Nothing has been saved.</div>
+  <div class="alert alert-danger" role="alert">Fix the reported rows and upload again. Nothing has been saved.</div>
   {% endif %}
-  <div class="table-responsive"><table class="table table-bordered align-top">
+  <div class="table-responsive mb-3" role="region" aria-label="Import preview" tabindex="0"><table class="table table-bordered align-top preview-table">
+    <caption>All nonblank rows from your file. Scroll sideways on smaller screens to see every column.</caption>
     <thead><tr><th scope="col">File row</th><th scope="col">Normalized values</th><th scope="col">Validation</th></tr></thead>
     <tbody>{% for row in rows %}<tr class="{% if row.errors %}table-danger{% endif %}">
       <th scope="row">{{ row.number }}</th>
@@ -51,11 +68,11 @@
         {% if not row.errors and row.include %}<span class="badge text-bg-success">Ready</span>{% endif %}
       </td></tr>{% endfor %}</tbody>
   </table></div>
-  {% if can_save %}<form method="post">{% csrf_token %}
+  {% if can_save %}<form method="post" class="action-row" data-busy-form="Saving import…">{% csrf_token %}
     <input type="hidden" name="action" value="confirm">
     <input type="hidden" name="token" value="{{ preview.token }}">
-    <button class="btn btn-success" type="submit">Confirm import ({{ import_count }} rows)</button>
-    <span class="small text-muted ms-2">Preview expires in 15 minutes.</span>
+    <button class="btn btn-success" type="submit">Confirm import ({{ import_count }} row{{ import_count|pluralize }})</button>
+    <span class="small text-muted">Preview expires in 15 minutes.</span>
   </form>{% endif %}
   {% endif %}
 </div>

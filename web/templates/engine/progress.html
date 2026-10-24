@@ -1,8 +1,9 @@
-<section id="suggestion-controls" class="border rounded p-3 mb-4" role="status" aria-live="polite"
+<section id="suggestion-controls" class="panel" role="status" aria-live="polite" aria-atomic="true" aria-busy="{% if job_error %}false{% else %}true{% endif %}"
   {% if not job_error %}
     hx-get="{% url 'engine:status' job_id=job_id %}" hx-trigger="every 1s" hx-swap="outerHTML"
   {% endif %}>
-  <h2 class="h6">Generating section suggestions</h2>
+  <p class="eyebrow">{% if job_error %}Action needed{% else %}Working on your requests{% endif %}</p>
+  <h2 class="h5">{% if job_error %}Suggestions couldn't be generated{% else %}Generating section suggestions{% endif %}</h2>
   {% if job_error %}
     <p class="text-danger">{{ job_error }}</p>
     <a href="{% url 'core:home' %}" class="btn btn-outline-primary btn-sm">Return and try again</a>

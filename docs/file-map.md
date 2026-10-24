@@ -107,3 +107,10 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 - Tasks 6 and 7 share review views, routes, and templates. Queue behavior belongs to Task 6; individual request decisions belong to Task 7.
 - The data model, permission decorator, scorer interface, and shared layout are Task 1 contracts used by later tasks.
 - Add new files to this map and the relevant task page. Do not copy shared models or migrations into separate task folders.
+
+## Shared web interface (SCRUM-25)
+
+- `web/static/js/interface.js`: submit feedback and HTMX error recovery.
+- `web/core/forms.py`: accessible upload widgets and error relationships.
+- `web/tests/test_interface.py`: safe login errors, role-aware empty state and upload accessibility.
+- `docs/tasks/sprint-2/08-web-ui/README.md`: shared layout and responsive verification. The standalone login remains owned by `web/login_page/`.
