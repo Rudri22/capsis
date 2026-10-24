@@ -20,7 +20,7 @@
   background: rgb(249 245 235 / 0.97);
   mask-image:
     linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent),
-    linear-gradient(180deg, transparent, #000 14%, #000 79%, transparent);
+    linear-gradient(180deg, transparent, #000 9%, #000 79%, transparent);
   mask-composite: intersect;
 }
 .cl-login__panel-inner::after {
