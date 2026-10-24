@@ -1,4 +1,4 @@
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: auto; }
 @font-face {
   font-family: "CL Crimson Pro";
   src: url("fonts/crimson-pro-400.woff") format("woff");
@@ -34,30 +34,24 @@ html { scrollbar-gutter: stable; }
 .cl-login__scene { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100svh; z-index: -2; overflow: hidden; contain: layout paint; }
 .cl-login__panel {
   position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-  padding: clamp(160px, 20vh, 225px) 10.2vw 110px 64.4%;
+  padding: 132px 28px 88px;
 }
-.cl-login__panel-inner { width: 100%; max-width: 440px; }
+.cl-login__panel-inner { width: 100%; max-width: 400px; min-height: 560px; }
 .cl-visually-hidden {
   position: absolute !important;
   width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-@media (min-width: 1800px) { .cl-login__panel { padding-left: 63%; } }
-@media (max-width: 1100px) {
-  .cl-login__panel { padding-left: 56%; padding-right: 6vw; }
-}
 @media (max-width: 700px) {
-  .cl-login__panel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 145px 28px 210px;
-    min-height: max(100svh, 780px);
-  }
-  .cl-login__panel-inner { max-width: 400px; }
+  .cl-login__panel { padding: 124px 30px 60px; }
+}
+@media (max-height: 760px) and (min-width: 701px) {
+  .cl-login__panel { padding-top: 112px; padding-bottom: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .cl-page * { transition: none !important; } }
 /* Let the photo controls receive clicks outside the stationary form. */
