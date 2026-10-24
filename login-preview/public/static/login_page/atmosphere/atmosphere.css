@@ -1,33 +1,39 @@
-/* A feathered ivory light centers the form while campus fills both sides. */
+/* A light header wash keeps the university signature readable. */
 .cl-login::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 130px;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 430px 560px at 50% 50%, rgb(249 245 235 / 0.98) 30%, rgb(249 245 235 / 0.92) 54%, rgb(249 245 235 / 0.35) 82%, transparent 100%),
-    linear-gradient(90deg, transparent 12%, rgb(249 245 235 / 0.12) 27%, rgb(249 245 235 / 0.82) 39%, rgb(249 245 235 / 0.88) 50%, rgb(249 245 235 / 0.82) 61%, rgb(249 245 235 / 0.12) 73%, transparent 88%),
-    linear-gradient(180deg, rgb(249 245 235 / 0.7), transparent 24%, transparent 82%, rgb(36 29 21 / 0.12));
+  background: linear-gradient(180deg, rgb(249 245 235 / 0.65), transparent);
 }
-/* Fine paper grain follows the central light without covering the photographs. */
-.cl-login::after {
+.cl-login::after, .cl-login__panel::before { content: none; }
+/* The feathered paper belongs to the form, not the full-height photograph. */
+.cl-login__panel-inner { position: relative; isolation: isolate; }
+.cl-login__panel-inner::before {
   content: "";
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  inset: -64px -100px -40px;
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(249 245 235 / 0.97);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent),
+    linear-gradient(180deg, transparent, #000 14%, #000 79%, transparent);
+  mask-composite: intersect;
+}
+.cl-login__panel-inner::after {
+  content: "";
+  position: absolute;
+  inset: -32px -60px 0;
   z-index: -1;
   pointer-events: none;
   background: url("parchment-grain.svg") repeat;
-  opacity: 0.2;
-  mask-image: linear-gradient(90deg, transparent 20%, #000 40%, #000 60%, transparent 80%);
+  opacity: 0.14;
+  mask-image: radial-gradient(ellipse, #000 38%, transparent 72%);
 }
-.cl-login__panel-inner { position: relative; isolation: isolate; }
-.cl-login__panel-inner::before, .cl-login__panel::before { content: none; }
 @media (max-width: 700px) {
-  .cl-login::before {
-    background:
-      linear-gradient(90deg, rgb(249 245 235 / 0.65), rgb(249 245 235 / 0.96) 17%, rgb(249 245 235 / 0.97) 50%, rgb(249 245 235 / 0.96) 83%, rgb(249 245 235 / 0.65)),
-      linear-gradient(180deg, rgb(249 245 235 / 0.25), transparent 30%);
-  }
-  .cl-login::after { mask-image: none; opacity: 0.14; }
+  .cl-login__panel-inner::before { inset: -46px -48px -24px; }
+  .cl-login__panel-inner::after { inset: -24px -28px 0; }
 }
