@@ -81,6 +81,9 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/tests/test_uploads.py`](../web/tests/test_uploads.py) | Tests and synthetic fixtures | Parser, permissions, sessions, duplicates and transaction tests. | 3 |
 | [`web/tests/test_review_queue.py`](../web/tests/test_review_queue.py) | Tests and synthetic fixtures | Queue filters, search, sorting, paging, HTMX fragments, shareable URLs and access. | 6 |
 | [`web/scripts/verify_uploads.py`](../web/scripts/verify_uploads.py) | Full-stack verification | Temporary synthetic real HTTP import smoke check. | 3 |
+| [`web/core/management/commands/seed_demo.py`](../web/core/management/commands/seed_demo.py) | Demo data and fixtures | `seed_demo` command: a real semester's timetable plus synthetic students, requests and demo users. | 4 |
+| [`web/core/management/commands/_demo_terms.py`](../web/core/management/commands/_demo_terms.py) | Demo data and fixtures | Generated real EECE timetables (courses, CRNs, times, rooms, caps) for four semesters. | 4 |
+| [`web/tests/test_seed_demo.py`](../web/tests/test_seed_demo.py) | Tests and synthetic fixtures | Timetable copy, request mix, demo users, repeat-run and per-term tests. | 4 |
 | [`docs/tasks/sprint-2/03-data-import/preview.png`](../docs/tasks/sprint-2/03-data-import/preview.png) | Task preview | Synthetic import preview screenshot. | 3 |
 
 ## Task records and documentation
