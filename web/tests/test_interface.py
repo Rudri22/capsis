@@ -20,7 +20,7 @@ def test_login_error_retains_username_but_never_password(client):
     html = response.content.decode()
     assert 'value="demo-user"' in html
     assert "wrong-secret" not in html
-    assert 'aria-describedby="login-error"' in html
+    assert 'aria-describedby="cl-auth-error"' in html
 
 
 def test_staff_empty_state_has_a_useful_next_step(client, staff_user):

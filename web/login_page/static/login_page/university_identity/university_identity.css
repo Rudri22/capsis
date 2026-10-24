@@ -1,0 +1,32 @@
+/* CAP-SIS login · UNIVERSITY IDENTITY (aub-faculty-logo.png in this folder), upper-left over the photo.
+   At 1648 x 928: about 415 px wide (12% larger than the mockup), 118 px from the left
+   and 44 px from the top, close to the corner. */
+
+.cl-university {
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+  margin: clamp(20px, 4.75vh, 52px) 0 0 clamp(24px, 7.2vw, 136px);
+  position: relative;
+  width: clamp(240px, 25.2vw, 450px);
+  /* Box = the visible artwork (2002 x 488 px) inside the supplied 2159 x 728 PNG. */
+  aspect-ratio: 2002 / 488;
+}
+
+/* The PNG is used untouched; its transparent margin is shifted outside the box. */
+.cl-university__logo {
+  position: absolute;
+  left: calc(-77 / 2002 * 100%);
+  top: calc(-112 / 488 * 100%);
+  width: calc(2159 / 2002 * 100%);
+  max-width: none;
+  height: auto;
+}
+
+/* Tablet and phone */
+@media (max-width: 899.98px) {
+  .cl-university {
+    margin: 26px 0 0 32px;
+    width: clamp(200px, 46vw, 330px);
+  }
+}

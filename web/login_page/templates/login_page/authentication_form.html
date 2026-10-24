@@ -1,0 +1,48 @@
+{% load static %}
+{% comment %}
+  Component D · Authentication form. Posts to Django's LoginView exactly as before:
+  same field names, CSRF token and hidden "next". The visibility toggle is hidden until
+  password_toggle.js runs, so the form works fully without JavaScript.
+{% endcomment %}
+<section class="cl-auth" aria-labelledby="cl-auth-title">
+  <h1 class="cl-auth__title" id="cl-auth-title">Department Access</h1>
+
+  {% for message in messages %}
+    <p class="cl-auth__notice" role="status">{{ message }}</p>
+  {% endfor %}
+  {% if form.non_field_errors %}
+    <p class="cl-auth__error" id="cl-auth-error" role="alert">That username and password don't match. Try again.</p>
+  {% elif form.errors %}
+    <p class="cl-auth__error" id="cl-auth-error" role="alert">Enter your username and password.</p>
+  {% endif %}
+
+  <form class="cl-auth__form" method="post">
+    {% csrf_token %}
+    <div class="cl-field">
+      <label class="cl-visually-hidden" for="id_username">Username</label>
+      <span class="cl-icon cl-icon--user cl-field__icon" aria-hidden="true"></span>
+      <input class="cl-field__input" type="text" name="username" id="id_username"
+             value="{{ form.username.value|default_if_none:'' }}" placeholder="Username"
+             autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="150" required autofocus
+             {% if form.errors %}aria-invalid="true" aria-describedby="cl-auth-error"{% endif %}>
+    </div>
+    <div class="cl-field cl-field--password">
+      <label class="cl-visually-hidden" for="id_password">Password</label>
+      <span class="cl-icon cl-icon--lock cl-field__icon" aria-hidden="true"></span>
+      <input class="cl-field__input" type="password" name="password" id="id_password"
+             placeholder="Password" autocomplete="current-password" required
+             {% if form.errors %}aria-invalid="true" aria-describedby="cl-auth-error"{% endif %}>
+      <button class="cl-field__toggle" type="button" aria-controls="id_password"
+              aria-label="Show password" aria-pressed="false" hidden>
+        <span class="cl-icon cl-icon--eye" aria-hidden="true"></span>
+      </button>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="cl-auth__submit" type="submit">
+      <span>Sign In</span><span class="cl-icon cl-icon--arrow" aria-hidden="true"></span>
+    </button>
+  </form>
+
+  <div class="cl-auth__ornament" aria-hidden="true"><span></span></div>
+  <p class="cl-visually-hidden">Accounts are created by an admin. There is no self sign-up.</p>
+</section>

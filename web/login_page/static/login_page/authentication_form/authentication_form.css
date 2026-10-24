@@ -1,0 +1,213 @@
+/* CAP-SIS login · AUTHENTICATION FORM: "Department Access", fields, Sign In button.
+   Fields 375 x 62 px with a 22 px gap, button 375 x 60 px, 6 px corners.
+   Behaviour: password_toggle.js. Icons: icons/ (Lucide, ISC licence). */
+
+/* Lucide icons, painted with currentColor through a CSS mask. */
+.cl-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--cl-icon-url) center / contain no-repeat;
+  mask: var(--cl-icon-url) center / contain no-repeat;
+}
+.cl-icon--user { --cl-icon-url: url("icons/user-round.svg"); }
+.cl-icon--lock { --cl-icon-url: url("icons/lock-keyhole.svg"); }
+.cl-icon--eye { --cl-icon-url: url("icons/eye.svg"); }
+.cl-icon--eye-off { --cl-icon-url: url("icons/eye-off.svg"); }
+.cl-icon--arrow { --cl-icon-url: url("icons/arrow-right.svg"); }
+
+.cl-auth {
+  margin-top: 60px;
+}
+
+.cl-auth__title {
+  margin: 0 0 22px;
+  color: var(--cl-heading);
+  font: 600 31px/1.15 var(--cl-serif);
+  letter-spacing: 0;
+}
+
+.cl-auth__error,
+.cl-auth__notice {
+  margin: -6px 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--cl-radius);
+  font: 400 17px/1.35 var(--cl-serif);
+}
+.cl-auth__error {
+  border: 1px solid rgb(143 29 26 / 0.35);
+  background: #fbeceb;
+  color: var(--cl-error);
+}
+.cl-auth__notice {
+  border: 1px solid var(--cl-input-border);
+  background: var(--cl-input-bg);
+}
+
+.cl-auth__form {
+  margin: 0;
+}
+
+.cl-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.cl-field__icon {
+  position: absolute;
+  left: 21px;
+  font-size: 19px;
+  color: var(--cl-icon);
+  pointer-events: none;
+}
+
+.cl-field__input {
+  width: 100%;
+  height: var(--cl-control-height);
+  margin: 0;
+  padding: 0 18px 0 60px;
+  border: 1px solid var(--cl-input-border);
+  border-radius: var(--cl-radius);
+  background: var(--cl-input-bg);
+  color: var(--cl-text);
+  font: 400 20px/1 var(--cl-serif);
+  box-shadow: inset 0 1px 2px rgb(55 43 40 / 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cl-field__input:hover {
+  border-color: var(--cl-input-border-hover);
+}
+.cl-field--password .cl-field__input {
+  padding-right: 60px;
+}
+.cl-field__input::placeholder {
+  color: var(--cl-placeholder);
+  opacity: 1;
+}
+.cl-field__input:focus {
+  outline: none;
+  border-color: var(--cl-burgundy);
+  box-shadow: 0 0 0 3px rgb(122 18 16 / 0.18);
+}
+.cl-field__input[aria-invalid="true"] {
+  border-color: var(--cl-error);
+}
+
+.cl-field__toggle {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cl-radius);
+  background: transparent;
+  color: var(--cl-icon);
+  font-size: 22px;
+  cursor: pointer;
+}
+.cl-field__toggle[hidden] {
+  display: none;
+}
+.cl-field__toggle:hover {
+  color: var(--cl-burgundy);
+}
+.cl-field__toggle:focus-visible {
+  outline: 2px solid var(--cl-burgundy);
+  outline-offset: 0;
+}
+
+.cl-auth__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 60px;
+  margin: 8px 0 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--cl-radius);
+  background: var(--cl-burgundy);
+  color: var(--cl-on-burgundy);
+  font: 400 24px/1 var(--cl-serif);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(60 10 8 / 0.25);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cl-auth__submit .cl-icon {
+  font-size: 19px;
+}
+.cl-auth__submit:hover {
+  background: var(--cl-burgundy-hover);
+  box-shadow: 0 3px 10px rgb(60 10 8 / 0.28);
+}
+.cl-auth__submit:active {
+  background: var(--cl-burgundy-active);
+  box-shadow: inset 0 2px 4px rgb(30 4 4 / 0.35);
+}
+.cl-auth__submit:focus-visible {
+  outline: 3px solid var(--cl-gold);
+  outline-offset: 3px;
+}
+
+/* Gold rule with a small diamond, as under the reference button. */
+.cl-auth__ornament {
+  position: relative;
+  width: 188px;
+  height: 12px;
+  margin: 31px auto 0;
+}
+.cl-auth__ornament::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cl-gold) 25%, var(--cl-gold) 75%, transparent);
+  -webkit-mask: linear-gradient(90deg, #000 calc(50% - 16px), transparent 0 calc(50% + 16px), #000 0);
+  mask: linear-gradient(90deg, #000 calc(50% - 16px), transparent 0 calc(50% + 16px), #000 0);
+}
+.cl-auth__ornament span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--cl-gold);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Phone */
+@media (max-width: 479.98px) {
+  .cl-auth {
+    margin-top: 32px;
+  }
+  .cl-auth__title {
+    font-size: 30px;
+    margin-bottom: 16px;
+  }
+  .cl-field {
+    margin-bottom: 18px;
+  }
+  .cl-auth__ornament {
+    margin-top: 24px;
+  }
+}
+
+/* Short desktop windows */
+@media (min-width: 900px) and (max-height: 760px) {
+  .cl-auth {
+    margin-top: 30px;
+  }
+  .cl-field {
+    margin-bottom: 18px;
+  }
+}

@@ -78,3 +78,7 @@ main:focus { outline: none; }
 .badge.status-approved,
 .badge.status-revised   { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
 .badge.status-rejected  { background: var(--bs-danger-bg-subtle);  color: var(--bs-danger-text-emphasis); }
+
+/* Review queue (SCRUM-23) */
+.queue-row-link { cursor: pointer; }
+.queue-table thead a:hover { text-decoration: underline !important; }

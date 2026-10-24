@@ -23,7 +23,7 @@ Dashboard charts, queue features, review decisions and import history belong to 
 | [base.html](../../../../web/templates/base.html) | Responsive role-aware navigation, current-page state, skip link, feedback region and assets. |
 | [capsis.css](../../../../web/static/css/capsis.css) | Shared palette, spacing, cards, controls, keyboard focus, mobile layout and reduced motion. |
 | [interface.js](../../../../web/static/js/interface.js) | Submit feedback, back-navigation button recovery and readable HTMX transport errors. |
-| [login.html](../../../../web/templates/registration/login.html) | Login layout, safe username retention and accessible credential errors. |
+| [Login page app](../../../../web/login_page/README.md) | The standalone login is owned by its own app; shared templates must not override it. |
 | [home.html](../../../../web/templates/core/home.html) | Existing overview styling and role-appropriate empty-state next steps. |
 | [generate.html](../../../../web/templates/engine/generate.html) | Responsive generation controls and immediate starting feedback. |
 | [progress.html](../../../../web/templates/engine/progress.html) | Accessible processing/error state with a retry route. |
@@ -61,3 +61,7 @@ suggestions. Verify loading/success feedback and retry guidance. Inspect all thr
 Keep this task record and branch after merge. Move Jira to Done only after Rudy merges the PR.
 
 [Sprint 2 directory](../README.md) · [File map](../../../file-map.md)
+
+### Integration review
+
+Removed the obsolete shared registration/login.html override so the standalone login remains authoritative. Its existing safe error and username-retention checks remain covered by the interface regression tests. The earlier mobile-login screenshot is historical; the current login work is in PR #10.

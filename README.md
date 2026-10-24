@@ -10,8 +10,8 @@ revise or reject each one with a full audit log.
 - [Complete file map: what every file does](docs/file-map.md)
 - [Project category guide](docs/README.md)
 
-Tasks 1–3 are merged. Task 8 (shared web UI) is implemented and awaiting review.
-Tasks 4–7, 9 and 10 have separate task records and are still to do.
+Tasks 1 and 2 are merged. Task 3 (data import) is implemented and awaiting review.
+Tasks 4–7 have separate task records and are still to do.
 Foundation scaffolding is identified explicitly in each record. Completed task records remain saved.
 
 ## Stack
@@ -40,7 +40,7 @@ In a second terminal:
 
 ```bash
 docker compose exec web python manage.py createsuperuser
-docker compose exec web python manage.py seed_demo      # only after Task 4 is merged
+docker compose exec web python manage.py seed_demo      # demo data + staff1/admin1
 ```
 
 Open http://localhost:8000 and log in.

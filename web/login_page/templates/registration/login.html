@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+{% comment %}
+  CAP-SIS sign-in page (Django's built-in LoginView at /login/ renders this template).
+  Everything for this page lives in the login_page app; see login_page/README.md.
+  It is a stand-alone page: it does not extend base.html, so no other screen is affected.
+{% endcomment %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · CAP-SIS</title>
+  <link rel="preload" href="{% static 'login_page/layout/fonts/crimson-pro-400.woff' %}" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{% static 'login_page/layout/fonts/crimson-pro-600.woff' %}" as="font" type="font/woff" crossorigin>
+  {# One stylesheet per feature. Order: layout first, then each feature. #}
+  <link rel="stylesheet" href="{% static 'login_page/layout/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'login_page/atmosphere/atmosphere.css' %}">
+  <link rel="stylesheet" href="{% static 'login_page/campus_background/campus_background.css' %}">
+  <link rel="stylesheet" href="{% static 'login_page/university_identity/university_identity.css' %}">
+  <link rel="stylesheet" href="{% static 'login_page/capsis_identity/capsis_identity.css' %}">
+  <link rel="stylesheet" href="{% static 'login_page/authentication_form/authentication_form.css' %}">
+</head>
+<body class="cl-page">
+  <main class="cl-login">
+    <div class="cl-login__scene">
+      {% include "login_page/campus_background.html" %}
+      {% include "login_page/university_identity.html" %}
+    </div>
+    <div class="cl-login__panel">
+      <div class="cl-login__panel-inner">
+        {% include "login_page/capsis_identity.html" %}
+        {% include "login_page/authentication_form.html" %}
+      </div>
+    </div>
+  </main>
+  <script src="{% static 'login_page/layout/asset_check.js' %}" defer></script>
+  <script src="{% static 'login_page/authentication_form/password_toggle.js' %}" defer></script>
+</body>
+</html>
