@@ -1,0 +1,7 @@
+{# Column header that sorts the queue; needs key, label and link (query string) from the caller. #}
+<a class="text-reset text-decoration-none" href="{{ request.path }}?{{ link }}"
+   hx-get="{{ request.path }}?{{ link }}" hx-target="#queue-results">
+  {{ label }}
+  {% if sort_key == key %}<i class="bi bi-caret-{% if sort_desc %}down{% else %}up{% endif %}-fill small" aria-hidden="true"></i>
+  <span class="visually-hidden">(sorted {% if sort_desc %}descending{% else %}ascending{% endif %})</span>{% endif %}
+</a>
