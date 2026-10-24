@@ -7,3 +7,5 @@ The scene is continuously articulated with requestAnimationFrame. A two-link arm
 The 13-second cycle organizes incoming requests, displays Mission successful, returns the cap to the same leaning position against C and releases it. Pause/resume, reduced-motion still mode and hidden-tab suspension remain independent of the form and campus slideshow. The rig image is decoded before movement begins.
 
 Run `node --test tests/*.test.mjs`. Motion tests check cap/wrist continuity, exact resting-cap alignment, the success sequence and brim contact before and during pickup. Production build and Django CI validate integration.
+
+The desk is raised above the thighs and its support legs are layered behind the chair. Shoulder anchors, sleeve widths and hand paths are calibrated together. The cap rests against the C at an opaque band contact point, turns above the head, then settles against the forehead. The hand shifts from the brim to the side of the cap while it turns. Elbow rotation and return-to-keyboard motion have explicit continuity and reach checks. The working pose keeps the sleeves smaller and clear of the face.
