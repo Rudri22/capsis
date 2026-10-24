@@ -88,7 +88,7 @@
 
 /* Compact transparent brand lockup, aligned like a familiar sign-in header.
    The original artwork is preserved, with room for every edge of the lockup. */
-.cl-capsis__logo { width: 164px; max-width: 100%; height: 64px; background: transparent; }
+.cl-capsis__logo { width: 164px; max-width: 100%; height: 64px; margin-inline: auto; background: transparent; }
 .cl-capsis__logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 /* A familiar Google option below the department-account flow. */
