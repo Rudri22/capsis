@@ -1,21 +1,44 @@
-/* One compact university signature, leaving the campus view open. */
+/* AUB banner with a signed-out account and notification controls. */
 .cl-university {
- position: absolute; z-index: 2; top: 36px; right: clamp(28px, 5vw, 80px);
- display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 56px);
+ position: absolute; z-index: 20; inset: 0 0 auto;
+ min-height: 96px; padding: 14px clamp(20px, 3vw, 48px);
+ display: flex; align-items: center; justify-content: space-between; gap: 20px;
+ background: #840034; color: #fff;
 }
-.cl-university__emblem {
- width: 50px; height: 50px; flex-shrink: 0; display: block;
- background: transparent; border: 0; box-shadow: none;
+.cl-university__brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cl-university__seal { display: block; width: 64px; height: 64px; flex: 0 0 auto; filter: brightness(0) invert(1); }
+.cl-university__name { color: #fff; font: 700 22px/0.96 Georgia, 'Times New Roman', serif; text-transform: uppercase; letter-spacing: 0.025em; }
+.cl-university__name span { display: block; white-space: nowrap; }
+.cl-university__name small { font-size: 0.66em; }
+.cl-university__actions { display: flex; align-items: center; gap: 16px; }
+.cl-university__menu { position: relative; }
+.cl-university__control {
+ display: flex; align-items: center; justify-content: center; gap: 10px;
+ min-width: 44px; min-height: 44px; padding: 10px; border-radius: 4px;
+ list-style: none; color: #fff; cursor: pointer;
 }
-.cl-university__emblem img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.cl-university__department {
- display: flex; align-items: center; gap: 16px; color: #63303a;
- font: 400 10px/1.6 var(--cl-sans); letter-spacing: 0.2em; text-transform: uppercase;
+.cl-university__control::-webkit-details-marker { display: none; }
+.cl-university__control::marker { content: ''; }
+.cl-university__control svg { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cl-university__guest span { font: 400 13px/1.4 var(--cl-sans); }
+.cl-university__control:hover, .cl-university__menu[open] .cl-university__control { background: rgb(255 255 255 / 0.12); }
+.cl-university__control:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.cl-university__popover {
+ position: absolute; top: calc(100% + 15px); right: 0; width: 260px; padding: 20px;
+ background: #fff; color: #34373a; border: 1px solid #e6e1e2;
+ font: 400 13px/1.6 var(--cl-sans);
 }
-.cl-university__department::before { content: ""; width: 1px; height: 25px; background: rgb(99 29 44 / 0.25); flex-shrink: 0; }
+.cl-university__popover strong { color: #631d2c; font-weight: 600; }
+.cl-university__popover p { margin: 8px 0 0; }
 @media (max-width: 700px) {
- .cl-university { top: 28px; right: 28px; gap: 12px; }
- .cl-university__emblem { width: 44px; height: 44px; }
- .cl-university__department { gap: 12px; font-size: 9px; letter-spacing: 0.14em; }
- .cl-university__department::before { height: 22px; }
+ .cl-university { min-height: 80px; padding: 12px 16px; gap: 8px; }
+ .cl-university__seal { width: 48px; height: 48px; }
+ .cl-university__brand { gap: 9px; }
+ .cl-university__name { font-size: 16px; }
+ .cl-university__actions { gap: 4px; }
+ .cl-university__control { padding: 9px; min-width: 42px; min-height: 44px; }
+ .cl-university__guest span { display: none; }
+ .cl-university__popover { top: calc(100% + 12px); max-width: calc(100vw - 32px); }
+ .cl-university__menu:first-child .cl-university__popover { right: -46px; }
 }
+@media (max-width: 360px) { .cl-university__name { font-size: 14px; } .cl-university__seal { width: 44px; height: 44px; } }
