@@ -10,12 +10,12 @@ test('the one cap returns to its exact leaning position while the final screen c
  assert.deepEqual(poseAt(DURATION).cap,first.cap);
 });
 test('cap and wrist move continuously through pickup, wearing and replacement',()=>{
- assert.ok(poseAt(6).cap[1]<60);assert.ok(poseAt(4.4).cap[1]>60);
+ assert.ok(Math.abs(poseAt(6).cap[1]-60)<1);assert.ok(poseAt(4.4).cap[1]>60);
  for(let t=0;t<DURATION;t+=0.01){
   const a=poseAt(t),b=poseAt(t+0.01);
   assert.ok(distance(a.cap,b.cap)<8,`cap jump at ${t}`);
   assert.ok(distance(a.hand,b.hand)<12,`wrist jump at ${t}`);
-  assert.ok(elbowFor(a.hand,a.shoulder).every(Number.isFinite));
+  assert.ok(elbowFor(a.hand,a.shoulder,60,80,a.bend).every(Number.isFinite));
  }
 });
 test('the computer organizes requests before the final success message',()=>{
@@ -27,9 +27,25 @@ test('the computer organizes requests before the final success message',()=>{
 
 test('fingers meet the brim before pickup and stay on the same contact point',()=>{
  for(const t of [3.8,4.5,5.2,9.3,9.8,10.6]){
-  const p=poseAt(t);assert.ok(p.attached);assert.ok(distance(p.hand,capGrip(p.cap,p.angle,p.facing))<0.001);
+  const p=poseAt(t);assert.ok(p.attached);assert.ok(distance(p.hand,capGrip(p.cap,p.angle,p.facing,p.hold))<0.001);
  }
  const reaching=poseAt(3.4),contact=poseAt(3.8);
  assert.deepEqual(reaching.cap,poseAt(0).cap);assert.deepEqual(contact.cap,poseAt(0).cap);
  assert.ok(poseAt(4.5).cap[1]<contact.cap[1]);
+});
+
+
+test('the cap band contacts the C and fits the forehead when worn',()=>{
+ function band(p,x0=32.8,y0=13.6){const r=p.angle*Math.PI/180,x=x0*p.facing,y=y0;return [p.cap[0]+x*Math.cos(r)-y*Math.sin(r),p.cap[1]+x*Math.sin(r)+y*Math.cos(r)];}
+ assert.ok(distance(band(poseAt(0),28,8),[147.8,306.4])<1);
+ assert.ok(distance(band(poseAt(6.8)),[175.2,75.9])<1);
+});
+
+
+test('joint motion remains bounded through the entire loop',()=>{
+ for(let t=0;t<13;t+=.01){
+  const a=poseAt(t),b=poseAt(t+.01),reach=distance(a.hand,a.shoulder);
+  assert.ok(reach<142 && reach>18,`unreachable wrist at ${t}`);
+  assert.ok(distance(elbowFor(a.hand,a.shoulder,60,80,a.bend),elbowFor(b.hand,b.shoulder,60,80,b.bend))<10,`elbow jump at ${t}`);
+ }
 });
