@@ -82,3 +82,33 @@ main:focus { outline: none; }
 /* Review queue (SCRUM-23) */
 .queue-row-link { cursor: pointer; }
 .queue-table thead a:hover { text-decoration: underline !important; }
+
+/* Request review screen (SCRUM-24) */
+.pseudonym { font-size: .9em; color: inherit; }
+.detail-list { display: grid; grid-template-columns: 7.5rem 1fr; gap: .45rem 1rem; }
+.detail-list dt { font-weight: 500; color: #536974; font-size: .875rem; }
+.detail-list dd { margin: 0; overflow-wrap: anywhere; }
+.options-table tbody tr:has(input:checked) { background: #eef7f5; }
+.options-table td { vertical-align: top; }
+.options-table .form-check-input { margin-top: .2rem; cursor: pointer; }
+.rank { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #e5f3ef; color: #0a5149; font-weight: 600; font-size: .85rem; }
+.badge.fit-ok { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.week-legend .swatch { display: inline-block; width: .9rem; height: .9rem; border-radius: .2rem; vertical-align: -.1rem; margin-right: .25rem; }
+.swatch-current, .week-block.kind-current { background: #e9eef0; border: 1px solid #9fb1b8; color: #34474f; }
+.swatch-proposed, .week-block.kind-proposed { background: #d6efe9; border: 2px solid #126b62; color: #0a4b44; }
+.swatch-leaving, .week-block.kind-leaving { background: repeating-linear-gradient(45deg, #f4f7f8, #f4f7f8 4px, #e3e9eb 4px, #e3e9eb 8px); border: 1px dashed #9fb1b8; color: #536974; }
+.swatch-clash, .week-block.is-clash { background: #f8d7da; border: 2px solid #b02a37; color: #6a1a22; }
+.week-wrap { overflow-x: auto; padding-bottom: .75rem; }
+.week { display: grid; min-width: 34rem; }
+.week-day-name { text-align: center; font-size: .8rem; font-weight: 600; color: #425c69; padding-bottom: .35rem; }
+.week-body { position: relative; border-left: 1px solid #e4ebee; }
+.week-hours .week-body { border-left: 0; }
+.week-hour { position: absolute; right: .4rem; transform: translateY(-50%); font-size: .7rem; color: #6b7f88; }
+.week-line { position: absolute; left: 0; right: 0; border-top: 1px solid #edf2f4; }
+.week-block { position: absolute; left: 3px; right: 3px; border-radius: .35rem; padding: .15rem .3rem; overflow: hidden; font-size: .7rem; line-height: 1.2; }
+.week-block.half-left { right: 50%; }
+.week-block.half-right { left: 50%; }
+.week-block.kind-proposed { z-index: 2; }
+.week-block-label { display: block; font-weight: 600; }
+.week-block-time { display: block; }
+.decision-actions .btn[disabled] { opacity: .45; }
