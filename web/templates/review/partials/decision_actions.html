@@ -1,0 +1,26 @@
+{# Decision buttons for the selected section. Swapped out-of-band when the selection changes. #}
+<div id="decision-actions" class="decision-actions"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if can_decide %}
+  {% with clash=selected.clashes %}
+  <div class="action-row">
+    <button class="btn btn-primary" type="submit" name="action" value="approve"
+            {% if not is_top or clash %}disabled aria-disabled="true"{% endif %}>
+      <i class="bi bi-check2" aria-hidden="true"></i> Approve top suggestion{% if top %} (section {{ top.section.number }}){% endif %}
+    </button>
+    <button class="btn btn-outline-primary" type="submit" name="action" value="revise"
+            {% if not selected or is_top or clash %}disabled aria-disabled="true"{% endif %}>
+      <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Revise: grant section {{ selected.section.number|default:"…" }} instead
+    </button>
+    <button class="btn btn-outline-danger" type="submit" name="action" value="reject">
+      <i class="bi bi-x-lg" aria-hidden="true"></i> Reject
+    </button>
+  </div>
+  <p class="small text-secondary mt-2 mb-0" id="decision-hint">
+    {% if clash %}The selected section clashes with the student's week, so only Reject is available. Choose a section without a clash to approve or revise.
+    {% elif not top %}No suggestion has been generated for this request. Choose a section and use Revise, or reject it.
+    {% elif is_top %}Approve grants the top suggestion. To grant a different section, choose it above and use Revise.
+    {% else %}You chose a section other than the top suggestion: use Revise to grant it.{% endif %}
+  </p>
+  {% endwith %}
+  {% endif %}
+</div>

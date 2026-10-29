@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}{{ req.student.pseudonym }} · {{ req.course.code }} · CAP-SIS{% endblock %}
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-2 small">
+  <a href="{% url 'review:queue' %}">Review queue</a> <span aria-hidden="true">›</span> Request #{{ req.pk }}
+</nav>
+
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">{{ req.term.name }} · Request #{{ req.pk }}</p>
+    <h1 class="mb-2"><code class="pseudonym">{{ req.student.pseudonym }}</code> · {{ req.course.code }}</h1>
+    <span class="badge status-{{ req.status }}">{{ req.get_status_display }}</span>
+    {% if req.granted_section %}
+      <span class="small text-secondary ms-2">Granted: section {{ req.granted_section.number }} ({{ req.granted_section.crn }})</span>
+    {% endif %}
+  </div>
+  {% if next_open %}
+    <a class="btn btn-outline-primary" href="{% url 'review:detail' next_open.pk %}">Next open request <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <section class="panel" aria-labelledby="student-heading">
+      <h2 class="h6 text-uppercase text-secondary mb-3" id="student-heading">Student</h2>
+      <dl class="detail-list mb-0">
+        <dt>Pseudonym</dt><dd><code>{{ req.student.pseudonym }}</code></dd>
+        <dt>Major</dt><dd>{{ req.student.major }}</dd>
+        <dt>Class</dt><dd>{{ req.student.class_code }}</dd>
+      </dl>
+    </section>
+    <section class="panel" aria-labelledby="request-heading">
+      <h2 class="h6 text-uppercase text-secondary mb-3" id="request-heading">Request</h2>
+      <dl class="detail-list mb-0">
+        <dt>Course</dt><dd>{{ req.course.code }}{% if req.course.title %} · {{ req.course.title }}{% endif %}</dd>
+        <dt>Reason</dt><dd>{{ req.get_error_type_display }}</dd>
+        <dt>Petition</dt><dd>{{ req.has_petition|yesno:"Yes,No" }}</dd>
+        <dt>Requested</dt><dd>{% if req.requested_section %}Section {{ req.requested_section.number }} ({{ req.requested_section.crn }}){% else %}Any section{% endif %}</dd>
+        <dt>Submitted</dt><dd>{{ req.submitted_at|date:"M j, Y H:i" }}</dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="col-lg-8">
+    {% if error %}
+      <div class="alert alert-danger" role="alert" id="decision-error">{{ error }}</div>
+    {% endif %}
+    {% if not is_open %}
+      <div class="alert alert-secondary" role="status">This request has been decided. The audit log below shows who decided it and why.</div>
+    {% elif not can_decide %}
+      <div class="alert alert-secondary" role="status">You can view this request but your role cannot decide it.</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'review:decide' req.pk %}" id="decision-form">
+      {% csrf_token %}
+      <section class="panel" aria-labelledby="options-heading">
+        <h2 class="h6 text-uppercase text-secondary mb-1" id="options-heading">Sections of {{ req.course.code }}</h2>
+        <p class="small text-secondary">Ranked by the scorer; scores are ranking hints, not approval probabilities. Choose a section to preview it in the student's week.</p>
+        {% if options %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 options-table">
+            <thead>
+              <tr><th scope="col"><span class="visually-hidden">Choose</span></th><th scope="col">Rank</th><th scope="col">Section</th><th scope="col">Time</th><th scope="col">Score and reasons</th><th scope="col">Fit</th></tr>
+            </thead>
+            <tbody>
+            {% for o in options %}
+              <tr>
+                <td>
+                  <input class="form-check-input" type="radio" name="section" value="{{ o.section.pk }}" id="opt-{{ o.section.pk }}"
+                         {% if selected and o.section.pk == selected.section.pk %}checked{% endif %}
+                         hx-get="{% url 'review:detail' req.pk %}" hx-trigger="change" hx-target="#schedule-preview"
+                         hx-indicator="#preview-loading" aria-describedby="opt-{{ o.section.pk }}-fit">
+                </td>
+                <td>{% if o.rank %}<span class="rank">{{ o.rank }}</span>{% else %}<span class="text-secondary">—</span>{% endif %}</td>
+                <td>
+                  <label for="opt-{{ o.section.pk }}" class="fw-semibold">Section {{ o.section.number }}</label>
+                  <div class="small text-secondary">CRN {{ o.section.crn }}{% if o.section.pk == req.requested_section_id %} · requested{% endif %}</div>
+                </td>
+                <td class="small">{{ o.section.time_label }}{% if o.section.room %}<div class="text-secondary">{{ o.section.room }}</div>{% endif %}</td>
+                <td class="small">
+                  {% if o.suggestion %}
+                    <strong>{{ o.suggestion.score|floatformat:2 }}</strong>
+                    <ul class="mb-0 ps-3">{% for reason in o.suggestion.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+                  {% else %}
+                    <span class="text-secondary">Not ranked</span>
+                  {% endif %}
+                </td>
+                <td id="opt-{{ o.section.pk }}-fit">
+                  {% if o.clashes %}
+                    <span class="badge text-bg-danger">Clash · {{ o.clash_minutes }} min/wk</span>
+                  {% else %}
+                    <span class="badge fit-ok">No clash</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="mb-0">No sections of {{ req.course.code }} are loaded for {{ req.term.name }}.</p>
+        {% endif %}
+      </section>
+
+      <section class="panel" aria-labelledby="preview-heading">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <h2 class="h6 text-uppercase text-secondary mb-0" id="preview-heading">Weekly schedule preview</h2>
+          <span id="preview-loading" class="htmx-indicator spinner-border spinner-border-sm text-secondary" role="status"><span class="visually-hidden">Loading</span></span>
+        </div>
+        <div id="schedule-preview" aria-live="polite">
+          {% include "review/partials/week_preview.html" %}
+        </div>
+      </section>
+
+      {% if can_decide %}
+      <section class="panel" aria-labelledby="decide-heading">
+        <h2 class="h6 text-uppercase text-secondary mb-3" id="decide-heading">Decision</h2>
+        <label class="form-label" for="decision-reason">Reason <span class="fw-normal text-secondary">(required to reject)</span></label>
+        <textarea class="form-control mb-3" id="decision-reason" name="reason" rows="2" maxlength="{{ reason_max }}"
+                  {% if error %}aria-describedby="decision-error"{% endif %}>{{ reason }}</textarea>
+        {% include "review/partials/decision_actions.html" %}
+      </section>
+      {% endif %}
+    </form>
+
+    <section class="panel" aria-labelledby="history-heading">
+      <h2 class="h6 text-uppercase text-secondary mb-3" id="history-heading">Audit log for this request</h2>
+      {% if decisions %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Section</th><th scope="col">Status</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+          {% for d in decisions %}
+            <tr>
+              <td class="small text-nowrap">{{ d.created_at|date:"M j, Y H:i" }}</td>
+              <td class="small">{{ d.actor.get_username }}</td>
+              <td>{{ d.get_action_display }}</td>
+              <td class="small">{% if d.section %}Section {{ d.section.number }} ({{ d.section.crn }}){% else %}—{% endif %}</td>
+              <td class="small text-nowrap">{{ d.previous_status }} → {{ d.new_status }}</td>
+              <td class="small">{{ d.reason|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="small text-secondary mb-0">No decisions yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
