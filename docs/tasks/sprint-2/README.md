@@ -14,6 +14,7 @@ Status snapshot: 22 October 2026. Jira is the live workflow record; update these
 | [7. Build the request review screen](07-review-decisions/README.md) | Request decisions and audit trail | Jad | In Review | [SCRUM-24](https://gapsters.atlassian.net/browse/SCRUM-24) | `jad-sprint-2-task-7` |
 
 | [8. Polish shared web UI](08-web-ui/README.md) | Shared interface and accessibility | Rudy | In Review | [SCRUM-25](https://gapsters.atlassian.net/browse/SCRUM-25) | `rudy-sprint-2-task-8` |
+| [9. Show upload history](09-upload-history/README.md) | Import audit history | Rudy | In Review | [SCRUM-26](https://gapsters.atlassian.net/browse/SCRUM-26) | `rudy-sprint-2-task-9` |
 
 Demo data: merged in [PR #11](https://github.com/Rudri22/capsis/pull/11). Review queue: merged in [PR #12](https://github.com/Rudri22/capsis/pull/12).
 

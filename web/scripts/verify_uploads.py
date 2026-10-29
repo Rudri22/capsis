@@ -21,6 +21,7 @@ def main():
     from django.contrib.auth.models import Group, User
 
     from accounts.roles import ADMIN
+    from core.import_history import ImportHistory
     from core.models import Course, Request, Section, Student, Term
 
     base = os.environ.get("VERIFY_BASE_URL", "http://127.0.0.1:8000")
@@ -123,6 +124,7 @@ def main():
         print("PASS: HTTP templates -> CSV/XLSX preview -> confirm -> saved rows; bad rows blocked")
     finally:
         if term:
+            ImportHistory.objects.filter(term=term).delete()  # this run's synthetic receipts only
             term.delete()
         Student.objects.filter(pseudonym=pseudonym).delete()
         Course.objects.filter(code=code).delete()

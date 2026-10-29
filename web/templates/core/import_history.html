@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Upload history · CAP-SIS{% endblock %}
+{% block head %}<style>.history-filters{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1.5rem 0}.history-filters label{display:block}.history-summary{max-width:65ch}</style>{% endblock %}
+{% block content %}
+<h1>Upload history</h1>
+<p class="history-summary">Successful imports, newest first. Only counts and import metadata are kept here; original files and student records are not stored in the history.</p>
+<a href="{% url 'core:upload' %}">Upload data</a>
+<form method="get" class="history-filters">
+  <div><label for="history-term">Term</label><select id="history-term" name="term" class="form-select">
+    <option value="">All terms</option>{% for term in terms %}<option value="{{ term.pk }}" {% if selected_term == term.pk|stringformat:'s' %}selected{% endif %}>{{ term }}</option>{% endfor %}
+  </select></div>
+  <div><label for="history-kind">Dataset type</label><select id="history-kind" name="kind" class="form-select">
+    <option value="">All datasets</option>{% for value,label in datasets %}<option value="{{ value }}" {% if selected_kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></div>
+  <button class="btn btn-primary">Filter</button><a href="{% url 'core:import_history' %}">Clear filters</a>
+</form>
+<div class="table-responsive"><table class="table">
+<caption>Confirmed imports. Skipped counts refer to repeat submissions within each file.</caption>
+<thead><tr><th>Import</th><th>When</th><th>Actor</th><th>Term</th><th>Dataset</th><th>Imported</th><th>Skipped</th></tr></thead>
+<tbody>{% for entry in page_obj %}<tr>
+<td><a href="{{ entry.get_absolute_url }}">#{{ entry.pk }}</a></td><td>{{ entry.created_at|date:'M j, Y H:i' }}</td><td>{{ entry.actor.get_username }}</td><td>{{ entry.term }}</td><td>{{ entry.get_dataset_type_display }}</td><td>{{ entry.imported_count }}</td><td>{{ entry.skipped_count }}</td>
+</tr>{% empty %}<tr><td colspan="7">No successful imports match these filters.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if page_obj.has_other_pages %}<nav aria-label="History pages">
+{% if page_obj.has_previous %}<a href="?term={{ selected_term|urlencode }}&amp;kind={{ selected_kind|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+{% if page_obj.has_next %}<a href="?term={{ selected_term|urlencode }}&amp;kind={{ selected_kind|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</nav>{% endif %}
+{% endblock %}

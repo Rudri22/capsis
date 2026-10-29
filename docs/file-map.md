@@ -120,3 +120,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 - `web/core/forms.py`: accessible upload widgets and error relationships.
 - `web/tests/test_interface.py`: safe login errors, role-aware empty state and upload accessibility.
 - `docs/tasks/sprint-2/08-web-ui/README.md`: shared layout and responsive verification. The standalone login remains owned by `web/login_page/`.
+
+## Upload history (SCRUM-26)
+
+`web/core/import_history.py` defines aggregate receipts and atomic confirmation; `import_history_views.py` serves Admin-only history and detail pages. Templates live in `web/templates/core/import_history*.html` and regression coverage in `web/tests/test_import_history.py`. See [task 9](tasks/sprint-2/09-upload-history/README.md).
