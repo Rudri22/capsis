@@ -28,21 +28,24 @@ CLEAN_FILES = {  # file name inside data/clean/
 # labels and clash checks only, never model features (leakage).
 
 # ---- Labels ------------------------------------------------------------
+# Default evaluation uses the same staff-recorded train_default labels as the baseline.
+# The four enrichment switches below are OFF by default so training/model comparisons share
+# one ground truth. Turn them on only for a separately reported sensitivity experiment.
 # Staff left many requests without a written decision. When the student's final schedule
 # exists but does not contain the requested course (and they were not moved to another
 # course), count the request as not placed: every option 0, like a rejection.
 # Set to False to train on staff-recorded decisions only (SCRUM-7's original rule).
-NOT_PLACED_AS_REJECTED = True
+NOT_PLACED_AS_REJECTED = False
 # Staff wrote "already registered" when the student was in the course before they looked.
 # Label those with the one section the final schedule shows (requested or alternative).
-ALREADY_REGISTERED_FROM_SCHEDULE = True
+ALREADY_REGISTERED_FROM_SCHEDULE = False
 # Staff sometimes sent the student to a different course (EECE 641 -> EECE 798K). Every request
 # gets an extra OTHER option for that action, labelled 1 when it happened.
-OTHER_COURSE_OPTION = True
+OTHER_COURSE_OPTION = False
 # Cross-listed sections are one class under two codes (EECE 493 sec 2 = EECE 693 sec 1: same
 # title, days, time, room, instructor). A request naming or placed in the other code's CRN counts
 # as that class's CRN in the requested course.
-MERGE_CROSS_LISTED = True
+MERGE_CROSS_LISTED = False
 # Requests with no evidence at all (pipeline outcome "unresolved": no staff decision, the student
 # is in no final schedule, no override for the course) are removed from every table the loader reads.
 DROP_NO_EVIDENCE = True
