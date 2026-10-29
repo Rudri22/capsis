@@ -112,7 +112,8 @@ def load_labelled(
     if merge_cross_listed:
         alias = _same_class()
         for col in ("requested_crn", "placed_crn"):
-            mapped = pd.Series([alias.get((t, c, k), c) for t, c, k in zip(dec.term_code, dec[col], dec.course)],
+            mapped = pd.Series([alias.get((t, c, k), c)
+                                for t, c, k in zip(dec.term_code, dec[col], dec.course, strict=True)],
                                index=dec.index)
             merged |= dec[col].notna() & dec[col].ne(mapped)
             dec[col] = mapped

@@ -3,7 +3,7 @@
 Predicts which candidate section (or a new section) a section request ends in.
 
 - **Main model:** a heterogeneous graph neural network (GraphSAGE, PyTorch Geometric).
-- **Baseline:** gradient-boosted trees (LightGBM / XGBoost) on the same rows, to show the graph adds value.
+- **Baseline:** gradient-boosted trees (CatBoost, in `capsis_model/`) on the same rows, to show the graph adds value.
 
 ## Set up
 
@@ -54,9 +54,42 @@ Use the pipeline's `S-` pseudonyms unchanged; do not re-hash them or use a place
 `data/` and every CSV are git-ignored. Never commit student data.
 
 - `options.csv` is the training table: one row per request x candidate section, with features and `label`.
-- Train on requests with `train_default == True`.
+- `train_default == True` is the pipeline's default label set; `src/data.py` extends it (below).
 - Enrollments and overrides are post-decision. Use them for labels and clash checks only, never as model features.
 - `202620` is the locked final test term. Never use it for setup evaluation, fitting or tuning.
+
+## Labelled data (`src/data.py`)
+
+One loader for the GNN (and any scorer that wants the same rows):
+
+```python
+from src import config, data
+lab = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
+dev = lab.subset(config.DEV_TERMS)           # 202520 + 202610; leave 202620 locked
+X, y = dev.options[data.FEATURES], dev.options.label
+```
+
+`python -m src.data` prints every split. `lab.options` has one row per request x option
+(each section of the course, `NEW` = open a new section, `OTHER` = send to another course),
+34 request-time features and `label`. `lab.requests` has one row per request with its
+`outcome`, `target_crn`, `label_source` and `label_confidence`.
+
+Beyond `train_default`, five rules in `src/config.py` decide the labels. Each can be switched off:
+
+| Switch | Rule | Requests (all terms) |
+|---|---|---|
+| `DROP_NO_EVIDENCE` | Remove requests with no staff decision, no final schedule and no override | 36 removed |
+| `NOT_PLACED_AS_REJECTED` | No staff decision and the final schedule lacks the course: not placed (all options 0) | 117 |
+| `ALREADY_REGISTERED_FROM_SCHEDULE` | Staff wrote "already registered": the one section the schedule shows | 84 |
+| `OTHER_COURSE_OPTION` | Student sent to a different course (EECE 641 -> 798K): `OTHER` option = 1 | 9 |
+| `MERGE_CROSS_LISTED` | Twin codes of one class (EECE 493 sec 2 = EECE 693 sec 1) count as one CRN | 12 |
+
+Filled-in labels carry `label_source` `schedule_not_placed` or `schedule_already_registered`
+and confidence `low`, so results can be reported with and without them. With every rule on:
+1,340 labelled requests; dev 771 (64 rejected), locked test 356 (62 rejected).
+The splits follow SCRUM-10: leave-one-term-out over the dev terms (`data.term_folds()`),
+stratified student-grouped inner folds (`data.student_folds()`) and outcome weights capped at 10x
+(`data.class_weights()`).
 
 ## Existing baseline and pipeline
 
@@ -83,7 +116,8 @@ Do not add `--final` until all modelling choices are frozen and the team authori
 
 | Path | What |
 |---|---|
-| `src/config.py` | Paths, train/test terms, hyperparameters. Every module imports from here. |
+| `src/config.py` | Paths, train/test terms, label rules, hyperparameters. Every module imports from here. |
+| `src/data.py` | Labelled requests and options, features, term and student folds, class weights. |
 | `scripts/check_env.py` | Checks libraries, GPU, a toy hetero GNN, PuLP and the data files. |
 | `data/clean/` | Input CSVs (not in git). |
 | `data/processed/`, `outputs/` | Built graphs, models and results (not in git). |
