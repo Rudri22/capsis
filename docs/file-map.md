@@ -54,15 +54,20 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/requirements.txt`](../web/requirements.txt) | Dependencies | Runtime packages. | 1 |
 | [`web/review/__init__.py`](../web/review/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/review/apps.py`](../web/review/apps.py) | Django app registration | Registers the review application. | 1 |
-| [`web/review/urls.py`](../web/review/urls.py) | Request review | Queue route; task 7 adds the detail and decision routes. | 1 / 6 / 7 |
-| [`web/review/views.py`](../web/review/views.py) | Request review | Queue with course/status/error-type/class filters, pseudonym search, sorting, paging and HTMX fragments; decisions remain future work. | 1 / 6 / 7 |
+| [`web/review/urls.py`](../web/review/urls.py) | Request review | Queue, request detail and decision routes. | 1 / 6 / 7 |
+| [`web/review/views.py`](../web/review/views.py) | Request review | Queue with course/status/error-type/class filters, pseudonym search, sorting, paging and HTMX fragments; request detail with HTMX preview; POST-only decide view. | 1 / 6 / 7 |
+| [`web/review/decisions.py`](../web/review/decisions.py) | Request review | Section options with clash minutes, weekly preview, and the approve/revise/reject rules that write the audit log. | 7 |
 | [`web/static/css/capsis.css`](../web/static/css/capsis.css) | Shared interface | Shared application styling. | 1 / all |
 | [`web/templates/base.html`](../web/templates/base.html) | Shared interface | Navigation and shared page structure. | 1 / all |
 | [`web/templates/core/home.html`](../web/templates/core/home.html) | Reporting interface | Home counters and Admin generation controls; task 5 expands the dashboard. | 1 / 5 |
 | [`web/templates/registration/login.html`](../web/templates/registration/login.html) | Authentication interface | Login form. | 1 |
-| [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Queue page with the HTMX filter bar and search; rows open the review screen once task 7 adds it. | 1 / 6 |
+| [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Queue page with the HTMX filter bar and search; rows open the review screen. | 1 / 6 |
 | [`web/templates/review/partials/queue_results.html`](../web/templates/review/partials/queue_results.html) | Review interface | HTMX fragment: result count, table with status badges, and pagination. | 6 |
 | [`web/templates/review/partials/sort_header.html`](../web/templates/review/partials/sort_header.html) | Review interface | Sortable column header that keeps the active filters. | 6 |
+| [`web/templates/review/detail.html`](../web/templates/review/detail.html) | Review interface | Request detail, ranked sections, weekly preview, decision form and per-request audit log. | 7 |
+| [`web/templates/review/partials/week_preview.html`](../web/templates/review/partials/week_preview.html) | Review interface | Weekly grid: current sections grey, proposed highlighted, clashes red. | 7 |
+| [`web/templates/review/partials/decision_actions.html`](../web/templates/review/partials/decision_actions.html) | Review interface | Approve, revise and reject buttons for the selected section. | 7 |
+| [`web/templates/review/partials/decision_panel.html`](../web/templates/review/partials/decision_panel.html) | Review interface | HTMX response: preview plus out-of-band buttons. | 7 |
 | [`web/tests/__init__.py`](../web/tests/__init__.py) | Python package markers | Makes this directory importable; contains no task feature implementation. | 1 |
 | [`web/tests/conftest.py`](../web/tests/conftest.py) | Tests and synthetic fixtures | Small synthetic fixtures for tests, separate from the demo generator. | 1 / all |
 | [`web/tests/test_foundation.py`](../web/tests/test_foundation.py) | Tests and synthetic fixtures | Foundation tests for roles, access, pages, overlaps, and scoring-job storage. | 1 |
@@ -80,6 +85,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/templates/core/upload.html`](../web/templates/core/upload.html) | Data import interface | Upload form, normalized preview and original row errors. | 3 |
 | [`web/tests/test_uploads.py`](../web/tests/test_uploads.py) | Tests and synthetic fixtures | Parser, permissions, sessions, duplicates and transaction tests. | 3 |
 | [`web/tests/test_review_queue.py`](../web/tests/test_review_queue.py) | Tests and synthetic fixtures | Queue filters, search, sorting, paging, HTMX fragments, shareable URLs and access. | 6 |
+| [`web/tests/test_review_decisions.py`](../web/tests/test_review_decisions.py) | Tests and synthetic fixtures | Detail, preview, approve/revise/reject, clash blocking, audit records, permissions and CSRF. | 7 |
 | [`web/scripts/verify_uploads.py`](../web/scripts/verify_uploads.py) | Full-stack verification | Temporary synthetic real HTTP import smoke check. | 3 |
 | [`web/core/management/commands/seed_demo.py`](../web/core/management/commands/seed_demo.py) | Demo data and fixtures | `seed_demo` command: a real semester's timetable plus synthetic students, requests and demo users. | 4 |
 | [`web/core/management/commands/_demo_terms.py`](../web/core/management/commands/_demo_terms.py) | Demo data and fixtures | Generated real EECE timetables (courses, CRNs, times, rooms, caps) for four semesters. | 4 |
@@ -100,6 +106,19 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [docs/tasks/sprint-2/05-dashboard/README.md](tasks/sprint-2/05-dashboard/README.md) | Task 5: Reporting and exports |
 | [docs/tasks/sprint-2/06-review-queue/README.md](tasks/sprint-2/06-review-queue/README.md) | Task 6: Review list and navigation |
 | [docs/tasks/sprint-2/07-review-decisions/README.md](tasks/sprint-2/07-review-decisions/README.md) | Task 7: Request decisions and audit trail |
+
+## Pipeline and model environment
+
+| Path | Purpose |
+|---|---|
+| `setup_test_env.ps1`, `setup_test_env.sh` | Shared web/pipeline/baseline setup; optional CPU or CUDA GNN tools; tests only, no final evaluation. |
+| `requirements-dev.txt` | Web and baseline development dependencies. |
+| `scripts/dev.ps1` | Start the local server or run individual test suites and GNN checks. |
+| `pipeline/capsis_data/`, `pipeline/tests/` | Pseudonymization, normalization and training-table construction; synthetic unit tests. Merged in PR #31. |
+| `model/environment.yml`, `model/requirements*.txt` | Conda and pip specifications for the GNN and existing baseline. |
+| `model/src/config.py` | GNN paths, locked test term and hyperparameters. |
+| `model/scripts/check_env.py` | Library imports, autograd, toy heterogeneous GraphSAGE and CBC solver checks; optional clean-file presence check. |
+| `model/capsis_model/`, `model/tests/`, `model/BASELINE.md` | Existing CatBoost/rule scoring, SciPy optimizer, development evaluation, tests and historical results. |
 
 ## Shared-file coordination
 

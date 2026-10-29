@@ -201,13 +201,9 @@ def test_status_badges_use_the_status_styles(staff_client, mixed_queue):
         assert f'badge status-{status}' in html
 
 
-def test_rows_are_not_links_until_the_review_screen_exists(staff_client, mixed_queue):
-    """Task 7 adds review:detail; until then rows must not point to a 404."""
+def test_rows_link_to_the_review_screen(staff_client, mixed_queue):
+    """Task 7 (SCRUM-24) provides review:detail, so every row opens its request."""
     html = staff_client.get(URL).content.decode()
-    assert "data-href=" not in html and "queue-row-link" not in html
-
-
-def test_rows_link_to_the_review_screen_once_it_exists(staff_client, mixed_queue, monkeypatch):
-    monkeypatch.setattr("review.views._detail_url_pattern", lambda: "/review/{pk}/")
-    html = staff_client.get(URL).content.decode()
-    assert f'data-href="/review/{mixed_queue["a"].pk}/"' in html
+    for req in mixed_queue.values():
+        assert f'data-href="/review/{req.pk}/"' in html
+        assert f'<a href="/review/{req.pk}/"' in html

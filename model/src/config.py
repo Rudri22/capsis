@@ -1,26 +1,28 @@
 """Central settings for CAP-SIS GNN. Every other module imports from here."""
+
+import os
 from pathlib import Path
 
 # ---- Paths -------------------------------------------------------------
-ROOT = Path(__file__).resolve().parent.parent      # project folder
-CLEAN_DIR = ROOT / "data" / "clean"                # CAP-SIS clean CSVs, all terms stacked
-PROCESSED_DIR = ROOT / "data" / "processed"        # graphs and feature tables we build
+ROOT = Path(__file__).resolve().parent.parent  # project folder
+CLEAN_DIR = Path(os.environ.get("CAPSIS_CLEAN_DIR", ROOT / "data" / "clean")).expanduser()
+PROCESSED_DIR = ROOT / "data" / "processed"  # graphs and feature tables we build
 OUTPUT_DIR = ROOT / "outputs"
 
 # ---- Terms -------------------------------------------------------------
 # Every clean table carries term_code; filter on it to split (SCRUM-10, section 3).
 DEV_TERMS = ("202520", "202610")  # Spring 2024-25, Fall 2025-26: leave-one-term-out model selection
-TEST_TERM = "202620"              # Spring 2025-26: locked test, scored once at the end
+TEST_TERM = "202620"  # Spring 2025-26: locked test, scored once at the end
 # 202710 (Fall 2026-27) is still in progress and is not used.
 
-CLEAN_FILES = {         # file name inside data/clean/
-    "requests": "requests.csv",      # student x course request
-    "decisions": "decisions.csv",    # one label per request (outcome, train_default)
-    "options": "options.csv",        # request x candidate section: features + label
-    "sections": "sections.csv",      # one row per CRN
-    "meetings": "meetings.csv",      # lecture / recitation / lab times
+CLEAN_FILES = {  # file name inside data/clean/
+    "requests": "requests.csv",  # student x course request
+    "decisions": "decisions.csv",  # one label per request (outcome, train_default)
+    "options": "options.csv",  # request x candidate section: features + label
+    "sections": "sections.csv",  # one row per CRN
+    "meetings": "meetings.csv",  # lecture / recitation / lab times
     "enrollments": "enrollments.csv",  # final student schedules: labels only, never features
-    "overrides": "overrides.csv",      # overrides granted: labels only, never features
+    "overrides": "overrides.csv",  # overrides granted: labels only, never features
 }
 # enrollments, enrollment_meetings and overrides are post-decision:
 # labels and clash checks only, never model features (leakage).
@@ -45,23 +47,26 @@ MERGE_CROSS_LISTED = True
 # is in no final schedule, no override for the course) are removed from every table the loader reads.
 DROP_NO_EVIDENCE = True
 
+
 def clean_path(key: str) -> Path:
     return CLEAN_DIR / CLEAN_FILES[key]
 
+
 # ---- Privacy -----------------------------------------------------------
-# The clean tables are already pseudonymized by pipeline/ (students appear as S-xxxxxxxxxx).
+# The pipeline already applies keyed HMAC pseudonyms. Consume those unchanged;
+# raw IDs, hashing keys and the encrypted vault must never enter this model folder.
 
 # ---- Reproducibility and model settings --------------------------------
 SEED = 42
-INNER_FOLDS = 5         # stratified, student-grouped CV inside each training set
-CLASS_WEIGHT_CAP = 10   # inverse-frequency outcome weights, at most 10x the most common class
+INNER_FOLDS = 5  # stratified, student-grouped CV inside each training set
+CLASS_WEIGHT_CAP = 10  # inverse-frequency outcome weights, at most 10x the most common class
 HIDDEN_DIM = 32
 NUM_LAYERS = 2
 DROPOUT = 0.3
 LR = 0.01
 WEIGHT_DECAY = 5e-4
 MAX_EPOCHS = 200
-PATIENCE = 30           # early-stopping patience, in epochs
+PATIENCE = 30  # early-stopping patience, in epochs
 
 for d in (PROCESSED_DIR, OUTPUT_DIR):
     d.mkdir(parents=True, exist_ok=True)

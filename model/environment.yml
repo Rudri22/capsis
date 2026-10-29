@@ -31,3 +31,10 @@ dependencies:
       # Notebooks
       - ipykernel==6.29.5
       - jupyterlab==4.3.6
+      # Existing CatBoost baseline, pipeline and verification
+      - catboost==1.2.10
+      - scipy==1.15.2
+      - openpyxl==3.1.5
+      - cryptography==44.0.2
+      - pytest==8.3.4
+      - ruff==0.8.4
