@@ -2,7 +2,7 @@
 
 **Category:** Request decisions and audit trail  
 **Owner:** Jad  
-**Status:** In Review (28 October 2026)  
+**Status:** Done; [PR #30](https://github.com/Rudri22/capsis/pull/30) merged with passing CI. Approve/revise/reject, clash refusal, permissions and audit persistence rechecked on 29 October 2026.  
 **Jira:** [SCRUM-24](https://gapsters.atlassian.net/browse/SCRUM-24)  
 **Branch:** [`jad-sprint-2-task-7`](https://github.com/Rudri22/capsis/tree/jad-sprint-2-task-7)
 

@@ -4,7 +4,7 @@
 
 **Category:** Shared web interface and accessibility
 
-**Status:** In Review (23 October 2026 snapshot)
+**Status:** Original implementation merged in [PR #8](https://github.com/Rudri22/capsis/pull/8). Done after the 29 October navigation correction passes CI and merges; Jira is the live workflow record.
 
 **Jira:** [SCRUM-25](https://gapsters.atlassian.net/browse/SCRUM-25)
 
@@ -37,14 +37,14 @@ normal form submission still works; server-side checks remain authoritative.
 
 ## Verification
 
-- Local suite: 74 tests pass, including three focused interface regressions.
+- Original local suite: 74 tests passed. The 29 October audit reran the current full web suite: 183 passed, one PostgreSQL-only concurrency test skipped locally and covered in CI.
 - Ruff, Django system checks and migration checks pass.
 - Real HTTP CSV/XLSX upload smoke passes using unique temporary synthetic records.
 - Browser: login, mobile navigation, section/request template preview and confirmation,
   suggestion generation, active-page navigation and keyboard focus checked.
 - Layouts checked at 375px, 768px and 1280px. Document width does not exceed viewport width;
   the preview table scrolls inside its labeled keyboard-focusable region on narrow screens.
-- GitHub CI and Rudy's review/merge remain the final completion gates.
+- Original PR #8 passed CI and merged. The follow-up fixes Overview's active navigation on both `/` and `/overview/`, with an assertion for each route. Its final CI and merge are required before closing SCRUM-25.
 
 Manual check: sign in, use Tab and Shift+Tab to reach the skip link and controls, open the
 mobile menu, upload synthetic templates, inspect errors and preview, confirm, then generate
