@@ -225,6 +225,9 @@ def dashboard(request):
             "action_label": "Review section data",
         },
     ]
+    data_ready = all(check["ready"] for check in readiness_checks)
+    if not setup.forms_open and not plan and not data_ready:
+        phase = "Data incomplete"
     return render(
         request,
         "workflow/dashboard.html",
@@ -239,11 +242,9 @@ def dashboard(request):
             "last_import": term.enrollment_batches.filter(confirmed_at__isnull=False).first(),
             "section_count": section_count,
             "readiness_checks": readiness_checks,
+            "can_generate": data_ready and not setup.forms_open,
             "readiness_attention": [check for check in readiness_checks if not check["ready"]],
             "readiness_ready": sum(check["ready"] for check in readiness_checks),
-            "tracking_attention": next(
-                (card["value"] for card in cards if "attention=1" in card["url"]), 0
-            ),
             "active_page": "dashboard",
         },
     )
@@ -490,6 +491,20 @@ def solutions(request):
     balances = services.seat_balances(term)
     for item in items:
         item.seat_balance = balances.get(item.section_id)
+    from .section_data import section_issues
+
+    setup, _ = Semester.objects.get_or_create(term=term)
+    can_generate = (
+        not setup.forms_open
+        and term.requests.exists()
+        and term.sections.exists()
+        and not any(
+            section_issues(section)
+            for section in term.sections.select_related("workflow_restriction").prefetch_related(
+                "meetings", "enrolled_students"
+            )
+        )
+    )
     return render(
         request,
         "workflow/solutions.html",
@@ -499,6 +514,7 @@ def solutions(request):
             "active_page": "solutions",
             "items": items,
             "stale_plan": stale_plan,
+            "can_generate": can_generate,
             "audits": Audit.objects.filter(term=term).select_related("actor")[:15],
         },
     )

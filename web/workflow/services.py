@@ -145,12 +145,26 @@ def generate(term, actor):
     )
     if not requests:
         raise WorkflowError("Load requests before generating a plan.")
+    from .section_data import section_issues
+
     digest = source_digest(term)
     sections = list(
         term.sections.select_related("workflow_restriction").prefetch_related(
             "meetings", "enrolled_students"
         )
     )
+    if not sections:
+        raise WorkflowError("Complete the data checklist: load sections before finding a solution.")
+    problems = []
+    for section in sections:
+        problems.extend(
+            f"{section.course.code}, section {section.number}: {issue}"
+            for issue in section_issues(section)
+        )
+    if problems:
+        raise WorkflowError(
+            "Complete the data checklist before finding a solution. " + " ".join(problems[:3])
+        )
     by_course = defaultdict(list)
     for section in sections:
         by_course[section.course_id].append(section)

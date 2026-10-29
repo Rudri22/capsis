@@ -701,7 +701,8 @@ def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_us
     dashboard = reverse("workflow:dashboard") + "?term=" + str(a_request.term_id)
     response = client.get(dashboard)
     assert b">Close forms</button>" in response.content
-    assert b">Find a solution</button>" not in response.content
+    assert not response.context["can_generate"]
+    assert b'disabled aria-describedby="generation-help"' in response.content
     response = client.post(
         reverse("workflow:action") + "?term=" + str(a_request.term_id),
         {"action": "close_forms"},
@@ -716,3 +717,30 @@ def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_us
     )
     assert a_request.term.plans.filter(active=True).count() == 1
     assert b"Coordinated plan 1" in response.content
+
+
+def test_generation_requires_all_checklist_items_in_browser_and_on_server(
+    client, ready, admin_user
+):
+    client.force_login(admin_user)
+    section = ready.requested_section
+    original = section.room_capacity
+    section.room_capacity = None
+    section.save()
+    dashboard = reverse("workflow:dashboard") + "?term=" + str(ready.term_id)
+    response = client.get(dashboard)
+    assert not response.context["can_generate"]
+    assert response.context["phase"] == "Data incomplete"
+    assert b'disabled aria-describedby="generation-help"' in response.content
+    assert b'id="attention-title"' not in response.content
+    action = reverse("workflow:action") + "?term=" + str(ready.term_id)
+    response = client.post(action, {"action": "generate"}, follow=True)
+    assert not ready.term.plans.exists()
+    assert b"Complete the data checklist" in response.content
+    section.room_capacity = original
+    section.save()
+    response = client.get(dashboard)
+    assert response.context["can_generate"]
+    assert b'disabled aria-describedby="generation-help"' not in response.content
+    client.post(action, {"action": "generate"})
+    assert ready.term.plans.filter(active=True).count() == 1

@@ -4,12 +4,12 @@
 <div class="dashboard-layout">
   <div class="product-heading dashboard-heading">
     <div><h1>Dashboard</h1><div class="dashboard-semester"><span>{{ term.name }}</span><span class="dashboard-stage">{{ phase }}</span></div></div>
-    <a class="product-text-link" href="{% url 'core:home' %}">Change semester</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'core:home' %}">Change semester</a>
   </div>
 
     <section class="dashboard-counts" aria-label="Request totals">
-      <a href="{% url 'workflow:requests' %}?term={{ term.pk }}"><span>Total Requests</span><strong>{{ count }}</strong><small>View requests <span aria-hidden="true">→</span></small></a>
-      <a href="{% url 'workflow:requests' %}?term={{ term.pk }}"><span>Unique Students</span><strong>{{ students }}</strong><small>Across this semester</small></a>
+      <div class="dashboard-total"><span>Total Requests</span><strong>{{ count }}</strong></div>
+      <div class="dashboard-total"><span>Unique Students</span><strong>{{ students }}</strong></div>
     </section>
 
   <div class="dashboard-support">
@@ -20,13 +20,13 @@
       {% for check in readiness_checks %}
       <li class="product-readiness-item">
         <span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-hidden="true">{% if check.ready %}&#10003;{% else %}!{% endif %}</span>
-        <div><span class="visually-hidden">{% if check.ready %}Ready:{% else %}Needs attention:{% endif %} </span><strong>{{ check.label }}</strong><p>{{ check.detail }}</p>{% if check.action and perms.core.upload_data %}<a href="{{ check.action }}">{{ check.action_label }}</a>{% endif %}</div>
+        <div><span class="visually-hidden">{% if check.ready %}Ready:{% else %}Needs attention:{% endif %} </span><strong>{{ check.label }}</strong><p>{{ check.detail }}</p>{% if check.action and perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm dashboard-check-action" href="{{ check.action }}">{{ check.action_label }}</a>{% endif %}</div>
       </li>
       {% endfor %}
     </ul>
     <p class="product-muted">Enrollment data comes from imported records; CAP-SIS does not certify university registration.</p>
     {% if last_import %}<p class="product-muted product-readiness-import">Latest enrollment import: {{ last_import.created_at|date:'M j, H:i' }} · {{ last_import.row_count }} rows</p>{% endif %}
-    <p class="product-muted">Approval requires supporting eligibility evidence and a valid shared plan. No seats are reserved automatically.</p>{% if perms.core.upload_data %}<a href="{% url 'core:upload' %}?term={{ term.pk }}">Load request and section data</a>{% endif %}
+    <p class="product-muted">Approval requires supporting eligibility evidence and a valid shared plan. No seats are reserved automatically.</p>{% if perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm" href="{% url 'core:upload' %}?term={{ term.pk }}">Load request and section data</a>{% endif %}
 
       </div>
     </details>
@@ -34,30 +34,19 @@
       <summary><span>Request forms</span><span class="dashboard-summary-hint">Forms {{ setup.forms_open|yesno:'open,closed' }}</span></summary>
       <div class="dashboard-disclosure-body">
 <dl class="product-facts"><dt>Forms</dt><dd>{{ setup.forms_open|yesno:'Open,Closed' }}</dd><dt>Open date</dt><dd>{{ setup.opens_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Close date</dt><dd>{{ setup.closes_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Registration deadline</dt><dd>{{ setup.registration_deadline|date:'M j, Y · H:i'|default:'Not set' }}</dd>{% if plan %}<dt>Plan</dt><dd>Version {{ plan.version }} · {{ plan.created_at|date:'M j, H:i' }}</dd>{% endif %}</dl>
-  {% if perms.core.generate_suggestions %}<div class="product-actions"><form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}{% if setup.forms_open %}<button class="btn btn-outline-primary" name="action" value="close_forms">Close forms</button>{% else %}<button class="btn btn-outline-secondary" name="action" value="reopen_forms">Reopen forms</button>{% endif %}</form><a href="{% url 'workflow:settings' %}?term={{ term.pk }}">Semester settings</a></div>{% endif %}
+  {% if perms.core.generate_suggestions %}<div class="product-actions"><form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}{% if setup.forms_open %}<button class="btn btn-outline-primary" name="action" value="close_forms">Close forms</button>{% else %}<button class="btn btn-outline-secondary" name="action" value="reopen_forms">Reopen forms</button>{% endif %}</form><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:settings' %}?term={{ term.pk }}">Semester settings</a></div>{% endif %}
 
       </div>
     </details>
   </div>
 
-  {% if readiness_attention or tracking_attention %}
-  <section class="dashboard-attention" aria-labelledby="attention-title">
-    <div class="dashboard-attention-title"><span class="product-readiness-icon needs-attention" aria-hidden="true">!</span><h2 id="attention-title">Needs attention</h2></div>
-    <ul>{% for check in readiness_attention %}<li><span>{{ check.label }}</span>{% if perms.core.upload_data %}<a href="{% if check.action %}{{ check.action }}{% else %}{% url 'core:upload' %}?term={{ term.pk }}{% endif %}">{% if check.action_label %}{{ check.action_label }}{% else %}Load data{% endif %} <span aria-hidden="true">→</span></a>{% endif %}</li>{% endfor %}
-    {% if tracking_attention %}<li><span>{{ tracking_attention }} approved request{{ tracking_attention|pluralize }} need{{ tracking_attention|pluralize:'s,' }} follow-up</span><a href="{% url 'workflow:tracking' %}?term={{ term.pk }}&amp;attention=1">Review tracking <span aria-hidden="true">→</span></a></li>{% endif %}</ul>
-  </section>
-  {% endif %}
-
     <section class="product-phase dashboard-next" aria-labelledby="phase-title">
       <div><span class="product-phase-label">Next step</span>
         <h2 id="phase-title">{% if not count %}Start with your request data{% elif setup.forms_open %}Collecting requests{% elif not plan %}Find a solution for this semester{% elif phase == 'Coordinator review' %}Review the proposed placements{% else %}Follow up on approved offers{% endif %}</h2>
-        <p>{% if not count %}Load this semester's requests and sections to begin.{% elif setup.forms_open %}Review incoming requests, then close forms to find a solution.{% elif not plan %}Find suitable placements across all student requests.{% elif phase == 'Coordinator review' %}Check the recommendations before approving them.{% else %}Check student responses and registration updates.{% endif %}</p>
+        <p id="generation-help">{% if not plan and not can_generate %}Complete all data checklist items and close request forms to enable this button.{% elif not plan %}Find suitable placements across all student requests.{% elif phase == 'Coordinator review' %}Check the recommendations before approving them.{% else %}Check student responses and registration updates.{% endif %}</p>
         <div class="dashboard-next-action">
-        {% if not count and perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'core:upload' %}?term={{ term.pk }}">Load request data</a>
-        {% elif setup.forms_open %}
-          {% if perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Closing forms…">{% csrf_token %}<input type="hidden" name="action" value="close_forms"><button class="btn btn-primary">Close forms</button></form><a class="product-text-link" href="{% url 'workflow:requests' %}?term={{ term.pk }}">View requests</a>
-          {% else %}<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">View requests</a>{% endif %}
-        {% elif not plan and perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating coordinated plan…">{% csrf_token %}<input type="hidden" name="action" value="generate"><button class="btn btn-primary" {% if not count %}disabled{% endif %}>Find a solution</button></form>
+        {% if not plan and perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating coordinated plan…">{% csrf_token %}<input type="hidden" name="action" value="generate"><button class="btn btn-primary" {% if not can_generate %}disabled aria-describedby="generation-help"{% endif %}>Find a solution</button></form>
+        {% elif setup.forms_open %}<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">View requests</a>
         {% elif plan and phase == 'Coordinator review' %}<a class="btn btn-primary" href="{% url 'workflow:solutions' %}?term={{ term.pk }}">Review Solutions</a>
         {% elif plan %}<a class="btn btn-primary" href="{% url 'workflow:tracking' %}?term={{ term.pk }}">Track registration</a>{% endif %}
         </div>

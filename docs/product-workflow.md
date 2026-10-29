@@ -75,3 +75,5 @@ The physical room capacity stays fixed; **Room places left** decreases. These ba
 the approved CAP-SIS plan, not an official university seat reservation. Baseline students already
 in a section are not counted twice as new placements. Source/budget changes require regenerating
 and reviewing the plan again; delivery links for the prior source cannot be used.
+
+Dashboard generation is enabled only when all data checklist checks pass and request forms are closed. The server enforces both conditions even for a direct POST. Issues are shown inside the checklist; the duplicate Dashboard attention banner is removed.
