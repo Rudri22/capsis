@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .import_history import ImportHistory
 from .models import Course, Decision, Request, Section, Student, Suggestion, Term
+from .reporting_models import ExportLog
 
 
 @admin.register(Term)
@@ -72,3 +73,9 @@ class ImportHistoryAdmin(DecisionAdmin):
         "skipped_count",
     )
     list_filter = ("term", "dataset_type")
+
+
+@admin.register(ExportLog)
+class ExportLogAdmin(DecisionAdmin):
+    list_display = ("created_at", "actor", "term", "file_format", "row_count")
+    list_filter = ("term", "file_format")
