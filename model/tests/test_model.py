@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 
 from capsis_model import metrics as M
+from capsis_model.data import Tables
+from capsis_model.evaluate import make_frame
 from capsis_model.features import FEATURES, LEAKAGE_COLS
 from capsis_model.optimizer import OptimizerConfig, solve
 
@@ -38,6 +40,64 @@ def test_choice_classes():
 
 def test_no_leakage_columns_in_features():
     assert not (set(FEATURES) & LEAKAGE_COLS)
+    assert "student_in_schedule_file" in LEAKAGE_COLS
+    assert "student_in_schedule_file" not in FEATURES
+
+
+def test_missing_positive_is_not_trained_as_negative():
+    base = {
+        "term_code": 202520,
+        "student": "S1",
+        "term_type": "spring",
+        "major": "CCE",
+        "error_type": "capacity",
+        "course": "EECE 300",
+        "days": "MW",
+        "is_new_section_option": False,
+        "has_petition": False,
+        "is_lab": False,
+        "is_cross_listed": False,
+        "has_student_note": False,
+        "note_time_conflict": False,
+        "note_graduating": False,
+        "note_focus_area": False,
+        "is_requested_section": True,
+        "class_level": 3,
+        "course_level": 300,
+        "hours_since_form_open": 1.0,
+        "requests_this_term": 1,
+        "section": 1,
+        "start_minute": 600,
+        "duration": 75,
+        "capacity": 20,
+        "room_capacity": 25,
+        "room_slack": 5,
+        "sections_of_course": 1,
+        "earlier_requests_for_section": 0,
+        "demand_pressure": 1.0,
+        "clash_minutes": 0,
+        "candidate_crn": 101,
+    }
+    opts = pd.DataFrame([
+        dict(base, request_id="placed-missing", label=np.nan),
+        dict(base, request_id="rejected", label=np.nan),
+    ])
+    dec = pd.DataFrame([
+        {"request_id": "placed-missing", "term_code": 202520, "train_default": True,
+         "outcome": "placed_requested"},
+        {"request_id": "rejected", "term_code": 202520, "train_default": True,
+         "outcome": "rejected"},
+    ])
+    req = pd.DataFrame([
+        {"request_id": "placed-missing", "term_code": 202520, "student": "S1",
+         "course": "EECE 300", "hours_since_form_open": 1.0},
+        {"request_id": "rejected", "term_code": 202520, "student": "S1",
+         "course": "EECE 300", "hours_since_form_open": 2.0},
+    ])
+    sec = pd.DataFrame({"term_code": [202520]})
+    frame = make_frame(Tables(opts, dec, req, sec))
+    assert set(frame["request_id"]) == {"rejected"}
+    assert frame["label"].tolist() == [0]
 
 
 def test_bootstrap_and_mcnemar():
