@@ -1,0 +1,3 @@
+{# HTMX response to choosing a section: new preview, plus the action buttons out-of-band. #}
+{% include "review/partials/week_preview.html" %}
+{% if can_decide %}{% include "review/partials/decision_actions.html" with oob=True %}{% endif %}
