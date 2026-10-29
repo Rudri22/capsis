@@ -140,7 +140,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 
 ## Browser workflow checks (SCRUM-27)
 
-`web/scripts/verify_workflow.py` orchestrates unique synthetic fixtures and persisted-state checks in `workflow_fixture.py`, with the real Playwright journey in `workflow_browser.mjs`. Pinned tooling is in `web/browser/`; CI runs the explicitly partial core journey in the Docker smoke job. See [task 10](tasks/sprint-2/10-web-workflow-tests/README.md) for commands and the pending SCRUM-22 integration.
+`web/scripts/verify_workflow.py` orchestrates unique synthetic fixtures, downloaded CSV/XLSX validation and persisted-state checks in `workflow_fixture.py`, with the real Playwright journey in `workflow_browser.mjs`. Pinned tooling is in `web/browser/`; CI runs the full Admin/Staff journey, charts, term filtering, exports and audit checks in the Docker smoke job. See [task 10](tasks/sprint-2/10-web-workflow-tests/README.md) for commands and synthetic desktop/mobile evidence.
 
 ## Reporting and exports (SCRUM-22)
 

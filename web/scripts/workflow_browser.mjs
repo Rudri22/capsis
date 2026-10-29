@@ -12,7 +12,7 @@ const base = process.env.VERIFY_BASE_URL || 'http://127.0.0.1:8000';
 const artifacts = path.join(web, 'browser/artifacts');
 await fs.mkdir(artifacts, {recursive:true});
 const browser = await chromium.launch({headless:true, channel:process.env.CAPSIS_BROWSER_CHANNEL || undefined});
-const context = await browser.newContext({baseURL:base, viewport:{width:1440,height:1000}});
+const context = await browser.newContext({baseURL:base, viewport:{width:1440,height:1000},reducedMotion:'reduce'});
 const page = await context.newPage();
 page.setDefaultTimeout(20000);
 const csv = rows => Buffer.from(rows.map(row => row.map(v => `"${String(v).replaceAll('"','""')}"`).join(',')).join('\n'));
@@ -51,10 +51,59 @@ async function upload(kind, rows, invalid=false) {
   await page.getByText(new RegExp(`Imported ${rows.length-1} ${kind} into`)).waitFor();
 }
 
+async function reporting(role) {
+  await page.goto(fixture.reporting.overview+'?term='+fixture.term_id);
+  async function charts() {
+    assert.equal(await page.locator('[data-metric=total]').innerText(),'3');
+    for (const kind of ['course','error','status']) {
+      await page.locator(`#chart-${kind}[data-ready=true]`).waitFor();
+    }
+    const values=JSON.parse(await page.locator('#dashboard-chart-data').textContent());
+    assert.deepEqual(values.courses,{labels:[fixture.course],values:[3]});
+    assert.equal(values.errors.values.reduce((a,b)=>a+b,0),3);
+    assert.equal(values.status.series.flatMap(s=>s.values).reduce((a,b)=>a+b,0),3);
+    if(role==='staff') {
+      assert.equal(await page.locator('.metric').filter({hasText:'Awaiting review'}).locator('.metric-value').innerText(),'0');
+      assert.equal(await page.locator('.metric').filter({hasText:'Approved'}).locator('.metric-value').innerText(),'2');
+      assert.equal(await page.locator('.metric').filter({hasText:'Rejected'}).locator('.metric-value').innerText(),'1');
+    }
+  }
+  await charts();
+  await page.getByLabel('Term',{exact:true}).selectOption(String(fixture.empty_term_id));
+  await page.getByRole('button',{name:'Apply term',exact:true}).click();
+  assert.equal(await page.locator('[data-metric=total]').innerText(),'0');
+  assert.equal(await page.locator('canvas').count(),0);
+  await page.getByText('No requests yet',{exact:true}).waitFor();
+  await page.getByLabel('Term',{exact:true}).selectOption(String(fixture.term_id));
+  await page.getByRole('button',{name:'Apply term',exact:true}).click();
+  await charts();
+  for (const [kind,label] of [['csv','Export CSV'],['xlsx','Export Excel']]) {
+    const pending=page.waitForEvent('download');
+    await page.getByRole('link',{name:label,exact:true}).click();
+    const download=await pending;
+    assert.equal(download.suggestedFilename(),`capsis-${fixture.term_code}-requests.${kind}`);
+    await download.saveAs(path.join(path.dirname(process.argv[2]),`${role}.${kind}`));
+  }
+  await page.screenshot({path:path.join(artifacts,`${role}-dashboard.png`),fullPage:true});
+  await page.setViewportSize({width:375,height:900});
+  // Chart.js responds to ResizeObserver asynchronously after the viewport changes.
+  // Persistent overflow still fails; only allow time for the responsive layout to settle.
+  await page.waitForFunction(()=>document.documentElement.scrollWidth<=window.innerWidth,
+    undefined,{timeout:5000});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Mobile dashboard overflows horizontally');
+  await page.screenshot({path:path.join(artifacts,`${role}-dashboard-mobile.png`),fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});
+}
+
 try {
   await page.goto('/upload/');
   assert.ok(new URL(page.url()).pathname.startsWith('/login'));
+  if(!fixture.core_only) {
+    const download=await page.request.get(fixture.reporting.export+'?term='+fixture.term_id);
+    assert.ok(new URL(download.url()).pathname.startsWith('/login'));
+  }
   await login(fixture.admin);
+  if(fixture.reporting) await page.goto(fixture.reporting.overview+'?term='+fixture.term_id);
   await page.getByText('No requests yet',{exact:true}).waitFor();
   await upload('sections',[['invalid_header'],['invalid row']],true);
   await upload('sections',[
@@ -66,11 +115,12 @@ try {
     fixture.headers.requests,
     ...fixture.pseudonyms.map(p => [p,'CCE','E3',fixture.course,'SMOKE1','capacity','no','2026-10-22T09:00:00+03:00']),
   ]);
-  await page.goto('/');
+  await page.goto(fixture.reporting ? fixture.reporting.overview+'?term='+fixture.term_id : '/');
   // Guard against touching an existing active term in a shared development database.
   assert.equal(await page.locator('#suggestion-controls input[name=term]').getAttribute('value'),String(fixture.term_id));
   await page.getByRole('button',{name:'Generate suggestions',exact:true}).click();
   await page.getByText('Suggestions generated for 3 requests.',{exact:true}).waitFor({timeout:90000});
+  if(!fixture.core_only) await reporting('admin');
   await logout();
   await login(fixture.staff);
   assert.equal((await page.request.get('/upload/')).status(),403);
@@ -102,6 +152,7 @@ try {
     assert.equal(forged.status(),400);
     await page.screenshot({path:path.join(artifacts,`decision-${i+1}.png`),fullPage:true});
   }
+  if(!fixture.core_only) await reporting('staff');
   await logout();
   console.log('PASS: real browser login, empty state, invalid upload, imports, suggestions, role boundaries, 3 decisions and logout.');
 } catch (error) {

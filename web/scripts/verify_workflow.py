@@ -1,6 +1,7 @@
 """Run the synthetic browser journey and verify persisted decisions. No demo seed required."""
 
 import argparse
+import csv
 import json
 import os
 import shutil
@@ -8,14 +9,78 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 WEB = Path(__file__).resolve().parents[1]
+
+
+def workbook_rows(path):
+    """Read the actual downloaded XLSX with stdlib only (also runs outside Docker)."""
+    ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with ZipFile(path) as archive:
+        strings = []
+        if "xl/sharedStrings.xml" in archive.namelist():
+            strings = [
+                "".join(node.itertext())
+                for node in ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
+            ]
+        root = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+    result = []
+    for row in root.findall("x:sheetData/x:row", ns):
+        values = []
+        for cell in row.findall("x:c", ns):
+            column = 0
+            for letter in cell.attrib["r"].rstrip("0123456789"):
+                column = column * 26 + ord(letter) - ord("A") + 1
+            while len(values) < column:
+                values.append("")
+            assert cell.find("x:f", ns) is None, "Unexpected formula in exported data"
+            if cell.attrib.get("t") == "inlineStr":
+                inline = cell.find("x:is", ns)
+                value = "" if inline is None else "".join(inline.itertext())
+            else:
+                value = cell.findtext("x:v", default="", namespaces=ns)
+                if cell.attrib.get("t") == "s":
+                    value = strings[int(value)]
+            values[column - 1] = value
+        result.append(values)
+    return result
+
+
+def verify_downloads(folder, fixture):
+    for role in ("admin", "staff"):
+        for kind in ("csv", "xlsx"):
+            path = Path(folder) / f"{role}.{kind}"
+            if kind == "csv":
+                with path.open(encoding="utf-8-sig", newline="") as stream:
+                    rows = list(csv.reader(stream))
+            else:
+                rows = workbook_rows(path)
+            assert len(rows) == 4, "Export must contain exactly the selected term's three requests"
+            records = {
+                dict(zip(rows[0], r, strict=True))["pseudonym"]: dict(zip(rows[0], r, strict=True))
+                for r in rows[1:]
+            }
+            assert set(records) == set(fixture["pseudonyms"])
+            for i, pseudonym in enumerate(fixture["pseudonyms"]):
+                row = records[pseudonym]
+                assert row["term"] == fixture["term_code"] and row["course"] == fixture["course"]
+                if role == "admin":
+                    assert row["status"] == "suggested" and not row["decision_action"]
+                else:
+                    assert row["status"] == ("approved", "revised", "rejected")[i]
+                    assert row["decision_action"] == ("approve", "revise", "reject")[i]
+                    assert row["decision_actor"] == fixture["staff"]["username"]
+                    assert row["granted_crn"] == ("SMOKE1", "SMOKE2", "")[i]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--core-only", action="store_true", help="Explicitly exclude unmerged SCRUM-22"
+        "--core-only",
+        action="store_true",
+        help="Only run core screens; exclude reporting explicitly",
     )
     parser.add_argument(
         "--docker-project", help="Run fixture/database checks in this Compose web service"
@@ -52,14 +117,19 @@ def main():
         return json.loads(result.stdout)
 
     fixture = control("create", {})
+    fixture["core_only"] = args.core_only
     try:
         # Never label a partial MVP as the full Sprint 2 workflow.
-        if not args.core_only:
+        if not args.core_only and not fixture["reporting"]:
             raise SystemExit(
-                "Full SCRUM-27 sign-off is pending SCRUM-22 dashboard/export integration. "
-                "Use --core-only to verify the available login/upload/generation/decision journey."
+                "Dashboard/export routes are missing. Use --core-only for partial coverage."
             )
-        print("PARTIAL COVERAGE: SCRUM-22 dashboard/charts/exports are excluded.", flush=True)
+        print(
+            "PARTIAL COVERAGE: reporting excluded."
+            if args.core_only
+            else "FULL COVERAGE: dashboard, charts, term filtering and both exports included.",
+            flush=True,
+        )
         with tempfile.TemporaryDirectory(prefix="capsis-workflow-") as folder:
             fixture_path = Path(folder) / "fixture.json"
             fixture_path.write_text(json.dumps(fixture), encoding="utf-8")
@@ -76,12 +146,20 @@ def main():
                 cwd=WEB,
                 env=env,
             )
+            if not args.core_only:
+                verify_downloads(folder, fixture)
         result = control("verify", fixture)
-        assert result == {"saved_requests": 3, "audit_entries": 3}
+        assert result == {
+            "saved_requests": 3,
+            "audit_entries": 3,
+            "export_entries": 0 if args.core_only else 4,
+        }
+        print("PASS: core browser journey; database confirms 3 decisions and 3 audit entries.")
         print(
-            "PASS: core browser journey; database confirms 3 decisions and 3 audit entries."
+            "PARTIAL PASS: core screens only."
+            if args.core_only
+            else "FULL PASS: filters, charts, CSV/XLSX values and 4 export logs verified."
         )
-        print("Full SCRUM-27 remains pending SCRUM-22; no full-MVP pass is claimed.")
     finally:
         control("cleanup", fixture)
 

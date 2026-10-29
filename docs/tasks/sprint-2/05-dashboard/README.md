@@ -1,6 +1,7 @@
 # Task 5: Overview dashboard and audited exports (SCRUM-22)
 
-Owner: Karen. Branch: `karen-sprint-2-task-5`. Status: In Review.
+Owner: Karen. Branch: `karen-sprint-2-task-5`. Status: Done.
+Merged in [PR #40](https://github.com/Rudri22/capsis/pull/40); lint, PostgreSQL tests, model checks and Docker checks passed on the final commit.
 Implementation completed here to unblock SCRUM-27's full workflow coverage, at Rudy's request.
 
 ## Behavior
