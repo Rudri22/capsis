@@ -524,7 +524,13 @@ def test_changed_constraints_block_enrollment_confirmation(approved, admin_user)
 
 def test_drawer_targets_survive_fragment_navigation(client, approved, admin_user):
     client.force_login(admin_user)
-    route = reverse("workflow:requests") + "?term=" + str(approved.plan.term_id)
+    route = (
+        reverse("workflow:requests")
+        + "?term="
+        + str(approved.plan.term_id)
+        + "&course="
+        + approved.request.course.code
+    )
     content = client.get(route).content.decode()
     assert 'hx-target="#request-drawer-content" hx-swap="innerHTML"' in content
     route = reverse("workflow:request", args=[approved.request_id])
@@ -744,3 +750,103 @@ def test_generation_requires_all_checklist_items_in_browser_and_on_server(
     assert b'disabled aria-describedby="generation-help"' not in response.content
     client.post(action, {"action": "generate"})
     assert ready.term.plans.filter(active=True).count() == 1
+
+
+def test_capacity_landing_groups_courses_without_student_rows(client, ready, admin_user):
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:requests"), {"term": ready.term_id})
+    assert response.context["courses"][0].code == ready.course.code
+    assert response.context["courses"][0].request_count == 1
+    assert ready.student.pseudonym.encode() not in response.content
+    assert b"Seats you can assign" not in response.content
+    ready.error_type = "major"
+    ready.save()
+    assert not client.get(reverse("workflow:requests"), {"term": ready.term_id}).context["courses"]
+    assert client.get(
+        reverse("workflow:requests"), {"term": ready.term_id, "request_type": "all"}
+    ).context["courses"]
+
+
+def test_course_capacity_is_term_scoped_and_refreshes_balances(client, approved, admin_user):
+    client.force_login(admin_user)
+    route = reverse("workflow:requests")
+    params = {"term": approved.plan.term_id, "course": approved.request.course.code}
+    response = client.get(route, params)
+    assert response.context["selected_course"] == approved.request.course
+    assert len(response.context["page"]) == 1
+    assert b"Sections &amp; rooms" in response.content
+    before = response.context["seats_available"]
+    services.reject(approved, admin_user, "Synthetic withdrawal")
+    response = client.get(route, params, HTTP_HX_TARGET="course-capacity-panel")
+    assert response.context["seats_available"] == before + 1
+    assert b'id="course-capacity-panel"' in response.content
+    assert b"<html" not in response.content
+    other = Term.objects.create(code="209910", name="Other synthetic", term_type="fall")
+    assert (
+        client.get(route, {"term": other.pk, "course": approved.request.course.code}).status_code
+        == 404
+    )
+
+
+def test_seat_edit_returns_to_selected_course_and_preserves_scope(
+    client, ready, admin_user, sections
+):
+    client.force_login(admin_user)
+    section = sections[0]
+    route = reverse("workflow:section_data")
+    query = f"?term={ready.term_id}&return_to=course&course={ready.course.code}"
+    response = client.post(
+        route + query,
+        {
+            "action": "restriction",
+            "section": section.pk,
+            "additional_seats": "1",
+            "room_name": "Synthetic Room 12",
+        },
+        follow=True,
+    )
+    assert response.status_code == 200
+    assert response.context["selected_course"] == ready.course
+    section.refresh_from_db()
+    assert section.room == "Synthetic Room 12"
+    assert section.workflow_restriction.additional_seats == 1
+    wrong = query.replace(ready.course.code, "WRONG 101")
+    assert (
+        client.post(
+            route + wrong, {"action": "restriction", "section": section.pk, "additional_seats": "0"}
+        ).status_code
+        == 404
+    )
+
+
+def test_course_before_analysis_shows_requests_without_empty_outcome_columns(
+    client, ready, admin_user
+):
+    client.force_login(admin_user)
+    response = client.get(
+        reverse("workflow:requests"), {"term": ready.term_id, "course": ready.course.code}
+    )
+    assert ready.student.pseudonym.encode() in response.content
+    assert b"Not analyzed" not in response.content
+    assert b"<th>Proposed outcome</th>" not in response.content
+    assert b"<th>Requested section</th>" in response.content
+
+
+def test_course_list_sorts_by_recorded_level_then_code_without_type_filter(
+    client, ready, admin_user
+):
+    client.force_login(admin_user)
+    for code, level in [("ZZZZ 100", 100), ("AAAA 400", 400), ("BBBB 200", 200)]:
+        course = Course.objects.create(code=code, level=level)
+        Request.objects.create(
+            term=ready.term,
+            course=course,
+            student=ready.student,
+            error_type="capacity",
+            submitted_at=ready.submitted_at,
+        )
+    response = client.get(reverse("workflow:requests"), {"term": ready.term_id})
+    levels = [course.level for course in response.context["courses"]]
+    assert levels == sorted(levels)
+    assert response.context["courses"][0].code == "ZZZZ 100"
+    assert b'<select name="request_type"' not in response.content

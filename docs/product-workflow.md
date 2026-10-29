@@ -8,7 +8,7 @@ Implements the workflow in the user-approved **CAP-SIS Design Specification** (f
 2. Load requests and section data using the existing validated import flow. Baseline enrollment is the student's current sections. Add every lecture, lab and tutorial meeting through the Meetings admin screen; child meetings replace the legacy single time slot, so enter the complete set.
 3. In Semester settings, record dates and supporting notes. Dashboard checks section capacities, room capacities, meeting times and existing enrollment against the limits. Enrollment source information is informational, not a coordinator certification. Close forms from Dashboard. The open/close dates are recorded metadata; the explicit forms control governs generation, not a scheduled university form integration.
 4. Generate Solutions. A SciPy/HiGHS mixed-integer solver produces **one coordinated plan**. It maximizes accommodated requests, then uses recorded priority, requested-section preference and submission order as tie-break preferences. It enforces shared section/room seat budgets and conflicts across all meetings and all requests by a student. It never counts a proposed drop as a newly available seat.
-5. Review the outcome tabs in Capacity Requests. Click a row or Review to open a right drawer; search, filters and table position remain available. Previous/Next follow the active filters. Full student profile shows all requests and the current/proposed timetable. Conditional drops are previews only.
+5. Start in Capacity Requests with the courses that have capacity requests. Open a course to see its assignable seats, room headroom, section allowances and filtered requests. Outcome tabs and additional filters are under Filter requests. Click a request row or Review to open a right drawer; search, filters and table position remain available. Previous/Next follow the active filters. Full student profile shows all requests and the current/proposed timetable. Conditional drops are previews only.
 6. Record verified eligibility (including a negative result), priority evidence and any authorized graduation-safe conditional drop. Modifications preserve the original proposal, reopen coordinated review, invalidate old offers and flag previous verification for review. Revalidation checks the whole plan before individual or bulk approval. Approvals do not change official enrollment.
 7. Link university-verified student accounts and their email addresses through Student Access admin. Prepare offers, review personalized recipients/messages, then explicitly confirm sending. Celery performs delivery. Failed deliveries remain visible for explicit retry. Reminders also require a reviewed batch; uploads never trigger email. Sending stays disabled until configured.
 8. Students follow a signed, expiring offer link and authenticate as the exact linked account. The link is bound to the active plan/item revision and current recipient. Accept/Decline records consent only; Cannot Accommodate is an informational notice. Revised, withdrawn, unsent, expired, forwarded and stale-source links cannot authorize changes.
@@ -77,3 +77,21 @@ in a section are not counted twice as new placements. Source/budget changes requ
 and reviewing the plan again; delivery links for the prior source cannot be used.
 
 Dashboard generation is enabled only when all data checklist checks pass and request forms are closed. The server enforces both conditions even for a direct POST. Issues are shown inside the checklist; the duplicate Dashboard attention banner is removed.
+
+## Course-first capacity requests
+
+The default Capacity Requests page groups capacity requests by course for the selected semester.
+It shows course request/section counts before showing student rows. Search uses course code/title; the visible landing page focuses on capacity requests without a request-type filter. Courses sort by recorded level, then code; a true curriculum-year mapping is not stored. Existing all-types URLs remain compatible. Selecting a course scopes every request table,
+filter, outcome tab, pagination and drawer neighbor to that course and semester.
+
+The course page separates **Seats you can assign** (known existing capacity and authorized extras,
+less approved commitments) from **Room to expand** (verified headroom beyond the currently authorized
+limit). Unverified sections are excluded from these totals and flagged for correction. Each section
+shows its recorded room names, room limit, remaining places and extra allowance. No inventory of
+unrecorded university rooms is invented. The primary room name and allowance can be edited in the
+course; edits use the existing term lock, approval/room-limit guards and audit history and return to
+the same course. Capacity changes still require regenerating the plan.
+
+Approving a request refreshes both the course seat/section summary and the request table, retaining
+the active course and filters. Room headroom is per-section potential, not permission to expand seats
+or an official reservation.

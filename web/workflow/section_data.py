@@ -100,11 +100,19 @@ def workspace(request):
                 section = term.sections.filter(pk=section_id).first()
                 if not section:
                     raise Http404
+                if (
+                    request.GET.get("return_to") == "course"
+                    and request.GET.get("course") != section.course.code
+                ):
+                    raise Http404
                 blocked = request.POST.get("closed") == "on"
                 reason = request.POST.get("reason", "").strip()[:500]
                 allowance = request.POST.get("additional_seats", "0")
+                room = request.POST.get("room_name", section.room).strip()
                 if not allowance.isdecimal() or int(allowance) > 32767:
                     error = "Extra seat allowance must be a whole number from 0 to 32767."
+                elif len(room) > 40:
+                    error = "Room name must be 40 characters or fewer."
                 elif int(allowance) and (section.capacity is None or section.room_capacity is None):
                     error = "Fix section and room capacities before authorizing extra seats."
                 elif (
@@ -134,17 +142,46 @@ def workspace(request):
                             "additional_seats": int(allowance),
                         },
                     )
+                    previous_room = section.room
+                    if room != section.room:
+                        section.room = room
+                        section.save(update_fields=["room"])
                     services.record(
                         request.user,
                         term,
                         "section_restriction",
+                        room_before=previous_room,
+                        room=room,
                         section=section.pk,
                         closed=blocked,
                         additional_seats=int(allowance),
                         reason=reason,
                     )
                     messages.success(request, "Seat limits saved. Regenerate any existing plan.")
+                    if request.GET.get("return_to") == "course":
+                        return redirect(
+                            url(
+                                "requests",
+                                term,
+                                course=section.course.code,
+                                request_type="all"
+                                if request.GET.get("request_type") == "all"
+                                else "capacity",
+                            )
+                        )
                     return redirect(url("section_data", term))
+            if error and request.GET.get("return_to") == "course":
+                messages.error(request, error)
+                return redirect(
+                    url(
+                        "requests",
+                        term,
+                        course=section.course.code,
+                        request_type="all"
+                        if request.GET.get("request_type") == "all"
+                        else "capacity",
+                    )
+                )
         elif kind == "preview":
             request.session.pop(PREVIEW_KEY, None)
             try:

@@ -73,9 +73,9 @@ def labeled(value):
 
 def rows_for(request, term, plan):
     rows = list(
-        term.requests.select_related("student", "course", "requested_section").order_by(
-            "submitted_at", "pk"
-        )
+        term.requests.select_related("student", "course", "requested_section")
+        .filter(**({"course__code": request.GET["course"]} if request.GET.get("course") else {}))
+        .order_by("submitted_at", "pk")
     )
     items = {i.request_id: i for i in plan.items.select_related("section")} if plan else {}
     facts = {f.request_id: f for f in ReviewFacts.objects.filter(request__term=term)}
@@ -102,6 +102,8 @@ def rows_for(request, term, plan):
             if row.offer.reply == "waiting" and row.item.outcome in ("accepted", "cannot")
             else row.offer.get_reply_display()
         )
+    if request.GET.get("request_type") == "capacity":
+        rows = [row for row in rows if row.error_type == "capacity"]
     query = request.GET.get("q", "").strip()[:80]
     if query:
         rows = [
@@ -257,13 +259,29 @@ def requests_page(request):
     term = term_for(request)
     if not term:
         return redirect("core:home")
+    from .course_capacity import capacity_context, course_list
+
+    if not request.GET.get("course"):
+        return course_list(request, term)
+    params = request.GET.copy()
+    params["request_type"] = "all" if params.get("request_type") == "all" else "capacity"
+    request.GET = params
+    course_context = capacity_context(request, term)
     plan = services.latest_plan(term)
     rows = rows_for(request, term, plan)
     page = Paginator(rows, 20).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
     params["term"] = term.pk
-    tabs = [{"name": "All Requests", "value": "", "url": url("requests", term)}]
+    all_params = params.copy()
+    all_params.pop("outcome", None)
+    tabs = [
+        {
+            "name": "All Requests",
+            "value": "",
+            "url": reverse("workflow:requests") + "?" + all_params.urlencode(),
+        }
+    ]
     for value, label in Item.Outcome.choices:
         tab_params = params.copy()
         tab_params["outcome"] = value
@@ -274,15 +292,15 @@ def requests_page(request):
                 "url": reverse("workflow:requests") + "?" + tab_params.urlencode(),
             }
         )
-    template = (
-        "workflow/requests_table.html"
-        if request.headers.get("HX-Target") == "capacity-results"
-        else "workflow/requests.html"
-    )
+    template = {
+        "capacity-results": "workflow/requests_table.html",
+        "course-capacity-panel": "workflow/course_capacity_panel.html",
+    }.get(request.headers.get("HX-Target"), "workflow/requests.html")
     return render(
         request,
         template,
         {
+            **course_context,
             "term": term,
             "plan": plan,
             "page": page,
