@@ -1,10 +1,24 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Overview · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
 {% block content %}
 <div class="page-heading">
   <div><p class="eyebrow">Course requests</p><h1>Overview</h1>
     <p class="page-intro">A clear view of your requests, ready for the next decision.</p></div>
   <span class="term-pill">{{ term|default:"No term loaded yet" }}</span>
+</div>
+
+<div class="dashboard-toolbar">
+  <form method="get"><label for="dashboard-term">Term</label>
+    <div class="d-flex gap-2"><select class="form-select" id="dashboard-term" name="term" {% if not terms %}disabled{% endif %}>
+      {% for option in terms %}<option value="{{ option.pk }}" {% if option.pk == term.pk %}selected{% endif %}>{{ option }}</option>{% empty %}<option>No terms available</option>{% endfor %}
+    </select><button class="btn btn-primary" {% if not terms %}disabled{% endif %}>Apply term</button></div>
+  </form>
+  {% if term and perms.core.export_data %}<div class="dashboard-exports" aria-label="Download results">
+    <a class="btn btn-outline-primary" href="{% url 'core:export' %}?term={{ term.pk }}&amp;format=csv">Export CSV</a>
+    <a class="btn btn-outline-primary" href="{% url 'core:export' %}?term={{ term.pk }}&amp;format=xlsx">Export Excel</a>
+  </div>{% endif %}
 </div>
 
 {% if perms.core.generate_suggestions %}
@@ -16,7 +30,7 @@
 {% endif %}
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3"><div class="metric"><div class="metric-label">Requests</div><div class="metric-value">{{ total }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="metric"><div class="metric-label">Requests</div><div class="metric-value" data-metric="total">{{ total }}</div></div></div>
   <div class="col-6 col-lg-3"><div class="metric"><div class="metric-label">Awaiting review</div><div class="metric-value">{{ pending }}</div></div></div>
   <div class="col-6 col-lg-3"><div class="metric"><div class="metric-label">Approved</div><div class="metric-value">{{ approved }}</div></div></div>
   <div class="col-6 col-lg-3"><div class="metric"><div class="metric-label">Rejected</div><div class="metric-value">{{ rejected }}</div></div></div>
@@ -34,5 +48,23 @@
   {% endif %}
 </div>
 {% endif %}
-{# Task E: charts (requests by course, error type, status) go here. #}
+{% if total %}
+<div class="dashboard-charts">
+  <section class="panel"><h2 class="h5">Requests by course</h2>
+    <div class="dashboard-plot"><canvas id="chart-course" role="img" aria-label="Request counts by course" aria-describedby="course-table"></canvas></div>
+    <details id="course-table"><summary>View course counts as a table</summary><table><thead><tr><th>Course</th><th>Requests</th></tr></thead><tbody>{% for row in course_counts %}<tr><td>{{ row.course__code }}</td><td>{{ row.count }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>
+  <section class="panel"><h2 class="h5">Requests by error type</h2>
+    <div class="dashboard-plot"><canvas id="chart-error" role="img" aria-label="Request counts by error type" aria-describedby="error-table"></canvas></div>
+    <details id="error-table"><summary>View error counts as a table</summary><table><thead><tr><th>Error type</th><th>Requests</th></tr></thead><tbody>{% for row in error_counts %}<tr><td>{{ row.error_type }}</td><td>{{ row.count }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>
+  <section class="panel wide"><h2 class="h5">Request status by submission date</h2>
+    <p class="small text-secondary">Each day groups requests by their submission date and shows their current status.</p>
+    <div class="dashboard-plot"><canvas id="chart-status" role="img" aria-label="Current request statuses grouped by submission date" aria-describedby="status-table"></canvas></div>
+    <details id="status-table"><summary>View daily status counts as a table</summary><table><thead><tr><th>Submitted</th><th>Current status</th><th>Requests</th></tr></thead><tbody>{% for row in daily_counts %}<tr><td>{{ row.day|date:'Y-m-d' }}</td><td>{{ row.status }}</td><td>{{ row.count }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>
+</div>
+{% endif %}
+{{ chart_data|json_script:'dashboard-chart-data' }}
 {% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chart.umd-4.4.8.js' %}" defer></script><script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}

@@ -141,3 +141,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 ## Browser workflow checks (SCRUM-27)
 
 `web/scripts/verify_workflow.py` orchestrates unique synthetic fixtures and persisted-state checks in `workflow_fixture.py`, with the real Playwright journey in `workflow_browser.mjs`. Pinned tooling is in `web/browser/`; CI runs the explicitly partial core journey in the Docker smoke job. See [task 10](tasks/sprint-2/10-web-workflow-tests/README.md) for commands and the pending SCRUM-22 integration.
+
+## Reporting and exports (SCRUM-22)
+
+`web/core/reporting.py` serves the term-filtered overview and CSV/XLSX exports; `reporting_models.py` records metadata-only export logs. Dashboard assets are local in `web/static/{css,js,vendor}/`, and `web/tests/test_dashboard.py` verifies aggregate values, formats, scopes and permissions. See [task 5](tasks/sprint-2/05-dashboard/README.md).
