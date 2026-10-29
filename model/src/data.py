@@ -201,8 +201,8 @@ def load_labelled(
     return Labelled(opt.reset_index(drop=True), req)
 
 
-def load_synthetic_training() -> Labelled:
-    """Load the tracked synthetic augmentation set.
+def load_synthetic_training(split: str = "train") -> Labelled:
+    """Load one tracked synthetic split: train or validation.
 
     Synthetic rows are deliberately stored outside the real clean-data directory. IDs and
     term codes use a SYN- prefix and every row carries data_source=synthetic.
@@ -211,6 +211,11 @@ def load_synthetic_training() -> Labelled:
     req_path = config.SYNTHETIC_DIR / "synthetic_requests.csv"
     opt = pd.read_csv(opt_path, low_memory=False)
     req = pd.read_csv(req_path, low_memory=False)
+
+    if split not in {"train", "validation"}:
+        raise ValueError("synthetic split must be 'train' or 'validation'")
+    opt = opt[opt.synthetic_split.eq(split)].copy()
+    req = req[req.synthetic_split.eq(split)].copy()
 
     assert opt.data_source.eq("synthetic").all()
     assert req.data_source.eq("synthetic").all()
