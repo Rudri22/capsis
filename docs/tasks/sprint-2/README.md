@@ -11,7 +11,7 @@ Status snapshot: 22 October 2026. Jira is the live workflow record; update these
 | [4. Generate realistic demo data](04-demo-data/README.md) | Demo data and fixtures | Karen | Done | [SCRUM-21](https://gapsters.atlassian.net/browse/SCRUM-21) | `karen-sprint-2-task-4` |
 | [5. Build the overview dashboard](05-dashboard/README.md) | Reporting and exports | Karen | To Do | [SCRUM-22](https://gapsters.atlassian.net/browse/SCRUM-22) | `karen-sprint-2-task-5` |
 | [6. Build the request review queue](06-review-queue/README.md) | Review list and navigation | Jad | Done | [SCRUM-23](https://gapsters.atlassian.net/browse/SCRUM-23) | `jad-sprint-2-task-6` |
-| [7. Build the request review screen](07-review-decisions/README.md) | Request decisions and audit trail | Jad | To Do | [SCRUM-24](https://gapsters.atlassian.net/browse/SCRUM-24) | `jad-sprint-2-task-7` |
+| [7. Build the request review screen](07-review-decisions/README.md) | Request decisions and audit trail | Jad | In Review | [SCRUM-24](https://gapsters.atlassian.net/browse/SCRUM-24) | `jad-sprint-2-task-7` |
 
 | [8. Polish shared web UI](08-web-ui/README.md) | Shared interface and accessibility | Rudy | In Review | [SCRUM-25](https://gapsters.atlassian.net/browse/SCRUM-25) | `rudy-sprint-2-task-8` |
 
