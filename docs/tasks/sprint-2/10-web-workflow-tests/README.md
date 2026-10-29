@@ -1,6 +1,6 @@
 # Task 10: Admin/Staff workflow tests (SCRUM-27)
 
-Owner: Rudy. Branch: `rudy-sprint-2-task-10`. Status: In Review; full workflow verified locally.
+Owner: Rudy. Branch: `rudy-sprint-2-task-10`. Completion: [PR #41](https://github.com/Rudri22/capsis/pull/41); Done upon its verified merge. Jira remains the live workflow record.
 
 ## Coverage
 
@@ -54,7 +54,7 @@ Fixtures use unique users, a separate term/course and synthetic pseudonyms. Cred
 6. Confirm Admin and Staff chart totals, empty-term filtering, downloaded values and all four export audit records.
 7. Inspect `browser/artifacts/decision-*.png` and `*-dashboard*.png`; fixtures and downloaded files are already cleaned up.
 
-Local full browser run passes: three persisted decisions, three decision audits and four verified exports. The initial core journey was merged in [PR #36](https://github.com/Rudri22/capsis/pull/36); dashboard implementation is [PR #40](https://github.com/Rudri22/capsis/pull/40). The completion PR runs the full journey in CI before merge.
+Local full browser run passes: three persisted decisions, three decision audits and four verified exports. The initial core journey was merged in [PR #36](https://github.com/Rudri22/capsis/pull/36); dashboard implementation is [PR #40](https://github.com/Rudri22/capsis/pull/40). [PR #41 checks](https://github.com/Rudri22/capsis/pull/41/checks) run the full journey in CI; merge requires lint, PostgreSQL, model and Docker checks to pass on the final commit.
 
 ![Synthetic browser approval and audit log](synthetic-approval.png)
 
