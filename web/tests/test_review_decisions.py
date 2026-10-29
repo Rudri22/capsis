@@ -138,6 +138,12 @@ def test_preview_puts_unscheduled_sections_in_a_list(a_request, sections):
     assert (tba, "current") in preview["untimed"]
 
 
+def test_preview_puts_sections_with_missing_end_time_in_a_list(a_request, sections):
+    partial = _current(a_request, days="MWF", start=9 * 60, end=None, code="EECE 502")
+    preview = week_preview(a_request, sections[0])
+    assert (partial, "current") in preview["untimed"]
+
+
 def test_switching_sections_shows_the_one_being_left(a_request, sections):
     a_request.student.current_sections.add(sections[0])
     preview = week_preview(a_request, sections[1])

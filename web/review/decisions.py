@@ -116,7 +116,11 @@ def week_preview(request: Request, proposed: Section | None) -> dict:
     if proposed is not None:
         entries.append((proposed, "proposed"))
 
-    timed = [(s, kind) for s, kind in entries if s.start_minute is not None and s.days]
+    timed = [
+        (s, kind)
+        for s, kind in entries
+        if s.start_minute is not None and s.end_minute is not None and s.days
+    ]
     untimed = [(s, kind) for s, kind in entries if (s, kind) not in timed]
     if timed:
         start = min(s.start_minute for s, _ in timed) // 60 * 60
