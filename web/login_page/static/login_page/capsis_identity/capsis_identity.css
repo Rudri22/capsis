@@ -1,8 +1,7 @@
-/* Static CAP-SIS identity. */
-.cl-capsis { position: relative; margin: 0 0 24px; }
+/* Static CAP-SIS identity, set against the card's left edge. */
+.cl-capsis { position: relative; margin: 0 0 22px; }
 .cl-capsis::before { content: none; }
-.cl-capsis__logo { display: block; width: min(100%, 340px); height: auto; margin: 0 auto; }
+.cl-capsis__logo { display: block; width: 168px; height: auto; margin: 0; }
 @media (max-width: 700px) {
-  .cl-capsis { margin-bottom: 18px; }
-  .cl-capsis__logo { width: min(100%, 290px); }
+  .cl-capsis__logo { width: 136px; }
 }
