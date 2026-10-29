@@ -1,6 +1,6 @@
 # Task 9: Upload history (SCRUM-26)
 
-Owner: Rudy. Branch: `rudy-sprint-2-task-9`. Status: In Review; not merged.
+Owner: Rudy. Branch: `rudy-sprint-2-task-9`. Status: Done; merged in [PR #35](https://github.com/Rudri22/capsis/pull/35).
 
 Confirmed imports create an aggregate receipt with actor, timestamp, term, dataset type, imported count and skipped repeat-submission count. Upload data links to the newest-first history page; filters and pagination preserve the selected term and dataset. The success message links to the receipt. There are no delete/re-import controls, and Django admin is read-only.
 
