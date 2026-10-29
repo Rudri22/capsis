@@ -20,7 +20,18 @@
   <section class="product-surface"><h2>Semester status</h2><dl class="product-facts"><dt>Forms</dt><dd>{{ setup.forms_open|yesno:'Open,Closed' }}</dd><dt>Open date</dt><dd>{{ setup.opens_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Close date</dt><dd>{{ setup.closes_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Registration deadline</dt><dd>{{ setup.registration_deadline|date:'M j, Y · H:i'|default:'Not set' }}</dd>{% if plan %}<dt>Plan</dt><dd>Version {{ plan.version }} · {{ plan.created_at|date:'M j, H:i' }}</dd>{% endif %}</dl>
   {% if perms.core.generate_suggestions %}<div class="product-actions"><form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}{% if setup.forms_open %}<button class="btn btn-outline-primary" name="action" value="close_forms">Close forms</button>{% else %}<button class="btn btn-outline-secondary" name="action" value="reopen_forms">Reopen forms</button>{% endif %}</form><a href="{% url 'workflow:settings' %}?term={{ term.pk }}">Semester settings</a></div>{% endif %}
   </section>
-  <section class="product-surface"><h2>Data readiness</h2><ul class="product-readiness"><li>{{ count }} requests · {{ section_count }} sections loaded</li><li>{% if setup.enrollment_complete %}Baseline enrollment confirmed{% else %}Baseline enrollment needs confirmation{% endif %}</li><li>{% if setup.resource_reviewed %}Room and teaching constraints reviewed{% else %}Room and teaching constraints need review{% endif %}</li>{% if last_import %}<li>Latest enrollment import: {{ last_import.created_at|date:'M j, H:i' }} · {{ last_import.row_count }} rows</li>{% endif %}</ul><p class="product-muted">Approval requires supporting eligibility evidence and a valid shared plan. No seats are reserved automatically.</p>{% if perms.core.upload_data %}<a href="{% url 'core:upload' %}?term={{ term.pk }}">Load request and section data</a>{% endif %}</section>
+  <section class="product-surface"><h2>Data readiness</h2>
+    <ul class="product-readiness" aria-label="Data readiness checklist">
+      {% for check in readiness_checks %}
+      <li class="product-readiness-item">
+        <span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-hidden="true">{% if check.ready %}&#10003;{% else %}!{% endif %}</span>
+        <div><span class="visually-hidden">{% if check.ready %}Ready:{% else %}Needs attention:{% endif %} </span><strong>{{ check.label }}</strong><p>{{ check.detail }}</p></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if last_import %}<p class="product-muted product-readiness-import">Latest enrollment import: {{ last_import.created_at|date:'M j, H:i' }} · {{ last_import.row_count }} rows</p>{% endif %}
+    <p class="product-muted">Approval requires supporting eligibility evidence and a valid shared plan. No seats are reserved automatically.</p>{% if perms.core.upload_data %}<a href="{% url 'core:upload' %}?term={{ term.pk }}">Load request and section data</a>{% endif %}
+  </section>
 </div>
 {% if not count %}<section class="product-empty"><h2>No requests yet</h2><p>Load this semester's requests to begin.</p></section>{% endif %}
 {% endblock %}

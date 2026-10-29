@@ -188,6 +188,39 @@ def dashboard(request):
                     "url": url("tracking", term, attention="1"),
                 }
             )
+    section_count = term.sections.count()
+    readiness_checks = [
+        {
+            "ready": count > 0,
+            "label": "Requests loaded" if count else "Requests missing",
+            "detail": f"{count} requests" if count else "Load this semester's requests.",
+        },
+        {
+            "ready": section_count > 0,
+            "label": "Sections loaded" if section_count else "Sections missing",
+            "detail": f"{section_count} sections"
+            if section_count
+            else "Load this semester's sections.",
+        },
+        {
+            "ready": setup.enrollment_complete,
+            "label": "Current enrollment confirmed"
+            if setup.enrollment_complete
+            else "Current enrollment needs confirmation",
+            "detail": "Student course records are marked complete and current."
+            if setup.enrollment_complete
+            else "Confirm the student course records in Semester settings.",
+        },
+        {
+            "ready": setup.resource_reviewed,
+            "label": "Department constraints reviewed"
+            if setup.resource_reviewed
+            else "Department constraints need review",
+            "detail": "Room and teaching constraints are marked reviewed."
+            if setup.resource_reviewed
+            else "Record the department review in Semester settings.",
+        },
+    ]
     return render(
         request,
         "workflow/dashboard.html",
@@ -200,7 +233,8 @@ def dashboard(request):
             "students": unique,
             "cards": cards,
             "last_import": term.enrollment_batches.filter(confirmed_at__isnull=False).first(),
-            "section_count": term.sections.count(),
+            "section_count": section_count,
+            "readiness_checks": readiness_checks,
             "active_page": "dashboard",
         },
     )
