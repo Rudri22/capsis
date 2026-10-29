@@ -694,3 +694,25 @@ def test_existing_enrollment_consumes_authorized_extra_allowance(ready):
     balance = services.seat_balances(ready.term)[section.pk]
     assert balance["extra_remaining"] == balance["available"] == 1
     assert balance["room_remaining"] == 2
+
+
+def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_user):
+    client.force_login(admin_user)
+    dashboard = reverse("workflow:dashboard") + "?term=" + str(a_request.term_id)
+    response = client.get(dashboard)
+    assert b">Close forms</button>" in response.content
+    assert b">Find a solution</button>" not in response.content
+    response = client.post(
+        reverse("workflow:action") + "?term=" + str(a_request.term_id),
+        {"action": "close_forms"},
+        follow=True,
+    )
+    assert b">Find a solution</button>" in response.content
+    assert not a_request.term.plans.exists()  # closing alone never runs the solver
+    response = client.post(
+        reverse("workflow:action") + "?term=" + str(a_request.term_id),
+        {"action": "generate"},
+        follow=True,
+    )
+    assert a_request.term.plans.filter(active=True).count() == 1
+    assert b"Coordinated plan 1" in response.content

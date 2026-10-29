@@ -239,6 +239,11 @@ def dashboard(request):
             "last_import": term.enrollment_batches.filter(confirmed_at__isnull=False).first(),
             "section_count": section_count,
             "readiness_checks": readiness_checks,
+            "readiness_attention": [check for check in readiness_checks if not check["ready"]],
+            "readiness_ready": sum(check["ready"] for check in readiness_checks),
+            "tracking_attention": next(
+                (card["value"] for card in cards if "attention=1" in card["url"]), 0
+            ),
             "active_page": "dashboard",
         },
     )
