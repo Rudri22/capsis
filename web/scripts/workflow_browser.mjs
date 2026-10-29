@@ -86,6 +86,10 @@ async function reporting(role) {
   }
   await page.screenshot({path:path.join(artifacts,`${role}-dashboard.png`),fullPage:true});
   await page.setViewportSize({width:375,height:900});
+  // Chart.js responds to ResizeObserver asynchronously after the viewport changes.
+  // Persistent overflow still fails; only allow time for the responsive layout to settle.
+  await page.waitForFunction(()=>document.documentElement.scrollWidth<=window.innerWidth,
+    undefined,{timeout:5000});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Mobile dashboard overflows horizontally');
   await page.screenshot({path:path.join(artifacts,`${role}-dashboard-mobile.png`),fullPage:true});
   await page.setViewportSize({width:1440,height:1000});
