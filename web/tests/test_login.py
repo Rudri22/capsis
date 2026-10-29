@@ -10,6 +10,9 @@ def test_login_page_is_standalone_and_uses_its_components(client, db):
     html = client.get(reverse("login")).content.decode()
     assert "Department access" not in html
     assert 'aria-label="CAP-SIS"' in html
+    assert 'capsis-logo.png' in html
+    assert 'data-brand-motion' not in html
+    assert 'brand_motion.js' not in html
     assert 'id="cl-signin-title"' in html
     assert "A little closer to what comes next." not in html
     assert 'class="cl-page"' in html

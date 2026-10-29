@@ -1,32 +1,8 @@
-/* Editorial wordmark: live serif type, with a fine burgundy accent. */
-.cl-capsis { position: relative; }
-.cl-capsis::before {
-  content: "";
-  position: absolute;
-  left: -32px;
-  top: -58px;
-  bottom: 13px;
-  width: 1px;
-  background: rgb(99 29 44 / 0.65);
-}
-.cl-capsis__eyebrow {
-  margin: 0 0 7px;
-  color: #777372;
-  font: 400 11px/1.5 var(--cl-sans);
-  letter-spacing: 0.38em;
-  text-transform: uppercase;
-}
-.cl-capsis__wordmark {
-  margin: 0;
-  color: var(--cl-burgundy);
-  font: 400 clamp(66px, 5.5vw, 96px)/1.05 var(--cl-serif);
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-}
+/* Static CAP-SIS identity. */
+.cl-capsis { position: relative; margin: 0 0 24px; }
+.cl-capsis::before { content: none; }
+.cl-capsis__logo { display: block; width: min(100%, 340px); height: auto; margin: 0 auto; }
 @media (max-width: 700px) {
-  .cl-capsis::before { left: -16px; top: -24px; bottom: 8px; }
-  .cl-capsis__wordmark { font-size: clamp(64px, 14vw, 82px); }
-  .cl-capsis__eyebrow { font-size: 10px; letter-spacing: 0.3em; }
+  .cl-capsis { margin-bottom: 18px; }
+  .cl-capsis__logo { width: min(100%, 290px); }
 }
-/* The wordmark sits directly on the ivory wash, without an opaque logo tile. */
-.cl-capsis, .cl-capsis__wordmark { background: transparent; box-shadow: none; }
