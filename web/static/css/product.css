@@ -24,3 +24,8 @@ body{background:#f6f3ed;color:#302a2d;font-family:"Segoe UI",Arial,sans-serif}.a
 @media(max-width:600px){.dashboard-counts>a{padding:0 20px}.dashboard-attention{padding:18px}.dashboard-attention ul{padding-left:0}.dashboard-attention li{flex-direction:column;gap:5px}.dashboard-summary-hint{font-size:11px}.dashboard-disclosure>summary{padding:18px}.dashboard-disclosure-body{padding:0 18px 20px}.dashboard-next{padding:22px}.dashboard-heading{gap:12px}}
 
 .dashboard-next-action{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px}
+
+/* Readiness and form status come before the solution action. */
+.dashboard-layout>.dashboard-counts{margin-bottom:24px;padding:20px 0}.dashboard-support{margin-bottom:24px}.dashboard-support>.dashboard-disclosure{margin-bottom:0}.dashboard-layout>.dashboard-next{margin-bottom:24px}.dashboard-layout>.dashboard-next>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:start}.dashboard-layout>.dashboard-next>div>.product-phase-label,.dashboard-layout>.dashboard-next h2,.dashboard-layout>.dashboard-next p{grid-column:1}.dashboard-layout>.dashboard-next .dashboard-next-action{grid-column:2;grid-row:1 / span 3;align-self:center;margin-top:0}.dashboard-empty-outcomes{font-size:13px;color:#70666c;padding:0 24px 24px;margin:0}
+@media(max-width:900px){.dashboard-support{gap:16px}}
+@media(max-width:600px){.dashboard-layout>.dashboard-next>div{display:block}.dashboard-layout>.dashboard-next .dashboard-next-action{margin-top:18px}}
