@@ -12,8 +12,6 @@ class SemesterForm(forms.ModelForm):
             "opens_at",
             "closes_at",
             "registration_deadline",
-            "enrollment_complete",
-            "resource_reviewed",
             "evidence",
         ]
         widgets = {
@@ -28,10 +26,6 @@ class SemesterForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        if (data.get("enrollment_complete") or data.get("resource_reviewed")) and not data.get(
-            "evidence", ""
-        ).strip():
-            self.add_error("evidence", "Record the evidence supporting these confirmations.")
         if data.get("opens_at") and data.get("closes_at") and data["closes_at"] <= data["opens_at"]:
             self.add_error("closes_at", "Closing time must be after opening time.")
         return data

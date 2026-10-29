@@ -202,7 +202,7 @@ def load_offer(token, user):
     if offer.item.plan.input_digest != source_digest(offer.item.plan.term):
         raise WorkflowError("The underlying data changed. Contact the coordinator for a new offer.")
     setup = offer.item.plan.term.workflow
-    if setup.forms_open or not setup.enrollment_complete or not setup.resource_reviewed:
+    if setup.forms_open:
         raise WorkflowError("This plan requires coordinator revalidation.")
     if offer.delivery != "sent":
         raise WorkflowError("This offer has not been issued yet. Contact the coordinator.")

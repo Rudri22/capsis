@@ -189,6 +189,15 @@ def dashboard(request):
                 }
             )
     section_count = term.sections.count()
+    from .section_data import section_issues
+
+    section_problems = [
+        s.pk
+        for s in term.sections.select_related("workflow_restriction").prefetch_related(
+            "meetings", "enrolled_students"
+        )
+        if section_issues(s)
+    ]
     readiness_checks = [
         {
             "ready": count > 0,
@@ -203,22 +212,17 @@ def dashboard(request):
             else "Load this semester's sections.",
         },
         {
-            "ready": setup.enrollment_complete,
-            "label": "Current enrollment confirmed"
-            if setup.enrollment_complete
-            else "Current enrollment needs confirmation",
-            "detail": "Student course records are marked complete and current."
-            if setup.enrollment_complete
-            else "Confirm the student course records in Semester settings.",
-        },
-        {
-            "ready": setup.resource_reviewed,
-            "label": "Department constraints reviewed"
-            if setup.resource_reviewed
-            else "Department constraints need review",
-            "detail": "Room and teaching constraints are marked reviewed."
-            if setup.resource_reviewed
-            else "Record the department review in Semester settings.",
+            "ready": not section_problems and section_count > 0,
+            "label": "Section limits and meeting times checked"
+            if not section_problems and section_count
+            else "Section data needs attention",
+            "detail": f"{len(section_problems)} sections need fixing."
+            if section_problems
+            else "Capacities and meeting times are present and consistent."
+            if section_count
+            else "Load section data to check capacities and times.",
+            "action": url("section_data", term),
+            "action_label": "Review section data",
         },
     ]
     return render(
@@ -379,6 +383,10 @@ def request_detail(request, pk):
         if plan
         else None
     )
+    if item and plan.input_digest != services.source_digest(term):
+        item.validation_errors = list(item.validation_errors) + [
+            "Section data or seat limits changed. Regenerate the plan before approval."
+        ]
     facts = ReviewFacts.objects.filter(request=row).first()
     form = (
         RevisionForm(
@@ -417,6 +425,7 @@ def request_detail(request, pk):
         "row": row,
         "item": item,
         "form": form,
+        "seat_balance": services.seat_balances(term).get(item.section_id) if item else None,
         "previous": neighbor(-1),
         "next": neighbor(1),
         "active_page": "requests",
@@ -461,6 +470,21 @@ def solutions(request):
     if not term:
         return redirect("core:home")
     plan = services.latest_plan(term)
+    items = (
+        list(plan.items.select_related("request__student", "request__course", "section"))
+        if plan
+        else []
+    )
+    stale_plan = bool(plan and plan.input_digest != services.source_digest(term))
+    if stale_plan:
+        plan.warnings = [
+            "Section data or seat limits changed. Regenerate the plan before approval."
+        ]
+        for item in items:
+            item.validation_errors = list(item.validation_errors) + plan.warnings
+    balances = services.seat_balances(term)
+    for item in items:
+        item.seat_balance = balances.get(item.section_id)
     return render(
         request,
         "workflow/solutions.html",
@@ -468,9 +492,8 @@ def solutions(request):
             "term": term,
             "plan": plan,
             "active_page": "solutions",
-            "items": plan.items.select_related("request__student", "request__course", "section")
-            if plan
-            else [],
+            "items": items,
+            "stale_plan": stale_plan,
             "audits": Audit.objects.filter(term=term).select_related("actor")[:15],
         },
     )

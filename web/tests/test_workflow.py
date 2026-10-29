@@ -530,3 +530,167 @@ def test_drawer_targets_survive_fragment_navigation(client, approved, admin_user
     route = reverse("workflow:request", args=[approved.request_id])
     detail = client.get(route, {"term": approved.plan.term_id, "drawer": "1"})
     assert 'hx-target="#request-drawer-content" hx-swap="innerHTML"' in detail.content.decode()
+
+
+def test_section_readiness_uses_loaded_checks_not_manual_flags(client, ready, admin_user):
+    setup = ready.term.workflow
+    setup.enrollment_complete = setup.resource_reviewed = False
+    setup.save()
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:dashboard"), {"term": ready.term_id})
+    assert all(check["ready"] for check in response.context["readiness_checks"])
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    ready.requested_section.capacity = None
+    ready.requested_section.save()
+    response = client.get(reverse("workflow:dashboard"), {"term": ready.term_id})
+    assert not response.context["readiness_checks"][-1]["ready"]
+    assert b"needs confirmation" not in response.content
+
+
+def correction_file(section, capacity="12"):
+    from core.imports import HEADERS
+
+    header = ",".join(HEADERS["sections"])
+    row = [
+        section.term.code,
+        section.course.code,
+        section.crn,
+        section.number,
+        "MWF",
+        "09:00",
+        "09:50",
+        capacity,
+        "45",
+        "Synthetic Instructor",
+    ]
+    return SimpleUploadedFile("corrections.csv", (header + "\n" + ",".join(row) + "\n").encode())
+
+
+def test_section_corrections_preview_confirm_and_stale_guard(client, ready, admin_user):
+    client.force_login(admin_user)
+    section = ready.requested_section
+    route = reverse("workflow:section_data") + "?term=" + str(ready.term_id)
+    original = section.capacity
+    response = client.post(route, {"action": "preview", "file": correction_file(section)})
+    section.refresh_from_db()
+    assert section.capacity == original
+    token = response.context["preview"]["token"]
+    assert client.post(route, {"action": "confirm", "token": token}).status_code == 302
+    section.refresh_from_db()
+    assert section.capacity == 12
+    assert Audit.objects.filter(action="correct_section_data").exists()
+    response = client.post(route, {"action": "preview", "file": correction_file(section, "13")})
+    token = response.context["preview"]["token"]
+    section.capacity = 11
+    section.save()
+    response = client.post(route, {"action": "confirm", "token": token})
+    assert "Data changed" in response.context["error"]
+    section.refresh_from_db()
+    assert section.capacity == 11
+
+
+def test_section_corrections_reject_unknown_or_inconsistent_rows(client, ready, admin_user):
+    client.force_login(admin_user)
+    route = reverse("workflow:section_data") + "?term=" + str(ready.term_id)
+    response = client.post(
+        route, {"action": "preview", "file": correction_file(ready.requested_section, "99")}
+    )
+    assert response.context["rows"][0]["errors"]
+    assert response.context["preview"] is None
+    assert not Audit.objects.filter(action="correct_section_data").exists()
+
+
+def test_section_restrictions_are_enforced_and_withdraw_stale_links(ready, admin_user, sections):
+    from workflow.models import SectionRestriction
+
+    SectionRestriction.objects.create(
+        section=sections[0], no_additional_students=True, reason="Synthetic department restriction"
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.get().section_id == sections[1].pk
+    item = plan.items.get()
+    services.revise(
+        item, admin_user, sections[0], None, "accepted", "Synthetic evidence", 0, True, False, True
+    )
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+
+
+@pytest.mark.parametrize("extension", ["csv", "xlsx"])
+def test_section_template_and_workspace_permissions(
+    client, ready, admin_user, staff_user, extension
+):
+    route = reverse("workflow:section_template", args=[extension]) + "?term=" + str(ready.term_id)
+    client.force_login(staff_user)
+    assert client.get(route).status_code == 403
+    assert client.post(reverse("workflow:section_data"), {"term": ready.term_id}).status_code == 403
+    client.force_login(admin_user)
+    response = client.get(route)
+    assert response.status_code == 200
+    assert "section-corrections" in response["Content-Disposition"]
+
+
+def test_extra_seat_allowance_and_room_balances_follow_approvals(
+    ready, admin_user, sections, client
+):
+    from workflow.models import SectionRestriction
+
+    first, second = sections
+    first.capacity = 0
+    first.room_capacity = 2
+    first.save()
+    second.capacity = 0
+    second.save()
+    SectionRestriction.objects.create(
+        section=first, additional_seats=1, reason="Synthetic approved extra seat"
+    )
+    plan = services.generate(ready.term, admin_user)
+    item = plan.items.get()
+    assert item.section_id == first.pk
+    before = services.seat_balances(ready.term)[first.pk]
+    assert before["extra_remaining"] == 1 and before["room_remaining"] == 2
+    services.approve(plan, admin_user)
+    after = services.seat_balances(ready.term)[first.pk]
+    assert after["extra_remaining"] == after["available"] == 0
+    assert after["room_remaining"] == 1
+    first.refresh_from_db()
+    assert first.room_capacity == 2
+    client.force_login(admin_user)
+    response = client.post(
+        reverse("workflow:section_data") + "?term=" + str(ready.term_id),
+        {"action": "restriction", "section": first.pk, "additional_seats": "0"},
+    )
+    assert "Withdraw approved" in response.context["error"]
+    assert first.workflow_restriction.additional_seats == 1
+    services.reject(item, admin_user, "Synthetic withdrawal")
+    released = services.seat_balances(ready.term)[first.pk]
+    assert released["extra_remaining"] == released["available"] == 1
+    assert released["room_remaining"] == 2
+
+
+def test_seat_allowance_cannot_exceed_room_headroom(client, ready, admin_user):
+    from workflow.models import SectionRestriction
+
+    client.force_login(admin_user)
+    section = ready.requested_section
+    response = client.post(
+        reverse("workflow:section_data") + "?term=" + str(ready.term_id),
+        {"action": "restriction", "section": section.pk, "additional_seats": 32767},
+    )
+    assert "exceeds" in response.context["error"]
+    assert not SectionRestriction.objects.filter(section=section).exists()
+
+
+def test_existing_enrollment_consumes_authorized_extra_allowance(ready):
+    from workflow.models import SectionRestriction
+
+    section = ready.requested_section
+    section.capacity = 0
+    section.room_capacity = 3
+    section.save()
+    SectionRestriction.objects.create(section=section, additional_seats=2)
+    ready.student.current_sections.add(section)
+    balance = services.seat_balances(ready.term)[section.pk]
+    assert balance["extra_remaining"] == balance["available"] == 1
+    assert balance["room_remaining"] == 2

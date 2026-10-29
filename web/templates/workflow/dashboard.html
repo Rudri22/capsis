@@ -25,10 +25,11 @@
       {% for check in readiness_checks %}
       <li class="product-readiness-item">
         <span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-hidden="true">{% if check.ready %}&#10003;{% else %}!{% endif %}</span>
-        <div><span class="visually-hidden">{% if check.ready %}Ready:{% else %}Needs attention:{% endif %} </span><strong>{{ check.label }}</strong><p>{{ check.detail }}</p></div>
+        <div><span class="visually-hidden">{% if check.ready %}Ready:{% else %}Needs attention:{% endif %} </span><strong>{{ check.label }}</strong><p>{{ check.detail }}</p>{% if check.action and perms.core.upload_data %}<a href="{{ check.action }}">{{ check.action_label }}</a>{% endif %}</div>
       </li>
       {% endfor %}
     </ul>
+    <p class="product-muted">Enrollment data comes from imported records; CAP-SIS does not certify university registration.</p>
     {% if last_import %}<p class="product-muted product-readiness-import">Latest enrollment import: {{ last_import.created_at|date:'M j, H:i' }} · {{ last_import.row_count }} rows</p>{% endif %}
     <p class="product-muted">Approval requires supporting eligibility evidence and a valid shared plan. No seats are reserved automatically.</p>{% if perms.core.upload_data %}<a href="{% url 'core:upload' %}?term={{ term.pk }}">Load request and section data</a>{% endif %}
   </section>

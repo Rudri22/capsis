@@ -44,6 +44,53 @@ def known_time(section):
     )
 
 
+def section_limit(section):
+    """Local allocation ceiling: authorized extra seats cannot exceed the room limit."""
+    if section.capacity is None or section.room_capacity is None:
+        return None
+    restriction = getattr(section, "workflow_restriction", None)
+    extra = restriction.additional_seats if restriction else 0
+    return min(section.capacity + extra, section.room_capacity)
+
+
+def seat_balances(term):
+    """Approved-plan commitments consume local allowances; they do not reserve official seats."""
+    commitments = defaultdict(set)
+    plan = latest_plan(term)
+    if plan:
+        for item in plan.items.filter(approval="approved", section__isnull=False).select_related(
+            "request"
+        ):
+            commitments[item.section_id].add(item.request.student_id)
+    balances = {}
+    for section in term.sections.select_related("workflow_restriction").prefetch_related(
+        "enrolled_students"
+    ):
+        enrolled = {student.pk for student in section.enrolled_students.all()}
+        assigned = len(commitments[section.pk] - enrolled)
+        restriction = getattr(section, "workflow_restriction", None)
+        extra = restriction.additional_seats if restriction else 0
+        ceiling = section_limit(section)
+        balances[section.pk] = {
+            "limit": ceiling,
+            "enrolled": len(enrolled),
+            "approved": assigned,
+            "extra": extra,
+            "extra_remaining": max(0, extra - max(0, len(enrolled) + assigned - section.capacity))
+            if section.capacity is not None
+            else None,
+            "room_remaining": max(0, section.room_capacity - len(enrolled) - assigned)
+            if section.room_capacity is not None
+            else None,
+            "available": max(0, ceiling - len(enrolled) - assigned)
+            if ceiling is not None
+            else None,
+        }
+        if restriction and restriction.no_additional_students:
+            balances[section.pk]["available"] = 0
+    return balances
+
+
 def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
@@ -52,6 +99,14 @@ def source_digest(term):
         "meetings": list(
             term.sections.order_by("pk", "meetings__pk").values_list(
                 "pk", "meetings__days", "meetings__start_minute", "meetings__end_minute"
+            )
+        ),
+        "restrictions": list(
+            term.sections.order_by("pk").values_list(
+                "pk",
+                "workflow_restriction__no_additional_students",
+                "workflow_restriction__reason",
+                "workflow_restriction__additional_seats",
             )
         ),
         "students": list(
@@ -91,7 +146,11 @@ def generate(term, actor):
     if not requests:
         raise WorkflowError("Load requests before generating a plan.")
     digest = source_digest(term)
-    sections = list(term.sections.prefetch_related("meetings", "enrolled_students"))
+    sections = list(
+        term.sections.select_related("workflow_restriction").prefetch_related(
+            "meetings", "enrolled_students"
+        )
+    )
     by_course = defaultdict(list)
     for section in sections:
         by_course[section.course_id].append(section)
@@ -125,6 +184,15 @@ def generate(term, actor):
             # Unknown capacities cannot safely produce an offered seat.
             if section.capacity is None or section.room_capacity is None:
                 continue
+            restriction = getattr(section, "workflow_restriction", None)
+            if (
+                restriction
+                and restriction.no_additional_students
+                and not any(
+                    student.pk == request.student_id for student in section.enrolled_students.all()
+                )
+            ):
+                continue
             options.append((request, section, drop))
     if options:
         indices = defaultdict(list)
@@ -139,8 +207,7 @@ def generate(term, actor):
                 section = next(s for s in sections if s.pk == key)
                 maximum = max(
                     0,
-                    min(section.capacity, section.room_capacity)
-                    - len(section.enrolled_students.all()),
+                    section_limit(section) - len(section.enrolled_students.all()),
                 )
             constraints.append((entries, maximum))
         # Shared student timetable constraints span all of their requests, not each in isolation.
@@ -257,10 +324,13 @@ def revalidate(plan):
         common.append("Source requests, timetable or enrollment changed. Regenerate the plan.")
     if setup.forms_open:
         common.append("Request forms are open.")
-    if not setup.enrollment_complete:
-        common.append("Confirm that baseline enrollment is complete and current.")
-    if not setup.resource_reviewed:
-        common.append("Record the department's room and teaching-constraint review.")
+    from .section_data import section_issues
+
+    for section in plan.term.sections.select_related(
+        "course", "workflow_restriction"
+    ).prefetch_related("meetings", "enrolled_students"):
+        for issue in section_issues(section):
+            common.append(f"{section.course.code}, section {section.number}: {issue}")
     errors = {item.pk: list(common) for item in items}
     seats = defaultdict(list)
     students = defaultdict(list)
@@ -285,6 +355,13 @@ def revalidate(plan):
         ):
             errors[item.pk].append("Choose a section of the requested course in this term.")
             continue
+        restriction = getattr(section, "workflow_restriction", None)
+        if (
+            restriction
+            and restriction.no_additional_students
+            and not section.enrolled_students.filter(pk=item.request.student_id).exists()
+        ):
+            errors[item.pk].append("This section is closed to additional students.")
         if not known_time(section):
             errors[item.pk].append("Meeting times are unverified.")
         if (
@@ -320,9 +397,7 @@ def revalidate(plan):
         section = assignments[0].section
         if section.capacity is None or section.room_capacity is None:
             message = "Section or room capacity is unknown."
-        elif len(assignments) + section.enrolled_students.count() > min(
-            section.capacity, section.room_capacity
-        ):
+        elif len(assignments) + section.enrolled_students.count() > section_limit(section):
             message = "The coordinated plan exceeds shared section/room capacity."
         else:
             continue

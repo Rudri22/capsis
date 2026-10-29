@@ -220,3 +220,15 @@ class VerificationEvent(models.Model):
 
     def __str__(self):
         return f"{self.previous} → {self.current}"
+
+
+class SectionRestriction(models.Model):
+    section = models.OneToOneField(
+        "core.Section", on_delete=models.CASCADE, related_name="workflow_restriction"
+    )
+    additional_seats = models.PositiveSmallIntegerField(default=0)
+    no_additional_students = models.BooleanField(default=False)
+    reason = models.CharField(max_length=500, blank=True)
+
+    def __str__(self):
+        return f"Restriction for {self.section}"
