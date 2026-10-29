@@ -1,5 +1,4 @@
 """Central settings for CAP-SIS GNN. Every other module imports from here."""
-import os
 from pathlib import Path
 
 # ---- Paths -------------------------------------------------------------
@@ -9,9 +8,10 @@ PROCESSED_DIR = ROOT / "data" / "processed"        # graphs and feature tables w
 OUTPUT_DIR = ROOT / "outputs"
 
 # ---- Terms -------------------------------------------------------------
-# Every clean table carries term_code; filter on it to split.
-TRAIN_TERM = "202520"   # Spring 2024-2025: train + validation
-TEST_TERM = "202620"    # Spring 2025-2026: test only, touched once on Day 3
+# Every clean table carries term_code; filter on it to split (SCRUM-10, section 3).
+DEV_TERMS = ("202520", "202610")  # Spring 2024-25, Fall 2025-26: leave-one-term-out model selection
+TEST_TERM = "202620"              # Spring 2025-26: locked test, scored once at the end
+# 202710 (Fall 2026-27) is still in progress and is not used.
 
 CLEAN_FILES = {         # file name inside data/clean/
     "requests": "requests.csv",      # student x course request
@@ -19,21 +19,42 @@ CLEAN_FILES = {         # file name inside data/clean/
     "options": "options.csv",        # request x candidate section: features + label
     "sections": "sections.csv",      # one row per CRN
     "meetings": "meetings.csv",      # lecture / recitation / lab times
+    "enrollments": "enrollments.csv",  # final student schedules: labels only, never features
+    "overrides": "overrides.csv",      # overrides granted: labels only, never features
 }
 # enrollments, enrollment_meetings and overrides are post-decision:
 # labels and clash checks only, never model features (leakage).
+
+# ---- Labels ------------------------------------------------------------
+# Staff left many requests without a written decision. When the student's final schedule
+# exists but does not contain the requested course (and they were not moved to another
+# course), count the request as not placed: every option 0, like a rejection.
+# Set to False to train on staff-recorded decisions only (SCRUM-7's original rule).
+NOT_PLACED_AS_REJECTED = True
+# Staff wrote "already registered" when the student was in the course before they looked.
+# Label those with the one section the final schedule shows (requested or alternative).
+ALREADY_REGISTERED_FROM_SCHEDULE = True
+# Staff sometimes sent the student to a different course (EECE 641 -> EECE 798K). Every request
+# gets an extra OTHER option for that action, labelled 1 when it happened.
+OTHER_COURSE_OPTION = True
+# Cross-listed sections are one class under two codes (EECE 493 sec 2 = EECE 693 sec 1: same
+# title, days, time, room, instructor). A request naming or placed in the other code's CRN counts
+# as that class's CRN in the requested course.
+MERGE_CROSS_LISTED = True
+# Requests with no evidence at all (pipeline outcome "unresolved": no staff decision, the student
+# is in no final schedule, no override for the course) are removed from every table the loader reads.
+DROP_NO_EVIDENCE = True
 
 def clean_path(key: str) -> Path:
     return CLEAN_DIR / CLEAN_FILES[key]
 
 # ---- Privacy -----------------------------------------------------------
-# Student IDs are replaced by a salted hash in load_data.py.
-# Set your own secret salt once per machine:  setx CAPSIS_SALT "some-long-random-text"
-ID_SALT = os.environ.get("CAPSIS_SALT", "change-me-locally")
+# The clean tables are already pseudonymized by pipeline/ (students appear as S-xxxxxxxxxx).
 
 # ---- Reproducibility and model settings --------------------------------
 SEED = 42
-VAL_FRACTION = 0.2      # share of TRAIN_TERM students held out for validation
+INNER_FOLDS = 5         # stratified, student-grouped CV inside each training set
+CLASS_WEIGHT_CAP = 10   # inverse-frequency outcome weights, at most 10x the most common class
 HIDDEN_DIM = 32
 NUM_LAYERS = 2
 DROPOUT = 0.3
