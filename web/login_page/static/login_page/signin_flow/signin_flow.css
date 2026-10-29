@@ -131,3 +131,74 @@
 
 .cl-flow__admin-email { color: var(--cl-burgundy); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .cl-flow__admin-email:focus-visible { outline: 2px solid var(--cl-burgundy); outline-offset: 3px; }
+
+
+
+/* ── Sign-in panel ────────────────────────────────────────────────────────
+   The maroon block carries the identity, so the form side stays plain: the
+   logo, one heading, and the controls. Nothing here competes with the colour. */
+
+.cl-capsis { margin: 0 0 30px; padding: 0; border: 0; }
+.cl-capsis__logo { width: 152px; height: auto; margin: 0; }
+
+.cl-auth, .cl-flow { margin-top: 0; }
+.cl-flow__stage { min-height: 0; }
+
+.cl-flow__title {
+  margin: 0 0 22px;
+  color: #26272a;
+  font: 600 25px/1.3 var(--cl-sans);
+  letter-spacing: -0.01em;
+}
+
+.cl-flow .cl-flow__label,
+.cl-flow [data-form="identity"] .cl-flow__label {
+  margin: 0 0 8px;
+  color: #40424a;
+  font: 500 13px/1.4 var(--cl-sans);
+}
+
+.cl-flow .cl-field { margin-bottom: 0; }
+.cl-flow .cl-field__input {
+  height: 46px;
+  padding: 0 15px;
+  border: 1px solid #d6d3ce;
+  border-radius: 5px;
+  background: #fff;
+  color: #26272a;
+  font: 400 15px/1 var(--cl-sans);
+  box-shadow: none;
+}
+.cl-flow .cl-field--password .cl-field__input { padding-right: 50px; }
+.cl-flow .cl-field__input::placeholder { color: #9b9ca0; font-size: 14px; }
+.cl-flow .cl-field__input:hover { border-color: #b4b1ab; }
+.cl-flow .cl-field__input:focus {
+  border-color: var(--cl-banner);
+  box-shadow: 0 0 0 3px rgb(132 0 52 / 0.14);
+}
+.cl-flow .cl-field__toggle { right: 4px; bottom: auto; width: 38px; height: 38px; color: #86888c; }
+
+.cl-flow__actions,
+.cl-flow__actions:has(.cl-flow__button--continue) { margin-top: 22px; }
+.cl-flow__button--continue {
+  width: 100%;
+  max-width: none;
+  min-height: 46px;
+  border-radius: 5px;
+  font: 600 15px/1 var(--cl-sans);
+  letter-spacing: 0.005em;
+  box-shadow: none;
+}
+
+.cl-flow__footer { margin-top: 20px; }
+.cl-flow__footer .cl-flow__link { padding: 0; font-size: 13px; }
+
+/* The back control exists only once there is an account to go back to. */
+.cl-flow__identity[hidden] { display: none; }
+.cl-flow__identity { margin: 0 0 16px; font-size: 13px; }
+
+@media (max-width: 940px) {
+  .cl-capsis { margin-bottom: 24px; }
+  .cl-capsis__logo { width: 140px; }
+  .cl-flow__title { font-size: 23px; margin-bottom: 20px; }
+}

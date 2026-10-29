@@ -42,7 +42,7 @@ html { scrollbar-gutter: auto; }
   min-height: 100svh;
   padding: 132px 28px 88px;
 }
-.cl-login__panel-inner { width: 100%; max-width: 400px; min-height: 560px; }
+.cl-login__panel-inner { width: 100%; max-width: 400px; }
 .cl-visually-hidden {
   position: absolute !important;
   width: 1px; height: 1px; margin: -1px; padding: 0;

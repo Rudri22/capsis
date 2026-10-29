@@ -8,13 +8,13 @@
   <title>Sign in · CAPSIS</title>
   <link rel="preload" href="{% static 'login_page/layout/fonts/crimson-pro-400.woff' %}" as="font" type="font/woff" crossorigin>
   
-  <link rel="stylesheet" href="{% static 'login_page/layout/layout.css' %}?v=17">
-  <link rel="stylesheet" href="{% static 'login_page/atmosphere/atmosphere.css' %}?v=20">
+  <link rel="stylesheet" href="{% static 'login_page/layout/layout.css' %}?v=18">
+  <link rel="stylesheet" href="{% static 'login_page/atmosphere/atmosphere.css' %}?v=24">
   <link rel="stylesheet" href="{% static 'login_page/campus_background/campus_background.css' %}?v=12">
   <link rel="stylesheet" href="{% static 'login_page/university_identity/university_identity.css' %}?v=18">
-  <link rel="stylesheet" href="{% static 'login_page/capsis_identity/capsis_identity.css' %}?v=13">
+  <link rel="stylesheet" href="{% static 'login_page/capsis_identity/capsis_identity.css' %}?v=15">
   <link rel="stylesheet" href="{% static 'login_page/authentication_form/authentication_form.css' %}?v=12">
-<link rel="stylesheet" href="{% static 'login_page/signin_flow/signin_flow.css' %}?v=14">
+<link rel="stylesheet" href="{% static 'login_page/signin_flow/signin_flow.css' %}?v=17">
 <meta name="robots" content="noindex"></head>
 <body class="cl-page">
   <main class="cl-login">
@@ -27,12 +27,15 @@
 
     <div class="cl-login__panel">
       <div class="cl-login__panel-inner">
-        {% include "login_page/capsis_identity.html" %}
-
-        
-
+        <aside class="cl-masthead">
+          <p class="cl-masthead__dept">Electrical and Computer Engineering</p>
+          <p class="cl-masthead__rule" aria-hidden="true"></p>
+          <p class="cl-masthead__system">Course request review for the department office.</p>
+        </aside>
+        <div class="cl-login__form">
+          {% include "login_page/capsis_identity.html" %}
 {% include "login_page/authentication_form.html" %}
-
+        </div>
       </div>
     </div>
   </main>
