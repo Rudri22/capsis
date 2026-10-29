@@ -8,6 +8,8 @@ Students are stored by pseudonym only; real IDs never enter this database.
 from django.conf import settings
 from django.db import models
 
+from .import_history import ImportHistory  # noqa: F401
+
 DAY_CODES = "MTWRFS"  # Monday..Saturday; R = Thursday (AUB convention)
 
 

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Import #{{ entry.pk }} · CAP-SIS{% endblock %}
+{% block content %}
+<a href="{% url 'core:import_history' %}">Upload history</a>
+<h1>Import #{{ entry.pk }}</h1>
+<p>Imported {{ entry.imported_count }} {{ entry.dataset_type }}. Skipped {{ entry.skipped_count }} repeat submissions.</p>
+<dl><dt>Actor</dt><dd>{{ entry.actor.get_username }}</dd><dt>When</dt><dd>{{ entry.created_at|date:'M j, Y H:i:s' }}</dd><dt>Term</dt><dd>{{ entry.term }}</dd><dt>Dataset type</dt><dd>{{ entry.get_dataset_type_display }}</dd></dl>
+<p>Original files and row values are not retained in this receipt.</p>
+<a href="{% url 'core:upload' %}">Upload another dataset</a>
+{% endblock %}

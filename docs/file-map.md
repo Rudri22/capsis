@@ -134,6 +134,10 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 - `web/tests/test_interface.py`: safe login errors, role-aware empty state and upload accessibility.
 - `docs/tasks/sprint-2/08-web-ui/README.md`: shared layout and responsive verification. The standalone login remains owned by `web/login_page/`.
 
+## Upload history (SCRUM-26)
+
+`web/core/import_history.py` defines aggregate receipts and atomic confirmation; `import_history_views.py` serves Admin-only history and detail pages. Templates live in `web/templates/core/import_history*.html` and regression coverage in `web/tests/test_import_history.py`. See [task 9](tasks/sprint-2/09-upload-history/README.md).
+
 ## Browser workflow checks (SCRUM-27)
 
 `web/scripts/verify_workflow.py` orchestrates unique synthetic fixtures and persisted-state checks in `workflow_fixture.py`, with the real Playwright journey in `workflow_browser.mjs`. Pinned tooling is in `web/browser/`; CI runs the explicitly partial core journey in the Docker smoke job. See [task 10](tasks/sprint-2/10-web-workflow-tests/README.md) for commands and the pending SCRUM-22 integration.
