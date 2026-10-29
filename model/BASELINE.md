@@ -49,7 +49,7 @@ modelling choice is frozen. Everything below comes from the development terms on
 | Baseline score scale | Scaled over the whole term, not min-max within each request | Min-max within a request (spec v1) erases student priority, the main thing the written rules decide. **Spec v2 should adopt this.** |
 | Free seats in past terms | published capacity − (final enrollment − students staff placed via the form) | Seats free at request time were never exported (M06). This is a simulation input only, never a feature, and it limits system-level metrics to terms with enrollment (Fall and Spring 2025-26). |
 | Clashes | Forbidden in the optimizer (V_time target 0) | Note: 7% of staff's own placements show a clash in the data. These are likely recitations or labs; check with staff. |
-| V_acad | Not computed yet | Needs the feasibility rules engine (R1–R12). |
+| V_acad | Engine available (SCRUM-50), not yet in these results | `metrics.violations(..., rules=Checker.from_clean(...))` computes it. Until the prerequisite, restriction and credit tables arrive, most academic checks report `V_acad_unchecked` rather than a violation. |
 
 ## First results (development terms only)
 
