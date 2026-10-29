@@ -7,3 +7,5 @@ The fully reviewed interactive Google/account-picker preview is preserved in [`l
 Help and password-reset requests go to `capsis.aub@gmail.com`.
 
 Validation: `ruff check .`, `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `pytest` from `web/`.
+
+The login header uses the static `capsis-logo.png` image. The character animation, rig, motion scripts and pause control have been removed.
