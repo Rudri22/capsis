@@ -1,0 +1,59 @@
+{# Weekly grid for the selected section. Rendered on the page and swapped by HTMX on a new choice. #}
+{% with p=preview %}
+<ul class="week-legend list-inline small mb-2" aria-hidden="true">
+  <li class="list-inline-item"><span class="swatch swatch-current"></span> Current sections</li>
+  <li class="list-inline-item"><span class="swatch swatch-proposed"></span> Proposed section</li>
+  <li class="list-inline-item"><span class="swatch swatch-clash"></span> Clash</li>
+  {% if p.leaving %}<li class="list-inline-item"><span class="swatch swatch-leaving"></span> Section of this course they would leave</li>{% endif %}
+</ul>
+
+<div class="week-wrap">
+  <div class="week" role="img" style="grid-template-columns: 3rem repeat({{ p.columns|length }}, minmax(5rem, 1fr))"
+       aria-label="Weekly schedule: {{ p.current|length }} current section{{ p.current|length|pluralize }}{% if p.proposed %}, proposed {{ p.proposed.course.code }} section {{ p.proposed.number }}{% if p.clashing %}, clashes with {{ p.clashing|length }}{% else %}, no clash{% endif %}{% endif %}">
+    <div class="week-hours">
+      <div class="week-day-name">&nbsp;</div>
+      <div class="week-body" style="height: {{ p.height_rem|stringformat:'.2f' }}rem">
+        {% for h in p.hours %}<span class="week-hour" style="top: {{ h.top|stringformat:'.3f' }}%">{{ h.label }}</span>{% endfor %}
+      </div>
+    </div>
+    {% for col in p.columns %}
+    <div class="week-day">
+      <div class="week-day-name">{{ col.name }}</div>
+      <div class="week-body" style="height: {{ p.height_rem|stringformat:'.2f' }}rem">
+        {% for h in p.hours %}<span class="week-line" style="top: {{ h.top|stringformat:'.3f' }}%"></span>{% endfor %}
+        {% for b in col.blocks %}
+          <div class="week-block kind-{{ b.kind }}{% if b.clash %} is-clash{% endif %}{% if b.half %} half-{{ b.half }}{% endif %}"
+               style="top: {{ b.top|stringformat:'.3f' }}%; height: {{ b.height|stringformat:'.3f' }}%">
+            <span class="week-block-label">{{ b.label }}</span>
+            <span class="week-block-time">{{ b.time }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="small mt-3" id="preview-summary">
+  {% if p.proposed %}
+    {% if p.clashing %}
+      <p class="text-danger mb-1"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <strong>Section {{ p.proposed.number }} clashes</strong> with
+        {% for s in p.clashing %}{{ s.course.code }} sec {{ s.number }} ({{ s.time_label }}){% if not forloop.last %}, {% endif %}{% endfor %}
+        — {{ p.clash_minutes }} minutes per week. Approve and revise are blocked for this section.</p>
+    {% else %}
+      <p class="mb-1"><i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
+        Section {{ p.proposed.number }} ({{ p.proposed.time_label }}) fits the student's week with no clash.</p>
+    {% endif %}
+  {% else %}
+    <p class="text-secondary mb-1">No section selected.</p>
+  {% endif %}
+  {% if p.untimed %}
+    <p class="text-secondary mb-0">Not on the grid (no scheduled time):
+      {% for s, kind in p.untimed %}{{ s.course.code }} sec {{ s.number }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% endif %}
+  {% if not p.current and not p.leaving %}
+    <p class="text-secondary mb-0">The student has no other sections recorded this term.</p>
+  {% endif %}
+</div>
+{% endwith %}

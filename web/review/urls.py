@@ -6,6 +6,6 @@ app_name = "review"
 
 urlpatterns = [
     path("", views.queue, name="queue"),
-    # Task G adds: path("<int:pk>/", views.detail, name="detail"),
-    #              path("<int:pk>/decide/", views.decide, name="decide"),
+    path("<int:pk>/", views.detail, name="detail"),
+    path("<int:pk>/decide/", views.decide_view, name="decide"),
 ]

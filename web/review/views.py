@@ -1,14 +1,27 @@
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Prefetch
-from django.shortcuts import render
+from django.db.models import Prefetch, Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils.cache import patch_vary_headers
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import permission_needed
-from core.models import Course, Request, Student, Suggestion
+from core.models import Course, Decision, Request, Student, Suggestion
 from engine.scoring import get_scorer
+
+from .decisions import (
+    OPEN_STATUSES,
+    REASON_MAX,
+    DecisionError,
+    decide,
+    default_option,
+    options_for,
+    top_option,
+    week_preview,
+)
 
 PAGE_SIZE = 25
 
@@ -142,3 +155,98 @@ def queue(request):
         query = urlencode({**filters, **sort_params, **page_params})
         response["HX-Push-Url"] = reverse("review:queue") + (f"?{query}" if query else "")
     return response
+
+
+# --- request review screen (SCRUM-24) -------------------------------------------------------
+
+
+def _is_htmx(request):
+    return (
+        request.headers.get("HX-Request") == "true"
+        and request.headers.get("HX-History-Restore-Request") != "true"
+    )
+
+
+def _next_open(req):
+    """The next undecided request in the same term, in queue order (oldest first)."""
+    return (
+        Request.objects.filter(term_id=req.term_id, status__in=OPEN_STATUSES)
+        .filter(
+            Q(submitted_at__gt=req.submitted_at) | Q(submitted_at=req.submitted_at, pk__gt=req.pk)
+        )
+        .order_by("submitted_at", "id")
+        .first()
+    )
+
+
+def _detail_context(request, req, selected_id=None, error=None, reason=""):
+    options = options_for(req)
+    if selected_id is None and req.granted_section_id:
+        selected_id = req.granted_section_id  # a decided request previews what was granted
+    selected = next((o for o in options if str(o.section.pk) == str(selected_id)), None)
+    selected = selected or default_option(req, options)
+    top = top_option(options)
+    is_open = req.status in OPEN_STATUSES
+    return {
+        "req": req,
+        "options": options,
+        "selected": selected,
+        "top": top,
+        "is_top": bool(top and selected and selected.section.pk == top.section.pk),
+        "preview": week_preview(req, selected.section if selected else None),
+        "decisions": req.decisions.select_related("actor", "section").order_by("-created_at"),
+        "is_open": is_open,
+        "can_decide": is_open and request.user.has_perm("core.decide_request"),
+        "next_open": _next_open(req),
+        "error": error,
+        "reason": reason,
+        "reason_max": REASON_MAX,
+    }
+
+
+def _get_request(pk):
+    return get_object_or_404(
+        Request.objects.select_related(
+            "student", "course", "term", "requested_section", "granted_section"
+        ),
+        pk=pk,
+    )
+
+
+@permission_needed("core.view_request")
+def detail(request, pk):
+    """Request detail: student, ranked options, weekly preview and decision controls."""
+    req = _get_request(pk)
+    context = _detail_context(request, req, selected_id=request.GET.get("section"))
+    if _is_htmx(request):
+        # Choosing another section re-renders only the preview and the action buttons.
+        response = render(request, "review/partials/decision_panel.html", context)
+    else:
+        response = render(request, "review/detail.html", context)
+    patch_vary_headers(response, ["HX-Request"])
+    return response
+
+
+@permission_needed("core.decide_request")
+@require_POST
+def decide_view(request, pk):
+    """Approve, revise or reject (POST only). Writes a Decision and updates the request status."""
+    req = _get_request(pk)
+    action = request.POST.get("action", "")
+    section_id = request.POST.get("section")
+    reason = request.POST.get("reason", "")
+    try:
+        decision = decide(req.pk, request.user, action, section_id, reason)
+    except DecisionError as exc:
+        req.refresh_from_db()
+        context = _detail_context(request, req, section_id, error=str(exc), reason=reason)
+        return render(request, "review/detail.html", context, status=400)
+
+    label = {
+        Decision.Action.APPROVE: "Approved",
+        Decision.Action.REVISE: "Approved with a revised section",
+        Decision.Action.REJECT: "Rejected",
+    }[decision.action]
+    where = f" (section {decision.section.number})" if decision.section else ""
+    messages.success(request, f"{label}{where}. The decision is recorded in the audit log.")
+    return redirect("review:detail", pk=req.pk)
