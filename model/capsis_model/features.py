@@ -23,6 +23,7 @@ LEAKAGE_COLS = {
     "has_override",
     "staff_status",
     "true_choice",
+    "student_in_schedule_file",
 }
 
 CATEGORICAL = ["term_type", "major", "error_type", "course", "days"]
@@ -36,7 +37,6 @@ BOOLEAN = [
     "note_graduating",
     "note_focus_area",
     "is_requested_section",
-    "student_in_schedule_file",
 ]
 NUMERIC = [
     "class_level",
