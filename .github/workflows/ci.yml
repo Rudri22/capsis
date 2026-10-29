@@ -133,8 +133,8 @@ jobs:
         run: |
           npm ci --prefix web/browser
           web/browser/node_modules/.bin/playwright install --with-deps chromium
-      - name: Verify available Admin and Staff journey (SCRUM-22 still excluded)
-        run: python web/scripts/verify_workflow.py --core-only --docker-project capsis-ci
+      - name: Verify full Admin and Staff journey with dashboard and exports
+        run: python web/scripts/verify_workflow.py --docker-project capsis-ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:

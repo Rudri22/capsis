@@ -15,7 +15,7 @@ Status snapshot: 22 October 2026. Jira is the live workflow record; update these
 
 | [8. Polish shared web UI](08-web-ui/README.md) | Shared interface and accessibility | Rudy | In Review | [SCRUM-25](https://gapsters.atlassian.net/browse/SCRUM-25) | `rudy-sprint-2-task-8` |
 | [9. Show upload history](09-upload-history/README.md) | Import audit history | Rudy | Done | [SCRUM-26](https://gapsters.atlassian.net/browse/SCRUM-26) | `rudy-sprint-2-task-9` |
-| [10. Test the Admin web workflow](10-web-workflow-tests/README.md) | Browser integration checks | Rudy | In Progress (SCRUM-22 pending) | [SCRUM-27](https://gapsters.atlassian.net/browse/SCRUM-27) | `rudy-sprint-2-task-10` |
+| [10. Test the Admin web workflow](10-web-workflow-tests/README.md) | Browser integration checks | Rudy | In Review (full coverage) | [SCRUM-27](https://gapsters.atlassian.net/browse/SCRUM-27) | `rudy-sprint-2-task-10` |
 
 Demo data: merged in [PR #11](https://github.com/Rudri22/capsis/pull/11). Review queue: merged in [PR #12](https://github.com/Rudri22/capsis/pull/12).
 

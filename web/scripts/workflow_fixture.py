@@ -15,6 +15,7 @@ django.setup()
 
 from django.apps import apps  # noqa: E402
 from django.contrib.auth.models import Group, User  # noqa: E402
+from django.urls import NoReverseMatch, reverse  # noqa: E402
 
 from accounts.roles import ADMIN, STAFF  # noqa: E402
 from core.imports import HEADERS  # noqa: E402
@@ -37,6 +38,22 @@ def create():
     )
     result = {"term_id": term.pk, "term_code": code, "term_name": term.name, "course": course}
     try:
+        empty_code = str(secrets.randbelow(99999) + 900000)
+        while Term.objects.filter(code=empty_code).exists():
+            empty_code = str(secrets.randbelow(99999) + 900000)
+        empty = Term.objects.create(
+            code=empty_code,
+            name=f"Empty workflow control {suffix}",
+            term_type="fall",
+        )
+        result["empty_term_id"] = empty.pk
+        try:
+            result["reporting"] = {
+                "overview": reverse("core:overview"),
+                "export": reverse("core:export"),
+            }
+        except NoReverseMatch:
+            result["reporting"] = None
         for role, key in ((ADMIN, "admin"), (STAFF, "staff")):
             password = secrets.token_urlsafe(24)
             user = User.objects.create_user(f"workflow-{key}-{suffix}", password=password)
@@ -73,18 +90,36 @@ def verify(fixture):
         else:
             assert decision.section_id == row.granted_section_id
             assert row.granted_section.number == ("1" if status == "approved" else "2")
-    return {"saved_requests": 3, "audit_entries": Decision.objects.filter(request__in=rows).count()}
+    exports = 0
+    if not fixture.get("core_only"):
+        log = apps.get_model("core", "ExportLog")
+        owned_logs = log.objects.filter(term_id=fixture["term_id"])
+        assert owned_logs.count() == 4
+        for role in ("admin", "staff"):
+            for kind in ("csv", "xlsx"):
+                entry = owned_logs.get(actor_id=fixture[role]["id"], file_format=kind)
+                assert entry.row_count == 3
+        assert not log.objects.filter(term_id=fixture["empty_term_id"]).exists()
+        exports = owned_logs.count()
+    return {
+        "saved_requests": 3,
+        "audit_entries": Decision.objects.filter(request__in=rows).count(),
+        "export_entries": exports,
+    }
 
 
 def cleanup(fixture):
     # Exact owned term/user/pseudonym identities only; never flush a shared development database.
-    try:
-        receipt = apps.get_model("core", "ImportHistory")
-    except LookupError:
-        pass
-    else:
-        receipt.objects.filter(term_id=fixture["term_id"]).delete()
-    Term.objects.filter(pk=fixture["term_id"]).delete()
+    terms = [fixture["term_id"]]
+    if fixture.get("empty_term_id"):
+        terms.append(fixture["empty_term_id"])
+    for model in ("ImportHistory", "ExportLog"):
+        try:
+            receipt = apps.get_model("core", model)
+        except LookupError:
+            continue
+        receipt.objects.filter(term_id__in=terms).delete()
+    Term.objects.filter(pk__in=terms).delete()
     Student.objects.filter(pseudonym__in=fixture.get("pseudonyms", [])).delete()
     Course.objects.filter(code=fixture["course"]).delete()
     for role in ("admin", "staff"):
