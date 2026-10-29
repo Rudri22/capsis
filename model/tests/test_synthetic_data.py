@@ -9,8 +9,8 @@ from src.data import Labelled, load_synthetic_training, training_data
 
 def test_synthetic_files_are_tagged_and_consistent():
     syn = load_synthetic_training()
-    assert len(syn.requests) == 300
-    assert len(syn.options) == 1200
+    assert len(syn.requests) == 240
+    assert len(syn.options) == 960
     assert syn.requests.data_source.eq("synthetic").all()
     assert syn.options.data_source.eq("synthetic").all()
     assert syn.requests.request_id.str.startswith("SYN-").all()
@@ -46,5 +46,13 @@ def test_synthetic_is_added_only_when_requested():
     plain = training_data(real, [config.DEV_TERMS[0]], include_synthetic=False)
     augmented = training_data(real, [config.DEV_TERMS[0]], include_synthetic=True)
     assert len(plain.requests) == 1
-    assert len(augmented.requests) == 301
+    assert len(augmented.requests) == 241
     assert set(augmented.requests.data_source) == {"real", "synthetic"}
+
+
+def test_synthetic_validation_is_separate():
+    val = load_synthetic_training("validation")
+    assert len(val.requests) == 60
+    assert len(val.options) == 240
+    assert val.requests.synthetic_split.eq("validation").all()
+    assert val.options.synthetic_split.eq("validation").all()
