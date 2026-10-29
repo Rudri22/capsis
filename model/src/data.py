@@ -14,6 +14,7 @@ import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
 from src import config
+from src.synthetic import generate as generate_synthetic
 
 NEW = "NEW"          # candidate_crn of the "open a new section" option
 OTHER = "OTHER"      # candidate_crn of the "send the student to another course" option
@@ -202,25 +203,13 @@ def load_labelled(
 
 
 def load_synthetic_training(split: str = "train") -> Labelled:
-    """Load one tracked synthetic split: train or validation.
-
-    Synthetic rows are deliberately stored outside the real clean-data directory. IDs and
-    term codes use a SYN- prefix and every row carries data_source=synthetic.
-    """
-    opt_path = config.SYNTHETIC_DIR / "synthetic_options.csv"
-    req_path = config.SYNTHETIC_DIR / "synthetic_requests.csv"
-    opt = pd.read_csv(opt_path, low_memory=False)
-    req = pd.read_csv(req_path, low_memory=False)
-
-    if split not in {"train", "validation"}:
-        raise ValueError("synthetic split must be 'train' or 'validation'")
-    opt = opt[opt.synthetic_split.eq(split)].copy()
-    req = req[req.synthetic_split.eq(split)].copy()
+    """Generate one connected synthetic split for GNN augmentation or stress validation."""
+    opt, req = generate_synthetic(split=split, seed=config.SEED)
 
     assert opt.data_source.eq("synthetic").all()
     assert req.data_source.eq("synthetic").all()
-    assert opt.request_id.astype(str).str.startswith("SYN-").all()
-    assert req.request_id.astype(str).str.startswith("SYN-").all()
+    assert opt.request_id.astype(str).str.startswith("SYN-GNN-").all()
+    assert req.request_id.astype(str).str.startswith("SYN-GNN-").all()
     assert opt.term_code.astype(str).str.startswith("SYN-").all()
     assert req.term_code.astype(str).str.startswith("SYN-").all()
     assert set(opt.label.unique()) <= {0, 1}
