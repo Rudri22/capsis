@@ -1,0 +1,10 @@
+-r requirements.txt
+# Install the CPU or CUDA PyTorch wheel first; this accepts either build.
+torch==2.6.0
+torch_geometric==2.6.1
+lightgbm==4.6.0
+xgboost==2.1.4
+pyarrow==19.0.1
+networkx==3.4.2
+tqdm==4.67.1
+pulp==3.0.2

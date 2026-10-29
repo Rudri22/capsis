@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+# Preserve long report text and scientific docstrings in the imported baseline.
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py"]
+addopts = "-q"
