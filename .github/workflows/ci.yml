@@ -124,6 +124,23 @@ jobs:
         run: docker compose --project-name capsis-ci exec -T web python scripts/verify_suggestions.py
       - name: Verify CSV and XLSX uploads over HTTP
         run: docker compose --project-name capsis-ci exec -T web python scripts/verify_uploads.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/browser/package-lock.json
+      - name: Install the workflow browser
+        run: |
+          npm ci --prefix web/browser
+          web/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify available Admin and Staff journey (SCRUM-22 still excluded)
+        run: python web/scripts/verify_workflow.py --core-only --docker-project capsis-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-workflow-browser
+          path: web/browser/artifacts/*.png
+          if-no-files-found: ignore
       - name: Show service logs on failure
         if: failure()
         run: docker compose --project-name capsis-ci logs --no-color --tail 100

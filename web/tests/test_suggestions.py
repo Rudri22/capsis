@@ -204,6 +204,32 @@ def test_broker_failure_shows_a_recoverable_message(client, admin_user, term, mo
     assert "active_suggestion_job" not in client.session
 
 
+def test_failed_generation_can_retry_without_partial_suggestions(
+    client, admin_user, a_request, monkeypatch, settings
+):
+    settings.CELERY_TASK_ALWAYS_EAGER = True
+    calls = 0
+
+    def queue(*, args, retry):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise OperationalError("synthetic broker failure")
+        return generate_suggestions.apply(args=args)
+
+    monkeypatch.setattr("engine.views.generate_suggestions.apply_async", queue)
+    client.force_login(admin_user)
+    data = {"term": a_request.term_id}
+    failed = client.post(reverse("engine:generate"), data, HTTP_HX_REQUEST="true")
+    assert b"Return and try again" in failed.content
+    a_request.refresh_from_db()
+    assert a_request.status == "pending" and not a_request.suggestions.exists()
+    retried = client.post(reverse("engine:generate"), data, HTTP_HX_REQUEST="true")
+    assert retried.headers["HX-Refresh"] == "true"
+    a_request.refresh_from_db()
+    assert a_request.status == "suggested" and a_request.suggestions.count() == 2
+
+
 def own_job(client, term):
     job_id = str(uuid4())
     session = client.session
