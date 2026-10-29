@@ -107,6 +107,19 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [docs/tasks/sprint-2/06-review-queue/README.md](tasks/sprint-2/06-review-queue/README.md) | Task 6: Review list and navigation |
 | [docs/tasks/sprint-2/07-review-decisions/README.md](tasks/sprint-2/07-review-decisions/README.md) | Task 7: Request decisions and audit trail |
 
+## Pipeline and model environment
+
+| Path | Purpose |
+|---|---|
+| `setup_test_env.ps1`, `setup_test_env.sh` | Shared web/pipeline/baseline setup; optional CPU or CUDA GNN tools; tests only, no final evaluation. |
+| `requirements-dev.txt` | Web and baseline development dependencies. |
+| `scripts/dev.ps1` | Start the local server or run individual test suites and GNN checks. |
+| `pipeline/capsis_data/`, `pipeline/tests/` | Pseudonymization, normalization and training-table construction; synthetic unit tests. Merged in PR #31. |
+| `model/environment.yml`, `model/requirements*.txt` | Conda and pip specifications for the GNN and existing baseline. |
+| `model/src/config.py` | GNN paths, locked test term and hyperparameters. |
+| `model/scripts/check_env.py` | Library imports, autograd, toy heterogeneous GraphSAGE and CBC solver checks; optional clean-file presence check. |
+| `model/capsis_model/`, `model/tests/`, `model/BASELINE.md` | Existing CatBoost/rule scoring, SciPy optimizer, development evaluation, tests and historical results. |
+
 ## Shared-file coordination
 
 - Tasks 3 and 5 share core views and routes. Keep upload and reporting functions separate and sync with main before review.

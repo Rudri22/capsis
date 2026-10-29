@@ -1,0 +1,3 @@
+# Shared local environment for the Django app, pipeline and existing model.
+-r web/requirements-dev.txt
+-r model/requirements.txt

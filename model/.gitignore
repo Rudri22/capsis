@@ -1,0 +1,15 @@
+# Real student data: never commit
+data/
+*.csv
+*.xlsx
+
+# Model and graph files (rebuilt by the pipeline)
+*.pt
+outputs/
+
+# Python and editor
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
