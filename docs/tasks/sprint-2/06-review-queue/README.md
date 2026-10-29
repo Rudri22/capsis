@@ -2,7 +2,7 @@
 
 **Category:** Review list and navigation  
 **Owner:** Jad  
-**Status:** In Review (24 October 2026)  
+**Status:** Done; [PR #12](https://github.com/Rudri22/capsis/pull/12) merged with passing CI. Filters, HTMX responses, sorting, pagination and permissions rechecked on 29 October 2026.  
 **Jira:** [SCRUM-23](https://gapsters.atlassian.net/browse/SCRUM-23)  
 **Branch:** [`jad-sprint-2-task-6`](https://github.com/Rudri22/capsis/tree/jad-sprint-2-task-6)
 

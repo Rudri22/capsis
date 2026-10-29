@@ -4,7 +4,7 @@
 
 **Owner:** Rudy
 
-**Status:** In Review (22 October 2026 snapshot)
+**Status:** Done; [PR #6](https://github.com/Rudri22/capsis/pull/6) merged with passing CI. Rechecked in the 29 October 2026 Jira audit.
 
 **Jira:** [SCRUM-20](https://gapsters.atlassian.net/browse/SCRUM-20)
 

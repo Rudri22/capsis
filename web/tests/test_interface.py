@@ -23,9 +23,11 @@ def test_login_error_retains_username_but_never_password(client):
     assert 'aria-describedby="cl-auth-error"' in html
 
 
-def test_staff_empty_state_has_a_useful_next_step(client, staff_user):
+@pytest.mark.parametrize("route", ["core:home", "core:overview"])
+def test_staff_empty_state_has_a_useful_next_step(client, staff_user, route):
     client.force_login(staff_user)
-    html = client.get(reverse("core:home")).content.decode()
+    html = client.get(reverse(route)).content.decode()
     assert "Your administrator will load" in html
     assert "seed_demo" not in html
     assert 'href="/upload/"' not in html
+    assert 'aria-current="page" href="/">Overview</a>' in html

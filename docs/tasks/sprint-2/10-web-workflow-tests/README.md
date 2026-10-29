@@ -1,6 +1,6 @@
 # Task 10: Admin/Staff workflow tests (SCRUM-27)
 
-Owner: Rudy. Branch: `rudy-sprint-2-task-10`. Completion: [PR #41](https://github.com/Rudri22/capsis/pull/41); Done upon its verified merge. Jira remains the live workflow record.
+Owner: Rudy. Branch: `rudy-sprint-2-task-10`. Status: Done; [PR #41](https://github.com/Rudri22/capsis/pull/41) merged with all four CI checks passing. Jira remains the live workflow record.
 
 ## Coverage
 

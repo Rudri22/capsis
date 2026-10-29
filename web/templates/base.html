@@ -20,7 +20,7 @@
       </button>
       <div class="collapse navbar-collapse" id="nav">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link{% if request.resolver_match.view_name == 'core:home' %} active{% endif %}" {% if request.resolver_match.view_name == 'core:home' %}aria-current="page"{% endif %} href="{% url 'core:home' %}">Overview</a></li>
+          <li class="nav-item"><a class="nav-link{% if request.resolver_match.view_name == 'core:home' or request.resolver_match.view_name == 'core:overview' %} active{% endif %}" {% if request.resolver_match.view_name == 'core:home' or request.resolver_match.view_name == 'core:overview' %}aria-current="page"{% endif %} href="{% url 'core:home' %}">Overview</a></li>
           <li class="nav-item"><a class="nav-link{% if request.resolver_match.namespace == 'review' %} active{% endif %}" {% if request.resolver_match.namespace == 'review' %}aria-current="page"{% endif %} href="{% url 'review:queue' %}">Review queue</a></li>
           {% if perms.core.upload_data %}
           <li class="nav-item"><a class="nav-link{% if request.resolver_match.view_name == 'core:upload' %} active{% endif %}" {% if request.resolver_match.view_name == 'core:upload' %}aria-current="page"{% endif %} href="{% url 'core:upload' %}">Upload data</a></li>
