@@ -91,6 +91,40 @@ The splits follow SCRUM-10: leave-one-term-out over the dev terms (`data.term_fo
 stratified student-grouped inner folds (`data.student_folds()`) and outcome weights capped at 10x
 (`data.class_weights()`).
 
+## Synthetic training augmentation
+
+A tracked synthetic-only dataset lives in `data/synthetic/`. It contains no real student
+records and every row is tagged with `data_source=synthetic`.
+
+- 240 requests are marked `synthetic_split=train` and may be appended to development training.
+- 60 requests are marked `synthetic_split=validation` for synthetic-only stress checks.
+- Synthetic augmentation is off by default.
+- Synthetic data is forbidden from the locked real test term `202620`.
+
+Example:
+
+```python
+from src import config, data
+
+real = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
+
+# Main development training set: real only
+train_real = data.training_data(real, config.DEV_TERMS, include_synthetic=False)
+
+# Optional augmentation experiment: real + 240 clearly tagged synthetic requests
+train_augmented = data.training_data(real, config.DEV_TERMS, include_synthetic=True)
+
+# Synthetic-only stress validation; never report this as real model performance
+synthetic_validation = data.load_synthetic_training("validation")
+
+# Locked real test remains real-only
+test = real.subset([config.TEST_TERM])
+```
+
+For every experiment, report whether training was `real-only` or `real+synthetic`.
+Compare both configurations on the same real validation/test data so any gain from synthetic
+augmentation is measurable rather than hidden.
+
 ## Existing baseline and pipeline
 
 `capsis_model/` contains the existing rule/CatBoost scoring, evaluation and SciPy optimizer.

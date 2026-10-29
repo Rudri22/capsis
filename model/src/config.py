@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent  # project folder
 CLEAN_DIR = Path(os.environ.get("CAPSIS_CLEAN_DIR", ROOT / "data" / "clean")).expanduser()
 PROCESSED_DIR = ROOT / "data" / "processed"  # graphs and feature tables we build
 OUTPUT_DIR = ROOT / "outputs"
+SYNTHETIC_DIR = ROOT / "data" / "synthetic"
 
 # ---- Terms -------------------------------------------------------------
 # Every clean table carries term_code; filter on it to split (SCRUM-10, section 3).
@@ -54,6 +55,11 @@ DROP_NO_EVIDENCE = True
 def clean_path(key: str) -> Path:
     return CLEAN_DIR / CLEAN_FILES[key]
 
+
+# ---- Synthetic augmentation -------------------------------------------
+# Synthetic rows may supplement development training only. They are never part of the
+# locked test set and are disabled unless a training command explicitly requests them.
+INCLUDE_SYNTHETIC_TRAINING = False
 
 # ---- Privacy -----------------------------------------------------------
 # The pipeline already applies keyed HMAC pseudonyms. Consume those unchanged;

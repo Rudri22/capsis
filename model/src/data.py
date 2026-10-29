@@ -182,8 +182,11 @@ def load_labelled(
         opt[f"day_{d}"] = opt.days.fillna("").str.contains(d)
     opt[BOOLEAN] = opt[BOOLEAN].astype(np.int8)
 
-    opt = opt.sort_values(["request_id", "is_new_section_option", "is_other_course_option", "candidate_crn"])
+    opt = opt.sort_values(
+        ["request_id", "is_new_section_option", "is_other_course_option", "candidate_crn"]
+    )
     opt = opt[["request_id", "term_code", "student", "candidate_crn", *FEATURES, "label"]]
+    opt["data_source"] = "real"
 
     target = opt[opt.label == 1].set_index("request_id").candidate_crn
     req = dec[["request_id", "term_code", "student", "course", "outcome", "label_source",
@@ -191,10 +194,74 @@ def load_labelled(
     req["target_crn"] = req.request_id.map(target).fillna(REJECT)
     req["other_course"] = req.request_id.map(moved)  # where the student went, for placed_other_course
     req["n_options"] = req.request_id.map(opt.groupby("request_id").size())
+    req["data_source"] = "real"
     req = req.sort_values("request_id").reset_index(drop=True)
 
     _check(opt, req)
     return Labelled(opt.reset_index(drop=True), req)
+
+
+def load_synthetic_training(split: str = "train") -> Labelled:
+    """Load one tracked synthetic split: train or validation.
+
+    Synthetic rows are deliberately stored outside the real clean-data directory. IDs and
+    term codes use a SYN- prefix and every row carries data_source=synthetic.
+    """
+    opt_path = config.SYNTHETIC_DIR / "synthetic_options.csv"
+    req_path = config.SYNTHETIC_DIR / "synthetic_requests.csv"
+    opt = pd.read_csv(opt_path, low_memory=False)
+    req = pd.read_csv(req_path, low_memory=False)
+
+    if split not in {"train", "validation"}:
+        raise ValueError("synthetic split must be 'train' or 'validation'")
+    opt = opt[opt.synthetic_split.eq(split)].copy()
+    req = req[req.synthetic_split.eq(split)].copy()
+
+    assert opt.data_source.eq("synthetic").all()
+    assert req.data_source.eq("synthetic").all()
+    assert opt.request_id.astype(str).str.startswith("SYN-").all()
+    assert req.request_id.astype(str).str.startswith("SYN-").all()
+    assert opt.term_code.astype(str).str.startswith("SYN-").all()
+    assert req.term_code.astype(str).str.startswith("SYN-").all()
+    assert set(opt.label.unique()) <= {0, 1}
+    assert set(req.outcome) <= set(OUTCOMES)
+
+    for col in CATEGORICAL:
+        opt[col] = opt[col].astype("category")
+    opt[BOOLEAN] = opt[BOOLEAN].astype(np.int8)
+    _check(opt, req)
+    return Labelled(opt.reset_index(drop=True), req.reset_index(drop=True))
+
+
+def training_data(
+    real: Labelled,
+    terms,
+    include_synthetic: bool = config.INCLUDE_SYNTHETIC_TRAINING,
+) -> Labelled:
+    """Return the requested real development terms, optionally augmented with synthetic rows.
+
+    The locked test term is never allowed in an augmented set. Validation/test data should
+    always come directly from real.subset(...), not from this helper.
+    """
+    terms = {str(t) for t in terms}
+    if include_synthetic and config.TEST_TERM in terms:
+        raise ValueError("synthetic augmentation is forbidden for the locked test term")
+
+    train = real.subset(terms)
+    if not include_synthetic:
+        return train
+
+    syn = load_synthetic_training()
+    real_opt = train.options.copy()
+    real_req = train.requests.copy()
+    real_opt["data_source"] = "real"
+    real_req["data_source"] = "real"
+
+    opt = pd.concat([real_opt, syn.options], ignore_index=True)
+    req = pd.concat([real_req, syn.requests], ignore_index=True)
+    for col in CATEGORICAL:
+        opt[col] = opt[col].astype("category")
+    return Labelled(opt, req)
 
 
 def _same_class() -> dict:
