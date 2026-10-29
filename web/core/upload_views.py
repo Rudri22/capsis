@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.utils.html import format_html
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 from openpyxl import Workbook
@@ -15,7 +16,8 @@ from openpyxl import Workbook
 from accounts.decorators import permission_needed
 
 from .forms import UploadForm
-from .imports import HEADERS, read_file, save_import, validate
+from .import_history import confirm_import
+from .imports import HEADERS, read_file, validate
 from .models import Term
 
 PREVIEW_KEY = "data_import_preview"
@@ -41,13 +43,27 @@ def upload(request):
             context["error"] = "The selected term no longer exists. Upload the file again."
             return render(request, "core/upload.html", context, status=400)
         try:
-            rows, count = save_import(preview["source"], preview["kind"], term)
+            rows, count, entry = confirm_import(
+                preview["source"], preview["kind"], term, request.user, preview["token"]
+            )
         except (IntegrityError, ValidationError):
             context["error"] = "Data changed since preview. Nothing was saved; upload again."
         else:
             if count:
                 request.session.pop(PREVIEW_KEY, None)
-                messages.success(request, f"Imported {count} {preview['kind']} into {term}.")
+                messages.success(
+                    request,
+                    format_html(
+                        "Imported {} {} into {}. Skipped {} repeat submissions. "
+                        '<a href="{}">View import #{}</a>.',
+                        count,
+                        preview["kind"],
+                        term,
+                        entry.skipped_count,
+                        entry.get_absolute_url(),
+                        entry.pk,
+                    ),
+                )
                 return redirect("core:upload")
             context.update(
                 preview=preview,

@@ -107,6 +107,19 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [docs/tasks/sprint-2/06-review-queue/README.md](tasks/sprint-2/06-review-queue/README.md) | Task 6: Review list and navigation |
 | [docs/tasks/sprint-2/07-review-decisions/README.md](tasks/sprint-2/07-review-decisions/README.md) | Task 7: Request decisions and audit trail |
 
+## Pipeline and model environment
+
+| Path | Purpose |
+|---|---|
+| `setup_test_env.ps1`, `setup_test_env.sh` | Shared web/pipeline/baseline setup; optional CPU or CUDA GNN tools; tests only, no final evaluation. |
+| `requirements-dev.txt` | Web and baseline development dependencies. |
+| `scripts/dev.ps1` | Start the local server or run individual test suites and GNN checks. |
+| `pipeline/capsis_data/`, `pipeline/tests/` | Pseudonymization, normalization and training-table construction; synthetic unit tests. Merged in PR #31. |
+| `model/environment.yml`, `model/requirements*.txt` | Conda and pip specifications for the GNN and existing baseline. |
+| `model/src/config.py` | GNN paths, locked test term and hyperparameters. |
+| `model/scripts/check_env.py` | Library imports, autograd, toy heterogeneous GraphSAGE and CBC solver checks; optional clean-file presence check. |
+| `model/capsis_model/`, `model/tests/`, `model/BASELINE.md` | Existing CatBoost/rule scoring, SciPy optimizer, development evaluation, tests and historical results. |
+
 ## Shared-file coordination
 
 - Tasks 3 and 5 share core views and routes. Keep upload and reporting functions separate and sync with main before review.
@@ -120,3 +133,15 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 - `web/core/forms.py`: accessible upload widgets and error relationships.
 - `web/tests/test_interface.py`: safe login errors, role-aware empty state and upload accessibility.
 - `docs/tasks/sprint-2/08-web-ui/README.md`: shared layout and responsive verification. The standalone login remains owned by `web/login_page/`.
+
+## Upload history (SCRUM-26)
+
+`web/core/import_history.py` defines aggregate receipts and atomic confirmation; `import_history_views.py` serves Admin-only history and detail pages. Templates live in `web/templates/core/import_history*.html` and regression coverage in `web/tests/test_import_history.py`. See [task 9](tasks/sprint-2/09-upload-history/README.md).
+
+## Browser workflow checks (SCRUM-27)
+
+`web/scripts/verify_workflow.py` orchestrates unique synthetic fixtures, downloaded CSV/XLSX validation and persisted-state checks in `workflow_fixture.py`, with the real Playwright journey in `workflow_browser.mjs`. Pinned tooling is in `web/browser/`; CI runs the full Admin/Staff journey, charts, term filtering, exports and audit checks in the Docker smoke job. See [task 10](tasks/sprint-2/10-web-workflow-tests/README.md) for commands and synthetic desktop/mobile evidence.
+
+## Reporting and exports (SCRUM-22)
+
+`web/core/reporting.py` serves the term-filtered overview and CSV/XLSX exports; `reporting_models.py` records metadata-only export logs. Dashboard assets are local in `web/static/{css,js,vendor}/`, and `web/tests/test_dashboard.py` verifies aggregate values, formats, scopes and permissions. See [task 5](tasks/sprint-2/05-dashboard/README.md).

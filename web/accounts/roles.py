@@ -19,6 +19,8 @@ ADMIN_PERMISSIONS = STAFF_PERMISSIONS + [
     "core.upload_data",
     "core.generate_suggestions",
     "core.view_decision",  # audit log
+    "core.view_importhistory",
+    "core.view_exportlog",
     "core.add_term",
     "core.change_term",
     "core.add_course",

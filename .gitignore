@@ -1,5 +1,6 @@
 # Secrets and local config
 .env
+.local/
 
 # Student data must never be committed (see SCRUM-8 preprocessing plan)
 data/
@@ -24,6 +25,10 @@ web/staticfiles/
 
 # Models
 *.cbm
+catboost_info/
+results_check/
+capsis_secrets*.json
+secrets.json
 
 # Editors / OS
 .vscode/

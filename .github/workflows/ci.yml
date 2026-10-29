@@ -6,6 +6,29 @@ on:
     branches: [main]
 
 jobs:
+  model-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            model/requirements.txt
+            model/requirements-gnn.txt
+      - run: pip install torch==2.6.0+cpu --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r model/requirements-gnn.txt
+      - run: pip check
+      - run: ruff check pipeline model
+      - name: Pipeline tests (synthetic data)
+        working-directory: pipeline
+        run: python -m pytest tests
+      - name: Baseline model tests (synthetic data)
+        working-directory: model
+        run: python -m pytest tests
+      - name: GNN, baseline libraries and solver smoke check
+        run: python model/scripts/check_env.py --skip-data
   lint:
     runs-on: ubuntu-latest
     defaults:
@@ -101,6 +124,23 @@ jobs:
         run: docker compose --project-name capsis-ci exec -T web python scripts/verify_suggestions.py
       - name: Verify CSV and XLSX uploads over HTTP
         run: docker compose --project-name capsis-ci exec -T web python scripts/verify_uploads.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/browser/package-lock.json
+      - name: Install the workflow browser
+        run: |
+          npm ci --prefix web/browser
+          web/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify full Admin and Staff journey with dashboard and exports
+        run: python web/scripts/verify_workflow.py --docker-project capsis-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-workflow-browser
+          path: web/browser/artifacts/*.png
+          if-no-files-found: ignore
       - name: Show service logs on failure
         if: failure()
         run: docker compose --project-name capsis-ci logs --no-color --tail 100

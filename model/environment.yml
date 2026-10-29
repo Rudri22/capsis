@@ -1,0 +1,40 @@
+# CAP-SIS GNN environment
+#   create:  conda env create -f environment.yml
+#   use:     conda activate capsis-gnn
+#   check:   python scripts/check_env.py
+# PyTorch is the CUDA 12.4 build (works with NVIDIA driver 566 / RTX 4050).
+# On a machine without an NVIDIA GPU, change the extra-index-url to .../whl/cpu
+name: capsis-gnn
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      # GNN model
+      - torch==2.6.0
+      - torch_geometric==2.6.1
+      # Gradient-boosted baseline
+      - lightgbm==4.6.0
+      - xgboost==2.1.4
+      # Data, metrics, plots
+      - numpy==2.2.6
+      - pandas==2.2.3
+      - pyarrow==19.0.1
+      - scikit-learn==1.6.1
+      - networkx==3.4.2
+      - matplotlib==3.10.1
+      - tqdm==4.67.1
+      # Step 3 optimizer
+      - pulp==3.0.2
+      # Notebooks
+      - ipykernel==6.29.5
+      - jupyterlab==4.3.6
+      # Existing CatBoost baseline, pipeline and verification
+      - catboost==1.2.10
+      - scipy==1.15.2
+      - openpyxl==3.1.5
+      - cryptography==44.0.2
+      - pytest==8.3.4
+      - ruff==0.8.4

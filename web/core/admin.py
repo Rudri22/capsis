@@ -1,6 +1,8 @@
 from django.contrib import admin
 
+from .import_history import ImportHistory
 from .models import Course, Decision, Request, Section, Student, Suggestion, Term
+from .reporting_models import ExportLog
 
 
 @admin.register(Term)
@@ -58,3 +60,22 @@ class DecisionAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(ImportHistory)
+class ImportHistoryAdmin(DecisionAdmin):
+    list_display = (
+        "created_at",
+        "actor",
+        "term",
+        "dataset_type",
+        "imported_count",
+        "skipped_count",
+    )
+    list_filter = ("term", "dataset_type")
+
+
+@admin.register(ExportLog)
+class ExportLogAdmin(DecisionAdmin):
+    list_display = ("created_at", "actor", "term", "file_format", "row_count")
+    list_filter = ("term", "file_format")
