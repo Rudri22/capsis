@@ -27,6 +27,27 @@ web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + op
 
 ## Run it locally
 
+### Shared Windows development environment
+
+The `model/` folder contains Karen's GNN environment scaffold and the existing CatBoost
+baseline. The pipeline code is in `pipeline/` (merged in PR #31).
+
+```powershell
+.\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -Gnn -CleanDir "C:\path\to\clean"
+.\scripts\dev.ps1 serve
+```
+
+Omit `-Gnn` for web/pipeline/baseline work without PyTorch. The environment is stored at
+`$env:USERPROFILE\capsis-env` outside OneDrive, with repo-specific paths saved only in
+ignored `.local/settings.json`. For a fresh checkout, copy `.env.example` to `.env`, set
+a random `SECRET_KEY`, and set `CELERY_TASK_ALWAYS_EAGER=True` for SQLite development.
+Then run `python manage.py migrate` and `python manage.py seed_demo` from `web/` using
+the environment's Python. Never copy raw data, the ID vault or keys into the repository.
+
+See [model/README.md](model/README.md) for Conda/CUDA and model checks.
+
+### Docker
+
 Requirements: Docker Desktop and Git.
 
 ```bash
