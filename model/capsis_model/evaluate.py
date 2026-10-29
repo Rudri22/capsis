@@ -16,9 +16,21 @@ from .scorers import GBScorer, RuleBaseline, outcome_class_weights
 
 
 def make_frame(t: Tables) -> pd.DataFrame:
+    """Model-ready rows using only requests whose true action exists in the option set.
+
+    Rejected requests legitimately have no positive option. A placed request with no positive
+    option is an option-coverage gap, not a negative example, so it is excluded from training
+    and scoring and reported separately by run().
+    """
     dec = t.decisions.set_index("request_id")
-    o = t.options[t.options["request_id"].isin(dec.index[dec["train_default"]])].copy()
+    train_ids = dec.index[dec["train_default"]]
+    o = t.options[t.options["request_id"].isin(train_ids)].copy()
     o["outcome"] = o["request_id"].map(dec["outcome"])
+
+    has_positive = o["label"].eq(1).groupby(o["request_id"]).any()
+    rejected = dec["outcome"].eq("rejected")
+    usable = has_positive[has_positive].index.union(rejected[rejected].index)
+    o = o[o["request_id"].isin(usable)].copy()
     o["label"] = o["label"].fillna(0).astype(int)
     return build_features(o, t.requests)
 
@@ -89,8 +101,18 @@ def run(
         rids = list(dict.fromkeys(ev["request_id"]))
         tru = truth.reindex(rids)
         tcls = true_cls.reindex(rids)
-        fold["true_class_counts"] = tcls.value_counts().to_dict()
-        fold["option_coverage"] = float((~tru.str.startswith("MISSING")).mean() * 100)
+
+        eval_truth_ids = t.decisions.loc[
+            t.decisions["train_default"]
+            & t.decisions["term_code"].isin(eval_terms),
+            "request_id",
+        ]
+        full_tru = truth.reindex(eval_truth_ids)
+        covered = ~full_tru.fillna("MISSING:NA").str.startswith("MISSING")
+        fold["n_eval_requests_total"] = int(len(full_tru))
+        fold["n_eval_requests_covered"] = int(covered.sum())
+        fold["true_class_counts"] = true_cls.reindex(eval_truth_ids).value_counts().to_dict()
+        fold["option_coverage"] = float(covered.mean() * 100) if len(covered) else 0.0
         # staff reference
         fold["staff_resolution"] = float((tru != REJECT).mean() * 100)
         staff_pick = ev[ev["label"] == 1]
