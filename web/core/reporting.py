@@ -48,11 +48,13 @@ def selected_term(value):
 @never_cache
 def overview(request):
     value = request.GET.get("term")
-    term = (
-        selected_term(value)
-        if value
-        else (Term.objects.filter(is_active=True).first() or Term.objects.first())
-    )
+    if not value:
+        return render(
+            request,
+            "core/select_semester.html",
+            {"terms": Term.objects.order_by("-code"), "semester_selection": True},
+        )
+    term = selected_term(value)
     rows = Request.objects.filter(term=term) if term else Request.objects.none()
     statuses = dict(Request.Status.choices)
     counts = dict(rows.values_list("status").annotate(count=Count("pk")))

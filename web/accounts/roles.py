@@ -27,6 +27,17 @@ ADMIN_PERMISSIONS = STAFF_PERMISSIONS + [
     "core.change_course",
     "core.add_section",
     "core.change_section",
+    "workflow.view_studentaccess",
+    "workflow.add_studentaccess",
+    "workflow.change_studentaccess",
+    "workflow.view_meeting",
+    "workflow.add_meeting",
+    "workflow.change_meeting",
+    "workflow.delete_meeting",
+    "workflow.view_audit",
+    "workflow.view_plan",
+    "workflow.view_offer",
+    "workflow.view_enrollmentbatch",
 ]
 
 ROLE_PERMISSIONS = {STAFF: STAFF_PERMISSIONS, ADMIN: ADMIN_PERMISSIONS}

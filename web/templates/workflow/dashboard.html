@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CAP-SIS{% endblock %}
+{% block content %}
+<div class="product-heading"><div><h1>Dashboard</h1><p>{{ term.name }}</p></div><a class="product-text-link" href="{% url 'core:home' %}">Change semester</a></div>
+<div class="product-totals">
+  <a href="{% url 'workflow:requests' %}?term={{ term.pk }}"><span>Total Requests</span><strong>{{ count }}</strong></a>
+  <a href="{% url 'workflow:requests' %}?term={{ term.pk }}"><span>Unique Students</span><strong>{{ students }}</strong></a>
+</div>
+<section class="product-phase" aria-labelledby="phase-title">
+  <div><span class="product-phase-label">{{ phase }}</span><h2 id="phase-title">{% if setup.forms_open %}Collecting requests{% elif not plan %}Prepare a coordinated plan{% elif phase == 'Coordinator review' %}Your plan is ready for review{% else %}Follow through on approved offers{% endif %}</h2>
+    <p>{% if setup.forms_open %}Monitor submissions while the capacity request forms are open.{% elif not plan %}Generate one solution across all requests, using shared seats and each student's timetable.{% elif phase == 'Coordinator review' %}Check the proposed outcomes, supporting reasons and any unverified constraints.{% else %}Keep student responses and verified registration separate from the approved recommendations.{% endif %}</p>
+  </div>
+  {% if setup.forms_open %}<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">Monitor requests</a>
+  {% elif not plan and perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating coordinated plan…">{% csrf_token %}<input type="hidden" name="action" value="generate"><button class="btn btn-primary">Generate Solutions</button></form>
+  {% elif plan and phase == 'Coordinator review' %}<a class="btn btn-primary" href="{% url 'workflow:solutions' %}?term={{ term.pk }}">Review Solutions</a>
+  {% elif plan %}<a class="btn btn-primary" href="{% url 'workflow:tracking' %}?term={{ term.pk }}">Registration Tracking</a>{% endif %}
+</section>
+{% if cards %}<div class="product-outcomes">{% for card in cards %}<a href="{{ card.url }}"><span>{{ card.label }}</span><strong>{{ card.value }}</strong></a>{% endfor %}</div>{% endif %}
+<div class="product-columns">
+  <section class="product-surface"><h2>Semester status</h2><dl class="product-facts"><dt>Forms</dt><dd>{{ setup.forms_open|yesno:'Open,Closed' }}</dd><dt>Open date</dt><dd>{{ setup.opens_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Close date</dt><dd>{{ setup.closes_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Registration deadline</dt><dd>{{ setup.registration_deadline|date:'M j, Y · H:i'|default:'Not set' }}</dd>{% if plan %}<dt>Plan</dt><dd>Version {{ plan.version }} · {{ plan.created_at|date:'M j, H:i' }}</dd>{% endif %}</dl>
+  {% if perms.core.generate_suggestions %}<div class="product-actions"><form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}{% if setup.forms_open %}<button class="btn btn-outline-primary" name="action" value="close_forms">Close forms</button>{% else %}<button class="btn btn-outline-secondary" name="action" value="reopen_forms">Reopen forms</button>{% endif %}</form><a href="{% url 'workflow:settings' %}?term={{ term.pk }}">Semester settings</a></div>{% endif %}
+  </section>
+  <section class="product-surface"><h2>Data readiness</h2><ul class="product-readiness"><li>{{ count }} requests · {{ section_count }} sections loaded</li><li>{% if setup.enrollment_complete %}Baseline enrollment confirmed{% else %}Baseline enrollment needs confirmation{% endif %}</li><li>{% if setup.resource_reviewed %}Room and teaching constraints reviewed{% else %}Room and teaching constraints need review{% endif %}</li>{% if last_import %}<li>Latest enrollment import: {{ last_import.created_at|date:'M j, H:i' }} · {{ last_import.row_count }} rows</li>{% endif %}</ul><p class="product-muted">Approval requires supporting eligibility evidence and a valid shared plan. No seats are reserved automatically.</p>{% if perms.core.upload_data %}<a href="{% url 'core:upload' %}?term={{ term.pk }}">Load request and section data</a>{% endif %}</section>
+</div>
+{% if not count %}<section class="product-empty"><h2>No requests yet</h2><p>Load this semester's requests to begin.</p></section>{% endif %}
+{% endblock %}

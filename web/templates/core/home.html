@@ -1,20 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Overview · CAP-SIS{% endblock %}
+{% block title %}Dashboard · CAP-SIS{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><p class="eyebrow">Course requests</p><h1>Overview</h1>
+  <div><p class="eyebrow">Course requests</p><h1>Dashboard</h1>
     <p class="page-intro">A clear view of your requests, ready for the next decision.</p></div>
   <span class="term-pill">{{ term|default:"No term loaded yet" }}</span>
 </div>
 
 <div class="dashboard-toolbar">
-  <form method="get"><label for="dashboard-term">Term</label>
-    <div class="d-flex gap-2"><select class="form-select" id="dashboard-term" name="term" {% if not terms %}disabled{% endif %}>
-      {% for option in terms %}<option value="{{ option.pk }}" {% if option.pk == term.pk %}selected{% endif %}>{{ option }}</option>{% empty %}<option>No terms available</option>{% endfor %}
-    </select><button class="btn btn-primary" {% if not terms %}disabled{% endif %}>Apply term</button></div>
-  </form>
+  <a class="btn btn-outline-primary" href="{% url 'core:home' %}">Change semester</a>
   {% if term and perms.core.export_data %}<div class="dashboard-exports" aria-label="Download results">
     <a class="btn btn-outline-primary" href="{% url 'core:export' %}?term={{ term.pk }}&amp;format=csv">Export CSV</a>
     <a class="btn btn-outline-primary" href="{% url 'core:export' %}?term={{ term.pk }}&amp;format=xlsx">Export Excel</a>

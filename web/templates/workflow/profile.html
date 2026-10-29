@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}{{ student.pseudonym }} · CAP-SIS{% endblock %}{% block content %}
+<a href="{% url 'workflow:requests' %}?term={{ term.pk }}">← Capacity Requests</a><div class="product-heading"><div><h1>{{ student.pseudonym }}</h1><p>{{ student.major }} · {{ student.class_code }} · {{ term.name }}</p></div></div>
+<section class="product-surface"><h2>Capacity requests</h2><div class="product-actions">{% for row in student_requests %}<a href="{% url 'workflow:request' row.pk %}?term={{ term.pk }}">#{{ row.pk }} · {{ row.course.code }}</a>{% endfor %}</div></section>
+<section class="product-surface"><h2>Student timetable</h2>{% include "workflow/timetables.html" %}</section>
+{% endblock %}

@@ -4,6 +4,9 @@ Course request review for the AUB EECE department: staff upload student course r
 the system suggests sections (scored by a model, then a joint optimizer), and staff approve,
 revise or reject each one with a full audit log.
 
+For the semester-first interface, coordinated review, email offers and enrollment verification,
+see the [product workflow walkthrough and deployment notes](docs/product-workflow.md).
+
 ## Find a task or file
 
 - [Sprint 2 tasks by category, owner, status, and branch](docs/tasks/sprint-2/README.md)

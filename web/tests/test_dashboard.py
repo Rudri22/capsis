@@ -15,6 +15,33 @@ from core.reporting_models import ExportLog
 pytestmark = pytest.mark.django_db
 
 
+@pytest.mark.parametrize("user_fixture", ["staff_user", "admin_user"])
+def test_semester_selection_precedes_dashboard(client, request, user_fixture, a_request):
+    user = request.getfixturevalue(user_fixture)
+    a_request.term.is_active = True
+    a_request.term.save(update_fields=["is_active"])
+    client.force_login(user)
+    response = client.get(reverse("core:home"))
+    html = response.content.decode()
+    assert response.status_code == 200
+    assert "Select a Semester" in html and "American University of Beirut" in html
+    assert 'name="term" required' in html and 'value="" selected disabled' in html
+    assert "Main navigation" not in html
+    assert "Generate suggestions" not in html and 'id="chart-course"' not in html
+    assert "total" not in response.context
+    chosen = client.get(reverse("core:overview"), {"term": a_request.term_id})
+    assert chosen.context["total"] == 1
+    assert b"Change semester" in chosen.content
+
+
+def test_semester_selection_without_available_terms(client, staff_user):
+    client.force_login(staff_user)
+    html = client.get(reverse("core:home")).content.decode()
+    assert "No semesters are available yet." in html
+    assert 'type="submit" disabled' in html
+    assert "No requests yet" not in html
+
+
 def test_dashboard_term_filter_and_aggregate_charts(client, staff_user, a_request):
     other = Term.objects.create(code="209910", name="Other synthetic term", term_type="fall")
     Request.objects.create(

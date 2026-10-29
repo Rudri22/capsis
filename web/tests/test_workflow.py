@@ -1,0 +1,532 @@
+"""Synthetic workflow acceptance: shared constraints, consent and enrollment evidence."""
+
+from datetime import timedelta
+from io import BytesIO
+from unittest.mock import patch
+
+import pytest
+from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+from django.utils import timezone
+from openpyxl import Workbook
+
+from core.models import Course, Request, Section, Student, Term
+from workflow import communications, enrollment, services
+from workflow.models import (
+    Audit,
+    EnrollmentBatch,
+    Meeting,
+    ReviewFacts,
+    Semester,
+    StudentAccess,
+    Verification,
+    VerificationEvent,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def ready(a_request, admin_user, tmp_path, settings):
+    settings.MEDIA_ROOT = tmp_path
+    settings.WORKFLOW_EMAIL_ENABLED = True
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    Semester.objects.create(
+        term=a_request.term,
+        forms_open=False,
+        enrollment_complete=True,
+        resource_reviewed=True,
+        evidence="Synthetic verified baseline",
+    )
+    ReviewFacts.objects.create(
+        request=a_request,
+        eligibility_verified=True,
+        eligible=True,
+        evidence="Synthetic prerequisite, priority and credit review",
+    )
+    return a_request
+
+
+@pytest.fixture
+def approved(ready, admin_user):
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    return plan.items.get()
+
+
+def student_access(item, django_user_model):
+    user = django_user_model.objects.create_user(
+        "synthetic-student", "student@example.invalid", "Synthetic-password-123"
+    )
+    StudentAccess.objects.create(user=user, student=item.request.student)
+    return user
+
+
+def csv_file(student, crn):
+    return SimpleUploadedFile("synthetic.csv", f"student,crn\n{student},{crn}\n".encode())
+
+
+def test_semester_dashboard_is_scoped_without_invented_outcomes(client, admin_user, a_request):
+    other = Term.objects.create(code="209910", name="Other synthetic", term_type="fall")
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:dashboard"), {"term": a_request.term_id})
+    assert response.context["count"] == response.context["students"] == 1
+    assert response.context["cards"] == []
+    assert response.context["phase"] == "Forms open"
+    assert b"Unique Students" in response.content and b"Registration Tracking" in response.content
+    assert client.session["selected_term"] == a_request.term_id
+    assert client.get(reverse("workflow:dashboard"), {"term": other.pk}).context["count"] == 0
+
+
+def test_forms_must_close_and_missing_evidence_blocks_approval(a_request, admin_user):
+    Semester.objects.create(term=a_request.term)
+    with pytest.raises(services.WorkflowError, match="Close"):
+        services.generate(a_request.term, admin_user)
+    setup = a_request.term.workflow
+    setup.forms_open = False
+    setup.save()
+    plan = services.generate(a_request.term, admin_user)
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+    assert plan.items.get().approval == "pending"
+
+
+def test_global_capacity_priorities_and_original_proposal(ready, sections, admin_user):
+    sections[0].capacity = 1
+    sections[0].save()
+    sections[1].capacity = 0
+    sections[1].save()
+    other = Student.objects.create(pseudonym="S-other", major="CCE", class_code="E4", class_level=4)
+    req = Request.objects.create(
+        term=ready.term,
+        student=other,
+        course=ready.course,
+        requested_section=sections[0],
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=req,
+        priority=100,
+        eligibility_verified=True,
+        eligible=True,
+        evidence="Synthetic graduation priority",
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.filter(section=sections[0]).count() == 1
+    assert plan.items.get(request=req).outcome == "accepted"
+    item = plan.items.get(request=ready)
+    assert item.outcome == "cannot" and item.original["section"] is None
+
+
+def test_one_students_multiple_requests_do_not_clash(ready, sections, admin_user):
+    course = Course.objects.create(code="EECE 430", title="Synthetic", level=400)
+    conflicting = Section.objects.create(
+        term=ready.term,
+        course=course,
+        number="1",
+        crn="30001",
+        days="MWF",
+        start_minute=540,
+        end_minute=590,
+        capacity=10,
+        room_capacity=10,
+    )
+    second = Request.objects.create(
+        term=ready.term,
+        student=ready.student,
+        course=course,
+        requested_section=conflicting,
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=second, eligibility_verified=True, eligible=True, evidence="Synthetic"
+    )
+    plan = services.generate(ready.term, admin_user)
+    placements = list(plan.items.exclude(section=None).select_related("section"))
+    assert len(placements) == 2  # first request moves to its nonclashing TR alternative
+    assert not services.overlaps(placements[0].section, placements[1].section)
+
+
+def test_all_meetings_including_labs_are_checked(ready, sections, admin_user):
+    course = Course.objects.create(code="EECE 330", title="Synthetic", level=300)
+    current = Section.objects.create(
+        term=ready.term,
+        course=course,
+        number="1",
+        crn="30002",
+        days="S",
+        start_minute=900,
+        end_minute=950,
+        capacity=10,
+        room_capacity=10,
+    )
+    Meeting.objects.create(
+        section=current, kind="lecture", days="S", start_minute=900, end_minute=950
+    )
+    Meeting.objects.create(
+        section=current, kind="lab", days="MWF", start_minute=540, end_minute=590
+    )
+    ready.student.current_sections.add(current)
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.get().section_id == sections[1].pk
+
+
+def test_conditional_requires_recorded_drop_and_graduation_review(ready, sections, admin_user):
+    course = Course.objects.create(code="EECE 999", title="Synthetic elective", level=400)
+    current = Section.objects.create(
+        term=ready.term,
+        course=course,
+        number="1",
+        crn="30003",
+        days="MTWRF",
+        start_minute=480,
+        end_minute=800,
+        capacity=10,
+        room_capacity=10,
+    )
+    ready.student.current_sections.add(current)
+    facts = ready.facts
+    facts.drop_section = current
+    facts.graduation_checked = True
+    facts.save()
+    plan = services.generate(ready.term, admin_user)
+    item = plan.items.get()
+    assert item.outcome == "conditional" and item.drop_section_id == current.pk
+    assert not item.validation_errors
+    services.approve(plan, admin_user)
+
+
+def test_manual_revision_invalidates_offers_and_retains_original(
+    approved, admin_user, django_user_model, sections
+):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    offer = approved.offers.get()
+    token = communications.token_for(offer)
+    original = approved.original.copy()
+    services.revise(
+        approved,
+        admin_user,
+        sections[1],
+        None,
+        "alternative",
+        "Synthetic evidence",
+        20,
+        True,
+        False,
+    )
+    approved.refresh_from_db()
+    assert approved.original == original and approved.approval == "pending"
+    with pytest.raises(services.WorkflowError, match="changed|withdrawn"):
+        communications.load_offer(token, user)
+    assert Audit.objects.filter(action="revise_plan").exists()
+
+
+def test_changed_source_invalidates_approval_and_offer(approved, admin_user, django_user_model):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    token = communications.token_for(approved.offers.get())
+    approved.section.capacity = 0
+    approved.section.save()
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(approved.plan, admin_user)
+    with pytest.raises(services.WorkflowError, match="data changed"):
+        communications.load_offer(token, user)
+
+
+def test_email_review_delivery_and_authenticated_reply(
+    approved, admin_user, django_user_model, client
+):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    assert not hasattr(mail, "outbox") or not mail.outbox
+    assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (1, 0)
+    offer = approved.offers.get()
+    assert offer.delivery == "sent" and len(mail.outbox) == 1
+    assert "not a seat reservation" in mail.outbox[0].body
+    token = communications.token_for(offer)
+    route = reverse("workflow:offer", args=[token])
+    assert client.get(route).status_code == 302
+    client.force_login(admin_user)
+    assert client.get(route).status_code == 400  # forwarded link cannot authorize the wrong account
+    client.force_login(user)
+    assert client.get(route).status_code == 200
+    assert client.post(route, {"reply": "accepted"}).status_code == 200
+    offer.refresh_from_db()
+    assert offer.reply == "accepted"
+    assert not approved.request.student.current_sections.exists()  # no automatic registration
+    assert client.post(route, {"reply": "declined"}).status_code == 400
+
+
+def test_expired_and_tampered_links_cannot_record_response(approved, admin_user, django_user_model):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    offer = approved.offers.get()
+    token = communications.token_for(offer)
+    offer.expires_at = timezone.now() - timedelta(seconds=1)
+    offer.save()
+    with pytest.raises(services.WorkflowError):
+        communications.respond(token, user, "accepted")
+    with pytest.raises(services.WorkflowError):
+        communications.load_offer(token + "broken", user)
+
+
+def test_failed_email_is_retained_and_retry_is_explicit(approved, admin_user, django_user_model):
+    student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    with patch("workflow.communications.send_mail", side_effect=RuntimeError("synthetic")):
+        assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (
+            0,
+            1,
+        )
+    assert approved.offers.get().delivery == "failed"
+    assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (1, 0)
+    assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (0, 0)
+
+
+def test_import_preview_does_not_change_status_or_send_and_confirmation_is_idempotent(
+    approved, admin_user
+):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    assert not Verification.objects.exists()
+    assert not hasattr(mail, "outbox") or not mail.outbox
+    enrollment.confirm(batch, admin_user)
+    assert Verification.objects.get(item=approved).status == "resolved"
+    assert VerificationEvent.objects.count() == 1
+    enrollment.confirm(batch, admin_user)
+    assert VerificationEvent.objects.count() == 1
+    repeat = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    assert any("exact file" in warning for warning in repeat.warnings)
+
+
+def test_partial_absence_preserves_resolution_and_contradiction_keeps_history(
+    approved, admin_user, sections
+):
+    term = approved.plan.term
+    student = approved.request.student.pseudonym
+    enrollment.confirm(
+        enrollment.preview(term, admin_user, csv_file(student, approved.section.crn), True),
+        admin_user,
+    )
+    partial = enrollment.preview(term, admin_user, csv_file(student, ""), False)
+    enrollment.confirm(partial, admin_user)
+    assert Verification.objects.get(item=approved).status == "resolved"
+    contradiction = enrollment.preview(term, admin_user, csv_file(student, sections[1].crn), True)
+    enrollment.confirm(contradiction, admin_user)
+    assert Verification.objects.get(item=approved).status == "needs_review"
+    assert VerificationEvent.objects.filter(
+        item=approved, previous="resolved", current="needs_review"
+    ).exists()
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"wrong,columns\na,b\n",
+        b"student,crn\nRAW-ID,21301\n",
+        b"student,crn\nS-0000demo,21301\nS-0000demo,21301\n",
+    ],
+)
+def test_bad_imports_never_create_a_batch(approved, admin_user, content):
+    with pytest.raises(services.WorkflowError):
+        enrollment.preview(
+            approved.plan.term, admin_user, SimpleUploadedFile("bad.csv", content), True
+        )
+    assert not EnrollmentBatch.objects.exists()
+
+
+def test_excel_preview_and_uploader_confirmation(approved, admin_user, staff_user):
+    book = Workbook()
+    book.active.append(["student", "crn"])
+    book.active.append([approved.request.student.pseudonym, approved.section.crn])
+    stream = BytesIO()
+    book.save(stream)
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        SimpleUploadedFile("synthetic.xlsx", stream.getvalue()),
+        True,
+    )
+    with pytest.raises(services.WorkflowError, match="uploader"):
+        enrollment.confirm(batch, staff_user)
+    assert batch.row_count == 1
+
+
+def test_workflow_pages_and_server_permissions(client, admin_user, staff_user, ready):
+    term = ready.term
+    for name in ("dashboard", "requests", "solutions", "tracking", "emails", "settings"):
+        route = reverse("workflow:" + name)
+        assert client.get(route, {"term": term.pk}).status_code == 302
+        client.force_login(admin_user)
+        response = client.get(route, {"term": term.pk})
+        assert response.status_code == 200, name
+        client.logout()
+    client.force_login(staff_user)
+    route = reverse("workflow:action") + f"?term={term.pk}"
+    assert client.post(route, {"action": "generate"}).status_code == 403
+    assert client.get(reverse("workflow:settings"), {"term": term.pk}).status_code == 403
+    assert client.post(reverse("workflow:enrollment_upload"), {}).status_code == 403
+
+
+def test_request_drawer_keeps_filter_neighbors_and_does_not_leak_terms(client, admin_user, ready):
+    client.force_login(admin_user)
+    route = reverse("workflow:request", args=[ready.pk])
+    response = client.get(route, {"term": ready.term_id, "drawer": "1", "q": "NO-MATCH"})
+    assert response.status_code == 200 and response.context["next"] is None
+    assert b"Current Timetable" in response.content
+    other = Term.objects.create(code="209910", name="Other synthetic", term_type="fall")
+    assert client.get(route, {"term": other.pk}).status_code == 404
+
+
+@pytest.mark.parametrize("kind", ["csv", "xlsx"])
+def test_export_separates_original_coordinator_and_actual_states(
+    client, admin_user, approved, kind
+):
+    client.force_login(admin_user)
+    response = client.get(
+        reverse("workflow:export"), {"term": approved.plan.term_id, "format": kind}
+    )
+    assert response.status_code == 200
+    assert "no-store" in response["Cache-Control"]
+    assert response["Content-Disposition"].endswith(f'.{kind}"')
+
+
+def test_ineligible_request_cannot_receive_placement(ready, admin_user, sections):
+    facts = ready.facts
+    facts.eligible = False
+    facts.save()
+    plan = services.generate(ready.term, admin_user)
+    item = plan.items.get()
+    assert item.outcome == "cannot" and item.section_id is None
+    assert "eligibility" in item.reason
+    services.approve(plan, admin_user)
+    services.revise(
+        item,
+        admin_user,
+        sections[0],
+        None,
+        "accepted",
+        "Synthetic ineligibility evidence",
+        0,
+        True,
+        False,
+        False,
+    )
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+
+
+def test_preview_cannot_confirm_against_revised_plan(approved, admin_user):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    services.revise(
+        approved,
+        admin_user,
+        approved.section,
+        None,
+        "accepted",
+        "Synthetic unchanged placement reviewed",
+        0,
+        True,
+        False,
+        True,
+    )
+    services.approve(approved.plan, admin_user)
+    with pytest.raises(services.WorkflowError, match="changed after this preview"):
+        enrollment.confirm(batch, admin_user)
+    assert not VerificationEvent.objects.exists()
+
+
+def test_confirmed_import_page_retains_comparison_history(client, approved, admin_user):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    enrollment.confirm(batch, admin_user)
+    services.verification_change(approved, "needs_attention", {"synthetic": True})
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:batch", args=[batch.pk]))
+    assert response.context["changes"][0]["after"] == "Resolved"
+    assert Verification.objects.get(item=approved).status == "needs_review"
+
+
+def test_revision_reopens_registration_review(approved, admin_user):
+    services.verification_change(approved, "resolved", {"synthetic": True})
+    services.revise(
+        approved,
+        admin_user,
+        approved.section,
+        None,
+        "accepted",
+        "Synthetic revised evidence",
+        0,
+        True,
+        False,
+        True,
+    )
+    assert Verification.objects.get(item=approved).status == "needs_review"
+    event = VerificationEvent.objects.filter(item=approved).latest("pk")
+    assert event.previous == "resolved"
+
+
+def test_unissued_offer_cannot_be_accepted(approved, admin_user, django_user_model):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    token = communications.token_for(approved.offers.get())
+    with pytest.raises(services.WorkflowError, match="not been issued"):
+        communications.respond(token, user, "accepted")
+
+
+def test_email_queue_requires_explicit_review(client, approved, admin_user, django_user_model):
+    student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    client.force_login(admin_user)
+    route = reverse("workflow:email_action") + "?term=" + str(approved.plan.term_id)
+    with patch("workflow.views.deliver_offers.delay") as queue:
+        client.post(route, {"action": "send"})
+        queue.assert_not_called()
+        client.post(route, {"action": "send", "confirmed": "yes"})
+        queue.assert_called_once()
+
+
+def test_changed_constraints_block_enrollment_confirmation(approved, admin_user):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    approved.section.capacity = 0
+    approved.section.save()
+    with pytest.raises(services.WorkflowError, match="Revalidate"):
+        enrollment.confirm(batch, admin_user)
+    assert not Verification.objects.exists()
+
+
+def test_drawer_targets_survive_fragment_navigation(client, approved, admin_user):
+    client.force_login(admin_user)
+    route = reverse("workflow:requests") + "?term=" + str(approved.plan.term_id)
+    content = client.get(route).content.decode()
+    assert 'hx-target="#request-drawer-content" hx-swap="innerHTML"' in content
+    route = reverse("workflow:request", args=[approved.request_id])
+    detail = client.get(route, {"term": approved.plan.term_id, "drawer": "1"})
+    assert 'hx-target="#request-drawer-content" hx-swap="innerHTML"' in detail.content.decode()

@@ -12,7 +12,7 @@ def test_invalid_upload_connects_errors_to_fields(client, admin_user, term):
     assert 'aria-describedby="id_file_helptext id_file_error"' in html
     assert 'aria-invalid="true"' in html
     assert "This field is required." in html
-    assert 'aria-current="page" href="/upload/"' in html
+    assert "Capacity Requests</a>" in html
 
 
 def test_login_error_retains_username_but_never_password(client):
@@ -24,10 +24,10 @@ def test_login_error_retains_username_but_never_password(client):
 
 
 @pytest.mark.parametrize("route", ["core:home", "core:overview"])
-def test_staff_empty_state_has_a_useful_next_step(client, staff_user, route):
+def test_staff_empty_state_has_a_useful_next_step(client, staff_user, term, route):
     client.force_login(staff_user)
-    html = client.get(reverse(route)).content.decode()
+    html = client.get(reverse(route), {"term": term.pk}).content.decode()
     assert "Your administrator will load" in html
     assert "seed_demo" not in html
     assert 'href="/upload/"' not in html
-    assert 'aria-current="page" href="/">Overview</a>' in html
+    assert f'aria-current="page" href="/workflow/dashboard/?term={term.pk}">Dashboard</a>' in html

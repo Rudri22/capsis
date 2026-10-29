@@ -1,5 +1,7 @@
 /* CAP-SIS theme on top of Bootstrap. Restyle freely: the look is not tied to the backend. */
 :root {
+  --cl-banner: #840034;
+  --cl-sans: "Segoe UI", Arial, sans-serif;
   --capsis-accent: #126b62;
   --capsis-ink: #18313d;
   --bs-primary: #126b62;
@@ -13,6 +15,12 @@ main:focus { outline: none; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 1100; padding: .8rem; background: white; }
 .skip-link:focus { top: .5rem; }
 .app-nav { background: white; border-bottom: 1px solid #dce5e8; padding: .8rem 0; }
+.app-banner .cl-university { position: relative; }
+.app-banner .cl-university__popover { z-index: 30; border-radius: 4px; box-shadow: 0 8px 24px #26141a1a; }
+.app-banner .cl-university__control:focus-visible { outline: 2px solid white !important; }
+.app-banner .cl-university__logout { margin-top: 16px; padding: 8px 16px; border: 1px solid #840034; border-radius: 4px; background: white; color: #840034; font: inherit; cursor: pointer; }
+.app-banner .cl-university__logout:hover { background: #f8edf1; }
+.app-logo { display: block; width: 140px; height: auto; }
 .navbar-brand { color: var(--capsis-ink); letter-spacing: -.04em; margin-right: 2rem; }
 .brand-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; background: var(--capsis-accent); color: white; margin-right: .3rem; }
 .app-nav .nav-link { padding: .6rem .85rem !important; border-radius: .5rem; color: #4d626d; font-weight: 500; }

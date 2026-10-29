@@ -1,0 +1,469 @@
+"""One coordinated plan; no operation here registers a student or reserves a seat."""
+
+import hashlib
+import json
+from collections import defaultdict
+
+import numpy as np
+from django.db import transaction
+from django.utils import timezone
+from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.sparse import lil_matrix
+
+from core.models import Section, Student, Term
+
+from .models import Audit, Item, Offer, Plan, ReviewFacts, Semester, Verification, VerificationEvent
+
+
+class WorkflowError(ValueError):
+    pass
+
+
+def meetings(section):
+    extra = list(section.meetings.all())
+    return extra or [section]
+
+
+def overlaps(a, b):
+    return any(
+        set(x.days) & set(y.days)
+        and None not in (x.start_minute, x.end_minute, y.start_minute, y.end_minute)
+        and max(x.start_minute, y.start_minute) < min(x.end_minute, y.end_minute)
+        for x in meetings(a)
+        for y in meetings(b)
+    )
+
+
+def known_time(section):
+    return all(
+        x.days
+        and x.start_minute is not None
+        and x.end_minute is not None
+        and x.start_minute < x.end_minute
+        for x in meetings(section)
+    )
+
+
+def source_digest(term):
+    """Detect changed requests, constraints or enrollment before approval or sending offers."""
+    data = {
+        "requests": list(term.requests.order_by("pk").values()),
+        "sections": list(term.sections.order_by("pk").values()),
+        "meetings": list(
+            term.sections.order_by("pk", "meetings__pk").values_list(
+                "pk", "meetings__days", "meetings__start_minute", "meetings__end_minute"
+            )
+        ),
+        "students": list(
+            Student.objects.filter(requests__term=term)
+            .order_by("pk")
+            .values("pk", "major", "class_code", "class_level")
+            .distinct()
+        ),
+        "enrollments": list(
+            Section.objects.filter(term=term)
+            .order_by("pk", "enrolled_students__pk")
+            .values_list("pk", "enrolled_students__pk")
+        ),
+    }
+    return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def latest_plan(term):
+    return term.plans.filter(active=True).first()
+
+
+def record(actor, term, action, item=None, **data):
+    Audit.objects.create(actor=actor, term=term, item=item, action=action, data=data)
+
+
+@transaction.atomic
+def generate(term, actor):
+    term = Term.objects.select_for_update().get(pk=term.pk)
+    setup, _ = Semester.objects.get_or_create(term=term)
+    if setup.forms_open:
+        raise WorkflowError("Close the request forms before generating solutions.")
+    requests = list(
+        term.requests.select_related("student", "course", "requested_section").order_by(
+            "submitted_at", "pk"
+        )
+    )
+    if not requests:
+        raise WorkflowError("Load requests before generating a plan.")
+    digest = source_digest(term)
+    sections = list(term.sections.prefetch_related("meetings", "enrolled_students"))
+    by_course = defaultdict(list)
+    for section in sections:
+        by_course[section.course_id].append(section)
+    facts = {
+        f.request_id: f
+        for f in ReviewFacts.objects.filter(request__term=term).select_related("drop_section")
+    }
+    options, constraints = [], []
+    for request in requests:
+        fact = facts.get(request.pk)
+        if fact and fact.eligibility_verified and fact.eligible is False:
+            continue
+        current = list(
+            request.student.current_sections.filter(term=term)
+            .exclude(course=request.course)
+            .prefetch_related("meetings")
+        )
+        for section in by_course[request.course_id]:
+            clashes = [s for s in current if overlaps(section, s)]
+            drop = None
+            if clashes:
+                if (
+                    not fact
+                    or not fact.drop_section_id
+                    or not fact.graduation_checked
+                    or not fact.evidence
+                    or any(s.pk != fact.drop_section_id for s in clashes)
+                ):
+                    continue
+                drop = fact.drop_section
+            # Unknown capacities cannot safely produce an offered seat.
+            if section.capacity is None or section.room_capacity is None:
+                continue
+            options.append((request, section, drop))
+    if options:
+        indices = defaultdict(list)
+        for index, (request, section, _) in enumerate(options):
+            indices[("request", request.pk)].append((index, 1))
+            if not any(s.pk == request.student_id for s in section.enrolled_students.all()):
+                indices[("section", section.pk)].append((index, 1))
+        for (kind, key), entries in indices.items():
+            if kind == "request":
+                maximum = 1
+            else:
+                section = next(s for s in sections if s.pk == key)
+                maximum = max(
+                    0,
+                    min(section.capacity, section.room_capacity)
+                    - len(section.enrolled_students.all()),
+                )
+            constraints.append((entries, maximum))
+        # Shared student timetable constraints span all of their requests, not each in isolation.
+        students = defaultdict(list)
+        for i, (request, _, _) in enumerate(options):
+            students[request.student_id].append(i)
+        for entries in students.values():
+            for offset, i in enumerate(entries):
+                a, sa, da = options[i]
+                for j in entries[offset + 1 :]:
+                    b, sb, db = options[j]
+                    if a.pk != b.pk and (
+                        overlaps(sa, sb) or (da and da.pk == sb.pk) or (db and db.pk == sa.pk)
+                    ):
+                        constraints.append(([(i, 1), (j, 1)], 1))
+        # Lexicographic objective: maximize resolved requests, then recorded priority,
+        # then requested sections; stable submission order resolves remaining ties.
+        size = len(requests)
+        order = {r.pk: i for i, r in enumerate(requests)}
+        quality = []
+        for request, section, drop in options:
+            priority = min(facts[request.pk].priority, 100) if request.pk in facts else 0
+            quality.append(
+                priority * 10
+                + (5 if section.pk == request.requested_section_id else 0)
+                - (2 if drop else 0)
+                + (size - order[request.pk]) / (size + 1)
+            )
+        bonus = (max(abs(q) for q in quality) + 1) * (size + 1)
+        matrix = lil_matrix((len(constraints), len(options)))
+        for row, (entries, _) in enumerate(constraints):
+            for col, coefficient in entries:
+                matrix[row, col] = coefficient
+        result = milp(
+            -np.array([bonus + q for q in quality]),
+            integrality=np.ones(len(options)),
+            bounds=Bounds(0, 1),
+            constraints=LinearConstraint(
+                matrix.tocsr(), 0, np.array([limit for _, limit in constraints])
+            ),
+            options={"time_limit": 15},
+        )
+        if result.x is None:
+            raise WorkflowError("The coordinated solver did not find a valid plan. Try again.")
+        chosen = {
+            r.pk: (s, d) for (r, s, d), value in zip(options, result.x, strict=True) if value > 0.5
+        }
+        solver_status = "Optimal" if result.success else "Feasible (time limit reached)"
+    else:
+        chosen, solver_status = {}, "No feasible assignments from loaded data"
+    if source_digest(term) != digest:
+        raise WorkflowError("Input data changed during generation. Generate the plan again.")
+    previous = term.plans.first()
+    Plan.objects.filter(term=term, active=True).update(active=False)
+    Offer.objects.filter(item__plan__term=term, active=True).update(active=False)
+    plan = Plan.objects.create(
+        term=term,
+        version=(previous.version + 1 if previous else 1),
+        actor=actor,
+        solver_status=solver_status,
+        input_digest=digest,
+    )
+    for request in requests:
+        section, drop = chosen.get(request.pk, (None, None))
+        outcome = (
+            Item.Outcome.CANNOT
+            if not section
+            else Item.Outcome.CONDITIONAL
+            if drop
+            else Item.Outcome.ACCEPTED
+            if not request.requested_section_id or section.pk == request.requested_section_id
+            else Item.Outcome.ALTERNATIVE
+        )
+        reason = (
+            "No compatible seat in the coordinated plan using the loaded constraints."
+            if not section
+            else "Placement chosen jointly under shared seat and timetable limits."
+        )
+        fact = facts.get(request.pk)
+        if not section and fact and fact.eligibility_verified and fact.eligible is False:
+            reason = "Recorded eligibility review does not permit this placement. " + fact.evidence
+        if drop:
+            reason += f" Conditional on dropping {drop.course.code} section {drop.number}."
+        original = {
+            "outcome": outcome,
+            "section": section.pk if section else None,
+            "drop_section": drop.pk if drop else None,
+            "reason": reason,
+        }
+        Item.objects.create(
+            plan=plan,
+            request=request,
+            original=original,
+            outcome=outcome,
+            section=section,
+            drop_section=drop,
+            reason=reason,
+        )
+    revalidate(plan)
+    record(actor, term, "generate_plan", version=plan.version)
+    return plan
+
+
+def revalidate(plan):
+    plan.refresh_from_db()
+    setup, _ = Semester.objects.get_or_create(term=plan.term)
+    items = list(
+        plan.items.select_related("request__student", "request__course", "section", "drop_section")
+    )
+    common = []
+    if not plan.active:
+        common.append("This plan has been superseded.")
+    if plan.input_digest != source_digest(plan.term):
+        common.append("Source requests, timetable or enrollment changed. Regenerate the plan.")
+    if setup.forms_open:
+        common.append("Request forms are open.")
+    if not setup.enrollment_complete:
+        common.append("Confirm that baseline enrollment is complete and current.")
+    if not setup.resource_reviewed:
+        common.append("Record the department's room and teaching-constraint review.")
+    errors = {item.pk: list(common) for item in items}
+    seats = defaultdict(list)
+    students = defaultdict(list)
+    facts = {f.request_id: f for f in ReviewFacts.objects.filter(request__term=plan.term)}
+    for item in items:
+        if item.approval == Item.Approval.REJECTED:
+            continue
+        fact = facts.get(item.request_id)
+        if not fact or not fact.eligibility_verified or fact.eligible is None or not fact.evidence:
+            errors[item.pk].append("Record eligibility and priority evidence for this request.")
+        if item.outcome == Item.Outcome.CANNOT:
+            if item.section_id:
+                errors[item.pk].append("Cannot Accommodate must not grant a section.")
+            continue
+        section = item.section
+        if fact and fact.eligible is False:
+            errors[item.pk].append("Eligibility evidence does not permit this placement.")
+        if (
+            not section
+            or section.term_id != plan.term_id
+            or section.course_id != item.request.course_id
+        ):
+            errors[item.pk].append("Choose a section of the requested course in this term.")
+            continue
+        if not known_time(section):
+            errors[item.pk].append("Meeting times are unverified.")
+        if (
+            item.outcome == Item.Outcome.ACCEPTED
+            and item.request.requested_section_id
+            and section.pk != item.request.requested_section_id
+        ):
+            errors[item.pk].append("An alternative section must use the Alternative outcome.")
+        if item.outcome == Item.Outcome.CONDITIONAL:
+            if not item.drop_section_id or not fact or not fact.graduation_checked:
+                errors[item.pk].append("Record the conditional change and graduation review.")
+        elif item.drop_section_id:
+            errors[item.pk].append("Dropping a course requires a Conditional outcome.")
+        if (
+            item.drop_section_id
+            and not item.request.student.current_sections.filter(
+                pk=item.drop_section_id, term_id=plan.term_id
+            ).exists()
+        ):
+            errors[item.pk].append("The proposed drop is not in this student's current term.")
+        current = item.request.student.current_sections.filter(term_id=plan.term_id).exclude(
+            course_id=item.request.course_id
+        )
+        for existing in current:
+            if not known_time(existing):
+                errors[item.pk].append("A current enrollment has unverified meeting times.")
+            if existing.pk != item.drop_section_id and overlaps(section, existing):
+                errors[item.pk].append(f"Clashes with {existing.course.code}.")
+        if not section.enrolled_students.filter(pk=item.request.student_id).exists():
+            seats[section.pk].append(item)
+        students[item.request.student_id].append(item)
+    for assignments in seats.values():
+        section = assignments[0].section
+        if section.capacity is None or section.room_capacity is None:
+            message = "Section or room capacity is unknown."
+        elif len(assignments) + section.enrolled_students.count() > min(
+            section.capacity, section.room_capacity
+        ):
+            message = "The coordinated plan exceeds shared section/room capacity."
+        else:
+            continue
+        for item in assignments:
+            errors[item.pk].append(message)
+    for assignments in students.values():
+        for index, a in enumerate(assignments):
+            for b in assignments[index + 1 :]:
+                if (
+                    overlaps(a.section, b.section)
+                    or a.drop_section_id == b.section_id
+                    or b.drop_section_id == a.section_id
+                ):
+                    for item in (a, b):
+                        errors[item.pk].append("Conflicts with another request for this student.")
+    for item in items:
+        item.validation_errors = list(dict.fromkeys(errors[item.pk]))
+        item.save(update_fields=["validation_errors"])
+    plan.warnings = list(dict.fromkeys(common))
+    plan.save(update_fields=["warnings"])
+    return errors
+
+
+@transaction.atomic
+def revise(
+    item,
+    actor,
+    section,
+    drop,
+    outcome,
+    reason,
+    priority,
+    eligible,
+    graduation,
+    eligibility_result=None,
+):
+    Term.objects.select_for_update().get(pk=item.plan.term_id)
+    item.refresh_from_db()
+    if not item.plan.active:
+        raise WorkflowError("This plan has been superseded.")
+    if not reason.strip():
+        raise WorkflowError("Explain the change and the supporting eligibility/priority evidence.")
+    previous = {
+        "outcome": item.outcome,
+        "section": item.section_id,
+        "drop": item.drop_section_id,
+        "reason": item.reason,
+        "revision": item.revision,
+    }
+    ReviewFacts.objects.update_or_create(
+        request=item.request,
+        defaults={
+            "priority": priority,
+            "eligibility_verified": eligible,
+            "eligible": eligibility_result,
+            "graduation_checked": graduation,
+            "drop_section": drop,
+            "evidence": reason,
+        },
+    )
+    # A coordinated-plan edit can affect peers: reopen review and invalidate every old offer.
+    for peer in item.plan.items.all():
+        peer.revision += 1
+        peer.approval = Item.Approval.PENDING
+        peer.reviewed_at = None
+        peer.reviewed_by = None
+        peer.save(update_fields=["revision", "approval", "reviewed_at", "reviewed_by"])
+        if Verification.objects.filter(item=peer).exists():
+            verification_change(
+                peer,
+                "needs_review",
+                {"reason": "Coordinated plan revised", "revision": peer.revision},
+            )
+    Offer.objects.filter(item__plan=item.plan, active=True).update(active=False)
+    item.refresh_from_db()
+    item.section, item.drop_section, item.outcome, item.reason = section, drop, outcome, reason
+    item.save(update_fields=["section", "drop_section", "outcome", "reason"])
+    record(
+        actor,
+        item.plan.term,
+        "revise_plan",
+        item,
+        before=previous,
+        priority=priority,
+        eligibility_verified=eligible,
+        eligible=eligibility_result,
+        graduation_checked=graduation,
+        outcome=outcome,
+        section=section.pk if section else None,
+        drop=drop.pk if drop else None,
+        reason=reason,
+    )
+    return revalidate(item.plan)
+
+
+@transaction.atomic
+def approve(plan, actor, item_ids=None):
+    Term.objects.select_for_update().get(pk=plan.term_id)
+    errors = revalidate(plan)
+    # Every part of the shared plan must be valid, even for individual approval.
+    active = plan.items.exclude(approval=Item.Approval.REJECTED)
+    if any(errors[item.pk] for item in active):
+        raise WorkflowError("Resolve the plan's validation issues before approval.")
+    selected = active.filter(pk__in=item_ids) if item_ids is not None else active
+    for item in selected.filter(approval=Item.Approval.PENDING):
+        item.approval, item.reviewed_by, item.reviewed_at = (
+            Item.Approval.APPROVED,
+            actor,
+            timezone.now(),
+        )
+        item.save(update_fields=["approval", "reviewed_by", "reviewed_at"])
+        record(actor, plan.term, "approve", item, revision=item.revision)
+
+
+@transaction.atomic
+def reject(item, actor, reason):
+    Term.objects.select_for_update().get(pk=item.plan.term_id)
+    item.refresh_from_db()
+    if not item.plan.active or not reason.strip():
+        raise WorkflowError("Use the current plan and give a rejection reason.")
+    item.approval, item.reviewed_by, item.reviewed_at = (
+        Item.Approval.REJECTED,
+        actor,
+        timezone.now(),
+    )
+    item.save(update_fields=["approval", "reviewed_by", "reviewed_at"])
+    item.offers.filter(active=True).update(active=False)
+    record(actor, item.plan.term, "reject", item, reason=reason)
+    revalidate(item.plan)
+
+
+def verification_change(item, status, evidence, batch=None):
+    current, _ = Verification.objects.get_or_create(item=item)
+    previous = current.status
+    if previous == "resolved" and status not in ("resolved", "unverified"):
+        status = "needs_review"
+        evidence["contradicts_resolution"] = True
+    if status != "unverified" or previous == "unverified":
+        current.status, current.evidence = status, evidence
+        current.save()
+    VerificationEvent.objects.create(
+        item=item, batch=batch, previous=previous, current=current.status, evidence=evidence
+    )
+    return previous != current.status

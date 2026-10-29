@@ -8,6 +8,7 @@ services:
     environment:
       DATABASE_URL: postgres://capsis:${POSTGRES_PASSWORD}@db:5432/capsis
       REDIS_URL: redis://redis:6379/0
+      CAPSIS_PRIVATE_STORAGE: /app/media/private
     ports: ["8000:8000"]
     volumes:
       - ./web:/app          # live code reload in development

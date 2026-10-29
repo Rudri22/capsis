@@ -1,0 +1,24 @@
+from django.urls import path
+
+from . import views
+
+app_name = "workflow"
+urlpatterns = [
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("requests/", views.requests_page, name="requests"),
+    path("requests/<int:pk>/", views.request_detail, name="request"),
+    path("students/<int:pk>/", views.student_profile, name="student"),
+    path("solutions/", views.solutions, name="solutions"),
+    path("action/", views.action, name="action"),
+    path("decision/<int:pk>/", views.decision, name="decision"),
+    path("approve/", views.bulk_approve, name="approve"),
+    path("emails/", views.emails, name="emails"),
+    path("emails/action/", views.email_action, name="email_action"),
+    path("offers/<str:token>/", views.offer, name="offer"),
+    path("tracking/", views.tracking, name="tracking"),
+    path("enrollment/upload/", views.enrollment_upload, name="enrollment_upload"),
+    path("enrollment/<int:pk>/", views.batch_detail, name="batch"),
+    path("enrollment/<int:pk>/file/", views.batch_file, name="batch_file"),
+    path("settings/", views.semester_settings, name="settings"),
+    path("export/", views.export, name="export"),
+]

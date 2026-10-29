@@ -11,5 +11,6 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("review/", include("review.urls")),
     path("engine/", include("engine.urls")),
+    path("workflow/", include("workflow.urls")),
     path("", include("core.urls")),
 ]

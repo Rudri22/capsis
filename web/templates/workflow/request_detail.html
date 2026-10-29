@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Request {{ row.pk }} · CAP-SIS{% endblock %}{% block content %}<a href="{% url 'workflow:requests' %}?term={{ term.pk }}">← Capacity Requests</a><div class="product-surface product-full-detail">{% include "workflow/request_panel.html" %}</div>{% endblock %}
