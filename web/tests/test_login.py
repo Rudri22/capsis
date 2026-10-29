@@ -77,7 +77,10 @@ def test_every_login_asset_exists(client, db):
     html = client.get(reverse("login")).content.decode()
     refs = re.findall(r'(?:href|src|data-src)="/static/([^"]+)"', html)
     paths = [p.split("?", 1)[0] for p in refs]
-    assert paths and all(p.startswith("login_page/") for p in paths)
+    assert paths and all(
+        p.startswith("login_page/") or p in {"css/loading.css", "js/interface.js"}
+        for p in paths
+    )
     missing = [p for p in paths if not finders.find(p)]
     assert not missing, missing
     for css in [p for p in paths if p.endswith(".css")]:

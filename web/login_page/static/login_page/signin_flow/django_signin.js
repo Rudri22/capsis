@@ -15,6 +15,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let step = section.dataset.loginErrors === 'true' ? 'password' : 'identity';
   function updateContinue() {
+    if (root.getAttribute('aria-busy') === 'true') return;
     submit.disabled = step === 'identity' ? !username.value.trim() : !password.value.length;
   }
   function animate() {

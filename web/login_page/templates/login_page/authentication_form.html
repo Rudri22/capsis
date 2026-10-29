@@ -9,7 +9,7 @@
       {% elif form.errors %}
         <p class="cl-auth__error" id="cl-auth-error" role="alert">Enter your username and password.</p>
       {% endif %}
-      <form class="cl-flow__form" method="post" data-form="identity" data-django-login>
+      <form class="cl-flow__form" method="post" data-form="identity" data-busy-form="Signing in…" data-django-login>
         {% csrf_token %}
         <div data-identity-fields>
           <label class="cl-flow__label" for="id_username">Email or username</label>
