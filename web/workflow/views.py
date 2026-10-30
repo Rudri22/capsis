@@ -202,6 +202,17 @@ def dashboard(request):
     ]
     readiness_checks = [
         {
+            "ready": not term.requests.exclude(
+                course_id__in=services.CourseSeatBudget.objects.filter(term=term).values(
+                    "course_id"
+                )
+            ).exists(),
+            "label": "Course extra-seat budgets",
+            "detail": "Set the department's budget for each course before finding a solution.",
+            "action": url("requests", term),
+            "action_label": "Set course budgets",
+        },
+        {
             "ready": count > 0,
             "label": "Requests loaded" if count else "Requests missing",
             "detail": f"{count} requests" if count else "Load this semester's requests.",

@@ -60,29 +60,38 @@ Legacy semester enrollment/resource-confirmation flags remain in stored historic
 longer checklist items or approval/link gates. They cannot substitute for the actual data checks.
 
 
-### Department reserve seats
+### Course budgets and sourced room headroom
 
-`Section.capacity` (CSV column `capacity`) is the original regular-registration limit;
-`Section.room_capacity` is the physical room capacity. The reserve is their difference.
-It is calculated automatically; there is no separate extra-seat authorization step.
-For a 50-seat room and registration limit 40, the department reserve is 10. Approving three
-additional placements leaves seven. The registration limit and physical capacity do not change.
+Each course has an explicit `CourseSeatBudget` for **new additional placements in the current
+allocation round**, shared across all its sections. The department enters this number on the course
+page. A starting budget can be initialized by summing positive historical extra seats given across that course’s matched sections. It is marked as historical and remains editable; it is not a room ceiling or a new confirmed authorization. A missing budget
+blocks generation; zero is a valid budget. Approvals consume both this budget and physical headroom.
+Budgets cannot be reduced below approved commitments. Changing them invalidates previous plans.
 
-Every new approved placement uses one reserve seat, even when the baseline enrollment file has
-fewer students than the registration limit. Regular-registration vacancies are not the department
-reserve. Known baseline enrollment above the registration limit has already used that portion of
-the reserve. Approved students already present in baseline enrollment are not counted twice.
-The solver constrains all proposals jointly to the remaining reserve, and approval revalidates
-that constraint. Rejections release commitments; conditional drops do not create speculative seats.
+`SeatHeadroom` stores the supplied Resis/department room report as a dated source snapshot, separate
+from synthetic student identities and original core section records. The importer parses only the
+embedded JSON, never executes HTML/JavaScript, and matches on semester name, CRN and course-section
+label. Unmatched rows remain stored without creating fictional sections, requests, or timetables.
 
-Course/section summaries, Solutions and request drawers consistently show reserve total, used and
-remaining. Open, verified sections contribute to the course's assignable reserve summary; closed
-sections retain their individual reserve figures with a closed marker. Missing limits remain
-unverified instead of inventing seat counts. Corrections cannot shrink the reserve below existing
-approved commitments. These are CAP-SIS plan allocations, not official registration or reservations.
-The historical `SectionRestriction.additional_seats` field is retained but no longer used or exposed.
-The source fingerprint includes the reserve policy version, so older proposals/offers require
-regeneration before they can be used under this policy.
+Import with `python manage.py import_headroom "path/to/EECE Seat Headroom.html"` for a preview;
+add `--apply` to save. Add `--seed-budgets` to initialize missing budgets from positive historical extras without overwriting existing department settings. The current report contains 220 rows across four semesters; 58 match the
+existing Fall 2025–2026 semester. Other semesters are retained as reference snapshots.
+
+For EECE 310-1 in Fall 2025–2026: public limit 40, enrolled 44, room 60, extra already given 4,
+room headroom 16. EECE 310-4 has three extra seats already given, so the editable course starting budget is 4 + 3 = 7. New approved placements reduce that headroom and the course's current-round budget.
+When enrollment is below the public limit, regular-registration vacancies do not inflate reserve seats.
+Reported shared occupancy can further reduce headroom below room capacity minus section enrollment.
+
+The HTML does not identify exact shared meeting groups. Until those groups are supplied/verified,
+all reported shared rows in the same room use one conservative common pool, capped at the smallest
+reported headroom. This can underallocate across different meeting times, but does not count the same
+shared room space repeatedly. Unknown, uncertain (`?`), split-lab warnings and overfull room limits
+never create allocatable seats. Sections absent from a sourced semester report are unverified.
+Neither the report's aggregate request counts nor enrollment totals create individual student records.
+
+Both generation and coordinated approval enforce course, section and shared-room budgets. Source
+snapshots and budgets participate in the input fingerprint. Existing plans require regeneration.
+The historical `SectionRestriction.additional_seats` field remains unused.
 
 Dashboard generation is enabled only when all data checklist checks pass and request forms are closed. The server enforces both conditions even for a direct POST. Issues are shown inside the checklist; the duplicate Dashboard attention banner is removed.
 
@@ -92,10 +101,8 @@ The default Capacity Requests page groups capacity requests by course for the se
 It shows course request/section counts before showing student rows. Search uses course code/title; the visible landing page focuses on capacity requests without a request-type filter. Courses sort by recorded level, then code; a true curriculum-year mapping is not stored. Existing all-types URLs remain compatible. Selecting a course scopes every request table,
 filter, outcome tab, pagination and drawer neighbor to that course and semester.
 
-The course page shows **Reserve seats remaining** and **Reserve seats used**, with each section's
-room capacity, original registration limit and department reserve. Unverified sections are excluded
-from totals and flagged for correction. Recorded room names are shown; unrecorded rooms are not
-invented. Room names and reserve closures can be edited in Section settings; changes use the term
-lock, input validation and audit history and return to the same course. Capacity corrections still
-require regenerating the plan. Approvals refresh both the course summary and the request table,
-retaining course and filters.
+The course page shows **Course budget remaining** and **Seats you can assign now**. Sections show
+public registration limit, current enrollment, historical extra seats given, physical room capacity,
+and remaining headroom. Unknown sections are excluded. Section settings retain room names and closure
+controls; course budgets use a separate validated, audited, term-locked action. Approvals refresh the
+summary and request table while retaining the course and filters.

@@ -20,6 +20,47 @@ class Semester(models.Model):
         return str(self.term)
 
 
+class CourseSeatBudget(models.Model):
+    term = models.ForeignKey("core.Term", on_delete=models.CASCADE)
+    course = models.ForeignKey("core.Course", on_delete=models.CASCADE)
+    seats = models.PositiveSmallIntegerField()
+    from_history = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["term", "course"], name="course_seat_budget")
+        ]
+
+    def __str__(self):
+        return f"{self.term}: {self.course} - {self.seats} extra seats"
+
+
+class SeatHeadroom(models.Model):
+    section = models.OneToOneField(
+        "core.Section", null=True, blank=True, on_delete=models.SET_NULL, related_name="headroom"
+    )
+    term_name = models.CharField(max_length=100)
+    crn = models.CharField(max_length=10)
+    course_label = models.CharField(max_length=100)
+    request_count = models.PositiveIntegerField()
+    enrolled = models.PositiveIntegerField(null=True)
+    public_capacity = models.PositiveIntegerField(null=True)
+    room = models.CharField(max_length=40, blank=True)
+    room_capacity = models.PositiveIntegerField(null=True)
+    seats_left = models.IntegerField(null=True)
+    note = models.TextField(blank=True)
+    source_digest = models.CharField(max_length=64)
+    captured_on = models.DateField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["term_name", "crn"], name="headroom_term_crn")
+        ]
+
+    def __str__(self):
+        return f"{self.term_name}: {self.course_label} ({self.crn})"
+
+
 class Meeting(models.Model):
     section = models.ForeignKey("core.Section", on_delete=models.CASCADE, related_name="meetings")
     kind = models.CharField(max_length=20, default="lecture")

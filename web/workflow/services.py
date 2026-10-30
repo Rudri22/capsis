@@ -12,7 +12,18 @@ from scipy.sparse import lil_matrix
 
 from core.models import Section, Student, Term
 
-from .models import Audit, Item, Offer, Plan, ReviewFacts, Semester, Verification, VerificationEvent
+from .models import (
+    Audit,
+    CourseSeatBudget,
+    Item,
+    Offer,
+    Plan,
+    ReviewFacts,
+    SeatHeadroom,
+    Semester,
+    Verification,
+    VerificationEvent,
+)
 
 
 class WorkflowError(ValueError):
@@ -51,8 +62,35 @@ def section_limit(section):
     return section.room_capacity
 
 
+def snapshot(section):
+    return getattr(section, "headroom", None)
+
+
 def reserve_budget(section):
-    """Existing departmental seats, excluding reserve already used by baseline enrollment."""
+    """New placements must fit the remaining physical reserve, including shared occupancy."""
+    source = snapshot(section)
+    if source:
+        if any(
+            v is None
+            for v in (
+                source.public_capacity,
+                source.room_capacity,
+                source.enrolled,
+                source.seats_left,
+            )
+        ):
+            return None
+        if "?" in source.note or "check whether" in source.note.lower():
+            return 0
+        return max(
+            0,
+            min(
+                source.seats_left,
+                source.room_capacity - max(source.public_capacity, source.enrolled),
+            ),
+        )
+    if SeatHeadroom.objects.filter(section__term_id=section.term_id).exists():
+        return None
     if (
         section.capacity is None
         or section.room_capacity is None
@@ -62,46 +100,96 @@ def reserve_budget(section):
     return max(0, section.room_capacity - max(section.capacity, section.enrolled_students.count()))
 
 
+def shared_pool(section):
+    source = snapshot(section)
+    return source.room if source and "shared" in source.note.lower() else None
+
+
+def course_budget(term, course_id):
+    rule = CourseSeatBudget.objects.filter(term=term, course_id=course_id).first()
+    return rule.seats if rule else 0
+
+
 def seat_balances(term):
     """Each new approved placement spends one reserve seat, never a regular-registration vacancy."""
     commitments = defaultdict(set)
     plan = latest_plan(term)
     if plan:
         for item in plan.items.filter(approval="approved", section__isnull=False).select_related(
-            "request"
+            "request", "section"
         ):
-            commitments[item.section_id].add(item.request.student_id)
+            baseline = item.original.get("baseline_sections")
+            already_enrolled = (
+                item.section_id in baseline
+                if baseline is not None
+                else item.section.enrolled_students.filter(pk=item.request.student_id).exists()
+            )
+            if not already_enrolled:
+                commitments[item.section_id].add(item.request.student_id)
     balances = {}
-    for section in term.sections.select_related("workflow_restriction").prefetch_related(
-        "enrolled_students"
-    ):
-        enrolled = {student.pk for student in section.enrolled_students.all()}
-        assigned = len(commitments[section.pk] - enrolled)
-        verified = (
-            section.capacity is not None
-            and section.room_capacity is not None
-            and section.capacity <= section.room_capacity
+    has_source = SeatHeadroom.objects.filter(section__term=term).exists()
+    sections = list(
+        term.sections.select_related("workflow_restriction", "headroom").prefetch_related(
+            "enrolled_students"
         )
-        total = section.room_capacity - section.capacity if verified else None
-        baseline_used = max(0, len(enrolled) - section.capacity) if verified else 0
+    )
+    for section in sections:
+        enrolled = {student.pk for student in section.enrolled_students.all()}
+        assigned = len(commitments[section.pk])
+        source = snapshot(section)
+        public = source.public_capacity if source else section.capacity
+        physical = source.room_capacity if source else section.room_capacity
+        baseline = source.enrolled if source else len(enrolled)
+        if has_source and not source:
+            public = physical = baseline = None
+        verified = all(v is not None for v in (public, physical, baseline))
+        total = max(0, physical - public) if verified else None
+        baseline_used = max(0, baseline - public) if verified else 0
         used = baseline_used + assigned
-        remaining = max(0, total - used) if total is not None else None
+        budget = reserve_budget(section)
+        remaining = max(0, budget - assigned) if budget is not None else None
         restriction = getattr(section, "workflow_restriction", None)
         balances[section.pk] = {
-            "enrolled": len(enrolled),
+            "enrolled": baseline,
+            "public_capacity": public,
+            "room_capacity": physical,
+            "already_given": baseline_used if verified else None,
+            "source": source,
             "approved": assigned,
             "reserve_total": total,
             "reserve_used": used if verified else None,
             "reserve_remaining": remaining,
             "available": 0 if restriction and restriction.no_additional_students else remaining,
         }
+    course_used, shared_used = defaultdict(int), defaultdict(int)
+    for section in sections:
+        count = balances[section.pk]["approved"]
+        course_used[section.course_id] += count
+        if shared_pool(section):
+            shared_used[shared_pool(section)] += count
+    for section in sections:
+        balance = balances[section.pk]
+        room = shared_pool(section)
+        if room and balance["reserve_remaining"] is not None:
+            pool_limit = min(reserve_budget(s) or 0 for s in sections if shared_pool(s) == room)
+            balance["reserve_remaining"] = min(
+                balance["reserve_remaining"], max(0, pool_limit - shared_used[room])
+            )
+        if balance["available"] is not None:
+            balance["available"] = min(
+                balance["available"],
+                balance["reserve_remaining"],
+                max(0, course_budget(term, section.course_id) - course_used[section.course_id]),
+            )
     return balances
 
 
 def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
-        "allocation_policy": "department-reserve-v1",
+        "allocation_policy": "course-budget-headroom-v2",
+        "course_budgets": list(CourseSeatBudget.objects.filter(term=term).order_by("pk").values()),
+        "headroom": list(SeatHeadroom.objects.filter(section__term=term).order_by("pk").values()),
         "requests": list(term.requests.order_by("pk").values()),
         "sections": list(term.sections.order_by("pk").values()),
         "meetings": list(
@@ -152,6 +240,15 @@ def generate(term, actor):
     )
     if not requests:
         raise WorkflowError("Load requests before generating a plan.")
+    missing_budgets = sorted(
+        {
+            r.course.code
+            for r in requests
+            if not CourseSeatBudget.objects.filter(term=term, course_id=r.course_id).exists()
+        }
+    )
+    if missing_budgets:
+        raise WorkflowError("Set course extra-seat budgets first: " + ", ".join(missing_budgets))
     from .section_data import section_issues
 
     digest = source_digest(term)
@@ -203,7 +300,7 @@ def generate(term, actor):
                     continue
                 drop = fact.drop_section
             # Unknown capacities cannot safely produce an offered seat.
-            if section.capacity is None or section.room_capacity is None:
+            if reserve_budget(section) is None:
                 continue
             restriction = getattr(section, "workflow_restriction", None)
             if (
@@ -221,9 +318,16 @@ def generate(term, actor):
             indices[("request", request.pk)].append((index, 1))
             if not any(s.pk == request.student_id for s in section.enrolled_students.all()):
                 indices[("section", section.pk)].append((index, 1))
+                indices[("course", section.course_id)].append((index, 1))
+                if shared_pool(section):
+                    indices[("room", shared_pool(section))].append((index, 1))
         for (kind, key), entries in indices.items():
             if kind == "request":
                 maximum = 1
+            elif kind == "course":
+                maximum = course_budget(term, key)
+            elif kind == "room":
+                maximum = min(reserve_budget(s) or 0 for s in sections if shared_pool(s) == key)
             else:
                 section = next(s for s in sections if s.pk == key)
                 maximum = reserve_budget(section)
@@ -310,6 +414,9 @@ def generate(term, actor):
         if drop:
             reason += f" Conditional on dropping {drop.course.code} section {drop.number}."
         original = {
+            "baseline_sections": list(
+                request.student.current_sections.filter(term=term).values_list("pk", flat=True)
+            ),
             "outcome": outcome,
             "section": section.pk if section else None,
             "drop_section": drop.pk if drop else None,
@@ -411,8 +518,12 @@ def revalidate(plan):
         if not section.enrolled_students.filter(pk=item.request.student_id).exists():
             seats[section.pk].append(item)
         students[item.request.student_id].append(item)
+    course_seats, room_seats = defaultdict(list), defaultdict(list)
     for assignments in seats.values():
         section = assignments[0].section
+        course_seats[section.course_id].extend(assignments)
+        if shared_pool(section):
+            room_seats[shared_pool(section)].extend(assignments)
         budget = reserve_budget(section)
         if budget is None:
             message = "Registration limit or room capacity needs verification."
@@ -422,6 +533,17 @@ def revalidate(plan):
             continue
         for item in assignments:
             errors[item.pk].append(message)
+    for course_id, assignments in course_seats.items():
+        if len(assignments) > course_budget(plan.term, course_id):
+            for item in assignments:
+                errors[item.pk].append("The plan exceeds this course's extra-seat budget.")
+    for room, assignments in room_seats.items():
+        limits = [
+            reserve_budget(s) or 0 for s in plan.term.sections.all() if shared_pool(s) == room
+        ]
+        if len(assignments) > min(limits):
+            for item in assignments:
+                errors[item.pk].append("The plan exceeds shared room headroom.")
     for assignments in students.values():
         for index, a in enumerate(assignments):
             for b in assignments[index + 1 :]:

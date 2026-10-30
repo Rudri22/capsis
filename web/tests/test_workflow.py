@@ -15,6 +15,7 @@ from core.models import Course, Request, Section, Student, Term
 from workflow import communications, enrollment, services
 from workflow.models import (
     Audit,
+    CourseSeatBudget,
     EnrollmentBatch,
     Meeting,
     ReviewFacts,
@@ -37,6 +38,8 @@ def ready(a_request, admin_user, tmp_path, settings):
         if section.room_capacity == section.capacity:
             section.room_capacity = section.capacity + 5
             section.save(update_fields=["room_capacity"])
+    for course in Course.objects.filter(sections__term=a_request.term).distinct():
+        CourseSeatBudget.objects.create(term=a_request.term, course=course, seats=100)
     Semester.objects.create(
         term=a_request.term,
         forms_open=False,
@@ -85,6 +88,7 @@ def test_semester_dashboard_is_scoped_without_invented_outcomes(client, admin_us
 
 
 def test_forms_must_close_and_missing_evidence_blocks_approval(a_request, admin_user):
+    CourseSeatBudget.objects.create(term=a_request.term, course=a_request.course, seats=10)
     Semester.objects.create(term=a_request.term)
     with pytest.raises(services.WorkflowError, match="Close"):
         services.generate(a_request.term, admin_user)
@@ -129,6 +133,7 @@ def test_global_capacity_priorities_and_original_proposal(ready, sections, admin
 
 def test_one_students_multiple_requests_do_not_clash(ready, sections, admin_user):
     course = Course.objects.create(code="EECE 430", title="Synthetic", level=400)
+    CourseSeatBudget.objects.create(term=ready.term, course=course, seats=1)
     conflicting = Section.objects.create(
         term=ready.term,
         course=course,
@@ -717,6 +722,7 @@ def test_baseline_enrollment_above_registration_limit_uses_reserve_once(ready, a
 
 
 def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_user):
+    CourseSeatBudget.objects.create(term=a_request.term, course=a_request.course, seats=10)
     client.force_login(admin_user)
     dashboard = reverse("workflow:dashboard") + "?term=" + str(a_request.term_id)
     response = client.get(dashboard)
@@ -909,8 +915,8 @@ def test_reserve_labels_replace_expansion_and_authorization(client, ready, admin
     response = client.get(
         reverse("workflow:requests"), {"term": ready.term_id, "course": ready.course.code}
     )
-    assert b"Reserve seats remaining" in response.content
-    assert b"Registration limit" in response.content
+    assert b"Course budget remaining" in response.content
+    assert b"Public registration limit" in response.content
     for label in (
         b"Room to expand",
         b"Room places left",
@@ -931,9 +937,15 @@ def test_inline_section_fix_uses_validated_preview_and_confirmation(client, read
     assert [s.pk for s in response.context["needs_fixing"]] == [section.pk]
     assert b"Review correction" in response.content
     values = {
-        "action": "edit", "section": section.pk, "capacity": "40", "room_capacity": "50",
-        "days": "MWF", "start_time": "09:00", "end_time": "09:50",
-        "crn": "tampered", "course": "EECE 999",
+        "action": "edit",
+        "section": section.pk,
+        "capacity": "40",
+        "room_capacity": "50",
+        "days": "MWF",
+        "start_time": "09:00",
+        "end_time": "09:50",
+        "crn": "tampered",
+        "course": "EECE 999",
     }
     response = client.post(route, values)
     assert not response.context["rows"][0]["errors"]
@@ -959,3 +971,189 @@ def test_inline_section_fix_rejects_other_term(client, ready, admin_user, sectio
     route = reverse("workflow:section_data") + f"?term={other.pk}"
     response = client.post(route, {"action": "edit", "section": ready.requested_section_id})
     assert response.status_code == 404
+
+
+def sourced_headroom(section, *, left=16, enrolled=44, public=40, room=60, note=""):
+    from datetime import date
+
+    from workflow.models import SeatHeadroom
+
+    return SeatHeadroom.objects.create(
+        section=section,
+        term_name=section.term.name,
+        crn=section.crn,
+        course_label=f"{section.course.code}-{section.number}",
+        request_count=7,
+        enrolled=enrolled,
+        public_capacity=public,
+        room="Shared room",
+        room_capacity=room,
+        seats_left=left,
+        note=note,
+        captured_on=date(2026, 10, 30),
+        source_digest="a" * 64,
+    )
+
+
+def test_source_counts_and_course_budget_are_independent(client, ready, sections, admin_user):
+    first, second = sections
+    sourced_headroom(first)
+    sourced_headroom(second, left=5, enrolled=43, room=48)
+    budget = CourseSeatBudget.objects.get(term=ready.term, course=ready.course)
+    budget.seats = 1
+    budget.save()
+    other = Request.objects.create(
+        term=ready.term,
+        student=Student.objects.create(
+            pseudonym="S-budget0001", major="ECE", class_code="E3", class_level=3
+        ),
+        course=ready.course,
+        requested_section=second,
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=other, eligibility_verified=True, eligible=True, evidence="Test"
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.exclude(section=None).count() == 1
+    services.approve(plan, admin_user)
+    balances = services.seat_balances(ready.term)
+    assert balances[first.pk]["enrolled"] == 44
+    assert balances[first.pk]["already_given"] == 4
+    assert balances[first.pk]["available"] == balances[second.pk]["available"] == 0
+    client.force_login(admin_user)
+    response = client.post(
+        reverse("workflow:course_budget") + f"?term={ready.term_id}",
+        {"course": ready.course_id, "seats": "0"},
+    )
+    assert response.status_code == 302
+    budget.refresh_from_db()
+    assert budget.seats == 1
+    plan.items.update(section=first, outcome="accepted", approval="pending")
+    errors = services.revalidate(plan)
+    assert any("course's extra-seat budget" in e for values in errors.values() for e in values)
+
+
+def test_shared_headroom_is_not_counted_twice(ready, sections, admin_user):
+    for section in sections:
+        sourced_headroom(section, left=1, note="Room shared with a parallel section (counted)")
+    second_request = Request.objects.create(
+        term=ready.term,
+        student=Student.objects.create(
+            pseudonym="S-shared0001", major="ECE", class_code="E3", class_level=3
+        ),
+        course=ready.course,
+        requested_section=sections[1],
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=second_request, eligibility_verified=True, eligible=True, evidence="Test"
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.exclude(section=None).count() == 1
+    services.approve(plan, admin_user)
+    assert all(b["reserve_remaining"] == 0 for b in services.seat_balances(ready.term).values())
+
+
+def test_headroom_import_preserves_core_and_matches_full_identity(ready, tmp_path):
+    import json
+
+    from django.core.management import call_command
+
+    from workflow.models import SeatHeadroom
+
+    section = ready.requested_section
+    original = section.capacity
+    source = tmp_path / "headroom.html"
+    rows = {
+        ready.term.name: [
+            [
+                section.crn,
+                f"{section.course.code}-{section.number}",
+                7,
+                44,
+                40,
+                4,
+                "Room A",
+                60,
+                16,
+                "",
+            ]
+        ],
+        "Other semester": [
+            [
+                section.crn,
+                f"{section.course.code}-{section.number}",
+                7,
+                43,
+                40,
+                3,
+                "Room B",
+                48,
+                5,
+                "",
+            ]
+        ],
+    }
+    source.write_text("const ALL=" + json.dumps(rows) + ";const TERMS=[];", encoding="utf-8")
+    call_command("import_headroom", str(source))
+    assert not SeatHeadroom.objects.exists()
+    call_command("import_headroom", str(source), apply=True)
+    call_command("import_headroom", str(source), apply=True)
+    assert SeatHeadroom.objects.count() == 2
+    assert SeatHeadroom.objects.filter(section=section).get().seats_left == 16
+    assert SeatHeadroom.objects.filter(section=None).count() == 1
+    section.refresh_from_db()
+    assert section.capacity == original
+
+
+def test_budget_seed_uses_positive_extras_and_preserves_department_setting(ready, tmp_path):
+    import json
+
+    from django.core.management import call_command
+
+    first, second = list(ready.term.sections.all())
+    rows = {
+        ready.term.name: [
+            [first.crn, f"{first.course.code}-{first.number}", 7, 44, 40, 4, "A", 60, 16, ""],
+            [second.crn, f"{second.course.code}-{second.number}", 2, 38, 40, -2, "B", 60, 22, ""],
+        ]
+    }
+    path = tmp_path / "headroom.html"
+    path.write_text("const ALL=" + json.dumps(rows) + ";const TERMS=[];", encoding="utf-8")
+    CourseSeatBudget.objects.filter(term=ready.term).delete()
+    call_command("import_headroom", str(path), apply=True, seed_budgets=True)
+    budget = CourseSeatBudget.objects.get(term=ready.term, course=ready.course)
+    assert budget.seats == 4 and budget.from_history
+    budget.seats, budget.from_history = 15, False
+    budget.save()
+    call_command("import_headroom", str(path), apply=True, seed_budgets=True)
+    budget.refresh_from_db()
+    assert budget.seats == 15 and not budget.from_history
+
+
+def test_missing_course_budget_blocks_generation(client, ready, admin_user):
+    CourseSeatBudget.objects.filter(term=ready.term).delete()
+    with pytest.raises(services.WorkflowError, match="course extra-seat budgets"):
+        services.generate(ready.term, admin_user)
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:dashboard"), {"term": ready.term_id})
+    assert not response.context["can_generate"]
+
+
+def test_registered_placement_does_not_release_current_course_budget(ready, admin_user):
+    sourced_headroom(ready.requested_section)
+    budget = CourseSeatBudget.objects.get(term=ready.term, course=ready.course)
+    budget.seats = 1
+    budget.save()
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    section = plan.items.get().section
+    before = services.seat_balances(ready.term)[section.pk]
+    ready.student.current_sections.add(section)
+    after = services.seat_balances(ready.term)[section.pk]
+    assert before["approved"] == after["approved"] == 1
+    assert before["reserve_remaining"] == after["reserve_remaining"]
+    assert after["available"] == 0

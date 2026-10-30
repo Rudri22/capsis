@@ -3,13 +3,19 @@
 from collections import Counter
 from urllib.parse import urlencode
 
+from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
+from accounts.decorators import permission_needed
 from core.models import Course
 
 from . import services
+from .models import CourseSeatBudget
 from .section_data import section_issues
 
 
@@ -50,29 +56,53 @@ def capacity_context(request, term):
     balances = services.seat_balances(term)
     sections = list(
         term.sections.filter(course=course)
-        .select_related("workflow_restriction")
+        .select_related("workflow_restriction", "headroom")
         .prefetch_related("meetings", "enrolled_students")
     )
     reserve_remaining, reserve_total, reserve_used, unchecked = 0, 0, 0, 0
+    shared_remaining = {}
     for section in sections:
         section.balance = balances[section.pk]
         section.issues = section_issues(section)
+        if section.balance["reserve_remaining"] is None:
+            section.issues.append("Verified headroom data is missing.")
         rule = getattr(section, "workflow_restriction", None)
         section.closed = bool(rule and rule.no_additional_students)
-        section.rooms = sorted(
-            {m.room for m in section.meetings.all() if m.room}
-            | ({section.room} if section.room else set())
+        source = services.snapshot(section)
+        section.rooms = (
+            [source.room]
+            if source and source.room
+            else sorted(
+                {m.room for m in section.meetings.all() if m.room}
+                | ({section.room} if section.room else set())
+            )
         )
         if section.issues:
             unchecked += 1
             continue
         if not section.closed:
-            reserve_remaining += section.balance["reserve_remaining"] or 0
+            pool = services.shared_pool(section)
+            if pool:
+                shared_remaining[pool] = section.balance["reserve_remaining"] or 0
+            else:
+                reserve_remaining += section.balance["reserve_remaining"] or 0
             reserve_total += section.balance["reserve_total"] or 0
             reserve_used += section.balance["reserve_used"] or 0
+    reserve_remaining += sum(shared_remaining.values())
     request_type = request.GET.get("request_type", "capacity")
+    used = 0
+    plan = services.latest_plan(term)
+    if plan:
+        used = sum(balances[s.pk]["approved"] for s in sections)
+    budget = CourseSeatBudget.objects.filter(term=term, course=course).first()
+    budget_left = max(0, budget.seats - used) if budget else 0
     return {
         "selected_course": course,
+        "has_headroom_source": services.SeatHeadroom.objects.filter(section__term=term).exists(),
+        "seat_budget": budget,
+        "budget_used": used,
+        "budget_left": budget_left,
+        "assignable": min(reserve_remaining, budget_left),
         "course_sections": sections,
         "reserve_remaining": reserve_remaining,
         "reserve_total": reserve_total,
@@ -90,3 +120,49 @@ def capacity_context(request, term):
         "course_list_url": reverse("workflow:requests")
         + f"?term={term.pk}&request_type={request_type}",
     }
+
+
+@permission_needed("core.upload_data")
+@require_POST
+@transaction.atomic
+def save_budget(request):
+    from core.models import Term
+
+    from .views import term_for
+
+    term = term_for(request)
+    if not term:
+        raise Http404
+    Term.objects.select_for_update().get(pk=term.pk)
+    course = get_object_or_404(Course, pk=request.POST.get("course"))
+    if not term.sections.filter(course=course).exists():
+        raise Http404
+    value = request.POST.get("seats", "")
+    target = (
+        reverse("workflow:requests") + "?" + urlencode({"term": term.pk, "course": course.code})
+    )
+    used = 0
+    plan = services.latest_plan(term)
+    if plan:
+        balances = services.seat_balances(term)
+        used = sum(balances[s.pk]["approved"] for s in term.sections.filter(course=course))
+    if not value.isdecimal() or int(value) > 32767 or int(value) < used:
+        messages.error(request, f"Enter a budget from {used} to 32767 seats.")
+        return redirect(target)
+    budget, _ = CourseSeatBudget.objects.get_or_create(
+        term=term, course=course, defaults={"seats": 0}
+    )
+    before = budget.seats
+    budget.seats = int(value)
+    budget.from_history = False
+    budget.save()
+    services.record(
+        request.user,
+        term,
+        "course_seat_budget",
+        course=course.pk,
+        before=before,
+        seats=budget.seats,
+    )
+    messages.success(request, "Course budget saved. Regenerate any existing solution.")
+    return redirect(target)
