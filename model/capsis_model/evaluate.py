@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -10,9 +11,11 @@ import pandas as pd
 
 from . import metrics as M
 from .data import REJECT, Tables, folds, load, true_choice
-from .features import FEATURES, GRAPH, build_features
-from .optimizer import OptimizerConfig, free_seats, solve
+from .features import FEATURE_SETS, build_features
+from .optimizer import OptimizerConfig, free_seats, new_section_budget, solve
+from .policy import PolicyConfig, TermSchedule, actions, build_policy_rows, solve_policy
 from .scorers import GBScorer, RuleBaseline, outcome_class_weights
+from .seats import load_resis, room_limits
 
 
 def make_frame(t: Tables) -> pd.DataFrame:
@@ -35,12 +38,13 @@ def make_frame(t: Tables) -> pd.DataFrame:
     return build_features(o, t.requests)
 
 
-def scorers(weighting: str = "none"):
-    no_graph = [f for f in FEATURES if f not in GRAPH]
+def scorers(weighting: str = "none", baseline_catalogue: bool = False, feature_set: str = "full"):
+    features, graph = FEATURE_SETS[feature_set]
+    no_graph = [f for f in features if f not in graph]
     return [
-        RuleBaseline(),
+        RuleBaseline(catalogue=baseline_catalogue),
         GBScorer(features=no_graph, name="gb_no_graph"),
-        GBScorer(name="gb_graph"),
+        GBScorer(features=features, name="gb_graph"),
     ]
 
 
@@ -73,19 +77,48 @@ def run(
     cfg: OptimizerConfig | None = None,
     seed: int = 0,
     weighting: str = "none",
+    resis_dir: str | None = None,
+    baseline_catalogue: bool = False,
+    feature_set: str = "full",
+    new_sections: str = "none",
+    policy: bool = False,
+    policy_lean: float = 1.0,
 ) -> dict:
+    """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
+    baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
+    feature_set: "full" or "transfer" (features.FEATURE_SETS) for both gradient-boosting scorers.
+    new_sections: budget of courses that may get a new section per term: "none", "previous"
+    (last term's count, known in advance) or "actual" (this term's count, a reference only).
+    policy: decide with the department policy (policy.py: eligibility, schedule changes, other
+    electives, new section last) instead of the plain optimizer; writes actions.csv for staff.
+    policy_lean: how strongly the policy's rules weigh against the learned score."""
     cfg = cfg or OptimizerConfig()
+    pcfg = PolicyConfig(lean=policy_lean)
     t = load(clean_dir)
+    meetings = load_resis(resis_dir)[1] if resis_dir else None
     frame = make_frame(t)
     truth = true_choice(t.decisions, t.options)
     req_crn = t.requests.set_index("request_id")["requested_crn"].map(
         lambda v: str(int(v)) if pd.notna(v) and str(v).replace(".0", "").isdigit() else None
     )
     true_cls = pd.Series({rid: M.choice_class(c, req_crn.get(rid)) for rid, c in truth.items()})
-    results = {"config": vars(cfg) | {"seed": seed, "weighting": weighting}, "folds": []}
+    results = {
+        "config": vars(cfg)
+        | {
+            "seed": seed,
+            "weighting": weighting,
+            "room_limits": meetings is not None,
+            "baseline_catalogue": baseline_catalogue,
+            "feature_set": feature_set,
+            "new_sections": new_sections,
+            "policy": policy,
+            "policy_lean": policy_lean if policy else None,
+        },
+        "folds": [],
+    }
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    preds_all = []
+    preds_all, actions_all = [], []
     for name, train_terms, eval_terms, kind in folds(include_final):
         tr = frame[frame["term_code"].isin(train_terms)]
         ev = frame[frame["term_code"].isin(eval_terms)].copy()
@@ -103,8 +136,7 @@ def run(
         tcls = true_cls.reindex(rids)
 
         eval_truth_ids = t.decisions.loc[
-            t.decisions["train_default"]
-            & t.decisions["term_code"].isin(eval_terms),
+            t.decisions["train_default"] & t.decisions["term_code"].isin(eval_terms),
             "request_id",
         ]
         full_tru = truth.reindex(eval_truth_ids)
@@ -120,7 +152,7 @@ def run(
             (pd.to_numeric(staff_pick["clash_minutes"], errors="coerce").fillna(0) > 0).sum()
         )
         system_correct, system_resolved = {}, {}
-        for sc in scorers():
+        for sc in scorers(baseline_catalogue=baseline_catalogue, feature_set=feature_set):
             if kind == "dev-crossfit":
                 ev["score"] = _crossfit_scores(sc, ev, weighting, seed=seed)
             else:
@@ -142,7 +174,7 @@ def run(
             if hasattr(sc, "backend"):
                 r["backend"] = sc.backend
             # system level: optimizer per eval term (needs the seat state)
-            choices, viol_req = {}, []
+            choices, viol_req, pol = {}, [], []
             vt = vc = 0
             added = new = 0
             seat_terms = [
@@ -151,18 +183,33 @@ def run(
             sys_ok = bool(seat_terms)
             for term in seat_terms:
                 fr = free_seats(term, t.sections, t.decisions)
-                part = ev[ev["term_code"] == term]
-                sol = solve(
-                    part,
-                    part["score"].to_numpy(),
-                    fr,
-                    cfg,
-                    t.sections[t.sections["term_code"] == term],
+                term_cfg = replace(
+                    cfg, max_new_sections=new_section_budget(term, t.decisions, new_sections)
                 )
+                rooms = room_limits(term, meetings, t.decisions) if meetings is not None else None
+                part = ev[ev["term_code"] == term]
+                if policy:
+                    ts = TermSchedule(term, clean_dir, t.sections, fr)
+                    rows = build_policy_rows(part, ts, pcfg)
+                    sol = solve_policy(
+                        rows, ts, cfg.max_added_seats, pcfg, rooms, term_cfg.max_new_sections
+                    )
+                    act = actions(part, sol, ts)
+                    pol.append(act)
+                    actions_all.append(act.assign(fold=name, scorer=sc.name))
+                else:
+                    sol = solve(
+                        part,
+                        part["score"].to_numpy(),
+                        fr,
+                        term_cfg,
+                        t.sections[t.sections["term_code"] == term],
+                        rooms,
+                    )
                 ch = sol[sol["chosen"] == 1].set_index("request_id")["option_id"]
                 for rid in part["request_id"].unique():
                     choices[rid] = ch.get(rid, REJECT)
-                v = M.violations(sol, fr, cfg.max_added_seats)
+                v = M.violations(sol, fr, cfg.max_added_seats, rooms)
                 vt += v["V_time"]
                 vc += v["V_cap"]
                 viol_req.append(v["per_request"])
@@ -198,6 +245,8 @@ def run(
                         .to_dict(),
                     }
                 )
+                if pol:
+                    r["policy_actions"] = pd.concat(pol)["action"].value_counts().to_dict()
                 system_correct[sc.name], system_resolved[sc.name] = ok, res
                 preds_all.append(
                     pd.DataFrame(
@@ -234,26 +283,35 @@ def run(
         results["folds"].append(fold)
     if preds_all:
         pd.concat(preds_all).to_csv(out / "predictions.csv", index=False)
+    if actions_all:
+        pd.concat(actions_all).to_csv(out / "actions.csv", index=False)
     results["feature_importance"] = permutation_importance(
-        frame, truth, seed=seed, weighting=weighting
+        frame, truth, seed=seed, weighting=weighting, features=FEATURE_SETS[feature_set][0]
     )
     (out / "metrics.json").write_text(
         json.dumps(
             results, indent=2, default=lambda o: o if not isinstance(o, np.generic) else o.item()
-        )
+        ),
+        encoding="utf-8",
     )
     return results
 
 
 def permutation_importance(
-    frame: pd.DataFrame, truth: pd.Series, seed: int = 0, weighting: str = "none", repeats: int = 3
+    frame: pd.DataFrame,
+    truth: pd.Series,
+    seed: int = 0,
+    weighting: str = "none",
+    repeats: int = 3,
+    features=None,
 ) -> dict:
     """Drop in exact-section agreement (points) on the dev-forward fold when one feature is shuffled."""
     from .data import DEV_TERMS
 
     tr = frame[frame["term_code"] == DEV_TERMS[0]]
     ev = frame[frame["term_code"] == DEV_TERMS[1]].copy()
-    sc = GBScorer(name="gb_graph", seed=seed).fit(tr, weights=_weights(tr, weighting))
+    sc = GBScorer(features=features, name="gb_graph", seed=seed)
+    sc.fit(tr, weights=_weights(tr, weighting))
     placed = truth[truth != REJECT].index
 
     def agr(df):

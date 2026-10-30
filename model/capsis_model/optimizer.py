@@ -21,7 +21,7 @@ import pandas as pd
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import lil_matrix
 
-from .data import NEW
+from .data import NEW, TERMS_ORDER
 
 
 @dataclass
@@ -30,6 +30,7 @@ class OptimizerConfig:
     seat_cost: float = 0.02  # objective cost per added seat
     new_section_cost: float = 0.25  # objective cost per new section opened
     new_section_capacity: int = 20  # used when a course has no published capacity
+    max_new_sections: int | None = None  # per term: the department's budget (policy), set by staff
     forbid_clash: bool = True  # timetable clash = violation, so forbidden by default
     min_score: float = 0.0  # options scoring below this are never chosen
     assign_bonus: float = 1.0  # value of helping a student, added to every option's score, so the
@@ -48,15 +49,35 @@ def free_seats(term: int, sections: pd.DataFrame, decisions: pd.DataFrame) -> pd
     return (s["capacity"].fillna(0) - occ.clip(lower=0)).clip(lower=0)
 
 
+def new_section_budget(term: int, decisions: pd.DataFrame, mode: str) -> int | None:
+    """Courses that may get a new section this term (policy, normally entered by staff).
+
+    previous: courses that got one in the term before (known before this term starts).
+    actual: courses that got one this term, standing in for the budget staff would enter; an
+        aggregate of this term's decisions, so report it as a reference, never as the headline.
+    """
+    if mode == "none":
+        return None
+    if mode == "previous":
+        earlier = [t for t in TERMS_ORDER if t < term]
+        if not earlier:
+            return None
+        term = earlier[-1]
+    d = decisions[(decisions["term_code"] == term) & decisions["train_default"]]
+    return int(d.loc[d["outcome"] == "placed_new_section", "course"].nunique())
+
+
 def solve(
     frame: pd.DataFrame,
     scores: np.ndarray,
     free: pd.Series,
     cfg: OptimizerConfig | None = None,
     sections: pd.DataFrame | None = None,
+    rooms: dict | None = None,
 ) -> pd.DataFrame:
     """frame: option rows of one term (request_id, option_id, course, clash_minutes...). Returns the rows with
-    a `chosen` 0/1 column and per-section added seats in .attrs['added'] and new sections in .attrs['new']."""
+    a `chosen` 0/1 column and per-section added seats in .attrs['added'] and new sections in .attrs['new'].
+    rooms: optional {(crn, ...): free seats} for sections sharing a room (seats.room_limits)."""
     cfg = cfg or OptimizerConfig()
     f = frame.reset_index(drop=True).copy()
     f["score"] = scores
@@ -68,6 +89,7 @@ def solve(
     crns = sorted(f.loc[f["crn"].notna(), "crn"].astype(int).unique())
     courses = sorted(f.loc[f["option_id"] == NEW, "course"].unique())
     reqs = list(dict.fromkeys(f["request_id"]))
+    groups = [(g, s) for g, s in (rooms or {}).items() if set(g) & set(crns)]
     nx, nd, ny = len(f), len(crns), len(courses)
     n = nx + nd + ny
     c = np.concatenate(
@@ -83,7 +105,8 @@ def solve(
     )
     integrality = np.ones(n)
     lo, hi = [], []
-    A = lil_matrix((len(reqs) + nd + ny, n))
+    budget = cfg.max_new_sections is not None and ny > 0
+    A = lil_matrix((len(reqs) + nd + ny + len(groups) + int(budget), n))
     r_index = {r: i for i, r in enumerate(reqs)}
     for j, rid in enumerate(f["request_id"]):
         A[r_index[rid], j] = 1
@@ -111,6 +134,19 @@ def solve(
         A[rowi, nx + nd + k] = -(cap if pd.notna(cap) and cap > 0 else cfg.new_section_capacity)
         lo.append(-np.inf)
         hi.append(0.0)
+    # students placed into sections sharing one room at one time stay within its free seats
+    base3 = base2 + ny
+    for k, (group, seats) in enumerate(groups):
+        for j in np.where(f["crn"].isin(group).to_numpy())[0]:
+            A[base3 + k, j] = 1
+        lo.append(-np.inf)
+        hi.append(float(seats))
+    # courses that get a new section stay within the term's budget
+    if budget:
+        for k in range(ny):
+            A[base3 + len(groups), nx + nd + k] = 1
+        lo.append(-np.inf)
+        hi.append(float(cfg.max_new_sections))
     res = milp(
         c,
         integrality=integrality,

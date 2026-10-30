@@ -5,6 +5,7 @@ import argparse
 from .evaluate import run
 from .optimizer import OptimizerConfig
 from .report import write_report
+from .seats import dev_seat_cap, load_resis
 
 
 def main():
@@ -26,17 +27,66 @@ def main():
         help="also evaluate the LOCKED test term (Spring 2025-26). Run once, after all choices are frozen.",
     )
     e.add_argument("--weighting", default="none", choices=["none", "sqrt-class", "class"])
-    e.add_argument("--max-added-seats", type=int, default=8)
+    e.add_argument(
+        "--resis",
+        help="folder with the Resis section inventory (sections.csv, meetings.csv): adds shared-room "
+        "seat limits and sets --max-added-seats from the development terms",
+    )
+    e.add_argument(
+        "--max-added-seats",
+        type=int,
+        help="per section; default 8, or the development-term cap with --resis",
+    )
+    e.add_argument(
+        "--baseline-catalogue",
+        action="store_true",
+        help="the rules baseline also uses the catalogue rules, so every model has the same information",
+    )
+    e.add_argument(
+        "--features",
+        default="full",
+        choices=["full", "transfer"],
+        help="feature set for both gradient-boosting models; transfer drops term-specific columns",
+    )
+    e.add_argument(
+        "--new-sections",
+        default="none",
+        choices=["none", "previous", "actual"],
+        help="budget of courses that may get a new section per term: previous = last term's count "
+        "(known in advance); actual = this term's count (reference only)",
+    )
+    e.add_argument(
+        "--policy",
+        action="store_true",
+        help="decide with the department policy: reject ineligible requests, prefer seats and "
+        "schedule changes, suggest other electives, new sections last; writes actions.csv",
+    )
+    e.add_argument(
+        "--policy-lean",
+        type=float,
+        default=1.0,
+        help="how strongly --policy follows the department's rules: 0 ignores them, 1 default, "
+        "2 twice as strongly; the learned model decides the rest",
+    )
     e.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
     if a.cmd == "evaluate":
+        cap = a.max_added_seats
+        if cap is None:
+            cap = dev_seat_cap(load_resis(a.resis)[0]) if a.resis else 8
         run(
             a.clean,
             a.out,
             include_final=a.final,
-            cfg=OptimizerConfig(max_added_seats=a.max_added_seats),
+            cfg=OptimizerConfig(max_added_seats=cap),
             seed=a.seed,
             weighting=a.weighting,
+            resis_dir=a.resis,
+            baseline_catalogue=a.baseline_catalogue,
+            feature_set=a.features,
+            new_sections=a.new_sections,
+            policy=a.policy,
+            policy_lean=a.policy_lean,
         )
         print(f"report: {write_report(a.out)}")
 

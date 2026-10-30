@@ -66,8 +66,11 @@ def resolution_rate(pred: pd.Series, violations: pd.Series) -> np.ndarray:
     return ((pred != "REJECT") & (v == 0)).astype(int).to_numpy()
 
 
-def violations(chosen: pd.DataFrame, free: pd.Series | None, max_added: int) -> dict:
-    """Independent checker on the final assignment (V_acad needs the SCRUM-37 rules engine: not yet)."""
+def violations(
+    chosen: pd.DataFrame, free: pd.Series | None, max_added: int, rooms: dict | None = None
+) -> dict:
+    """Independent checker on the final assignment (V_acad needs the SCRUM-37 rules engine: not yet).
+    rooms: optional {(crn, ...): free seats}; students over a shared room's seats count in V_cap."""
     ch = chosen[chosen["chosen"] == 1]
     clash = pd.to_numeric(ch["clash_minutes"], errors="coerce").fillna(0) > 0
     v_time = int(clash.sum())
@@ -80,6 +83,11 @@ def violations(chosen: pd.DataFrame, free: pd.Series | None, max_added: int) -> 
         over = (load - (free.reindex(load.index).fillna(0) + max_added)).clip(lower=0)
         v_cap = int(over.sum())
         bad = set(over[over > 0].index)
+        for group, seats in (rooms or {}).items():
+            extra = max(int(load.reindex(list(group)).fillna(0).sum() - seats), 0)
+            if extra:
+                v_cap += extra
+                bad |= set(group)
         per_req.loc[ch.loc[crn.isin(bad), "request_id"]] += 1
     return {"V_acad": None, "V_time": v_time, "V_cap": v_cap, "per_request": per_req}
 

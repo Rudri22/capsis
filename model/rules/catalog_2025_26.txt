@@ -1,0 +1,131 @@
+# AUB Undergraduate Catalogue 2025-26, Department of Electrical and Computer Engineering.
+# Source: https://www.aub.edu.lb/Registrar/catalogue2025-26/ug/Pages/msfea-diemecec.aspx
+# One line per course: "<code(s)> <title> <credits> || <rule sentences as published>".
+# Only rule sentences are kept (prerequisites, corequisites, standing, credit exclusions,
+# approvals); course descriptions are left out. Parsed by build_rules.py.
+FEAA 200 Introduction to Engineering and Architecture 3 cr. ||
+FEAA 500 Cooperative Education and Experiential Learning 0 cr. || prerequisites: approval of the course coordinator and completion of a minimum of 90 credits for engineering students (120 credits for architecture students).
+FEAA 520 Data Centric Design 3 cr. || Prerequisites: EECE 230/231, MATH 201, and STAT 230 (MATH 218/219 is preferred but not mandatory).
+EECE 210 Electric Circuits 3 cr. ||
+EECE 230 Introduction to Computation and Programming 3 cr. || Students cannot receive credits for both EECE 230 and CMPS 201.
+EECE 231 Introduction to Computation and Programming with Applications 3 cr. || This course is not considered equivalent to EECE 230; hence, students who have taken this course and wish to transfer to ECE will need to take EECE 230.
+EECE 290 Analog Signal Processing 3 cr. || Prerequisite: EECE 210.
+EECE 310 Electronics 3 cr. || Prerequisite: EECE 290.
+EECE 310L Electric Circuits Laboratory 1 cr. || Pre/corequisite: EECE 310.
+EECE 311 Electronic Circuits 3 cr. || Prerequisite: EECE 310.
+EECE 312 Electronics (for Mechanical Engineering students) 3 cr. || This course introduces fundamentals of electronics and electronic circuits to non- majors. Prerequisite: EECE 210.
+EECE 312L Circuits and Electronics Lab 1 cr. || A laboratory course for non-majors. Pre/corequisite: EECE 312.
+EECE 320 Digital Systems Design 3 cr. || Prerequisite: EECE 230 or EECE 231 or CMPS 200 or CMPS 201.
+EECE 321 Computer Organization 3 cr. || Students cannot receive credits for both EECE 321 and CMPS 221. Prerequisites: EECE 320 and Pre/corequisite EECE 330.
+EECE 321L Computer Organization Laboratory 1 cr. || Pre/corequisite: EECE 321.
+EECE 330 Data Structures and Algorithms 3 cr. || Students cannot receive credits for both EECE 330 and CMPS 202. Prerequisites: EECE 230 and Pre or corequisite: MATH 211 or CMPS 211.
+EECE 331 Design and Analysis of Algorithms 3 cr. || Students cannot receive credits for both EECE 331 and CMPS 214. Prerequisite: EECE 330.
+EECE 332 Object-Oriented and Effective Java Programming 3 cr. || Prerequisite: EECE 330.
+EECE 334 Programming Language Design and Implementation 3 cr. || Students cannot receive credits for both EECE 334 and CMPS 231. Prerequisite: EECE 332.
+EECE 338 Theory of Computation 2 cr. || Students cannot receive credits for both EECE 338 and CMPS 215. Prerequisites: EECE 330 and STAT 230 or STAT 233.
+EECE 340 Signals and Systems 3 cr. || Prerequisites: EECE 290 and MATH 202.
+EECE 350 Computer Networks 3 cr. || Students cannot get credit for both EECE 350 and EECE 351. Students cannot receive credits for both EECE 350 and CMPS 242. Prerequisite: EECE 330.
+EECE 351 Computing Networks and Services 3 cr. || Students cannot get credit for both EECE 350 and EECE 351. Prerequisite: EECE 330.
+EECE 370 Electric Machines and Power Fundamentals 3 cr. || Prerequisite: EECE 290.
+EECE 380 Engineering Electromagnetics 3 cr. || Prerequisites: EECE 210 and MATH 202.
+EECE 401 Biomedical Engineering Seminar 1 cr. || Students cannot receive credit for both EECE 401 and BMEN 600. Prerequisite: EECE 601 or EECE 603 or MECH 633.
+EECE 407/607 Quantum Communication Networks 3 cr. || Prerequisites: MATH 218/219 and STAT 230/233.
+EECE 410L System Integration Laboratory 1 cr. || Prerequisites: EECE 310L and Pre/corequisites: EECE 321L and EECE 311.
+EECE 411/611 Analog Integrated Circuits 3 cr. || Prerequisite: EECE 311.
+EECE 412/612 Digital Integrated Circuits 3 cr. || Prerequisites: EECE 310 and EECE 320.
+EECE 412L VLSI Computer Aided Design Lab 1 cr. || Pre/corequisite: EECE 412 or EECE 612.
+EECE 420 Digital Systems Design II 3 cr. || Prerequisite: EECE 320.
+EECE 421/621 Computer Architecture 3 cr. || Prerequisite: EECE 321.
+EECE 422 Parallel Computer Architecture and Programming 3 cr. || Prerequisite: EECE 321.
+EECE 423/623 Reconfigurable Computing 3 cr. || Prerequisite: EECE 321.
+EECE 425/625 Embedded and IoT Systems 3 cr. || Prerequisite: EECE 321.
+EECE 430 Software Engineering 3 cr. || Students cannot receive credits for both EECE 430 and CMPS 271. Prerequisite: EECE 330.
+EECE 430L Web, Mobile, and Application Development Lab 2 cr. || Prerequisite: EECE 330.
+EECE 432 Operating Systems 3 cr. || Students cannot receive credits for both EECE 432 and CMPS 240. Prerequisite: EECE 321.
+EECE 433 Database Systems 3 cr. || Students cannot receive credits for both EECE 433 and CMPS 244. Prerequisite: EECE 330.
+EECE 435/606 Introduction to Quantum Computing 3 cr. || Pre or corequisite: MATH 218 or MATH 219.
+EECE 435L Software Tools Laboratory 1 cr. || Prerequisite: EECE 330.
+EECE 437 Software Architecture and Design Fundamentals 3 cr. || Prerequisite: EECE 330.
+EECE 438 Software Engineering II 3 cr. || Prerequisite: EECE 430.
+EECE 439 Cloud computing 3 cr. || Prerequisite: EECE 330.
+EECE 440/640 Wireless Communications 3 cr. || Prerequisite: EECE 442.
+EECE 442 Communication Systems 3 cr. || Prerequisites: EECE 340 and STAT 230 or STAT 233.
+EECE 442L Communications Laboratory 1 cr. || Prerequisite: EECE 442.
+EECE 444/644 Stochastic Processes, Detection and Estimation 3 cr. || Prerequisites: STAT 230 or STAT 233 and EECE 340.
+EECE 446/646 Data Communications 3 cr. || Pre/corequisite: EECE 442.
+EECE 451 Mobile Networks and Applications 3 cr. || Prerequisite: EECE 350 or EECE 351.
+EECE 451L Internetworking Laboratory 1 cr. || Prerequisite: EECE 350 or EECE 351.
+EECE 454/654 Communication Networks-Modeling and Optimization 3 cr. || Prerequisite: EECE 350 or EECE 351.
+EECE 455/632 Cryptography and Networks Security 3 cr. || Prerequisite: senior standing.
+EECE 460 Control Systems 3 cr. || Prerequisite: EECE 340.
+EECE 460L Control Systems Laboratory 1 cr. || Pre/corequisite: EECE 460.
+EECE 461 Instrumentation 3 cr. || Prerequisite: senior standing.
+EECE 462L Industrial Control Laboratory 1 cr. || Prerequisite: EECE 460 or MECH 431.
+EECE 463/MECH 555 Artificial Intelligence for Control Systems 3 cr. || Prerequisite: EECE 460 or MECH 436.
+EECE 470/670 Power System Planning 3 cr. || Prerequisite: EECE 471.
+EECE 470L Electric Machines Laboratory 1 cr. || Prerequisite: EECE 370.
+EECE 471 Fundamentals of Power Systems Analysis 3 cr. || Prerequisite: EECE 370.
+EECE 471L Power Systems Laboratory 1 cr. || Prerequisite: EECE 471.
+EECE 473 Power Electronics 3 cr. || Prerequisite: EECE 310.
+EECE 473L Power Electronics and Drives Laboratory 1 cr. || Pre/corequisite: EECE 473.
+EECE 474 Electric Drives 3 cr. || Prerequisite: EECE 370.
+EECE 475 Building Management 3 cr. ||
+EECE 476 Power System Design, Control, and Protection 3 cr. || Prerequisite: EECE 370.
+EECE 478/678 Advanced Power System Analysis 3 cr. || Prerequisite: EECE 471.
+EECE 479/679 Energy Efficiency in the Power Sector 3 cr. || Prerequisites: EECE 210, senior standing.
+EECE 480/680 Antennas for Wireless Communications 3 cr. || Prerequisite: EECE 380.
+EECE 480L Electromagnetics and Radio Frequency Laboratory 1 cr. || Prerequisites: EECE 340 and EECE 380.
+EECE 481 Applications of Electromagnetic Fields 3 cr. || Prerequisite: EECE 380.
+EECE 482 Applied Radio Frequency Engineering 3 cr. || Prerequisite: EECE 380.
+EECE 484/684 Microwave Engineering 3 cr. || Prerequisite: EECE 380.
+EECE 485/685 Radio Frequency (RF) Circuits Design 3 cr. || Prerequisites: EECE 310 and EECE 380.
+EECE 486/686 Radio Frequency (RF) Transceiver Design 3 cr. || Prerequisites: EECE 380.
+EECE 487/687 Radio-Frequency Integrated Circuit (RFIC) Design 3 cr. || Prerequisites: EECE 380 and EECE 311.
+EECE 488/688 Engineering Bio-Electromagnetics 3 cr. || Prerequisites: EECE 380 and EECE 340.
+EECE 490/690/MECH 534/MECH 658 Introduction to Machine Learning 3 cr. || Students cannot receive credits for both EECE 490/690, CMPS 261 and EECE 667. Prerequisites: EECE 330, MATH 218 or MATH 219, and STAT 230 or STAT 233.
+EECE 491/691 Digital Signal Processing 3 cr. || Prerequisite: EECE 340.
+EECE 499 Undergraduate Research 3 cr. || Prerequisites: Completion of 65 required credits in the major and a cumulative GPA of 3.3 or above.
+EECE 500 Approved Experience 6 cr. ||
+EECE 501 Final Year Project 3 cr. || Prerequisite: EECE 410L or EECE 430L.
+EECE 502 Final Year Project 3 cr. || Prerequisite: EECE 501.
+EECE 503 Special Topics in ECE 3 cr. ||
+EECE 505/FEAA 502 Final Year Project Accelerator 3 cr. || Prerequisite: FEAA 501.
+EECE 560/MECH 530 Mechatronics 3 cr. || Prerequisites: EECE 312, and MECH 430 or EECE 461.
+EECE 603 Biomedical Signal and Image Processing 3 cr. || Pre or corequisite: EECE 340 and STAT 230 or STAT 233.
+EECE 608 Trustworthy machine learning 3 cr. || Prerequisites: EECE 230, EECE 490, and STAT 230/233.
+EECE 616 Advanced Digital Integrated Circuits 3 cr. || Prerequisite: EECE 412 or EECE 612.
+EECE 617 Reliability and Statistical Design 3 cr. || Prerequisite: senior standing.
+EECE 621 Advanced Computer Architecture 3 cr. || Prerequisite: EECE 421.
+EECE 622 VLSI for Communications and Signal Processing 3 cr. || Prerequisite: senior or graduate standing.
+EECE 626 Hardware Accelerators for Machine Learning 3 cr. || Prerequisites: EECE 490 and EECE 420 or EECE 421.
+EECE 634 Introduction to Computational Arabic 3 cr. || Prerequisite: EECE 330.
+EECE 635 Theoretical Foundations of Security and Privacy 3 cr. || Prerequisites: EECE 330 and STAT 230 or STAT 233.
+EECE 636 Automated reasoning 3 cr. || Prerequisite: EECE 330.
+EECE 637 Advanced Programming Practice 3 cr. || Prerequisite: EECE 330.
+EECE 641 Information Theory 3 cr. || Prerequisite: STAT 230 or STAT 233 or EECE 442.
+EECE 642 Introduction to Coding Theory 3 cr. || Prerequisite: senior standing.
+EECE 648/MECH 691/ENMG 628 Convex Optimization 3 cr. || Prerequisite: MATH 218.
+EECE 649 The Art and Science of Thick Tails 3 cr. || Prerequisites: MATH 201 and STAT 230.
+EECE 651 Internet Engineering 3 cr. || Students cannot receive credits for both EECE 651 and CMPS 342. Prerequisite: EECE 350 or EECE 351.
+EECE 653 Multimedia and Networking 3 cr. || Prerequisite: EECE 350 or EECE 351.
+EECE 655 Internet Security 3 cr. || Students cannot receive credits for both EECE 655 and CMPS 243. Prerequisite: EECE 350 or EECE 351.
+EECE 655L Network and Computer Security Laboratory 1 cr. || Prerequisite: EECE 350 or EECE 351.
+EECE 657 Wireless Security 3 cr. || Prerequisites: EECE 350 or EECE 351, and EECE 455 or EECE 632.
+EECE 660/MECH 653 System Analysis and Design 3 cr. || Prerequisite: EECE 460 or MECH 436.
+EECE 661/MECH 641 Robotics 3 cr. || Pre or corequisite: EECE 460 or MECH 436.
+EECE 662/MECH 655 Optimal Control 3 cr. || Prerequisite: senior standing.
+EECE 665/MECH 654 Adaptive Control 3 cr. || Prerequisite: EECE 460 or MECH 436.
+EECE 666/MECH 659 Aerial Robotics 3 cr. || Prerequisites: EECE 460 or MECH 436, PHYS 210 and PHYS 210L or MECH 420, EECE 320 or MECH 201, EECE 230, MATH 202.
+EECE 667 Pattern Recognition 3 cr. || Prerequisite: senior standing.
+EECE 668 Game Theory and Decision-Making 3 cr. || Prerequisite: senior standing.
+EECE 669/MECH 648 Nonlinear Systems: Analysis, Stability and Control 3 cr. || Prerequisite: EECE 460 or MECH 436.
+EECE 671 Environmental Aspects of Energy Systems 3 cr. || Prerequisite: senior standing.
+EECE 674 Energy Storage and Sustainable Systems 3 cr. || Prerequisites: EECE 230, EECE 310, and PHYS 210.
+EECE 675 PV and Wind Electric Energy Systems 3 cr. || Prerequisite: senior standing.
+EECE 677 Electric Power System Stability and Control 3 cr. || Prerequisite: EECE 678.
+EECE 691L Digital Signal Processing Lab 1 cr. || Prerequisites: EECE 491 or EECE 691.
+EECE 692/MECH 642 Computer Vision 3 cr. || Prerequisite: senior standing.
+EECE 693 Neural Networks 3 cr. || Students cannot receive credits for both EECE 693 and CMPS 364. Prerequisite: senior standing. Prerequisite: EECE 490/690.
+EECE 697/MECH 646 Wheeled Mobile Robotics 3 cr. || Prerequisite: senior standing.
+EECE 698/MECH 650 Autonomous Mobile Robotics 2 cr. || Prerequisites: EECE 230, EECE 312 and Pre/corequisite: MECH 436; or Prerequisites: EECE 230 and Pre/corequisite EECE 460.
+EECE 699 Topics in Artificial Intelligence 3 cr. || Prerequisite: senior standing.
