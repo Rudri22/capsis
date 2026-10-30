@@ -139,6 +139,11 @@ def dashboard(request):
     term = term_for(request)
     if not term:
         return redirect("core:home")
+    from .history import render_archive
+
+    archived = render_archive(request, term, "dashboard")
+    if archived is not None:
+        return archived
     setup, _ = Semester.objects.get_or_create(term=term)
     plan = services.latest_plan(term)
     count = term.requests.count()
@@ -275,6 +280,11 @@ def requests_page(request):
     term = term_for(request)
     if not term:
         return redirect("core:home")
+    from .history import render_archive
+
+    archived = render_archive(request, term, "requests")
+    if archived is not None:
+        return archived
     from .course_capacity import capacity_context, course_list
 
     if not request.GET.get("course"):
@@ -509,6 +519,11 @@ def solutions(request):
     term = term_for(request)
     if not term:
         return redirect("core:home")
+    from .history import render_archive
+
+    archived = render_archive(request, term, "solutions")
+    if archived is not None:
+        return archived
     plan = services.latest_plan(term)
     items = (
         list(plan.items.select_related("request__student", "request__course", "section"))
@@ -767,6 +782,11 @@ def tracking(request):
     term = term_for(request)
     if not term:
         return redirect("core:home")
+    from .history import render_archive
+
+    archived = render_archive(request, term, "tracking")
+    if archived is not None:
+        return archived
     plan = services.latest_plan(term)
     rows = rows_for(request, term, plan)
     if request.GET.get("attention"):

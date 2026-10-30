@@ -52,9 +52,19 @@ def course_list(request, term):
 
 
 def capacity_context(request, term):
-    course = get_object_or_404(
-        Course.objects.filter(requests__term=term).distinct(), code=request.GET.get("course")
-    )
+    course = get_object_or_404(Course.objects.all(), code=request.GET.get("course"))
+    from .history_models import HistoricalRequest
+
+    family = services.budget_family(term, course.pk)
+    if (
+        not term.requests.filter(course_id__in=family).exists()
+        and not HistoricalRequest.objects.filter(
+            batch__term=term,
+            batch__active=True,
+            course__in=Course.objects.filter(pk__in=family).values("code"),
+        ).exists()
+    ):
+        raise Http404
     balances = services.seat_balances(term)
     sections = list(
         term.sections.filter(course_id__in=services.budget_family(term, course.pk))

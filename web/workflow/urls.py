@@ -1,9 +1,10 @@
 from django.urls import path
 
-from . import course_capacity, section_data, views
+from . import course_capacity, history, section_data, views
 
 app_name = "workflow"
 urlpatterns = [
+    path("history/requests/<int:pk>/", history.request_detail, name="history_request"),
     path("course-budget/", course_capacity.save_budget, name="course_budget"),
     path("section-data/", section_data.workspace, name="section_data"),
     path("section-data/template/<str:extension>/", section_data.template, name="section_template"),

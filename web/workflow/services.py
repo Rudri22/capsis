@@ -313,6 +313,12 @@ def record(actor, term, action, item=None, **data):
 
 @transaction.atomic
 def generate(term, actor):
+    from .history_models import HistoricalBatch
+
+    if HistoricalBatch.objects.filter(term=term, active=True).exists():
+        raise WorkflowError(
+            "This semester displays imported historical records, not a new placement plan."
+        )
     term = Term.objects.select_for_update().get(pk=term.pk)
     setup, _ = Semester.objects.get_or_create(term=term)
     if setup.forms_open:

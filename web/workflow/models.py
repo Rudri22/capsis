@@ -276,3 +276,10 @@ class SectionRestriction(models.Model):
 
     def __str__(self):
         return f"Restriction for {self.section}"
+
+from .history_models import (  # noqa: E402,F401
+    HistoricalBatch,
+    HistoricalEnrollment,
+    HistoricalOverride,
+    HistoricalRequest,
+)

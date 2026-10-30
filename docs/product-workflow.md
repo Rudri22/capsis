@@ -134,3 +134,38 @@ seats; uncertain room capacities and overfull resources cannot create new seats.
 
 All imported resources and shared budget keys are fingerprinted, so older proposals and offers
 require regeneration. The local database backup is kept privately under `.local/`.
+
+
+## Imported semester request and decision history
+
+`python manage.py import_semester_history "path/to/CAP-SIS Clean Data/clean"` previews the
+pseudonymous requests, decisions, final enrollments, enrollment meetings and overrides. `--apply`
+loads them in one transaction, with an optional `--actor` username for provenance. The import checks
+request/decision identity and recognized evidence/outcome values before writing. It never reads the
+identity vault, raw student identifiers, model predictions or training/evaluation outputs.
+
+Historical batches are versioned per semester and source digest. Reimporting an identical source
+reuses the batch. A changed source creates a new active version and preserves older records. Class,
+major, requested/as-submitted CRNs, source request ID, submitted time, structured decision evidence,
+confidence, final registration observations and overrides remain scoped to their semester. Naive AUB
+request timestamps are interpreted and displayed in Asia/Beirut; missing timestamps remain missing.
+
+The imported data includes 1,418 request/outcome pairs, 5,070 final course enrollment rows and 10,035
+override rows: 276 requests in 202520, 542 in 202610, 360 in 202620 and 240 in 202710. It does not create
+new live `core.Request`, `Student`, approval or email records, or treat final enrollment as a pre-request
+timetable. Previous local simulation plans/offers in those semesters are retired. Source CSV files and
+model splits are unchanged; this is a historical display import, not training or evaluation.
+
+For semesters with imported history, Dashboard shows the real source request/student totals and
+coverage. Capacity Requests retains the course-first layout and section inventory with historical
+request rows. Solutions shows past outcomes with evidence source/confidence. Registration Tracking
+compares the recorded placement with the final course schedule. Read-only detail drawers show the
+student’s other requests, final schedule and course overrides. The historical view has no new approval
+or email controls; direct generation is blocked for these imported archives. The live workflow remains
+available for semesters without imported history.
+
+A staff rejection, a schedule-derived non-placement, an issued override, an observed registration,
+and an unresolved outcome are distinct observations. `not_placed` is displayed as “Not found in final
+course schedule”, never as a staff rejection. Staff/schedule contradictions remain visible. Unknown
+placement sections, missing dates, form dates/deadlines, email delivery and student consent are not
+invented from enrollment data. Existing historical generation is not used as evidence of a new decision.
