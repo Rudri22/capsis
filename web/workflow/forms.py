@@ -67,7 +67,11 @@ class RevisionForm(forms.Form):
 
     def __init__(self, *args, item, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["section"].queryset = item.request.candidate_sections()
+        from .services import budget_family
+
+        self.fields["section"].queryset = Section.objects.filter(
+            term=item.plan.term, course_id__in=budget_family(item.plan.term, item.request.course_id)
+        )
         self.fields["drop_section"].queryset = item.request.student.current_sections.filter(
             term=item.plan.term
         ).exclude(course=item.request.course)

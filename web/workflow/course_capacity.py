@@ -34,7 +34,9 @@ def course_list(request, term):
     courses = list(Course.objects.filter(pk__in=counts).order_by("level", "code"))
     for course in courses:
         course.request_count = counts[course.pk]
-        course.section_count = term.sections.filter(course=course).count()
+        course.section_count = term.sections.filter(
+            course_id__in=services.budget_family(term, course.pk)
+        ).count()
     return render(
         request,
         "workflow/course_list.html",
@@ -55,7 +57,7 @@ def capacity_context(request, term):
     )
     balances = services.seat_balances(term)
     sections = list(
-        term.sections.filter(course=course)
+        term.sections.filter(course_id__in=services.budget_family(term, course.pk))
         .select_related("workflow_restriction", "headroom")
         .prefetch_related("meetings", "enrolled_students")
     )
@@ -77,6 +79,8 @@ def capacity_context(request, term):
                 | ({section.room} if section.room else set())
             )
         )
+        if source and source.resources is not None:
+            section.rooms = sorted({m.room for m in section.meetings.all() if m.room})
         if section.issues:
             unchecked += 1
             continue
@@ -95,6 +99,8 @@ def capacity_context(request, term):
     if plan:
         used = sum(balances[s.pk]["approved"] for s in sections)
     budget = CourseSeatBudget.objects.filter(term=term, course=course).first()
+    if budget:
+        budget.seats = services.course_budget(term, course.pk)
     budget_left = max(0, budget.seats - used) if budget else 0
     return {
         "selected_course": course,
@@ -102,7 +108,14 @@ def capacity_context(request, term):
         "seat_budget": budget,
         "budget_used": used,
         "budget_left": budget_left,
-        "assignable": min(reserve_remaining, budget_left),
+        "assignable": services.assignable_capacity(
+            term, [s for s in sections if not s.issues and not s.closed], balances, budget_left
+        ),
+        "budget_family_codes": list(
+            Course.objects.filter(pk__in=services.budget_family(term, course.pk)).values_list(
+                "code", flat=True
+            )
+        ),
         "course_sections": sections,
         "reserve_remaining": reserve_remaining,
         "reserve_total": reserve_total,
@@ -135,7 +148,7 @@ def save_budget(request):
         raise Http404
     Term.objects.select_for_update().get(pk=term.pk)
     course = get_object_or_404(Course, pk=request.POST.get("course"))
-    if not term.sections.filter(course=course).exists():
+    if not term.sections.filter(course_id__in=services.budget_family(term, course.pk)).exists():
         raise Http404
     value = request.POST.get("seats", "")
     target = (
@@ -145,7 +158,10 @@ def save_budget(request):
     plan = services.latest_plan(term)
     if plan:
         balances = services.seat_balances(term)
-        used = sum(balances[s.pk]["approved"] for s in term.sections.filter(course=course))
+        used = sum(
+            balances[s.pk]["approved"]
+            for s in term.sections.filter(course_id__in=services.budget_family(term, course.pk))
+        )
     if not value.isdecimal() or int(value) > 32767 or int(value) < used:
         messages.error(request, f"Enter a budget from {used} to 32767 seats.")
         return redirect(target)
@@ -153,9 +169,10 @@ def save_budget(request):
         term=term, course=course, defaults={"seats": 0}
     )
     before = budget.seats
+    CourseSeatBudget.objects.filter(
+        term=term, course_id__in=services.budget_family(term, course.pk)
+    ).update(seats=int(value), from_history=False)
     budget.seats = int(value)
-    budget.from_history = False
-    budget.save()
     services.record(
         request.user,
         term,

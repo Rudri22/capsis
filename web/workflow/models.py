@@ -25,6 +25,7 @@ class CourseSeatBudget(models.Model):
     course = models.ForeignKey("core.Course", on_delete=models.CASCADE)
     seats = models.PositiveSmallIntegerField()
     from_history = models.BooleanField(default=False)
+    pool_key = models.CharField(max_length=100, blank=True)
 
     class Meta:
         constraints = [
@@ -51,6 +52,7 @@ class SeatHeadroom(models.Model):
     note = models.TextField(blank=True)
     source_digest = models.CharField(max_length=64)
     captured_on = models.DateField()
+    resources = models.JSONField(null=True, default=None, blank=True)
 
     class Meta:
         constraints = [

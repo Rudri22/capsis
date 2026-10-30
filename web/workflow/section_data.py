@@ -26,6 +26,13 @@ PREVIEW_KEY = "section_correction_preview"
 
 
 def section_issues(section):
+    source = services.snapshot(section)
+    if source and source.resources is not None:
+        # TBA/research sections and source-declared uncertain/overfull rooms have no
+        # allocatable seats; they are not missing classroom fields to invent.
+        if source.resources and not services.known_time(section):
+            return ["Meeting days or times are missing or invalid."]
+        return []
     issues = []
     if section.capacity is None:
         issues.append("Section capacity is missing.")
@@ -58,7 +65,7 @@ def correction_rows(source, term):
         existing = term.sections.filter(crn=data.get("crn")).first()
         if existing and data.get("capacity") is not None and data.get("room_capacity") is not None:
             balance = balances[existing.pk]
-            baseline_used = max(0, balance["enrolled"] - data["capacity"])
+            baseline_used = max(0, (balance["enrolled"] or 0) - data["capacity"])
             if baseline_used + balance["approved"] > max(
                 0, data["room_capacity"] - data["capacity"]
             ):
@@ -90,7 +97,10 @@ def workspace(request):
                     raise Http404
                 if (
                     request.GET.get("return_to") == "course"
-                    and request.GET.get("course") != section.course.code
+                    and not term.sections.filter(
+                        course__code=request.GET.get("course"),
+                        course_id__in=services.budget_family(term, section.course_id),
+                    ).exists()
                 ):
                     raise Http404
                 blocked = request.POST.get("closed") == "on"

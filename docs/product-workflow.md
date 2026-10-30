@@ -106,3 +106,31 @@ public registration limit, current enrollment, historical extra seats given, phy
 and remaining headroom. Unknown sections are excluded. Section settings retain room names and closure
 controls; course budgets use a separate validated, audited, term-locked action. Approvals refresh the
 summary and request table while retaining the course and filters.
+
+
+## Full Resis inventory bundle
+
+`python manage.py import_resis_inventory "path/to/Resis stuff"` validates the five CSV tables
+without writing. `--apply` imports the bundle atomically. The local import on 30 October 2026
+covered 804 source sections in four semesters, 1,034 source meeting rows and 167 exact sharing groups.
+640 sections were added, 17 existing section course labels were corrected, and obsolete Fall CRNs
+11432 and 13294 were retained for history but closed to allocations. No student identities, requests,
+offers or official enrollments are synthesized from aggregate counts.
+
+The importer preserves CRN-based section identities, replaces the current timetable from source,
+and keeps original files unchanged. It creates missing terms and canonical courses. Request course
+labels remain historical; the coordinated workflow allows their verified cross-listed family as
+candidate sections. Related courses share one editable budget; manually edited budgets survive
+reimport. Historical starting budgets are refreshed from the complete positive-extra-seat totals.
+If pre-existing manual family settings conflict, the lowest is the effective safe budget until edited.
+
+Every lecture/lab/recitation contributes its own physical resource limit. Exact sharing group IDs
+combine allocations only for sections actually using that resource, instead of merging every class
+in the same room. Both the solver and approval enforce all resource limits and the family budget.
+The course summary solves the same resource packing problem to avoid inflated assignable totals.
+Room headroom and usable extra reserve are displayed separately: public registration vacancies
+cannot inflate the departmental reserve. No-room research/project sections receive zero allocatable
+seats; uncertain room capacities and overfull resources cannot create new seats.
+
+All imported resources and shared budget keys are fingerprinted, so older proposals and offers
+require regeneration. The local database backup is kept privately under `.local/`.

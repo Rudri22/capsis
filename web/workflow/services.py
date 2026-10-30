@@ -70,6 +70,8 @@ def reserve_budget(section):
     """New placements must fit the remaining physical reserve, including shared occupancy."""
     source = snapshot(section)
     if source:
+        if source.resources == []:
+            return 0
         if any(
             v is None
             for v in (
@@ -80,6 +82,12 @@ def reserve_budget(section):
             )
         ):
             return None
+        if source.resources is not None:
+            if not source.resources or any(
+                r["status"] in ("uncertain", "no room") or r["left"] is None
+                for r in source.resources
+            ):
+                return 0
         if "?" in source.note or "check whether" in source.note.lower():
             return 0
         return max(
@@ -102,17 +110,52 @@ def reserve_budget(section):
 
 def shared_pool(section):
     source = snapshot(section)
-    return source.room if source and "shared" in source.note.lower() else None
+    return (
+        source.room
+        if source and source.resources is None and "shared" in source.note.lower()
+        else None
+    )
+
+
+def resource_pools(section):
+    source = snapshot(section)
+    if source and source.resources is not None:
+        return {r["key"]: max(0, r["left"]) for r in source.resources if r["left"] is not None}
+    room = shared_pool(section)
+    return {"legacy:" + room: reserve_budget(section) or 0} if room else {}
+
+
+def budget_policy(term):
+    rules = list(CourseSeatBudget.objects.filter(term=term))
+    groups = defaultdict(list)
+    for rule in rules:
+        groups[rule.pool_key or str(rule.course_id)].append(rule)
+    families, owners, limits = {}, {}, {}
+    for group in groups.values():
+        ids = [r.course_id for r in group]
+        for course_id in ids:
+            families[course_id] = ids
+            owners[course_id] = min(ids)
+            limits[course_id] = min(r.seats for r in group)
+    return families, owners, limits
+
+
+def budget_family(term, course_id):
+    return budget_policy(term)[0].get(course_id, [course_id])
+
+
+def budget_owner(term, course_id):
+    return budget_policy(term)[1].get(course_id, course_id)
 
 
 def course_budget(term, course_id):
-    rule = CourseSeatBudget.objects.filter(term=term, course_id=course_id).first()
-    return rule.seats if rule else 0
+    return budget_policy(term)[2].get(course_id, 0)
 
 
 def seat_balances(term):
     """Each new approved placement spends one reserve seat, never a regular-registration vacancy."""
     commitments = defaultdict(set)
+    _, owners, course_limits = budget_policy(term)
     plan = latest_plan(term)
     if plan:
         for item in plan.items.filter(approval="approved", section__isnull=False).select_related(
@@ -162,24 +205,40 @@ def seat_balances(term):
             "available": 0 if restriction and restriction.no_additional_students else remaining,
         }
     course_used, shared_used = defaultdict(int), defaultdict(int)
+    pool_limits = {}
     for section in sections:
         count = balances[section.pk]["approved"]
-        course_used[section.course_id] += count
-        if shared_pool(section):
-            shared_used[shared_pool(section)] += count
+        course_used[owners.get(section.course_id, section.course_id)] += count
+        for key, limit in resource_pools(section).items():
+            shared_used[key] += count
+            pool_limits[key] = min(pool_limits.get(key, limit), limit)
     for section in sections:
         balance = balances[section.pk]
-        room = shared_pool(section)
-        if room and balance["reserve_remaining"] is not None:
-            pool_limit = min(reserve_budget(s) or 0 for s in sections if shared_pool(s) == room)
-            balance["reserve_remaining"] = min(
-                balance["reserve_remaining"], max(0, pool_limit - shared_used[room])
-            )
+        for key in resource_pools(section):
+            if balance["reserve_remaining"] is not None:
+                balance["reserve_remaining"] = min(
+                    balance["reserve_remaining"], max(0, pool_limits[key] - shared_used[key])
+                )
+        source = snapshot(section)
+        balance["physical_remaining"] = (
+            max(0, source.seats_left - balance["approved"])
+            if source and source.seats_left is not None
+            else balance["reserve_remaining"]
+        )
+        for key in resource_pools(section):
+            if balance["physical_remaining"] is not None:
+                balance["physical_remaining"] = min(
+                    balance["physical_remaining"], max(0, pool_limits[key] - shared_used[key])
+                )
         if balance["available"] is not None:
             balance["available"] = min(
                 balance["available"],
                 balance["reserve_remaining"],
-                max(0, course_budget(term, section.course_id) - course_used[section.course_id]),
+                max(
+                    0,
+                    course_limits.get(section.course_id, 0)
+                    - course_used[owners.get(section.course_id, section.course_id)],
+                ),
             )
     return balances
 
@@ -187,7 +246,7 @@ def seat_balances(term):
 def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
-        "allocation_policy": "course-budget-headroom-v2",
+        "allocation_policy": "inventory-resources-v3",
         "course_budgets": list(CourseSeatBudget.objects.filter(term=term).order_by("pk").values()),
         "headroom": list(SeatHeadroom.objects.filter(section__term=term).order_by("pk").values()),
         "requests": list(term.requests.order_by("pk").values()),
@@ -217,6 +276,31 @@ def source_digest(term):
         ),
     }
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def assignable_capacity(term, sections, balances, budget_left):
+    """Maximum additional seats across these sections, respecting every room meeting."""
+    if not sections or not budget_left:
+        return 0
+    limits, used = {}, defaultdict(int)
+    for section in term.sections.select_related("headroom"):
+        for key, limit in resource_pools(section).items():
+            limits[key] = min(limits.get(key, limit), limit)
+            used[key] += balances[section.pk]["approved"]
+    rows, maxima = [[1] * len(sections)], [budget_left]
+    for key, limit in limits.items():
+        entries = [int(key in resource_pools(section)) for section in sections]
+        if any(entries):
+            rows.append(entries)
+            maxima.append(max(0, limit - used[key]))
+    result = milp(
+        -np.ones(len(sections)),
+        integrality=np.ones(len(sections)),
+        bounds=Bounds(0, [balances[s.pk]["available"] or 0 for s in sections]),
+        constraints=LinearConstraint(np.array(rows, dtype=float), 0, np.array(maxima)),
+        options={"time_limit": 3},
+    )
+    return int(round(sum(result.x))) if result.success else 0
 
 
 def latest_plan(term):
@@ -253,7 +337,7 @@ def generate(term, actor):
 
     digest = source_digest(term)
     sections = list(
-        term.sections.select_related("workflow_restriction").prefetch_related(
+        term.sections.select_related("workflow_restriction", "headroom").prefetch_related(
             "meetings", "enrolled_students"
         )
     )
@@ -269,6 +353,11 @@ def generate(term, actor):
         raise WorkflowError(
             "Complete the data checklist before finding a solution. " + " ".join(problems[:3])
         )
+    families, owners, course_limits = budget_policy(term)
+    room_limits = {}
+    for section in sections:
+        for key, limit in resource_pools(section).items():
+            room_limits[key] = min(room_limits.get(key, limit), limit)
     by_course = defaultdict(list)
     for section in sections:
         by_course[section.course_id].append(section)
@@ -286,7 +375,12 @@ def generate(term, actor):
             .exclude(course=request.course)
             .prefetch_related("meetings")
         )
-        for section in by_course[request.course_id]:
+        candidates = [
+            s
+            for cid in families.get(request.course_id, [request.course_id])
+            for s in by_course[cid]
+        ]
+        for section in candidates:
             clashes = [s for s in current if overlaps(section, s)]
             drop = None
             if clashes:
@@ -300,7 +394,7 @@ def generate(term, actor):
                     continue
                 drop = fact.drop_section
             # Unknown capacities cannot safely produce an offered seat.
-            if reserve_budget(section) is None:
+            if reserve_budget(section) is None or not known_time(section):
                 continue
             restriction = getattr(section, "workflow_restriction", None)
             if (
@@ -318,16 +412,18 @@ def generate(term, actor):
             indices[("request", request.pk)].append((index, 1))
             if not any(s.pk == request.student_id for s in section.enrolled_students.all()):
                 indices[("section", section.pk)].append((index, 1))
-                indices[("course", section.course_id)].append((index, 1))
-                if shared_pool(section):
-                    indices[("room", shared_pool(section))].append((index, 1))
+                indices[("course", owners.get(section.course_id, section.course_id))].append(
+                    (index, 1)
+                )
+                for key in resource_pools(section):
+                    indices[("room", key)].append((index, 1))
         for (kind, key), entries in indices.items():
             if kind == "request":
                 maximum = 1
             elif kind == "course":
-                maximum = course_budget(term, key)
+                maximum = course_limits.get(key, 0)
             elif kind == "room":
-                maximum = min(reserve_budget(s) or 0 for s in sections if shared_pool(s) == key)
+                maximum = min(resource_pools(s)[key] for s in sections if key in resource_pools(s))
             else:
                 section = next(s for s in sections if s.pk == key)
                 maximum = reserve_budget(section)
@@ -476,7 +572,7 @@ def revalidate(plan):
         if (
             not section
             or section.term_id != plan.term_id
-            or section.course_id != item.request.course_id
+            or section.course_id not in budget_family(plan.term, item.request.course_id)
         ):
             errors[item.pk].append("Choose a section of the requested course in this term.")
             continue
@@ -521,9 +617,9 @@ def revalidate(plan):
     course_seats, room_seats = defaultdict(list), defaultdict(list)
     for assignments in seats.values():
         section = assignments[0].section
-        course_seats[section.course_id].extend(assignments)
-        if shared_pool(section):
-            room_seats[shared_pool(section)].extend(assignments)
+        course_seats[budget_owner(plan.term, section.course_id)].extend(assignments)
+        for key in resource_pools(section):
+            room_seats[key].extend(assignments)
         budget = reserve_budget(section)
         if budget is None:
             message = "Registration limit or room capacity needs verification."
@@ -539,7 +635,7 @@ def revalidate(plan):
                 errors[item.pk].append("The plan exceeds this course's extra-seat budget.")
     for room, assignments in room_seats.items():
         limits = [
-            reserve_budget(s) or 0 for s in plan.term.sections.all() if shared_pool(s) == room
+            resource_pools(s)[room] for s in plan.term.sections.all() if room in resource_pools(s)
         ]
         if len(assignments) > min(limits):
             for item in assignments:
