@@ -24,9 +24,6 @@
       </li>
       {% endfor %}
     </ul>
-    <p class="product-muted">Enrollment data comes from imported records; CAP-SIS does not certify university registration.</p>
-    {% if last_import %}<p class="product-muted product-readiness-import">Latest enrollment import: {{ last_import.created_at|date:'M j, H:i' }} · {{ last_import.row_count }} rows</p>{% endif %}
-    <p class="product-muted">Approval requires supporting eligibility evidence and a valid shared plan. No seats are reserved automatically.</p>{% if perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm" href="{% url 'core:upload' %}?term={{ term.pk }}">Load request and section data</a>{% endif %}
 
       </div>
     </details>

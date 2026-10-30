@@ -919,3 +919,43 @@ def test_reserve_labels_replace_expansion_and_authorization(client, ready, admin
         b'name="additional_seats"',
     ):
         assert label not in response.content
+
+
+def test_inline_section_fix_uses_validated_preview_and_confirmation(client, ready, admin_user):
+    client.force_login(admin_user)
+    section = ready.requested_section
+    section.room_capacity = None
+    section.save()
+    route = reverse("workflow:section_data") + f"?term={ready.term_id}"
+    response = client.get(route)
+    assert [s.pk for s in response.context["needs_fixing"]] == [section.pk]
+    assert b"Review correction" in response.content
+    values = {
+        "action": "edit", "section": section.pk, "capacity": "40", "room_capacity": "50",
+        "days": "MWF", "start_time": "09:00", "end_time": "09:50",
+        "crn": "tampered", "course": "EECE 999",
+    }
+    response = client.post(route, values)
+    assert not response.context["rows"][0]["errors"]
+    section.refresh_from_db()
+    assert section.room_capacity is None
+    token = response.context["preview"]["token"]
+    assert client.post(route, {"action": "confirm", "token": token}).status_code == 302
+    section.refresh_from_db()
+    assert (section.capacity, section.room_capacity) == (40, 50)
+    assert section.crn != "tampered"
+    assert not client.get(route).context["needs_fixing"]
+    values["capacity"] = "60"
+    response = client.post(route, values)
+    assert response.context["preview"] is None
+    assert response.context["rows"][0]["errors"]
+    section.refresh_from_db()
+    assert section.capacity == 40
+
+
+def test_inline_section_fix_rejects_other_term(client, ready, admin_user, sections):
+    client.force_login(admin_user)
+    other = Term.objects.create(code="209910", name="Other term")
+    route = reverse("workflow:section_data") + f"?term={other.pk}"
+    response = client.post(route, {"action": "edit", "section": ready.requested_section_id})
+    assert response.status_code == 404

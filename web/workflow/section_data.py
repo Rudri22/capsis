@@ -76,6 +76,7 @@ def workspace(request):
     if not term:
         return redirect("core:home")
     rows, preview, error = None, None, None
+    editing_section = None
     if request.method == "POST":
         kind = request.POST.get("action")
         if kind == "restriction":
@@ -148,12 +149,35 @@ def workspace(request):
                         else "capacity",
                     )
                 )
-        elif kind == "preview":
+        elif kind in ("preview", "edit"):
             request.session.pop(PREVIEW_KEY, None)
             try:
-                if "file" not in request.FILES:
-                    raise ValidationError("Choose a CSV or XLSX file.")
-                source = read_file(request.FILES["file"], "sections")
+                if kind == "edit":
+                    section_id = request.POST.get("section", "")
+                    if not section_id.isdecimal():
+                        raise Http404
+                    editing_section = term.sections.filter(pk=section_id).first()
+                    if not editing_section:
+                        raise Http404
+                    values = {
+                        "term": term.code,
+                        "course": editing_section.course.code,
+                        "crn": editing_section.crn,
+                        "section": editing_section.number,
+                        "instructor": editing_section.instructor,
+                    }
+                    for name in ("capacity", "room_capacity", "days", "start_time", "end_time"):
+                        values[name] = request.POST.get(name, "").strip()
+                    source = {
+                        "headers": HEADERS["sections"],
+                        "records": [
+                            {"number": 1, "cells": [str(values[k]) for k in HEADERS["sections"]]}
+                        ],
+                    }
+                else:
+                    if "file" not in request.FILES:
+                        raise ValidationError("Choose a CSV or XLSX file.")
+                    source = read_file(request.FILES["file"], "sections")
                 rows = correction_rows(source, term)
             except ValidationError as exc:
                 error = "; ".join(exc.messages)
@@ -231,18 +255,41 @@ def workspace(request):
     for section in sections:
         section.balance = balances[section.pk]
         section.issues = section_issues(section)
+        section.capacity_needs_fixing = (
+            section.capacity is None
+            or section.room_capacity is None
+            or section.capacity > section.room_capacity
+            or section.enrolled_students.count() > section.room_capacity
+        )
+        section.time_needs_fixing = not services.known_time(section)
+        section.start_clock = clock(section.start_minute)
+        section.end_clock = clock(section.end_minute)
+        section.edit_values = (
+            request.POST if editing_section and editing_section.pk == section.pk else None
+        )
+    needs_fixing = [section for section in sections if section.issues]
+    if rows:
+        for row in rows:
+            row["start_clock"] = clock(row["data"].get("start_minute"))
+            row["end_clock"] = clock(row["data"].get("end_minute"))
     return render(
         request,
         "workflow/section_data.html",
         {
             "term": term,
             "sections": sections,
+            "needs_fixing": needs_fixing,
+            "checked_count": len(sections) - len(needs_fixing),
             "rows": rows,
             "preview": preview,
             "error": error,
             "active_page": "settings",
         },
     )
+
+
+def clock(value):
+    return f"{value//60:02}:{value%60:02}" if value is not None else ""
 
 
 @permission_needed("core.upload_data")

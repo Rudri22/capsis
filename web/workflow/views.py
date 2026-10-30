@@ -205,6 +205,8 @@ def dashboard(request):
             "ready": count > 0,
             "label": "Requests loaded" if count else "Requests missing",
             "detail": f"{count} requests" if count else "Load this semester's requests.",
+            "action": "" if count else reverse("core:upload") + f"?term={term.pk}",
+            "action_label": "Import requests",
         },
         {
             "ready": section_count > 0,
@@ -212,19 +214,22 @@ def dashboard(request):
             "detail": f"{section_count} sections"
             if section_count
             else "Load this semester's sections.",
+            "action": "" if section_count else reverse("core:upload") + f"?term={term.pk}",
+            "action_label": "Import sections",
         },
         {
             "ready": not section_problems and section_count > 0,
             "label": "Section limits and meeting times checked"
             if not section_problems and section_count
             else "Section data needs attention",
-            "detail": f"{len(section_problems)} sections need fixing."
+            "detail": f"{len(section_problems)} section{'s' if len(section_problems) != 1 else ''} "
+            f"need{'s' if len(section_problems) == 1 else ''} fixing."
             if section_problems
             else "Capacities and meeting times are present and consistent."
             if section_count
             else "Load section data to check capacities and times.",
             "action": url("section_data", term),
-            "action_label": "Review section data",
+            "action_label": "Fix section data" if section_problems else "Check section data",
         },
     ]
     data_ready = all(check["ready"] for check in readiness_checks)
