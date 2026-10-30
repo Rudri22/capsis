@@ -32,6 +32,11 @@ def ready(a_request, admin_user, tmp_path, settings):
     settings.MEDIA_ROOT = tmp_path
     settings.WORKFLOW_EMAIL_ENABLED = True
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    # Both alternatives have a departmental reserve, separate from registration seats.
+    for section in a_request.term.sections.all():
+        if section.room_capacity == section.capacity:
+            section.room_capacity = section.capacity + 5
+            section.save(update_fields=["room_capacity"])
     Semester.objects.create(
         term=a_request.term,
         forms_open=False,
@@ -94,8 +99,10 @@ def test_forms_must_close_and_missing_evidence_blocks_approval(a_request, admin_
 
 def test_global_capacity_priorities_and_original_proposal(ready, sections, admin_user):
     sections[0].capacity = 1
+    sections[0].room_capacity = 2
     sections[0].save()
     sections[1].capacity = 0
+    sections[1].room_capacity = 0
     sections[1].save()
     other = Student.objects.create(pseudonym="S-other", major="CCE", class_code="E4", class_level=4)
     req = Request.objects.create(
@@ -131,7 +138,7 @@ def test_one_students_multiple_requests_do_not_clash(ready, sections, admin_user
         start_minute=540,
         end_minute=590,
         capacity=10,
-        room_capacity=10,
+        room_capacity=11,
     )
     second = Request.objects.create(
         term=ready.term,
@@ -637,69 +644,76 @@ def test_section_template_and_workspace_permissions(
     assert "section-corrections" in response["Content-Disposition"]
 
 
-def test_extra_seat_allowance_and_room_balances_follow_approvals(
-    ready, admin_user, sections, client
-):
-    from workflow.models import SectionRestriction
-
+def test_department_reserve_is_automatic_and_decreases_on_approval(ready, admin_user, sections):
     first, second = sections
-    first.capacity = 0
-    first.room_capacity = 2
+    first.capacity, first.room_capacity = 40, 50
     first.save()
-    second.capacity = 0
+    second.room_capacity = second.capacity
     second.save()
-    SectionRestriction.objects.create(
-        section=first, additional_seats=1, reason="Synthetic approved extra seat"
-    )
-    plan = services.generate(ready.term, admin_user)
-    item = plan.items.get()
-    assert item.section_id == first.pk
+    # Two ordinary enrolled students do not turn the 10-seat reserve into 48 vacancies.
+    for index in range(2):
+        student = Student.objects.create(
+            pseudonym=f"S-base-{index}", major="CCE", class_code="E3", class_level=3
+        )
+        student.current_sections.add(first)
+    for index in range(2):
+        student = Student.objects.create(
+            pseudonym=f"S-new-{index}", major="CCE", class_code="E3", class_level=3
+        )
+        request = Request.objects.create(
+            term=ready.term,
+            student=student,
+            course=ready.course,
+            requested_section=first,
+            error_type="capacity",
+            submitted_at=ready.submitted_at,
+        )
+        ReviewFacts.objects.create(
+            request=request,
+            eligibility_verified=True,
+            eligible=True,
+            evidence="Synthetic verified eligibility",
+        )
     before = services.seat_balances(ready.term)[first.pk]
-    assert before["extra_remaining"] == 1 and before["room_remaining"] == 2
+    assert before["reserve_total"] == before["reserve_remaining"] == 10
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.filter(section=first).count() == 3
     services.approve(plan, admin_user)
     after = services.seat_balances(ready.term)[first.pk]
-    assert after["extra_remaining"] == after["available"] == 0
-    assert after["room_remaining"] == 1
+    assert after["reserve_used"] == 3 and after["reserve_remaining"] == 7
     first.refresh_from_db()
-    assert first.room_capacity == 2
-    client.force_login(admin_user)
-    response = client.post(
-        reverse("workflow:section_data") + "?term=" + str(ready.term_id),
-        {"action": "restriction", "section": first.pk, "additional_seats": "0"},
-    )
-    assert "Withdraw approved" in response.context["error"]
-    assert first.workflow_restriction.additional_seats == 1
-    services.reject(item, admin_user, "Synthetic withdrawal")
-    released = services.seat_balances(ready.term)[first.pk]
-    assert released["extra_remaining"] == released["available"] == 1
-    assert released["room_remaining"] == 2
+    assert first.capacity == 40 and first.room_capacity == 50
+    services.reject(plan.items.first(), admin_user, "Synthetic withdrawal")
+    assert services.seat_balances(ready.term)[first.pk]["reserve_remaining"] == 8
 
 
-def test_seat_allowance_cannot_exceed_room_headroom(client, ready, admin_user):
-    from workflow.models import SectionRestriction
-
-    client.force_login(admin_user)
-    section = ready.requested_section
-    response = client.post(
-        reverse("workflow:section_data") + "?term=" + str(ready.term_id),
-        {"action": "restriction", "section": section.pk, "additional_seats": 32767},
-    )
-    assert "exceeds" in response.context["error"]
-    assert not SectionRestriction.objects.filter(section=section).exists()
-
-
-def test_existing_enrollment_consumes_authorized_extra_allowance(ready):
+def test_retired_extra_authorization_does_not_control_reserve(ready):
     from workflow.models import SectionRestriction
 
     section = ready.requested_section
-    section.capacity = 0
-    section.room_capacity = 3
+    section.capacity, section.room_capacity = 40, 60
     section.save()
-    SectionRestriction.objects.create(section=section, additional_seats=2)
-    ready.student.current_sections.add(section)
+    rule = SectionRestriction.objects.create(section=section, additional_seats=0)
+    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 20
+    rule.additional_seats = 32767
+    rule.save()
+    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 20
+
+
+def test_baseline_enrollment_above_registration_limit_uses_reserve_once(ready, admin_user):
+    section = ready.requested_section
+    section.capacity, section.room_capacity = 1, 3
+    section.save()
+    extra = Student.objects.create(
+        pseudonym="S-baseline-extra", major="CCE", class_code="E3", class_level=3
+    )
+    section.enrolled_students.add(ready.student, extra)
     balance = services.seat_balances(ready.term)[section.pk]
-    assert balance["extra_remaining"] == balance["available"] == 1
-    assert balance["room_remaining"] == 2
+    assert balance["reserve_total"] == 2
+    assert balance["reserve_used"] == balance["reserve_remaining"] == 1
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    assert services.seat_balances(ready.term)[section.pk]["reserve_used"] == 1
 
 
 def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_user):
@@ -775,10 +789,10 @@ def test_course_capacity_is_term_scoped_and_refreshes_balances(client, approved,
     assert response.context["selected_course"] == approved.request.course
     assert len(response.context["page"]) == 1
     assert b"Sections &amp; rooms" in response.content
-    before = response.context["seats_available"]
+    before = response.context["reserve_remaining"]
     services.reject(approved, admin_user, "Synthetic withdrawal")
     response = client.get(route, params, HTTP_HX_TARGET="course-capacity-panel")
-    assert response.context["seats_available"] == before + 1
+    assert response.context["reserve_remaining"] == before + 1
     assert b'id="course-capacity-panel"' in response.content
     assert b"<html" not in response.content
     other = Term.objects.create(code="209910", name="Other synthetic", term_type="fall")
@@ -809,7 +823,8 @@ def test_seat_edit_returns_to_selected_course_and_preserves_scope(
     assert response.context["selected_course"] == ready.course
     section.refresh_from_db()
     assert section.room == "Synthetic Room 12"
-    assert section.workflow_restriction.additional_seats == 1
+    assert section.workflow_restriction.additional_seats == 0
+    assert b"Total extra seats authorized" not in response.content
     wrong = query.replace(ready.course.code, "WRONG 101")
     assert (
         client.post(
@@ -850,3 +865,57 @@ def test_course_list_sorts_by_recorded_level_then_code_without_type_filter(
     assert levels == sorted(levels)
     assert response.context["courses"][0].code == "ZZZZ 100"
     assert b'<select name="request_type"' not in response.content
+
+
+def test_solver_cannot_spend_regular_registration_vacancies_as_reserve(ready, admin_user, sections):
+    first, second = sections
+    first.capacity, first.room_capacity = 40, 50
+    first.save()
+    second.room_capacity = second.capacity
+    second.save()
+    for index in range(10):
+        student = Student.objects.create(
+            pseudonym=f"S-reserve-{index}", major="CCE", class_code="E3", class_level=3
+        )
+        request = Request.objects.create(
+            term=ready.term,
+            student=student,
+            course=ready.course,
+            requested_section=first,
+            error_type="capacity",
+            submitted_at=ready.submitted_at,
+        )
+        ReviewFacts.objects.create(
+            request=request,
+            eligibility_verified=True,
+            eligible=True,
+            evidence="Synthetic verified eligibility",
+        )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.exclude(section=None).count() == 10
+    assert plan.items.filter(outcome="cannot").count() == 1
+    services.approve(plan, admin_user)
+    assert services.seat_balances(ready.term)[first.pk]["reserve_remaining"] == 0
+    cannot = plan.items.get(outcome="cannot")
+    services.revise(
+        cannot, admin_user, first, None, "accepted", "Synthetic extra request", 0, True, False, True
+    )
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+
+
+def test_reserve_labels_replace_expansion_and_authorization(client, ready, admin_user):
+    client.force_login(admin_user)
+    response = client.get(
+        reverse("workflow:requests"), {"term": ready.term_id, "course": ready.course.code}
+    )
+    assert b"Reserve seats remaining" in response.content
+    assert b"Registration limit" in response.content
+    for label in (
+        b"Room to expand",
+        b"Room places left",
+        b"Extra allowance",
+        b"Seats available",
+        b'name="additional_seats"',
+    ):
+        assert label not in response.content

@@ -39,14 +39,6 @@ def section_issues(section):
         issues.append("Section capacity exceeds room capacity.")
     if not services.known_time(section):
         issues.append("Meeting days or times are missing or invalid.")
-    restriction = getattr(section, "workflow_restriction", None)
-    if (
-        restriction
-        and section.capacity is not None
-        and section.room_capacity is not None
-        and section.capacity + restriction.additional_seats > section.room_capacity
-    ):
-        issues.append("Extra seat allowance exceeds room headroom; reduce the allowance.")
     limit = services.section_limit(section)
     if limit is not None and section.enrolled_students.count() > limit:
         issues.append("Current enrollment exceeds the authorized section or room limit.")
@@ -65,18 +57,13 @@ def correction_rows(source, term):
             row["errors"].append("Meeting days and times are required.")
         existing = term.sections.filter(crn=data.get("crn")).first()
         if existing and data.get("capacity") is not None and data.get("room_capacity") is not None:
-            restriction = getattr(existing, "workflow_restriction", None)
-            extra = restriction.additional_seats if restriction else 0
-            if data["capacity"] + extra > data["room_capacity"]:
-                row["errors"].append(
-                    "Reduce the extra seat allowance before lowering room headroom."
-                )
             balance = balances[existing.pk]
-            if balance["enrolled"] + balance["approved"] > min(
-                data["capacity"] + extra, data["room_capacity"]
+            baseline_used = max(0, balance["enrolled"] - data["capacity"])
+            if baseline_used + balance["approved"] > max(
+                0, data["room_capacity"] - data["capacity"]
             ):
                 row["errors"].append(
-                    "The authorized limit cannot be below enrollment plus approved placements."
+                    "Withdraw approved reserve placements before reducing the reserve below them."
                 )
     return rows
 
@@ -107,30 +94,9 @@ def workspace(request):
                     raise Http404
                 blocked = request.POST.get("closed") == "on"
                 reason = request.POST.get("reason", "").strip()[:500]
-                allowance = request.POST.get("additional_seats", "0")
                 room = request.POST.get("room_name", section.room).strip()
-                if not allowance.isdecimal() or int(allowance) > 32767:
-                    error = "Extra seat allowance must be a whole number from 0 to 32767."
-                elif len(room) > 40:
+                if len(room) > 40:
                     error = "Room name must be 40 characters or fewer."
-                elif int(allowance) and (section.capacity is None or section.room_capacity is None):
-                    error = "Fix section and room capacities before authorizing extra seats."
-                elif (
-                    section.capacity is not None
-                    and section.room_capacity is not None
-                    and int(allowance) > max(0, section.room_capacity - section.capacity)
-                ):
-                    error = "The extra seat allowance exceeds the room's remaining capacity."
-                elif (
-                    section.capacity is not None
-                    and section.room_capacity is not None
-                    and services.seat_balances(term)[section.pk]["enrolled"]
-                    + services.seat_balances(term)[section.pk]["approved"]
-                    > min(section.capacity + int(allowance), section.room_capacity)
-                ):
-                    error = (
-                        "Withdraw approved placements before reducing their authorized seat limit."
-                    )
                 elif blocked and not reason:
                     error = "Explain why the section cannot accept additional students."
                 else:
@@ -139,7 +105,6 @@ def workspace(request):
                         defaults={
                             "no_additional_students": blocked,
                             "reason": reason,
-                            "additional_seats": int(allowance),
                         },
                     )
                     previous_room = section.room
@@ -154,10 +119,11 @@ def workspace(request):
                         room=room,
                         section=section.pk,
                         closed=blocked,
-                        additional_seats=int(allowance),
                         reason=reason,
                     )
-                    messages.success(request, "Seat limits saved. Regenerate any existing plan.")
+                    messages.success(
+                        request, "Section details saved. Regenerate any existing plan."
+                    )
                     if request.GET.get("return_to") == "course":
                         return redirect(
                             url(

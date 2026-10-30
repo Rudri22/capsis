@@ -53,7 +53,7 @@ def capacity_context(request, term):
         .select_related("workflow_restriction")
         .prefetch_related("meetings", "enrolled_students")
     )
-    available, extra_left, extra_total, expandable, unchecked = 0, 0, 0, 0, 0
+    reserve_remaining, reserve_total, reserve_used, unchecked = 0, 0, 0, 0
     for section in sections:
         section.balance = balances[section.pk]
         section.issues = section_issues(section)
@@ -63,27 +63,20 @@ def capacity_context(request, term):
             {m.room for m in section.meetings.all() if m.room}
             | ({section.room} if section.room else set())
         )
-        section.expandable = (
-            max(0, section.room_capacity - section.balance["limit"])
-            if section.balance["limit"] is not None and not section.closed
-            else 0
-        )
         if section.issues:
             unchecked += 1
             continue
-        available += section.balance["available"] or 0
         if not section.closed:
-            extra_left += section.balance["extra_remaining"] or 0
-            extra_total += section.balance["extra"]
-            expandable += section.expandable
+            reserve_remaining += section.balance["reserve_remaining"] or 0
+            reserve_total += section.balance["reserve_total"] or 0
+            reserve_used += section.balance["reserve_used"] or 0
     request_type = request.GET.get("request_type", "capacity")
     return {
         "selected_course": course,
         "course_sections": sections,
-        "seats_available": available,
-        "extra_left": extra_left,
-        "extra_total": extra_total,
-        "room_to_expand": expandable,
+        "reserve_remaining": reserve_remaining,
+        "reserve_total": reserve_total,
+        "reserve_used": reserve_used,
         "unchecked_sections": unchecked,
         "request_type": request_type,
         "seat_action_query": urlencode(

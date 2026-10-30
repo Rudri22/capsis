@@ -346,7 +346,7 @@ def validate(source, kind, term, *, corrections=False):
             "days": "Days",
             "start_minute": "Start time",
             "end_minute": "End time",
-            "capacity": "Capacity",
+            "capacity": "Registration limit",
             "room_capacity": "Room capacity",
             "instructor": "Instructor",
             "pseudonym": "Pseudonym",

@@ -226,6 +226,7 @@ class SectionRestriction(models.Model):
     section = models.OneToOneField(
         "core.Section", on_delete=models.CASCADE, related_name="workflow_restriction"
     )
+    # Historical field; reserve is now room capacity minus the registration limit.
     additional_seats = models.PositiveSmallIntegerField(default=0)
     no_additional_students = models.BooleanField(default=False)
     reason = models.CharField(max_length=500, blank=True)

@@ -45,16 +45,25 @@ def known_time(section):
 
 
 def section_limit(section):
-    """Local allocation ceiling: authorized extra seats cannot exceed the room limit."""
+    """Physical ceiling; section.capacity is the regular-registration limit."""
     if section.capacity is None or section.room_capacity is None:
         return None
-    restriction = getattr(section, "workflow_restriction", None)
-    extra = restriction.additional_seats if restriction else 0
-    return min(section.capacity + extra, section.room_capacity)
+    return section.room_capacity
+
+
+def reserve_budget(section):
+    """Existing departmental seats, excluding reserve already used by baseline enrollment."""
+    if (
+        section.capacity is None
+        or section.room_capacity is None
+        or section.capacity > section.room_capacity
+    ):
+        return None
+    return max(0, section.room_capacity - max(section.capacity, section.enrolled_students.count()))
 
 
 def seat_balances(term):
-    """Approved-plan commitments consume local allowances; they do not reserve official seats."""
+    """Each new approved placement spends one reserve seat, never a regular-registration vacancy."""
     commitments = defaultdict(set)
     plan = latest_plan(term)
     if plan:
@@ -68,32 +77,31 @@ def seat_balances(term):
     ):
         enrolled = {student.pk for student in section.enrolled_students.all()}
         assigned = len(commitments[section.pk] - enrolled)
+        verified = (
+            section.capacity is not None
+            and section.room_capacity is not None
+            and section.capacity <= section.room_capacity
+        )
+        total = section.room_capacity - section.capacity if verified else None
+        baseline_used = max(0, len(enrolled) - section.capacity) if verified else 0
+        used = baseline_used + assigned
+        remaining = max(0, total - used) if total is not None else None
         restriction = getattr(section, "workflow_restriction", None)
-        extra = restriction.additional_seats if restriction else 0
-        ceiling = section_limit(section)
         balances[section.pk] = {
-            "limit": ceiling,
             "enrolled": len(enrolled),
             "approved": assigned,
-            "extra": extra,
-            "extra_remaining": max(0, extra - max(0, len(enrolled) + assigned - section.capacity))
-            if section.capacity is not None
-            else None,
-            "room_remaining": max(0, section.room_capacity - len(enrolled) - assigned)
-            if section.room_capacity is not None
-            else None,
-            "available": max(0, ceiling - len(enrolled) - assigned)
-            if ceiling is not None
-            else None,
+            "reserve_total": total,
+            "reserve_used": used if verified else None,
+            "reserve_remaining": remaining,
+            "available": 0 if restriction and restriction.no_additional_students else remaining,
         }
-        if restriction and restriction.no_additional_students:
-            balances[section.pk]["available"] = 0
     return balances
 
 
 def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
+        "allocation_policy": "department-reserve-v1",
         "requests": list(term.requests.order_by("pk").values()),
         "sections": list(term.sections.order_by("pk").values()),
         "meetings": list(
@@ -106,7 +114,6 @@ def source_digest(term):
                 "pk",
                 "workflow_restriction__no_additional_students",
                 "workflow_restriction__reason",
-                "workflow_restriction__additional_seats",
             )
         ),
         "students": list(
@@ -219,10 +226,7 @@ def generate(term, actor):
                 maximum = 1
             else:
                 section = next(s for s in sections if s.pk == key)
-                maximum = max(
-                    0,
-                    section_limit(section) - len(section.enrolled_students.all()),
-                )
+                maximum = reserve_budget(section)
             constraints.append((entries, maximum))
         # Shared student timetable constraints span all of their requests, not each in isolation.
         students = defaultdict(list)
@@ -409,10 +413,11 @@ def revalidate(plan):
         students[item.request.student_id].append(item)
     for assignments in seats.values():
         section = assignments[0].section
-        if section.capacity is None or section.room_capacity is None:
-            message = "Section or room capacity is unknown."
-        elif len(assignments) + section.enrolled_students.count() > section_limit(section):
-            message = "The coordinated plan exceeds shared section/room capacity."
+        budget = reserve_budget(section)
+        if budget is None:
+            message = "Registration limit or room capacity needs verification."
+        elif len(assignments) > budget:
+            message = "The coordinated plan exceeds the department reserve for this section."
         else:
             continue
         for item in assignments:
