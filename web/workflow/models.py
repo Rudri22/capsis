@@ -283,3 +283,10 @@ from .history_models import (  # noqa: E402,F401
     HistoricalOverride,
     HistoricalRequest,
 )
+from .setup_models import (  # noqa: E402,F401
+    SemesterPreset,
+    SemesterRoom,
+    SemesterSetup,
+    SemesterStudent,
+    StudentSubmission,
+)

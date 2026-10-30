@@ -4,7 +4,7 @@
 <div class="dashboard-layout">
   <div class="product-heading dashboard-heading">
     <div><h1>Dashboard</h1><div class="dashboard-semester"><span>{{ term.name }}</span><span class="dashboard-stage">{{ phase }}</span></div></div>
-    <a class="btn btn-outline-primary btn-sm" href="{% url 'core:home' %}">Change semester</a>
+    <div class="product-actions">{% if term.setup and perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a>{% endif %}<a class="btn btn-outline-primary btn-sm" href="{% url 'core:home' %}">Change semester</a></div>
   </div>
 
     <section class="dashboard-counts" aria-label="Request totals">

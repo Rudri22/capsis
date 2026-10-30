@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Your semesters · CAP-SIS{% endblock %}
+{% block content %}<div class="product-surface" style="max-width:680px;margin:48px auto"><h1>Your semesters</h1><p>Choose a semester to submit or view your course requests.</p>{% for entry in roster %}<p><a class="btn btn-outline-primary" href="{% url 'workflow:student_intake' entry.term_id %}">{{ entry.term.name }}</a></p>{% empty %}<p>No semesters are linked to your account yet. Contact the department.</p>{% endfor %}</div>{% endblock %}

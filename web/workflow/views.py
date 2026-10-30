@@ -248,6 +248,25 @@ def dashboard(request):
             "action_label": "Fix section data" if section_problems else "Check section data",
         },
     ]
+    if hasattr(term, "setup"):
+        from .setup_data import setup_checks
+
+        setup_url = reverse("workflow:semester_setup", args=[term.pk])
+        checks = setup_checks(term)
+        readiness_checks[0]["ready"] = checks[1][0]
+        for check in readiness_checks:
+            check["action"] = setup_url
+            check["action_label"] = "Semester setup"
+        readiness_checks.extend(
+            {
+                "ready": ready,
+                "label": title,
+                "detail": detail,
+                "action": setup_url,
+                "action_label": "Semester setup",
+            }
+            for ready, title, detail in checks[2:]
+        )
     data_ready = all(check["ready"] for check in readiness_checks)
     if not setup.forms_open and not plan and not data_ready:
         phase = "Data incomplete"
@@ -366,6 +385,14 @@ def schedule_rows(sections, kinds=None):
 
 
 def profile_data(student, term, plan):
+    roster = term.student_roster.filter(access__student=student).first()
+    if roster:
+        from copy import copy
+
+        student = copy(student)
+        student.major = roster.major
+        student.class_code = roster.class_code
+        student.class_level = roster.class_level
     current = list(
         student.current_sections.filter(term=term)
         .select_related("course")
@@ -554,6 +581,10 @@ def solutions(request):
             )
         )
     )
+    if hasattr(term, "setup"):
+        from .setup_data import setup_checks
+
+        can_generate = can_generate and all(ready for ready, _, _ in setup_checks(term))
     return render(
         request,
         "workflow/solutions.html",
@@ -581,8 +612,21 @@ def action(request):
             with transaction.atomic():
                 Term.objects.select_for_update().get(pk=term.pk)
                 setup, _ = Semester.objects.get_or_create(term=term)
+                if kind == "reopen_forms" and hasattr(term, "setup"):
+                    from .setup_data import setup_checks
+
+                    if term.plans.exists() or not all(ready for ready, _, _ in setup_checks(term)):
+                        raise services.WorkflowError(
+                            "Review Semester setup before reopening the student form."
+                        )
+                    if setup.closes_at and setup.closes_at <= timezone.now():
+                        raise services.WorkflowError(
+                            "Update the closing time in Semester setup first."
+                        )
+                    term.setup.published = True
+                    term.setup.save(update_fields=["published"])
                 setup.forms_open = kind == "reopen_forms"
-                if not setup.forms_open:
+                if not setup.forms_open and not hasattr(term, "setup"):
                     setup.closes_at = timezone.now()
                 setup.save()
                 if setup.forms_open:

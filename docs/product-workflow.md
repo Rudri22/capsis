@@ -180,3 +180,54 @@ in 202620) remain in the source/import audit. The four semesters display 1,411 n
 constraint permit only one non-duplicate request per student/course in each batch. Repeated imports
 still reuse the same source version. The duplicate audit found no repeated enrollment identities,
 exact override records or cross-listed-family request identities in the active imported data.
+
+
+## Department semester setup and hosted requests
+
+From the semester selector, **Create semester** opens a draft with its student
+form closed. Choose blank, a saved department preset, or an earlier semester.
+Reuse copies room details, course extra-seat budgets (including shared budget
+groups), and form wording only. CRNs, section schedules, student links, requests,
+decisions and dates are never copied. Historical room limits require confirmation.
+
+The setup page has four expandable steps: student form settings; rooms, sections
+and budgets; student access and current schedules; reusable defaults. Room limits
+and existing course budgets can be edited directly. All six CSV templates are
+available in context and include current values where available. Missing budget
+values stay blank until the department supplies a number; zero is an explicit
+allowance. A shared budget group represents one allowance, not one per course.
+Saving an existing preset name updates that preset for future semesters; selecting
+it as the usual setup preselects it on new-semester creation. Existing semesters
+retain independent copies.
+
+Imports accept UTF-8 CSV, at most 2 MB / 10,000 rows. The preview writes no domain
+records. Confirmation revalidates the rows under the semester lock, checks the
+preview token and input fingerprint, and expires after 15 minutes. Duplicate
+identities and conflicting shared budgets are rejected. Reconfirming a consumed
+preview cannot create duplicates. Imports and setup changes require a closed form
+and no generated plan. Historical semesters cannot be edited with these endpoints.
+
+Sections carry current aggregate enrollment separately from linked student
+schedules. Each overlapping room/day/time segment is a shared resource. Its extra
+seat limit protects the greater of enrollment and the public registration limit
+for every section using that segment. Every placement consumes all its meeting
+resources as well as its course budget. Unconfirmed or missing room data cannot
+open intake or generate a solution.
+
+Student access files link existing active non-staff accounts; they do not create
+accounts, reset credentials, or configure university SSO. Existing verified
+StudentAccess pseudonyms are preserved. New links receive stable account-derived
+pseudonyms. Major and class are recorded per semester without changing previous
+semester metadata. Staff must import current schedules; a blank CRN explicitly
+confirms that the listed student has no current registrations. Schedule files
+replace only listed students' current-term schedules, preserving other semesters.
+
+A shared student form URL requires authentication and a roster link for that exact
+semester. Students see only their own requests. Staff must explicitly open the
+form after the setup checks pass; open/close times use Asia/Beirut and are enforced
+on POST. One student/course/semester request is allowed, including repeat clicks.
+Students may select any suitable section or one belonging to the chosen course.
+Only enabled request types are accepted. Explanations are preserved for staff
+review. Submissions create pending requests, never eligibility verification,
+approvals, seat assignments, emails or registration records. After closure, the
+existing coordinated generation, review, offer and registration workflows apply.

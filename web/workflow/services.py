@@ -247,6 +247,7 @@ def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
         "allocation_policy": "inventory-resources-v3",
+        "student_roster": list(term.student_roster.order_by("pk").values()),
         "course_budgets": list(CourseSeatBudget.objects.filter(term=term).order_by("pk").values()),
         "headroom": list(SeatHeadroom.objects.filter(section__term=term).order_by("pk").values()),
         "requests": list(term.requests.order_by("pk").values()),
@@ -323,6 +324,13 @@ def generate(term, actor):
     setup, _ = Semester.objects.get_or_create(term=term)
     if setup.forms_open:
         raise WorkflowError("Close the request forms before generating solutions.")
+    if hasattr(term, "setup"):
+        from .setup_data import setup_checks
+
+        if not all(ready for ready, _, _ in setup_checks(term)):
+            raise WorkflowError(
+                "Complete the semester setup checklist before generating solutions."
+            )
     requests = list(
         term.requests.select_related("student", "course", "requested_section").order_by(
             "submitted_at", "pk"

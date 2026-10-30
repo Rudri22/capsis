@@ -3,6 +3,8 @@
 import csv
 import io
 
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Prefetch
 from django.db.models.functions import TruncDate
@@ -43,10 +45,26 @@ def selected_term(value):
     return get_object_or_404(Term, pk=value)
 
 
-@permission_needed("core.view_request")
+@login_required
 @require_GET
 @never_cache
 def overview(request):
+    if not request.user.has_perm("core.view_request"):
+        from workflow.models import StudentAccess
+        from workflow.setup_models import SemesterStudent
+
+        if not StudentAccess.objects.filter(user=request.user).exists():
+            raise PermissionDenied
+        return render(
+            request,
+            "workflow/student_semesters.html",
+            {
+                "roster": SemesterStudent.objects.filter(
+                    access__user=request.user, term__setup__isnull=False
+                ).select_related("term"),
+                "semester_selection": True,
+            },
+        )
     value = request.GET.get("term")
     if not value:
         return render(

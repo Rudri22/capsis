@@ -26,6 +26,13 @@ PREVIEW_KEY = "section_correction_preview"
 
 
 def section_issues(section):
+    from .setup_models import SemesterSetup
+
+    if SemesterSetup.objects.filter(term_id=section.term_id).exists():
+        from .setup_data import section_ready
+
+        if not section_ready(section):
+            return ["Review room limits and section meetings in Semester setup."]
     source = services.snapshot(section)
     if source and source.resources is not None:
         # TBA/research sections and source-declared uncertain/overfull rooms have no
