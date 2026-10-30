@@ -179,3 +179,45 @@ def test_history_rejects_invalid_identity_before_any_write(inventory_setup, tmp_
     with pytest.raises(CommandError, match="anonymized"):
         call_command("import_semester_history", str(tmp_path), apply=True)
     assert not HistoricalBatch.objects.exists()
+
+
+def test_source_marked_duplicates_are_excluded_from_all_normal_views(
+    inventory_setup, tmp_path, client, admin_user
+):
+    from django.db import IntegrityError, transaction
+
+    request = inventory_setup
+    write_history(tmp_path, request)
+    call_command("import_semester_history", str(tmp_path), apply=True)
+    original = HistoricalRequest.objects.filter(batch__term=request.term).first()
+    HistoricalRequest.objects.create(
+        batch=original.batch,
+        source_id="duplicate-row",
+        student=original.student,
+        course=original.course,
+        outcome="duplicate",
+        error_type="capacity",
+    )
+    with pytest.raises(IntegrityError), transaction.atomic():
+        HistoricalRequest.objects.create(
+            batch=original.batch,
+            source_id="repeated-active-request",
+            student=original.student,
+            course=original.course,
+            outcome="rejected",
+        )
+    client.force_login(admin_user)
+    dashboard = client.get(reverse("workflow:dashboard"), {"term": request.term_id})
+    assert dashboard.context["count"] == 3
+    assert dashboard.context["duplicate_count"] == 1
+    for name in ("solutions", "tracking"):
+        page = client.get(reverse("workflow:" + name), {"term": request.term_id}).context["page"]
+        assert page.paginator.count == 3
+        assert not any(row.outcome == "duplicate" for row in page)
+    courses = client.get(reverse("workflow:requests"), {"term": request.term_id}).context["courses"]
+    assert courses[0].request_count == 3
+    detail = client.get(
+        reverse("workflow:history_request", args=[original.pk]), {"term": request.term_id}
+    )
+    assert detail.context["other_requests"].count() == 1
+    assert original.batch.requests.filter(outcome="duplicate").count() == 1

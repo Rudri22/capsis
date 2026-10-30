@@ -33,13 +33,14 @@ def render_archive(request, term, kind):
     batch = current_batch(term)
     if not batch:
         return None
-    rows = batch.requests.all()
+    rows = batch.requests.exclude(outcome="duplicate")
     context = {
         "term": term,
         "batch": batch,
         "active_page": kind,
         "kind": kind,
-        "outcome_choices": OUTCOMES.items(),
+        "outcome_choices": [(key, label) for key, label in OUTCOMES.items() if key != "duplicate"],
+        "duplicate_count": batch.requests.filter(outcome="duplicate").count(),
     }
     if kind == "dashboard":
         context.update(
@@ -161,7 +162,7 @@ def request_detail(request, pk):
         "batch": batch,
         "enrollments": enrollments,
         "overrides": overrides,
-        "other_requests": batch.requests.filter(student=row.student),
+        "other_requests": batch.requests.filter(student=row.student).exclude(outcome="duplicate"),
         "placed_section": Section.objects.filter(term=term, crn=row.placed_crn).first(),
         "active_page": "solutions",
     }

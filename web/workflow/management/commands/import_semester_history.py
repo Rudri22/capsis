@@ -78,7 +78,7 @@ def load_history(folder):
         if row["label_source"] not in ("", "staff_note", "schedule", "override"):
             raise CommandError("Unrecognized historical evidence source.")
         decisions[key] = row
-    seen = set()
+    seen, identities = set(), set()
     for row in tables["requests"]:
         key = row["term_code"], row["request_id"]
         if key in seen or len(row["request_id"]) > 80:
@@ -90,6 +90,14 @@ def load_history(folder):
             row["course"],
         ):
             raise CommandError("Each request must have one corresponding decision record.")
+        identity = row["term_code"], row["student"], row["course"]
+        if decision["outcome"] != "duplicate":
+            if identity in identities:
+                raise CommandError(
+                    "Repeated student/course request in the same semester; "
+                    "merge it or mark it as a duplicate in the source."
+                )
+            identities.add(identity)
         if len(row["major"]) > 40 or len(row["class_code"]) > 40:
             raise CommandError("Historical major/class label exceeds its field limit.")
         if row["start_time"] and parse_datetime(row["start_time"]) is None:

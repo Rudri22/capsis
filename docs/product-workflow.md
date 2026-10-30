@@ -169,3 +169,14 @@ and an unresolved outcome are distinct observations. `not_placed` is displayed a
 course schedule”, never as a staff rejection. Staff/schedule contradictions remain visible. Unknown
 placement sections, missing dates, form dates/deadlines, email delivery and student consent are not
 invented from enrollment data. Existing historical generation is not used as evidence of a new decision.
+
+
+### Duplicate handling
+
+Normal historical views exclude source-marked duplicate requests from all counts, filters, course
+lists and other-request panels. The seven source-marked duplicate records (five in 202520 and two
+in 202620) remain in the source/import audit. The four semesters display 1,411 non-duplicate requests:
+271 in 202520, 542 in 202610, 358 in 202620 and 240 in 202710. Import validation and a database
+constraint permit only one non-duplicate request per student/course in each batch. Repeated imports
+still reuse the same source version. The duplicate audit found no repeated enrollment identities,
+exact override records or cross-listed-family request identities in the active imported data.

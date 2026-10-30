@@ -57,7 +57,12 @@ class HistoricalRequest(models.Model):
     class Meta:
         ordering = ["submitted_at", "source_id"]
         constraints = [
-            models.UniqueConstraint(fields=["batch", "source_id"], name="historical_request_id")
+            models.UniqueConstraint(fields=["batch", "source_id"], name="historical_request_id"),
+            models.UniqueConstraint(
+                fields=["batch", "student", "course"],
+                condition=~models.Q(outcome="duplicate"),
+                name="historical_student_course_once",
+            ),
         ]
         indexes = [
             models.Index(fields=["batch", "course"]),
