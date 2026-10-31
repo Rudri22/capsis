@@ -50,3 +50,21 @@ def test_harness_adds_the_gnn_only_when_asked():
     assert [s.name for s in scorers()] == ["rule_baseline", "gb_no_graph", "gb_graph"]
     names = [s.name for s in scorers(feature_set="transfer", catalogue_features=True, gnn="scratch")]
     assert names[-1] == "gnn"
+
+
+def test_ensemble_averages_gb_and_gnn_per_request():
+    from capsis_model.gnn import EnsembleScorer
+    from capsis_model.scorers import GBScorer
+
+    frame = _frame()
+    held = frame.request_id.isin(frame.request_id.unique()[:50])
+    ens = EnsembleScorer(GBScorer(features=FEATURES, name="gb_graph"), FEATURES, gnn_seeds=2)
+    for g in ens.gnns:
+        g.s["epochs"] = 3
+    ens.fit(frame[~held])
+    p = ens.score(frame[held])
+    sums = frame[held].assign(p=p).groupby("request_id").p.sum()
+    assert np.allclose(sums, 1.0, atol=1e-5)
+    names = [s.name for s in scorers(feature_set="transfer", catalogue_features=True,
+                                       gnn="scratch", ensemble=True)]
+    assert names[-2:] == ["gnn", "gb_gnn"]

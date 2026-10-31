@@ -52,19 +52,28 @@ def scorers(
     feature_set: str = "full",
     catalogue_features: bool = False,
     gnn: str | None = None,
+    seed: int = 0,
+    models: tuple[str, ...] | None = None,
+    ensemble: bool = False,
 ):
     features, graph = features_for(feature_set, catalogue_features)
     no_graph = [f for f in features if f not in graph]
     out = [
         RuleBaseline(catalogue=baseline_catalogue),
-        GBScorer(features=no_graph, name="gb_no_graph"),
-        GBScorer(features=features, name="gb_graph"),
+        GBScorer(features=no_graph, name="gb_no_graph", seed=seed),
+        GBScorer(features=features, name="gb_graph", seed=seed),
     ]
     if gnn:  # same feature columns as gb_graph; "scratch" trains without pretrained weights
         from .gnn import GNNScorer
 
-        out.append(GNNScorer(features, pretrained=None if gnn == "scratch" else gnn))
-    return out
+        pre = None if gnn == "scratch" else gnn
+        out.append(GNNScorer(features, pretrained=pre, seed=seed))
+        if ensemble:  # GB + graph and a 3-seed GNN, averaged 50/50 (fixed before any result)
+            from .gnn import EnsembleScorer
+
+            gb = GBScorer(features=features, name="gb_graph", seed=seed)
+            out.append(EnsembleScorer(gb, features, pretrained=pre, seed=seed))
+    return [s for s in out if models is None or s.name in models]
 
 
 def _weights(frame: pd.DataFrame, weighting: str):
@@ -104,6 +113,8 @@ def run(
     policy: bool = False,
     policy_lean: float = 1.0,
     gnn: str | None = None,
+    models: tuple[str, ...] | None = None,
+    ensemble: bool = False,
 ) -> dict:
     """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
     baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
@@ -182,6 +193,9 @@ def run(
             feature_set=feature_set,
             catalogue_features=catalogue_features,
             gnn=gnn,
+            seed=seed,
+            models=models,
+            ensemble=ensemble,
         ):
             if kind == "dev-crossfit":
                 ev["score"] = _crossfit_scores(sc, ev, weighting, seed=seed)
@@ -315,14 +329,16 @@ def run(
                     ),
                 }
         # Stage 2 protocol: the GNN is judged against gradient boosting with graph features
-        if "gnn" in system_correct and "gb_graph" in system_correct:
-            agr = M.paired_bootstrap(system_correct["gb_graph"], system_correct["gnn"], seed=seed)
-            res = M.paired_bootstrap(system_resolved["gb_graph"], system_resolved["gnn"], seed=seed)
-            g = fold["scorers"]["gnn"]
+        for m in [k for k in ("gnn", "gb_gnn") if k in system_correct]:
+            if "gb_graph" not in system_correct:
+                break
+            agr = M.paired_bootstrap(system_correct["gb_graph"], system_correct[m], seed=seed)
+            res = M.paired_bootstrap(system_resolved["gb_graph"], system_resolved[m], seed=seed)
+            g = fold["scorers"][m]
             g["vs_gb_graph"] = {
                 "agreement": agr,
                 "resolution": res,
-                "mcnemar": M.mcnemar(system_correct["gb_graph"], system_correct["gnn"]),
+                "mcnemar": M.mcnemar(system_correct["gb_graph"], system_correct[m]),
                 "wins": M.win_rule(res, agr, g["V_time"] + g["V_cap"]),
             }
         results["folds"].append(fold)

@@ -263,3 +263,35 @@ class GNNScorer:
     def save(self, path) -> None:
         torch.save({"state_dict": self.model_.state_dict(), "features": self.features,
                     "settings": self.s}, path)
+
+
+def per_request(scores: np.ndarray, frame: pd.DataFrame) -> np.ndarray:
+    """Scores rescaled to sum to 1 over each request's options, so models share one scale."""
+    s = pd.Series(np.clip(scores, 1e-9, None), index=frame.index)
+    return (s / s.groupby(frame["request_id"]).transform("sum")).to_numpy()
+
+
+class EnsembleScorer:
+    """GB + graph features and the GNN, averaged with fixed weights (set before any result).
+
+    The GNN part is itself the average of `gnn_seeds` independently trained GNNs, which removes
+    most of its run-to-run instability. Same inputs as gb_graph; nothing is tuned on results."""
+
+    name = "gb_gnn"
+
+    def __init__(self, gb, features, pretrained=None, seed: int = 0, gnn_seeds: int = 3,
+                 weight_gb: float = 0.5):
+        self.gb, self.weight_gb = gb, weight_gb
+        self.gnns = [GNNScorer(features, pretrained=pretrained, seed=seed + 100 * i)
+                     for i in range(gnn_seeds)]
+
+    def fit(self, frame: pd.DataFrame, weights=None):
+        self.gb.fit(frame, weights=weights)
+        for g in self.gnns:
+            g.fit(frame)
+        return self
+
+    def score(self, frame: pd.DataFrame) -> np.ndarray:
+        gb = per_request(self.gb.score(frame), frame)
+        gnn = np.mean([per_request(g.score(frame), frame) for g in self.gnns], axis=0)
+        return self.weight_gb * gb + (1 - self.weight_gb) * gnn

@@ -20,12 +20,14 @@ SERIES = {
     "gb_no_graph": "#2a78d6",
     "gb_graph": "#eb6834",
     "gnn": "#1baf7a",
+    "gb_gnn": "#7a4fd6",
 }
 LABEL = {
     "rule_baseline": "Rule baseline",
     "gb_no_graph": "Gradient boosting",
     "gb_graph": "Gradient boosting + graph features",
     "gnn": "Graph neural network",
+    "gb_gnn": "GB + graph features + GNN (averaged)",
 }
 INK, INK2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 CLASSES = ["placed_requested", "placed_alternative", "placed_new_section", "rejected"]
@@ -225,7 +227,7 @@ def write_report(out_dir: str) -> Path:
             if "vs_gb_graph" in v:
                 vg = v["vs_gb_graph"]
                 L.append(
-                    f"- **GNN vs GB + graph features** (Stage 2 protocol, after optimizer): agreement "
+                    f"- **{LABEL.get(s, s)} vs GB + graph features** (after optimizer): agreement "
                     f"{vg['agreement']['diff']:+.1f} pts [95% CI {vg['agreement']['lo']:+.1f}, "
                     f"{vg['agreement']['hi']:+.1f}], resolution {vg['resolution']['diff']:+.1f} pts, "
                     f"McNemar p = {vg['mcnemar']['p_value']:.3f} → "
