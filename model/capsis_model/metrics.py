@@ -67,7 +67,8 @@ def resolution_rate(pred: pd.Series, violations: pd.Series) -> np.ndarray:
 
 
 def violations(
-    chosen: pd.DataFrame, free: pd.Series | None, max_added: int, rules=None
+    chosen: pd.DataFrame, free: pd.Series | None, max_added: int, rules=None,
+    *, rooms: dict | None = None
 ) -> dict:
     """Independent checker on the final assignment.
 
@@ -75,6 +76,7 @@ def violations(
     `feasibility.tables.Checker` or any callable (request_id, option_id) -> list[RuleResult].
     Without it V_acad stays None, as before. `V_acad_unchecked` counts chosen options whose
     academic rules could not run for missing data, so a 0 is never overstated.
+    rooms: optional {(crn, ...): free seats}; students over a shared room's seats count in V_cap.
     """
     ch = chosen[chosen["chosen"] == 1]
     clash = pd.to_numeric(ch["clash_minutes"], errors="coerce").fillna(0) > 0
@@ -88,6 +90,11 @@ def violations(
         over = (load - (free.reindex(load.index).fillna(0) + max_added)).clip(lower=0)
         v_cap = int(over.sum())
         bad = set(over[over > 0].index)
+        for group, seats in (rooms or {}).items():
+            extra = max(int(load.reindex(list(group)).fillna(0).sum() - seats), 0)
+            if extra:
+                v_cap += extra
+                bad |= set(group)
         per_req.loc[ch.loc[crn.isin(bad), "request_id"]] += 1
     v_acad = unchecked = None
     if rules is not None:

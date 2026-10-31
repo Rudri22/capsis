@@ -671,3 +671,17 @@ def test_v_acad_counts_warn_mode_violations():
     assert result(bad, "R3").status == WARN  # option kept in warn mode...
     assert v_acad([bad])["V_acad"] == 1  # ...but the violation is still counted
     assert v_acad([bad])["by_rule"] == {"R3": 1}
+
+
+def test_academic_and_shared_room_checks_work_together():
+    chosen = pd.DataFrame([
+        {"request_id": "Q1", "option_id": "21215", "chosen": 1, "clash_minutes": 0},
+        {"request_id": "Q2", "option_id": "21219", "chosen": 1, "clash_minutes": 0},
+    ])
+    out = M.violations(
+        chosen, pd.Series({21215: 1, 21219: 1}), 0,
+        rules=Checker(_tables()), rooms={(21215, 21219): 1},
+    )
+    assert out["V_acad"] == 1 and out["V_acad_unchecked"] == 1
+    assert out["V_cap"] == 1 and out["V_time"] == 0
+    assert out["per_request"].to_dict() == {"Q1": 1, "Q2": 2}

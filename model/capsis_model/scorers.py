@@ -30,17 +30,29 @@ class RuleBaseline:
     S: student priority = class level (E1..E4 -> 0..1, graduate 1) plus 0.25 if the student says they graduate.
     A: action preference: requested section 1.0, another existing section 0.6, a new section 0.3.
     T: earlier submission first: 1 - (rank of hours_since_form_open within the term).
+
+    catalogue=True gives the rules the same catalogue information as the learned scorers, with
+    weights fixed before any run (not tuned): S gains 0.25 when the course is required in the
+    student's major and the student is behind the study plan, and the score is halved when the
+    request breaks a catalogue rule (rule_violations > 0), so those students go last but are never
+    ruled out (staff often waive standing by override).
     """
 
     name = "rule_baseline"
     WEIGHTS = {"S": 0.5, "A": 0.4, "T": 0.1}  # PROVISIONAL (OQ13)
+
+    def __init__(self, catalogue: bool = False):
+        self.catalogue = catalogue
 
     def fit(self, frame: pd.DataFrame, weights=None):
         return self
 
     def score(self, frame: pd.DataFrame) -> np.ndarray:
         lvl = frame["class_level"].fillna(1).clip(1, 4)
-        S = ((lvl - 1) / 3 + 0.25 * frame["note_graduating"].fillna(0)).clip(0, 1)
+        S = (lvl - 1) / 3 + 0.25 * frame["note_graduating"].fillna(0)
+        if self.catalogue:
+            S = S + 0.25 * (frame["rule_plan_year_gap"].fillna(0) > 0)
+        S = S.clip(0, 1)
         A = np.where(
             frame["is_requested_section"] == 1,
             1.0,
@@ -48,7 +60,10 @@ class RuleBaseline:
         )
         T = 1 - frame.groupby("term_code")["hours_since_form_open"].rank(pct=True).fillna(1)
         w = self.WEIGHTS
-        return np.asarray((w["S"] * S + w["A"] * A + w["T"] * T) / sum(w.values()))
+        score = (w["S"] * S + w["A"] * A + w["T"] * T) / sum(w.values())
+        if self.catalogue:
+            score = score.where(frame["rule_violations"].fillna(0) == 0, score / 2)
+        return np.asarray(score)
 
 
 class GBScorer:
