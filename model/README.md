@@ -100,6 +100,11 @@ section nodes so the GNN gets meaningful graph connectivity for message passing.
 
 - 3,200 requests are generated as `synthetic_split=train` for optional GNN augmentation.
 - 300 separate requests are generated as `synthetic_split=validation` for synthetic-only stress checks.
+
+For the additional 13-term schedule-aware suite (10 training + 3 evaluation terms, 600 requests
+each), run `python -m src.synthetic_terms --out data/synthetic/terms`. It includes full synthetic
+weekly schedules, dated registration events, seat snapshots and all 43 transfer/catalogue
+features. See [GNN data readiness](GNN_DATA_READINESS.md) for usage and the remaining AUB inputs.
 - Synthetic augmentation is off by default.
 - Synthetic data is forbidden from the locked real test term `202620`.
 

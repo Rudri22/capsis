@@ -36,3 +36,15 @@ Optional CSV export for inspection:
 ```bash
 python -c "from src.synthetic import write_csv; write_csv('data/synthetic/export')"
 ```
+
+## Additional schedule-aware suite
+
+`python -m src.synthetic_terms --out data/synthetic/terms` creates 10 pretraining terms and
+3 separate synthetic evaluation terms, with 600 requests per term (7,800 requests total).
+It exports weekly schedules, registration history, request-time seat snapshots, room/instructor
+bookings and real-compatible options plus all 43 transfer/catalogue features. Every term has
+new-section cases. This is separate from the legacy augmentation above.
+
+All CSVs are synthetic-tagged and generated locally; the generator is versioned and the data
+remain ignored. See `model/GNN_DATA_READINESS.md` for graph loading, limits, and the real AUB
+records that still need to be provided.

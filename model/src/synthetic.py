@@ -27,14 +27,25 @@ def _section_id(term: str, course: str, section: int) -> str:
     return f"{term}-{course.replace(' ', '')}-S{section}"
 
 
-def generate(split: str = "train", seed: int = 42):
+def generate(
+    split: str = "train", seed: int = 42, *,
+    request_count: int | None = None, term_codes: tuple[str, ...] | None = None,
+):
     """Return (options, requests) with repeated students/courses/sections for GNN message passing."""
     if split not in {"train", "validation"}:
         raise ValueError("synthetic split must be 'train' or 'validation'")
 
-    n_requests = TRAIN_REQUESTS if split == "train" else VALIDATION_REQUESTS
+    n_requests = request_count if request_count is not None else (
+        TRAIN_REQUESTS if split == "train" else VALIDATION_REQUESTS
+    )
+    if not isinstance(n_requests, int) or isinstance(n_requests, bool) or n_requests < 1:
+        raise ValueError("request_count must be a positive integer")
     n_students = TRAIN_STUDENTS if split == "train" else VALIDATION_STUDENTS
     terms = ("SYN-TRAIN-A", "SYN-TRAIN-B") if split == "train" else ("SYN-VAL-A",)
+    if term_codes is not None:
+        if not term_codes or any(not t.startswith("SYN-") for t in term_codes):
+            raise ValueError("term_codes must contain synthetic SYN- terms only")
+        terms = term_codes
     prefix = "T" if split == "train" else "V"
     rng = np.random.default_rng(seed + (0 if split == "train" else 1000))
 
