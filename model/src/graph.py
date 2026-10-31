@@ -15,6 +15,7 @@ Edges (each with its reverse, so information flows both ways):
     request -candidate-> section     one per option row; edge_attr = the per-option features
     section -of-> course
     request -asks-> course
+    student -registered-> section    optional, synthetic request-time schedules only
 
 The GNN scores the request -candidate-> section edges. Labels never enter the graph: they are
 returned beside it in TermGraph.y, so message passing cannot see them.
@@ -55,6 +56,7 @@ EDGE_TYPES = [
     ("request", "asks", "course"),
 ]
 REVERSE = {"makes": "made_by", "candidate": "candidate_of", "of": "has_section", "asks": "asked_by"}
+REVERSE["registered"] = "has_student"
 
 
 class Encoder:
@@ -100,8 +102,14 @@ class TermGraph:
     y: torch.Tensor        # label of each candidate edge: 1 chosen, 0 not, -1 unknown
 
 
-def build_graph(options: pd.DataFrame, encoder: Encoder) -> TermGraph:
-    """Graph of the given option rows (one or more terms), features scaled by `encoder`."""
+def build_graph(
+    options: pd.DataFrame, encoder: Encoder, *, registrations: pd.DataFrame | None = None,
+) -> TermGraph:
+    """Graph of option rows, optionally with the synthetic suite's full opening schedules.
+
+    Real final schedules must never be passed as GNN inputs. This optional adapter currently
+    accepts synthetic registrations only; actual request-time history needs a separate adapter.
+    """
     o = options.copy()
     term = o.term_code.astype(str)
     course = o.course.astype(str)
@@ -118,6 +126,27 @@ def build_graph(options: pd.DataFrame, encoder: Encoder) -> TermGraph:
     for kind, key in [("student", "_student"), ("request", "_request"),
                       ("section", "_section"), ("course", "_course")]:
         nodes[kind] = o.drop_duplicates(key).set_index(key, drop=False)
+    registered = None
+    if registrations is not None:
+        if "data_source" not in registrations or not registrations.data_source.eq("synthetic").all():
+            raise ValueError("Graph registrations currently accept synthetic schedules only")
+        if not o.data_source.eq("synthetic").all():
+            raise ValueError("Synthetic schedules cannot be attached to real option rows")
+        registered = registrations.copy()
+        registered = registered[registered.term_code.astype(str).isin(set(term))]
+        registered["_student"] = registered.term_code.astype(str) + "|" + registered.student.astype(str)
+        registered["_section"] = registered.term_code.astype(str) + "|" + registered.crn.astype(str)
+        registered = registered.drop_duplicates(["_student", "_section"])
+        if not registered._section.isin(nodes["section"].index).all():
+            raise ValueError("A registered section is missing from the option-row section inventory")
+        extra = registered[~registered._student.isin(nodes["student"].index)]
+        extra = extra.drop_duplicates("_student")
+        if len(extra):
+            nodes["student"] = nodes["student"][["_student", *STUDENT_NUM, *STUDENT_CAT]].copy()
+            nodes["student"]["class_level"] = nodes["student"].class_level.astype(float)
+            missing = pd.DataFrame({"_student": extra._student.to_numpy(),
+                                    "class_level": np.nan, "major": "NA"}, index=extra._student)
+            nodes["student"] = pd.concat([nodes["student"], missing])
     index = {kind: pd.Series(np.arange(len(df)), index=df.index) for kind, df in nodes.items()}
 
     data = HeteroData()
@@ -141,6 +170,10 @@ def build_graph(options: pd.DataFrame, encoder: Encoder) -> TermGraph:
         ("section", "of", "course"): edges("section", "_section", "course", "_course", section),
         ("request", "asks", "course"): edges("request", "_request", "course", "_course", req),
     }
+    if registered is not None:
+        pairs["student", "registered", "section"] = edges(
+            "student", "_student", "section", "_section", registered
+        )
     edge_attr = encoder.block(o, EDGE_NUM, EDGE_BOOL)
     for (src, rel, dst), ei in pairs.items():
         data[src, rel, dst].edge_index = torch.as_tensor(ei, dtype=torch.long)
@@ -164,6 +197,8 @@ def summary(g: TermGraph) -> str:
     d = g.data
     lines = ["  nodes: " + "  ".join(f"{k} {d[k].num_nodes} x {d[k].x.shape[1]}" for k in d.node_types)]
     lines.append("  edges: " + "  ".join(f"{r} {d[s, r, t].num_edges}" for s, r, t in EDGE_TYPES))
+    if ("student", "registered", "section") in d.edge_types:
+        lines.append(f"  registration edges: {d['student', 'registered', 'section'].num_edges}")
     per_request = torch.bincount(g.request, minlength=d["request"].num_nodes).float()
     lines.append(f"  candidate edge features: {d['request', 'candidate', 'section'].edge_attr.shape[1]}"
                  f" | options per request: mean {per_request.mean():.2f}, max {int(per_request.max())}")
