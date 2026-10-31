@@ -267,6 +267,19 @@ def dashboard(request):
             }
             for ready, title, detail in checks[2:]
         )
+        if term.setup.intake_provider == "google":
+            from .google_forms import readiness
+
+            ready, detail = readiness(term)
+            readiness_checks.append(
+                {
+                    "ready": ready,
+                    "label": "Google response copies",
+                    "detail": detail,
+                    "action": reverse("workflow:google_form", args=[term.pk]),
+                    "action_label": "Google form controls",
+                }
+            )
     data_ready = all(check["ready"] for check in readiness_checks)
     if not setup.forms_open and not plan and not data_ready:
         phase = "Data incomplete"
@@ -585,6 +598,10 @@ def solutions(request):
         from .setup_data import setup_checks
 
         can_generate = can_generate and all(ready for ready, _, _ in setup_checks(term))
+        if term.setup.intake_provider == "google":
+            from .google_forms import readiness
+
+            can_generate = can_generate and readiness(term)[0]
     return render(
         request,
         "workflow/solutions.html",
@@ -609,6 +626,19 @@ def action(request):
     kind = request.POST.get("action")
     try:
         if kind in ("close_forms", "reopen_forms"):
+            if hasattr(term, "setup") and term.setup.intake_provider == "google":
+                from .google_client import GoogleError
+                from .google_forms import set_accepting
+
+                connection = getattr(term, "google_form", None)
+                if not connection:
+                    raise services.WorkflowError("Connect the Google form first.")
+                try:
+                    set_accepting(connection, kind == "reopen_forms", request.user)
+                except GoogleError as exc:
+                    raise services.WorkflowError(str(exc)) from exc
+                messages.success(request, "Google form collection updated.")
+                return redirect(url("dashboard", term))
             with transaction.atomic():
                 Term.objects.select_for_update().get(pk=term.pk)
                 setup, _ = Semester.objects.get_or_create(term=term)

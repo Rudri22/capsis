@@ -22,7 +22,7 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def draft(term):
     Semester.objects.create(term=term, forms_open=False)
-    SemesterSetup.objects.create(term=term, request_types=["capacity"])
+    SemesterSetup.objects.create(term=term, intake_provider="internal", request_types=["capacity"])
     return term
 
 

@@ -247,6 +247,11 @@ def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
         "allocation_policy": "inventory-resources-v3",
+        "google_copies": list(
+            term.google_form.copies.order_by("pk").values("pk", "digest", "state", "request_id")
+        )
+        if hasattr(term, "google_form")
+        else [],
         "student_roster": list(term.student_roster.order_by("pk").values()),
         "course_budgets": list(CourseSeatBudget.objects.filter(term=term).order_by("pk").values()),
         "headroom": list(SeatHeadroom.objects.filter(section__term=term).order_by("pk").values()),
@@ -312,8 +317,28 @@ def record(actor, term, action, item=None, **data):
     Audit.objects.create(actor=actor, term=term, item=item, action=action, data=data)
 
 
-@transaction.atomic
 def generate(term, actor):
+    if hasattr(term, "setup") and term.setup.intake_provider == "google":
+        from .google_client import GoogleError
+        from .google_forms import readiness, sync
+
+        connection = getattr(term, "google_form", None)
+        if not connection or not connection.form_id or not connection.account:
+            raise WorkflowError(
+                "Connect the Google form and copy its responses before finding a solution."
+            )
+        try:
+            sync(connection)
+        except GoogleError as exc:
+            raise WorkflowError(str(exc)) from exc
+        ready, detail = readiness(term)
+        if not ready:
+            raise WorkflowError(detail)
+    return _generate_locked(term, actor)
+
+
+@transaction.atomic
+def _generate_locked(term, actor):
     from .history_models import HistoricalBatch
 
     if HistoricalBatch.objects.filter(term=term, active=True).exists():

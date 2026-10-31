@@ -5,6 +5,7 @@
 <div class="intake-editor">
   <div class="product-heading"><div><h1>{% if is_template %}Student form template{% else %}Student request form{% endif %}</h1><p>{{ term.name|default:"Reusable department form" }}</p></div><a class="btn btn-outline-primary" href="{{ setup_url }}">{% if is_template %}Semester selection{% else %}Semester setup{% endif %}</a></div>
   <p>Create the form students will fill in. Save it, then preview it before sharing the link.</p>
+  {% if term and term.setup.intake_provider == 'google' %}<p class="setup-note">These are your saved CAP-SIS questions. Use <a href="{% url 'workflow:google_form' term.pk %}">Google form controls</a> to send them to Google and manage collection. Saving here does not change the Google form by itself.</p>{% endif %}
   {% if not editable %}<p class="product-notice">Close intake before editing. Forms belonging to a generated solution are read-only.</p>{% endif %}
   <form method="post" class="product-form" id="intake-editor" data-busy-form="Preparing student form…">
     {% csrf_token %}

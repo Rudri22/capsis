@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Connect Google Forms · CAP-SIS{% endblock %}
+{% block content %}
+<div class="product-heading"><div><h1>Connect Google Forms</h1><p>Google keeps the original responses. CAP-SIS receives copies.</p></div></div>
+{% if account %}<section class="product-surface"><h2>Connected Google account</h2><p>{{ account.email }}</p><a class="btn btn-outline-primary" href="{% url 'workflow:google_connect' %}{% if term %}?term={{ term.pk }}{% endif %}">Reconnect account</a></section>{% endif %}
+{% if not configured %}
+<section class="product-surface product-form" style="max-width:820px">
+  <h2>One-time Google setup</h2>
+  <p>Google requires an OAuth client before CAP-SIS can create forms or read responses on your behalf.</p>
+  <ol>
+    <li>Use the Google account that should own the department's forms.</li>
+    <li>In <a href="https://console.cloud.google.com/apis/library/forms.googleapis.com" target="_blank" rel="noopener noreferrer">Google Cloud</a>, select a project and enable the Google Forms API.</li>
+    <li>Configure Google Auth Platform and create an OAuth client of type <strong>Web application</strong>. Add this exact authorized redirect URI:</li>
+  </ol>
+  <label for="google-callback">CAP-SIS callback URL</label><input id="google-callback" readonly value="{{ callback }}">
+  <p>If your Google app is in Testing, add the form owner's Google account as a test user. Download the OAuth client JSON from Google.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Save Google configuration</button></form>
+  <p class="product-muted">The credential file is saved in private server storage and is never placed in Git or a student form.</p>
+</section>
+{% else %}<section class="product-surface"><h2>Authorize the form owner</h2><p>Connect the Google account that owns these forms. Google will ask you to allow form management and read-only access to responses.</p><a class="btn btn-primary" href="{% url 'workflow:google_connect' %}{% if term %}?term={{ term.pk }}{% endif %}">Connect Google account</a></section>{% endif %}
+{% if term %}<p><a class="btn btn-outline-primary" href="{% url 'workflow:google_form' term.pk %}">Return to Google form controls</a></p>{% endif %}
+{% endblock %}

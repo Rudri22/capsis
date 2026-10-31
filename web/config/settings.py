@@ -132,3 +132,21 @@ CELERY_TASK_TRACK_STARTED = True
 # Which scorer the worker uses. "stub" until the trained model exists.
 SCORER = env("SCORER", default="stub")
 MODEL_PATH = env("MODEL_PATH", default="/models/current.cbm")
+
+# OAuth credentials and tokens are held in private storage, never in public media or Git.
+GOOGLE_FORMS_CLIENT_ID = env("GOOGLE_FORMS_CLIENT_ID", default="")
+GOOGLE_FORMS_CLIENT_SECRET = env("GOOGLE_FORMS_CLIENT_SECRET", default="")
+GOOGLE_FORMS_REDIRECT_URI = env(
+    "GOOGLE_FORMS_REDIRECT_URI", default="http://127.0.0.1:8000/workflow/google/callback/"
+)
+CELERY_BEAT_SCHEDULE = {
+    "copy-google-form-responses": {"task": "workflow.tasks.sync_google_forms", "schedule": 60.0}
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"google_oauth_safe": {"()": "config.logfilters.GoogleOAuthLogFilter"}},
+    "handlers": {"safe_http": {"class": "logging.StreamHandler", "filters": ["google_oauth_safe"]}},
+    "loggers": {"django.server": {"handlers": ["safe_http"], "level": "INFO", "propagate": False}},
+}

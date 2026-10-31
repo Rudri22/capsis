@@ -26,9 +26,26 @@ services:
     environment:
       DATABASE_URL: postgres://capsis:${POSTGRES_PASSWORD}@db:5432/capsis
       REDIS_URL: redis://redis:6379/0
+      CAPSIS_PRIVATE_STORAGE: /app/media/private
     volumes:
       - ./web:/app
       - models:/models      # trained model files, loaded at startup
+      - media:/app/media    # private Google connection files shared with web
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  scheduler:
+    build: ./web
+    command: celery -A config beat --loglevel=info --schedule=/app/media/celerybeat-schedule
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://capsis:${POSTGRES_PASSWORD}@db:5432/capsis
+      REDIS_URL: redis://redis:6379/0
+      CAPSIS_PRIVATE_STORAGE: /app/media/private
+    volumes:
+      - ./web:/app
+      - media:/app/media
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_started }

@@ -1,9 +1,21 @@
 from django.urls import path
 
-from . import course_capacity, history, intake_editor, section_data, setup_views, views
+from . import (
+    course_capacity,
+    google_views,
+    history,
+    intake_editor,
+    section_data,
+    setup_views,
+    views,
+)
 
 app_name = "workflow"
 urlpatterns = [
+    path("google/settings/", google_views.account_settings, name="google_settings"),
+    path("google/connect/", google_views.connect, name="google_connect"),
+    path("google/callback/", google_views.callback, name="google_callback"),
+    path("semesters/<int:pk>/google/", google_views.workspace, name="google_form"),
     path("forms/template/edit/", intake_editor.editor, name="form_template_editor"),
     path(
         "forms/templates/<int:pk>/preview/",

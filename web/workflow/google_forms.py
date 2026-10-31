@@ -1,0 +1,514 @@
+"""Compile forms, retain every copied response version and load validated requests."""
+
+from types import SimpleNamespace
+from urllib.parse import urlparse
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import transaction
+from django.http import QueryDict
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+
+from core.models import Request, Term
+
+from .google_client import Client, GoogleError, digest
+from .google_models import GoogleFormResponse, GoogleStudentIdentity
+from .intake_schema import effective_fields, submission_answers
+from .models import Semester
+from .setup_forms import StudentRequestForm
+from .setup_models import SemesterSetup, StudentSubmission
+
+
+def definition(term):
+    setup = term.setup
+    schema = setup.form_schema
+    fields = effective_fields(schema)
+    courses = list(
+        term.sections.values_list("course__code", "course_id").distinct().order_by("course__code")
+    )
+    sections = list(term.sections.select_related("course"))
+    course_ids = dict(courses)
+    section_ids = {f"{s.course.code} · Section {s.number} · CRN {s.crn}": s.pk for s in sections}
+    errors = {
+        label: code for code, label in Request.ErrorType.choices if code in setup.request_types
+    }
+    items, mapping = [], {}
+
+    def add(key, label, help_text, required, *, options=None, kind="DROP_DOWN", paragraph=False):
+        qid = digest({"term": term.pk, "field": key})[:8]
+        if qid in mapping:
+            raise GoogleError("Question identifiers conflict. Recreate this form template.")
+        question = {"questionId": qid, "required": bool(required)}
+        if options is None:
+            question["textQuestion"] = {"paragraph": paragraph}
+        else:
+            question["choiceQuestion"] = {
+                "type": kind,
+                "options": [{"value": str(v)} for v in options],
+            }
+        items.append(
+            {
+                "itemId": qid,
+                "title": label,
+                "description": help_text,
+                "questionItem": {"question": question},
+            }
+        )
+        mapping[qid] = key
+
+    choices = {
+        "course": list(course_ids) or ["Courses not loaded yet"],
+        "requested_section": (
+            ["Any suitable section"] if not fields["requested_section"]["required"] else []
+        )
+        + list(section_ids),
+        "error_type": list(errors),
+        "has_petition": ["Yes", "No"],
+    }
+    for key, settings in fields.items():
+        if not settings["enabled"]:
+            continue
+        options = choices.get(key)
+        if options == []:
+            options = ["Sections not loaded yet"]
+        add(
+            key,
+            settings["label"],
+            settings["help_text"],
+            settings["required"],
+            options=options,
+            kind="RADIO" if key in ("error_type", "has_petition") else "DROP_DOWN",
+            paragraph=key == "reason",
+        )
+    for q in schema.get("questions", []):
+        options = q.get("options") if q["kind"] in ("single_choice", "multiple_choice") else None
+        if q["kind"] == "yes_no":
+            options = ["Yes", "No"]
+        add(
+            "answer_" + q["id"],
+            q["label"],
+            q.get("help_text", ""),
+            q.get("required", False),
+            options=options,
+            kind="CHECKBOX" if q["kind"] == "multiple_choice" else "DROP_DOWN",
+            paragraph=q["kind"] == "long_text",
+        )
+    return {
+        "title": f"{setup.form_title} — {term.name}",
+        "description": setup.instructions,
+        "items": items,
+        "mapping": mapping,
+        "course_ids": course_ids,
+        "section_ids": section_ids,
+        "errors": errors,
+        "schema": schema,
+        "request_types": setup.request_types,
+    }
+
+
+def responder_url(value):
+    parsed = urlparse(value)
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc != "docs.google.com"
+        or not parsed.path.startswith("/forms/")
+    ):
+        raise GoogleError("Google did not return a valid student form URL.")
+    return value
+
+
+def push(connection, client=None):
+    client = client or Client(connection.account)
+    remote = client.get(connection.form_id)
+    state = remote.get("publishSettings", {}).get("publishState", {})
+    if state.get("isAcceptingResponses"):
+        raise GoogleError("Close the Google form before updating its questions.")
+    if connection.copies.exists() or client.page(connection.form_id, size=1).get("responses"):
+        raise GoogleError(
+            "This Google form has responses. Its questions are preserved; use a new "
+            "semester/form for a changed questionnaire."
+        )
+    current = definition(connection.term)
+    requests = [
+        {"deleteItem": {"location": {"index": index}}}
+        for index in reversed(range(len(remote.get("items", []))))
+    ]
+    requests += [
+        {
+            "updateFormInfo": {
+                "info": {"title": current["title"], "description": current["description"]},
+                "updateMask": "title,description",
+            }
+        },
+        {
+            "updateSettings": {
+                "settings": {"emailCollectionType": "VERIFIED"},
+                "updateMask": "emailCollectionType",
+            }
+        },
+    ]
+    requests += [
+        {"createItem": {"item": item, "location": {"index": index}}}
+        for index, item in enumerate(current["items"])
+    ]
+    client.update(
+        connection.form_id,
+        {"requests": requests, "writeControl": {"requiredRevisionId": remote["revisionId"]}},
+    )
+    connection.definition = current
+    connection.definition_digest = digest(current)
+    connection.responder_url = responder_url(remote["responderUri"])
+    connection.save(update_fields=["definition", "definition_digest", "responder_url"])
+
+
+def text_values(payload, qid):
+    answer = payload.get("answers", {}).get(qid, {})
+    return [a.get("value", "") for a in answer.get("textAnswers", {}).get("answers", [])]
+
+
+def parsed_answers(copy):
+    d = copy.definition
+    data = QueryDict(mutable=True)
+    expected = d.get("mapping", {})
+    if set(copy.payload.get("answers", {})) - set(expected):
+        raise GoogleError("Google questions changed outside CAP-SIS. Review the saved response.")
+    multiple = {
+        "answer_" + q["id"]
+        for q in d.get("schema", {}).get("questions", [])
+        if q["kind"] == "multiple_choice"
+    }
+    yes_no = {
+        "answer_" + q["id"]
+        for q in d.get("schema", {}).get("questions", [])
+        if q["kind"] == "yes_no"
+    }
+    for qid, key in expected.items():
+        values = text_values(copy.payload, qid)
+        if any(not isinstance(v, str) or len(v) > 2000 for v in values):
+            raise GoogleError("An answer is too long or invalid. Review the original in Google.")
+        if key not in multiple and len(values) > 1:
+            raise GoogleError("A single-answer question has multiple answers. Review the response.")
+        value = values[0] if values else ""
+        if key == "course":
+            value = str(d.get("course_ids", {}).get(value, ""))
+        elif key == "requested_section":
+            if value and value != "Any suitable section" and value not in d.get("section_ids", {}):
+                raise GoogleError("The preferred section does not match this semester's form.")
+            value = str(d.get("section_ids", {}).get(value, ""))
+        elif key == "error_type":
+            value = d.get("errors", {}).get(value, "")
+        elif key == "has_petition":
+            if value not in ("", "Yes", "No"):
+                raise GoogleError("Petition status needs review.")
+            value = "on" if value == "Yes" else ""
+        elif key in yes_no:
+            value = value.casefold()
+        if key in multiple:
+            data.setlist(key, values)
+        else:
+            data[key] = value
+    return data
+
+
+def issue(copy, message):
+    copy.issue = message[:300]
+    copy.save(update_fields=["issue"])
+    return False
+
+
+@transaction.atomic
+def load_copy(copy):
+    term = Term.objects.select_for_update().get(pk=copy.connection.term_id)
+    copy = GoogleFormResponse.objects.select_for_update().get(pk=copy.pk)
+    if copy.state != "copied":
+        return False
+    if copy.connection.copies.filter(response_id=copy.response_id, pk__gt=copy.pk).exists():
+        copy.state = "superseded"
+        copy.save(update_fields=["state"])
+        return issue(
+            copy, "A newer version of this response has been copied. Review the latest version."
+        )
+    prior = (
+        copy.connection.copies.filter(response_id=copy.response_id, request__isnull=False)
+        .exclude(pk=copy.pk)
+        .first()
+    )
+    if prior:
+        return issue(
+            copy,
+            "This Google response was edited after being loaded. The existing request "
+            "is preserved for staff review.",
+        )
+    if term.plans.exists():
+        return issue(
+            copy,
+            "A solution already exists. Review this new response before changing the "
+            "semester's requests.",
+        )
+    if not copy.email_verified:
+        return issue(
+            copy,
+            "Verified Google email collection was not enabled. Check identity before "
+            "loading this response.",
+        )
+    if copy.definition.get("schema_matches") is False:
+        return issue(
+            copy,
+            "The Google questions differ from the CAP-SIS definition. Review this copied response.",
+        )
+    link = (
+        GoogleStudentIdentity.objects.filter(term=term, email=copy.respondent_email)
+        .select_related("roster__access__student")
+        .first()
+    )
+    roster = link.roster if link else None
+    if not roster:
+        matches = term.student_roster.filter(
+            access__user__email__iexact=copy.respondent_email, access__user__is_active=True
+        ).select_related("access__student")
+        if copy.respondent_email and matches.count() == 1:
+            roster = matches.first()
+    if not roster or not roster.access.user.is_active:
+        return issue(
+            copy, "Link this verified Google email to a student account before loading the request."
+        )
+    semester = Semester.objects.get(term=term)
+    if not term.setup.published:
+        return issue(copy, "Intake was not opened from CAP-SIS. Review this submission.")
+    opening = semester.opens_at or copy.connection.opened_at
+    endings = [d for d in (semester.closes_at, copy.connection.closed_at) if d]
+    if (
+        not copy.submitted_at
+        or (opening and copy.submitted_at < opening)
+        or (endings and copy.submitted_at > min(endings))
+    ):
+        return issue(
+            copy, "This response is outside the collection dates or has an invalid submission date."
+        )
+    try:
+        data = parsed_answers(copy)
+        form = StudentRequestForm(
+            data,
+            term=term,
+            setup=SimpleNamespace(
+                form_schema=copy.definition.get("schema", {}),
+                request_types=copy.definition.get("request_types", []),
+            ),
+        )
+        if not form.is_valid():
+            return issue(copy, "Check the response fields: " + ", ".join(form.errors))
+    except GoogleError as exc:
+        return issue(copy, str(exc))
+    row, created = Request.objects.get_or_create(
+        term=term,
+        student=roster.access.student,
+        course=form.cleaned_data["course"],
+        defaults={
+            "requested_section": form.cleaned_data.get("requested_section"),
+            "error_type": form.cleaned_data["error_type"],
+            "has_petition": form.cleaned_data.get("has_petition", False),
+            "submitted_at": copy.submitted_at,
+        },
+    )
+    if created:
+        StudentSubmission.objects.create(
+            request=row,
+            user=roster.access.user,
+            reason=form.cleaned_data.get("reason", ""),
+            answers=submission_answers(form, copy.definition.get("schema", {})),
+        )
+    else:
+        previous_submission = StudentSubmission.objects.filter(request=row).first()
+        previous_answers = (
+            {a["id"]: a["value"] for a in previous_submission.answers}
+            if previous_submission
+            else {}
+        )
+        incoming_answers = {
+            a["id"]: a["value"] for a in submission_answers(form, copy.definition.get("schema", {}))
+        }
+        changed = (
+            row.requested_section_id
+            != getattr(form.cleaned_data.get("requested_section"), "pk", None)
+            or row.error_type != form.cleaned_data["error_type"]
+            or row.has_petition != form.cleaned_data.get("has_petition", False)
+            or (previous_submission.reason if previous_submission else "")
+            != form.cleaned_data.get("reason", "")
+            or previous_answers != incoming_answers
+        )
+        if changed:
+            copy.request = row
+            copy.save(update_fields=["request"])
+            return issue(
+                copy,
+                "A request for this student/course already exists with different answers. "
+                "Both source copies are preserved; review the new details.",
+            )
+    copy.request = row
+    copy.state = "imported" if created else "duplicate"
+    copy.issue = (
+        ""
+        if created
+        else "The existing request for this student and course was kept. "
+        "This Google response is still preserved."
+    )
+    copy.save(update_fields=["request", "state", "issue"])
+    return created
+
+
+def sync(connection, client=None):
+    client = client or Client(connection.account)
+    copied = loaded = 0
+    try:
+        remote = client.get(connection.form_id)
+        verified = remote.get("settings", {}).get("emailCollectionType") == "VERIFIED"
+
+        def normalized(items):
+            result = []
+            for item in items:
+                q = item.get("questionItem", {}).get("question", {})
+                choice = q.get("choiceQuestion", {})
+                result.append(
+                    {
+                        "kind": "choice"
+                        if "choiceQuestion" in q
+                        else "text"
+                        if "textQuestion" in q
+                        else "unsupported",
+                        "title": item.get("title", ""),
+                        "description": item.get("description", ""),
+                        "id": q.get("questionId"),
+                        "required": bool(q.get("required")),
+                        "choice": choice.get("type"),
+                        "options": [o.get("value") for o in choice.get("options", [])],
+                        "paragraph": bool(q.get("textQuestion", {}).get("paragraph")),
+                    }
+                )
+            return result
+
+        snapshot = {
+            **connection.definition,
+            "schema_matches": normalized(remote.get("items", []))
+            == normalized(connection.definition.get("items", [])),
+            "google_snapshot": {key: remote.get(key) for key in ("info", "items", "settings")},
+        }
+        page_token, seen = "", set()
+        while True:
+            page = client.page(connection.form_id, page_token)
+            for response in page.get("responses", []):
+                rid = response.get("responseId", "")
+                if not isinstance(rid, str) or not 1 <= len(rid) <= 200:
+                    raise GoogleError(
+                        "A Google response is missing its identifier. Originals remain in Google."
+                    )
+                try:
+                    stamp = parse_datetime(response.get("createTime", ""))
+                except (ValueError, TypeError):
+                    stamp = None
+                email = str(response.get("respondentEmail", "")).strip().casefold()
+                email_valid = len(email) <= 254
+                try:
+                    validate_email(email)
+                except ValidationError:
+                    email_valid = False
+                row, created = GoogleFormResponse.objects.get_or_create(
+                    connection=connection,
+                    response_id=rid,
+                    digest=digest(response),
+                    defaults={
+                        "payload": response,
+                        "submitted_at": stamp if stamp and timezone.is_aware(stamp) else None,
+                        "respondent_email": email if email_valid else "",
+                        "email_verified": verified and email_valid,
+                        "definition": snapshot,
+                    },
+                )
+                copied += int(created)
+                if created:
+                    connection.copies.filter(response_id=rid, state="copied", pk__lt=row.pk).update(
+                        state="superseded",
+                        issue=(
+                            "A newer version of this Google response was copied. "
+                            "The original copy is retained."
+                        ),
+                    )
+                loaded += int(load_copy(row))
+            next_token = page.get("nextPageToken", "")
+            if not next_token:
+                break
+            if next_token in seen:
+                raise GoogleError(
+                    "Google repeated a response page. Sync stopped safely; retry later."
+                )
+            seen.add(next_token)
+            page_token = next_token
+        connection.last_sync_at = timezone.now()
+        connection.last_sync_error = ""
+        connection.accepting = bool(
+            remote.get("publishSettings", {}).get("publishState", {}).get("isAcceptingResponses")
+        )
+        connection.save(update_fields=["last_sync_at", "last_sync_error", "accepting"])
+    except GoogleError as exc:
+        connection.last_sync_error = str(exc)[:300]
+        connection.save(update_fields=["last_sync_error"])
+        raise
+    return copied, loaded
+
+
+@transaction.atomic
+def set_accepting(connection, opening, actor, client=None):
+    from .services import record
+
+    term = Term.objects.select_for_update().get(pk=connection.term_id)
+    setup = SemesterSetup.objects.get(term=term)
+    semester = Semester.objects.get(term=term)
+    client = client or Client(connection.account)
+    if not connection.form_id or not connection.account:
+        raise GoogleError("Create the Google draft before opening the form.")
+    if opening:
+        if term.plans.exists() or not term.sections.exists() or not setup.request_types:
+            raise GoogleError(
+                "Add the semester's courses and sections before opening intake. A "
+                "semester with a solution cannot be reopened here."
+            )
+        if connection.definition_digest != digest(definition(term)):
+            raise GoogleError(
+                "Send the latest saved questions and course choices to Google before "
+                "opening intake."
+            )
+        if semester.opens_at and semester.opens_at > timezone.now():
+            raise GoogleError(
+                "The opening time has not arrived. Wait or change it in the form editor."
+            )
+        if semester.closes_at and semester.closes_at <= timezone.now():
+            raise GoogleError("Update the closing time before reopening this Google form.")
+        remote = client.get(connection.form_id)
+        if remote.get("settings", {}).get("emailCollectionType") != "VERIFIED":
+            raise GoogleError("Enable verified Google email collection before opening intake.")
+    client.publish(connection.form_id, opening)
+    connection.accepting = opening
+    if opening:
+        connection.opened_at = connection.opened_at or timezone.now()
+        connection.closed_at = None
+        setup.published = True
+        setup.save(update_fields=["published"])
+    else:
+        connection.closed_at = timezone.now()
+    connection.save(update_fields=["accepting", "opened_at", "closed_at"])
+    semester.forms_open = opening
+    semester.save(update_fields=["forms_open"])
+    record(actor, term, "google_form_open" if opening else "google_form_close")
+
+
+def readiness(term):
+    connection = getattr(term, "google_form", None)
+    if not connection or not connection.form_id:
+        return False, "Connect and create the Google form."
+    if connection.accepting:
+        return False, "Close the Google form before finding a solution."
+    if not connection.last_sync_at or connection.last_sync_error:
+        return False, "Sync Google responses successfully before finding a solution."
+    if connection.copies.filter(state="copied").exists():
+        return False, "Review copied Google responses that have not been loaded."
+    return True, "Google responses copied and checked."

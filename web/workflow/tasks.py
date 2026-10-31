@@ -1,7 +1,11 @@
 from celery import shared_task
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from .communications import send_batch
+from .google_client import GoogleError
+from .google_forms import set_accepting, sync
+from .google_models import GoogleFormConnection
 from .models import Offer, Plan
 from .services import WorkflowError
 
@@ -23,3 +27,32 @@ def deliver_offers(plan_id, actor_id, base, reminder=False):
         )
         return {"sent": 0, "failed": 0, "error": "The outgoing batch requires review."}
     return {"sent": sent, "failed": failed}
+
+
+def copy_connected_forms(term_id=None):
+    connections = (
+        GoogleFormConnection.objects.filter(form_id__isnull=False, account__user__is_active=True)
+        .exclude(form_id="")
+        .select_related("term__workflow", "account__user")
+    )
+    if term_id is not None:
+        connections = connections.filter(term_id=term_id)
+    result = {"copied": 0, "loaded": 0, "failed": 0}
+    for connection in connections:
+        try:
+            semester = connection.term.workflow
+            if connection.accepting and semester.closes_at and semester.closes_at <= timezone.now():
+                set_accepting(connection, False, connection.account.user)
+            copied, loaded = sync(connection)
+            result["copied"] += copied
+            result["loaded"] += loaded
+        except GoogleError as exc:
+            connection.last_sync_error = str(exc)[:300]
+            connection.save(update_fields=["last_sync_error"])
+            result["failed"] += 1
+    return result
+
+
+@shared_task(name="workflow.tasks.sync_google_forms")
+def sync_google_forms():
+    return copy_connected_forms()

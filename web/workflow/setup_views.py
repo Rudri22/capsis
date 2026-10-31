@@ -48,7 +48,7 @@ def snapshot(term):
     return {
         "form_title": setup.form_title if setup else "Course request",
         "instructions": setup.instructions if setup else "",
-        "request_types": setup.request_types if setup else ["capacity"],
+        "request_types": setup.request_types if setup else list(Request.ErrorType.values),
         "form_schema": deepcopy(setup.form_schema) if setup else {},
         "rooms": rooms,
         "budgets": list(
@@ -265,6 +265,17 @@ def workspace(request, pk):
                     setup.preset = preset
                     setup.save(update_fields=["preset"])
                 elif action in ("open", "close"):
+                    if setup.intake_provider == "google":
+                        from .google_client import GoogleError
+                        from .google_forms import set_accepting
+                        from .google_models import GoogleFormConnection
+
+                        connection = GoogleFormConnection.objects.filter(term=term).first()
+                        if not connection:
+                            raise GoogleError("Connect the Google form first.")
+                        set_accepting(connection, action == "open", request.user)
+                        messages.success(request, "Google form collection updated.")
+                        return redirect(reverse("workflow:google_form", args=[pk]))
                     if action == "open":
                         if (
                             not all(ready for ready, _, _ in setup_data.setup_checks(term))
@@ -307,6 +318,7 @@ def workspace(request, pk):
     preview = request.session.get(f"semester_preview_{pk}")
     checks = setup_data.setup_checks(term)
     has_plan = term.plans.exists()
+    google_connection = getattr(term, "google_form", None)
     return render(
         request,
         "workflow/semester_setup.html",
@@ -327,8 +339,10 @@ def workspace(request, pk):
             "preview": {**preview, "display": preview["rows"][:8], "count": len(preview["rows"])}
             if preview
             else None,
-            "student_url": request.build_absolute_uri(
-                reverse("workflow:student_intake", args=[pk])
+            "student_url": (
+                (google_connection.responder_url if google_connection else "")
+                if setup.intake_provider == "google"
+                else request.build_absolute_uri(reverse("workflow:student_intake", args=[pk]))
             ),
             "rooms": term.setup_rooms.all(),
             "budgets": CourseSeatBudget.objects.filter(term=term).select_related("course"),
@@ -428,6 +442,19 @@ def template(request, pk, kind):
 def student_intake(request, pk):
     term = get_object_or_404(Term, pk=pk)
     setup = guard(term)
+    if setup.intake_provider == "google":
+        if request.method == "POST":
+            return HttpResponseBadRequest(
+                "Submit this semester's requests through Google Forms. Nothing was saved here."
+            )
+        connection = getattr(term, "google_form", None)
+        if connection and connection.responder_url:
+            return redirect(connection.responder_url)
+        return render(
+            request,
+            "workflow/google_intake_pending.html",
+            {"term": term, "semester_selection": True},
+        )
     roster = (
         term.student_roster.select_related("access__student")
         .filter(access__user=request.user)

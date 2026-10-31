@@ -18,7 +18,9 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def draft(term):
     Semester.objects.create(term=term, forms_open=False)
-    SemesterSetup.objects.create(term=term, request_types=list(Request.ErrorType.values))
+    SemesterSetup.objects.create(
+        term=term, intake_provider="internal", request_types=list(Request.ErrorType.values)
+    )
     return term
 
 
@@ -238,9 +240,7 @@ def test_invalid_question_schema_is_rejected(client, admin_user, draft, question
     assert SemesterSetup.objects.get(term=draft).form_schema == {}
 
 
-def test_editing_open_form_is_blocked(
-    client, admin_user, draft
-):
+def test_editing_open_form_is_blocked(client, admin_user, draft):
     prepare(draft)
     client.force_login(admin_user)
     open_form(client, admin_user, draft)

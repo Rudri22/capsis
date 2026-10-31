@@ -36,6 +36,11 @@ class SemesterSetup(models.Model):
     request_types = models.JSONField(default=list)
     form_schema = models.JSONField(default=dict, blank=True)
     published = models.BooleanField(default=False)
+    intake_provider = models.CharField(
+        max_length=10,
+        default="google",
+        choices=[("internal", "CAP-SIS hosted"), ("google", "Google Forms")],
+    )
 
     def __str__(self):
         return f"{self.term}: setup"

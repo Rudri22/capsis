@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Google Forms · {{ term.name }} · CAP-SIS{% endblock %}
+{% block content %}
+<div class="product-heading"><div><h1>Google Forms</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a></div>
+<section class="product-surface">
+  <p>Students submit on Google Forms. Originals stay there, even when CAP-SIS is offline. Sync saves local copies and loads valid requests without creating duplicates.</p>
+  {% if setup.intake_provider != 'google' or not connection %}<form method="post">{% csrf_token %}<button name="action" value="use_google" class="btn btn-primary">Use Google Forms for this semester</button></form>
+  {% else %}
+  <p><strong>Student submissions use Google Forms for this semester.</strong></p>
+  {% if not connection.account and not account %}<p class="product-muted">Google is not connected yet. No Google form has been created for this semester.</p><a class="btn btn-primary" href="{% url 'workflow:google_settings' %}?term={{ term.pk }}">Set up Google connection</a>{% endif %}
+  {% if connection.account %}<p>Form owner: {{ connection.account.email }}</p><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:google_settings' %}?term={{ term.pk }}">Manage Google connection</a>{% endif %}
+  {% if connection.form_id %}
+    {% if connection.responder_url %}<label for="google-student-url">Google student form link</label><input class="form-control" id="google-student-url" readonly value="{{ connection.responder_url }}">{% endif %}
+    <p class="product-muted">Google form {% if connection.accepting %}open{% else %}closed or unpublished{% endif %} · Last successful sync: {{ connection.last_sync_at|date:'M j, Y · H:i'|default:'Not synced yet' }}</p>
+    {% if changed %}<p class="product-warning">Saved questions or course choices have changed. Send them to Google before opening the form. Google forms with responses are preserved rather than rebuilt.</p>{% endif %}
+    <div class="product-actions">
+    <a class="btn btn-outline-primary" href="{% url 'workflow:form_editor' term.pk %}">Edit form questions</a>
+    <form method="post" data-busy-form="Updating Google form…">{% csrf_token %}<button name="action" value="push" class="btn btn-outline-primary" {% if connection.accepting %}disabled{% endif %}>Send saved questions to Google</button></form>
+    <form method="post" data-busy-form="Updating Google form…">{% csrf_token %}<button name="action" value="{% if connection.accepting %}close{% else %}open{% endif %}" class="btn btn-outline-primary">{% if connection.accepting %}Close Google form{% else %}Open Google form{% endif %}</button></form>
+    <form method="post" data-busy-form="Copying Google responses…">{% csrf_token %}<button name="action" value="sync" class="btn btn-primary">Sync responses now</button></form>
+    </div>
+    <p class="product-muted">Automatic sync requires the background sync process. Scheduled closure is checked by that process; late submissions are retained for review.</p>
+  {% elif connection.creation_pending %}
+    <p class="product-warning">Draft creation needs checking. Look in the connected Google account's Drive before creating another form.</p>
+    <details><summary>Recover an existing draft</summary><form method="post" class="product-form">{% csrf_token %}<label>Google editor form ID<input name="form_id" required maxlength="200"></label><button name="action" value="recover" class="btn btn-outline-primary">Recover draft</button></form></details>
+    <form method="post" class="product-form">{% csrf_token %}<label><input type="checkbox" name="checked_google" required> I checked Google Drive and no draft was created.</label><button name="action" value="reset_creation" class="btn btn-outline-secondary">Allow another creation attempt</button></form>
+  {% elif connection.account or account %}<form method="post" data-busy-form="Creating closed Google draft…">{% csrf_token %}<button name="action" value="create" class="btn btn-primary">Create closed Google draft</button></form>{% endif %}
+  {% endif %}
+  {% if connection.last_sync_error %}<p class="product-warning" role="status">{{ connection.last_sync_error }}</p>{% endif %}
+</section>
+{% if connection.form_id %}
+<section class="product-surface"><h2>Copied responses</h2><p>{{ pending_count }} need review. Nothing here deletes a Google original or replaces an approved request.</p>
+{% for copy in page %}<details class="mb-3"><summary>Copy #{{ copy.pk }} · {{ copy.respondent_email|default:'No verified email' }} · {{ copy.get_state_display }}</summary>
+<div class="mt-3"><p>{{ copy.submitted_at|date:'M j, Y · H:i' }}</p>{% if copy.issue %}<p class="product-warning">{{ copy.issue }}</p>{% endif %}
+<dl class="product-facts">{% for answer in copy.details %}<dt>{{ answer.label }}</dt><dd>{{ answer.answer|default:'No answer' }}</dd>{% endfor %}</dl>
+{% if copy.state == 'copied' %}
+{% if copy.email_verified %}<details><summary>Verify student account link</summary><form method="post" class="product-form">{% csrf_token %}<input type="hidden" name="copy" value="{{ copy.pk }}">{{ identity_form.as_p }}<button name="action" value="identity" class="btn btn-outline-primary">Save verified link and check response</button></form></details>{% endif %}
+<details><summary>Keep this as a source record only</summary><form method="post" class="product-form">{% csrf_token %}<input type="hidden" name="copy" value="{{ copy.pk }}"><label>Review note<textarea name="evidence" minlength="10" maxlength="1000" required></textarea></label><p class="product-muted">This does not add or change a student request. The copied response and Google original are kept.</p><button name="action" value="record_only" class="btn btn-outline-secondary">Keep as record only</button></form></details>
+{% endif %}</div></details>{% empty %}<p>No responses have been copied yet.</p>{% endfor %}
+<div class="product-pagination">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}</div>
+</section>{% endif %}
+{% endblock %}

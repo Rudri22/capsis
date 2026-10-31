@@ -260,6 +260,8 @@ Previewing unsaved edits writes no form settings or student requests, and the
 standalone staff preview rejects submission POSTs. Published semester forms must
 be closed before editing, and generated solutions retain the existing setup lock.
 
-These editors currently store definitions and hosted responses in the CAP-SIS
-application database. They are the control interface for a future external intake
-integration; independent external storage and synchronization are not yet enabled.
+New semesters default to Google Forms intake. CAP-SIS keeps the editable form
+definition; students use the actual Google responder URL, and Google retains the
+originals independently. Existing hosted semesters remain available for legacy
+use until staff select Google Forms. The hosted submission POST is disabled for
+Google-mode semesters. See `docs/google-forms.md` for connection and sync setup.
