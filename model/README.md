@@ -157,3 +157,43 @@ Do not add `--final` until all modelling choices are frozen and the team authori
 | `scripts/check_env.py` | Checks libraries, GPU, a toy hetero GNN, PuLP and the data files. |
 | `data/clean/` | Input CSVs (not in git). |
 | `data/processed/`, `outputs/` | Built graphs, models and results (not in git). |
+
+## Feasibility rules engine (SCRUM-50)
+
+`capsis_model/feasibility/` implements the twelve rules of `feasibility_rules.md` (SCRUM-13):
+one function per rule, run in the spec's order (R1, R2, R11, R4, R3, R12, R5, R6, R7, R8, R9, R10).
+It is plain Python over small dataclasses (no pandas, no Django), so the option generator, the
+evaluation and later the web app can all call the same code.
+
+```python
+from capsis_model.feasibility import check, Request, Student, Section, Meeting
+results = check(request, section, term)   # list[RuleResult]: rule, status, mode, detail, missing
+[r for r in results if r.status == "FAIL"] # every failure names its rule
+
+from capsis_model.feasibility.tables import Checker
+checker = Checker.from_clean("../clean")   # builds inputs from the pipeline's clean tables
+checker.check("<request_id>", "21215")     # an option id: a CRN or "NEW"
+metrics.violations(chosen, free, max_added, rules=checker)["V_acad"]
+```
+
+| Status | Meaning |
+|---|---|
+| `PASS` | the rule holds |
+| `FAIL` | a **hard** rule is broken: the option is discarded |
+| `WARN` | a **warn** rule is broken (`violated=True`), or the rule could not decide and `missing` names the data it needs |
+| `SKIP` | the rule is `off`, or does not apply to the option type |
+
+- **Config:** `capsis_model/feasibility/feasibility.yaml` sets each rule to `hard`, `warn` or `off`,
+  plus limits (extra seats, swaps per student), override codes, aliases and placeholder instructors.
+  Pass another file to `load_config(path)`.
+- **Missing data:** R3, R4, R6, R7, R10 and R12 run in `warn` until the department supplies the
+  tables (SCRUM-13 Q1–Q10). A rule never passes silently for lack of data. It reports `WARN`
+  and names what is missing.
+- **V_acad** counts chosen options that break R1, R2, R3, R4 or R12, whatever the mode, and reports
+  how many could not be fully checked (`V_acad_unchecked`), so a zero is never overstated.
+- **Leakage guards** (`tables.Checker`): `enrollment_post_decision` is never read (seats at
+  request time must be passed as `request_time_seats`); final schedules are used for clash checks
+  only, with the requested course removed, and R2 is reported as unchecked; an override counts
+  only if granted before the request.
+- Tests: `python -m pytest tests/test_feasibility.py` (the SCRUM-13 pass and fail example for
+  every rule, plus cross-listed, lab and recitation cases).

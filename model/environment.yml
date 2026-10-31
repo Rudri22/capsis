@@ -35,6 +35,7 @@ dependencies:
       - catboost==1.2.10
       - scipy==1.15.2
       - openpyxl==3.1.5
+      - PyYAML==6.0.3
       - cryptography==44.0.2
       - pytest==8.3.4
       - ruff==0.8.4

@@ -119,6 +119,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | `model/src/config.py` | GNN paths, locked test term and hyperparameters. |
 | `model/scripts/check_env.py` | Library imports, autograd, toy heterogeneous GraphSAGE and CBC solver checks; optional clean-file presence check. |
 | `model/capsis_model/`, `model/tests/`, `model/BASELINE.md` | Existing CatBoost/rule scoring, SciPy optimizer, development evaluation, tests and historical results. |
+| `model/capsis_model/feasibility/` | Feasibility rules engine R1–R12 (SCRUM-50): one function per rule, `feasibility.yaml` modes and limits, clean-table adapter, `V_acad` checker; tested in `model/tests/test_feasibility.py`. |
 
 ## Shared-file coordination
 

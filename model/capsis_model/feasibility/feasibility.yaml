@@ -1,0 +1,45 @@
+# CAP-SIS feasibility rules (SCRUM-13 spec, implemented in SCRUM-50).
+#
+# mode: hard  a failure discards the option
+#       warn  a failure is reported but the option is kept
+#       off   the rule is not run
+# A rule whose data is missing always reports WARN and names the missing data, whatever its mode.
+# Switch a rule from warn to hard once the department supplies its data (SCRUM-13 Q1-Q10).
+version: 1
+rules:
+  R1_course_match:     {mode: hard}
+  R2_not_registered:   {mode: hard}
+  R3_prerequisites:    {mode: warn}   # prerequisite table + transcripts missing (Q1)
+  R4_restrictions:     {mode: warn}   # section restriction table missing (Q2)
+  R5_time_conflict:    {mode: hard, allow_back_to_back: true}
+  R6_free_seat:        {mode: warn}   # capacity/enrolment AT REQUEST TIME missing (Q3); never the post-decision export
+  R7_seat_limit:       {mode: warn, default_max_extra_seats: 0}  # approved limits missing (Q3)
+  R8_room_capacity:    {mode: hard}
+  R9_room_free:        {mode: warn}   # only EECE room bookings known (Q10)
+  R10_instructor:      {mode: warn}   # instructor availability missing (Q5)
+  R11_allowed_changes: {mode: hard}
+  R12_credit_limit:    {mode: warn}   # credit limits + course credits missing (Q7)
+allowed_changes:
+  option_types: [REQ, ALT, SWAP, SEAT, NEW]
+  max_swaps_per_student: 1
+  move_non_requesting_students: false
+  new_section_is_advisory: true
+# An override the student held before the request satisfies these rules.
+overrides_satisfy:
+  EA_REQ: [R3]
+  EA_CLS: [R4]
+  EA_MJR: [R4]
+  EA_LV: [R4]
+  EA_CAP: [R6]
+petition_satisfies: [R3]   # SCRUM-13 R3; Q1 asks the department to confirm
+placeholder_instructors: ["St.", "Check"]   # not people; R10 flags them (Q5)
+# Major codes that mean the same programme (form vs Banner vs restriction table).
+major_aliases:
+  CCE: [CCE, ECMP]
+  ECE: [ECE, EECE]
+  CSE: [CSE]
+class_aliases:
+  PhD: [PhD, PHD, PH]
+# Misspelt building names in the timetable (SCRUM-13 R8 note).
+room_aliases:
+  BECTHA: BECHTA
