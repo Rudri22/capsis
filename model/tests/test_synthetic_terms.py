@@ -71,12 +71,10 @@ def test_history_rebuilds_opening_registrations_and_seats(tables):
 
 def test_all_harness_features_can_be_computed(tables):
     raw = tables["options"].copy()
-    from capsis_model.features import BOOLEAN
-
-    for col in BOOLEAN:
-        raw[col] = raw[col].astype(bool)
     frame = make_frame(Tables(raw, tables["decisions"], tables["requests"], tables["sections"]))
     assert len(frame) == 2400
+    assert frame.is_requested_section.notna().all()
+    assert frame.is_new_section_option.notna().all()
     for cols in (FEATURES, feature_set("transfer", True)[0]):
         assert set(cols) <= set(frame.columns)
         numeric = frame[cols].select_dtypes(include="number")

@@ -150,14 +150,20 @@ def _term(term: str, number: int, seed: int) -> dict[str, pd.DataFrame]:
     # Exact request-time occupancy and demand, never inferred from final schedules.
     opts["enrolled_at_request"] = opts.candidate_crn.map(enrolled)
     opts["free_seats_at_request"] = (opts.capacity - opts.enrolled_at_request).clip(lower=0)
-    before, targets, decisions = {}, {}, []
+    physical_mask = opts.candidate_crn.ne("NEW")
+    opts.loc[physical_mask, "earlier_requests_for_section"] = opts[physical_mask].groupby(
+        "candidate_crn"
+    ).hours_since_form_open.transform(
+        lambda h: np.searchsorted(np.sort(h.to_numpy()), h.to_numpy(), side="left")
+    )
+    opts.loc[physical_mask, "demand_pressure"] = (
+        opts.loc[physical_mask, "earlier_requests_for_section"] + 1
+    ) / opts.loc[physical_mask, "capacity"]
+    groups = dict(tuple(opts.groupby("request_id", sort=False)))
+    targets, decisions = {}, []
     for i, r in enumerate(req.sort_values(["start_time", "request_id"]).itertuples(index=False)):
-        candidates = opts[opts.request_id.eq(r.request_id)]
+        candidates = groups[r.request_id]
         existing = candidates[candidates.candidate_crn.ne("NEW")]
-        for idx, o in existing.iterrows():
-            key = int(o.candidate_crn)
-            opts.loc[idx, "earlier_requests_for_section"] = before.get(key, 0)
-            opts.loc[idx, "demand_pressure"] = (before.get(key, 0) + 1) / o.capacity
         fits = existing[existing.clash_minutes.eq(0) & existing.free_seats_at_request.ge(1)]
         if i % 19 == 0 or (fits.empty and i % 3 == 0):
             target, outcome = "NEW", "placed_new_section"
@@ -174,8 +180,6 @@ def _term(term: str, number: int, seed: int) -> dict[str, pd.DataFrame]:
                           "placed_crn": int(target) if target.isdigit() else np.nan,
                           "outcome": outcome, "train_default": True,
                           "label_source": "synthetic_schedule_rule", "label_confidence": "synthetic"})
-        for crn in existing.candidate_crn:
-            before[int(crn)] = before.get(int(crn), 0) + 1
     req["target_crn"] = req.request_id.map(lambda r: targets[r][0])
     req["outcome"] = req.request_id.map(lambda r: targets[r][1])
     req["label_source"] = "synthetic_schedule_rule"
@@ -184,10 +188,9 @@ def _term(term: str, number: int, seed: int) -> dict[str, pd.DataFrame]:
     # The legacy harness expects strings for booleans on raw option rows.
     from capsis_model.features import BOOLEAN, build_features
 
-    raw = opts.copy()
     for col in BOOLEAN:
-        raw[col] = raw[col].astype(bool)
-    features = build_features(raw, req)
+        opts[col] = opts[col].astype(bool)
+    features = build_features(opts, req)
     meetings = sections[["term_code", "crn", "days", "start_minute", "end_minute", "room"]].copy()
     meetings["component"] = "lecture"
     # Booked slots only: gaps are free within this synthetic inventory; not a campus census.
