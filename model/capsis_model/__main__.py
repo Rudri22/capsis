@@ -49,6 +49,12 @@ def main():
         help="feature set for both gradient-boosting models; transfer drops term-specific columns",
     )
     e.add_argument(
+        "--catalogue-features",
+        action="store_true",
+        help="add the 11 catalogue-rule features (standing, prerequisites, program fit) to both "
+        "gradient-boosting models",
+    )
+    e.add_argument(
         "--new-sections",
         default="none",
         choices=["none", "previous", "actual"],
@@ -84,6 +90,7 @@ def main():
             resis_dir=a.resis,
             baseline_catalogue=a.baseline_catalogue,
             feature_set=a.features,
+            catalogue_features=a.catalogue_features,
             new_sections=a.new_sections,
             policy=a.policy,
             policy_lean=a.policy_lean,

@@ -11,8 +11,10 @@ from capsis_model.optimizer import OptimizerConfig, solve
 from capsis_model.policy import (
     PolicyConfig,
     TermSchedule,
+    build_policy_rows,
     ineligible,
     option_value,
+    schedule_violations,
     solve_policy,
 )
 from capsis_model.scorers import RuleBaseline
@@ -50,6 +52,15 @@ def test_no_leakage_columns_in_features():
     assert not (set(FEATURES) & LEAKAGE_COLS)
     assert "student_in_schedule_file" in LEAKAGE_COLS
     assert "student_in_schedule_file" not in FEATURES
+
+
+def test_default_features_unchanged():
+    # catalogue and relative features are opt-in; the default set is the one before them
+    from capsis_model.features import FEATURES, RELATIVE, RULES, feature_set
+
+    assert len(FEATURES) == 38 and not set(FEATURES) & (set(RULES) | set(RELATIVE))
+    assert feature_set("full")[0] == FEATURES
+    assert feature_set("full", catalogue=True)[0] == FEATURES + RULES
 
 
 def test_command_line_modules_import():
@@ -229,6 +240,7 @@ def test_policy_prefers_seats_over_new_section():
     rows = pd.DataFrame(
         {
             "request_id": ["A", "A", "B", "B", "B"],
+            "student": ["S1", "S1", "S2", "S2", "S2"],
             "option_id": ["101", "NEW", "101", "102", "NEW"],
             "crn": [101, np.nan, 101, 102, np.nan],
             "move_to": [np.nan] * 5,
@@ -240,6 +252,68 @@ def test_policy_prefers_seats_over_new_section():
     sol = solve_policy(rows, ts, max_added_seats=0, cfg=PolicyConfig())
     ch = sol[sol["chosen"] == 1].set_index("request_id")["option_id"]
     assert ch.to_dict() == {"A": "101", "B": "102"} and sol.attrs["new"] == []
+
+
+def _one_student_two_requests():
+    """Student S holds EECE 311 in CRN 201 (Mon 10:00). Request A wants CRN 101 (Mon 10:00): only
+    possible by moving 201 to 202 (Tue 10:00). Request B wants CRN 102 (Tue 10:00)."""
+    ts = TermSchedule.__new__(TermSchedule)
+    ts.sections = pd.DataFrame(
+        {
+            "course": ["X", "Y", "EECE 311", "EECE 311"],
+            "c": ["X", "Y", "EECE 311", "EECE 311"],
+            "section": [1, 1, 1, 2],
+            "capacity": [30, 30, 30, 30],
+        },
+        index=[101, 102, 201, 202],
+    )
+    mon, tue = ("M", 600, 650), ("T", 600, 650)
+    ts.meets = {101: [mon], 102: [tue], 201: [mon], 202: [tue]}
+    ts.student = {
+        "S": pd.DataFrame(
+            {"crn": [201], "course": ["EECE 311"], "c": ["EECE 311"], "days": ["M"],
+             "start_minute": [600], "end_minute": [650]}
+        )
+    }
+    ts.free = pd.Series({101: 5.0, 102: 5.0, 201: 5.0, 202: 5.0})
+    ts.requested = {}
+    frame = pd.DataFrame(
+        {
+            "request_id": ["A", "A", "B", "B"],
+            "student": ["S"] * 4,
+            "course": ["X", "X", "Y", "Y"],
+            "option_id": ["101", "NEW", "102", "NEW"],
+            "score": [0.9, 0.1, 0.9, 0.1],
+            "clash_minutes": [np.nan] * 4,
+            "is_requested_section": [1, 0, 1, 0],
+            "major": ["CCE"] * 4,
+            "class_level": [3] * 4,
+            "error_type": ["capacity"] * 4,
+            "rule_below_standing": [0] * 4,
+            "rule_requested_own_prerequisite": [0] * 4,
+            "rule_focus_area": [0] * 4,
+            "rule_required_for_major": [1] * 4,
+        }
+    )
+    return ts, frame
+
+
+def test_policy_keeps_one_students_choices_compatible():
+    ts, frame = _one_student_two_requests()
+    cfg = PolicyConfig()
+    rows = build_policy_rows(frame, ts, cfg)
+    move = rows[(rows["request_id"] == "A") & rows["move_to"].eq(202)]
+    assert len(move) == 1  # A is offered: move EECE 311 to 202, then place in 101
+    sol = solve_policy(rows, ts, max_added_seats=5, cfg=cfg)
+    ch = sol[sol["chosen"] == 1].set_index("request_id")
+    both = ch.loc["A", "move_to"] == 202 and ch.loc["B", "crn"] == 102
+    assert not both  # 202 and 102 both meet Tuesday 10:00
+    assert schedule_violations(sol, ts).sum() == 0
+    # the independent check catches the clash if both are forced
+    sol["chosen"] = 0
+    sol.loc[move.index, "chosen"] = 1
+    sol.loc[(sol["request_id"] == "B") & (sol["crn"] == 102), "chosen"] = 1
+    assert schedule_violations(sol, ts).to_dict() == {"A": 1, "B": 1}
 
 
 def test_optimizer_respects_shared_room():
@@ -256,9 +330,9 @@ def test_optimizer_respects_shared_room():
     rooms = {(101, 102): 1}
     sol = solve(f, np.array([0.9, 0.8, 0.7]), free, OptimizerConfig(max_added_seats=5), rooms=rooms)
     assert sol["chosen"].sum() == 1
-    assert M.violations(sol, free, 5, rooms)["V_cap"] == 0
+    assert M.violations(sol, free, 5, rooms=rooms)["V_cap"] == 0
     sol["chosen"] = 1
-    assert M.violations(sol, free, 5, rooms)["V_cap"] == 2
+    assert M.violations(sol, free, 5, rooms=rooms)["V_cap"] == 2
 
 
 if __name__ == "__main__":

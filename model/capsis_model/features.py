@@ -81,7 +81,7 @@ RULES = [
     "rule_plan_year_gap",
     "rule_focus_area",
 ]
-FEATURES = CATEGORICAL + BOOLEAN + NUMERIC + GRAPH + RULES
+FEATURES = CATEGORICAL + BOOLEAN + NUMERIC + GRAPH  # the default set, unchanged; RULES are opt-in
 
 # Transferable feature set (--features transfer). Training on one term and testing on another
 # showed the model learning which section of which timetable staff picked, not why. These
@@ -105,6 +105,13 @@ RELATIVE_GRAPH = ["course_total_requests_per_seat"]  # uses other students' requ
 TRANSFER_FEATURES = [f for f in FEATURES if f not in TERM_SPECIFIC] + RELATIVE + RELATIVE_GRAPH
 TRANSFER_GRAPH = [f for f in GRAPH if f not in TERM_SPECIFIC] + RELATIVE_GRAPH
 FEATURE_SETS = {"full": (FEATURES, GRAPH), "transfer": (TRANSFER_FEATURES, TRANSFER_GRAPH)}
+
+
+def feature_set(name: str = "full", catalogue: bool = False) -> tuple[list[str], list[str]]:
+    """(features, graph features) for both gradient-boosting scorers; catalogue adds RULES."""
+    features, graph = FEATURE_SETS[name]
+    return (features + RULES if catalogue else list(features)), list(graph)
+
 
 RELATIVE_DEFINITIONS = {
     "time_rank": "start time rank among the request's listed sections (0 earliest, 1 latest)",
@@ -296,7 +303,8 @@ def relative_features(opts: pd.DataFrame, requests: pd.DataFrame) -> pd.DataFram
 
 def build_features(opts: pd.DataFrame, requests: pd.DataFrame) -> pd.DataFrame:
     """Return opts with every feature column present and correctly typed."""
-    assert not (set(FEATURES) & LEAKAGE_COLS), "a post-decision column is listed as a feature"
+    every = set(FEATURES) | set(TRANSFER_FEATURES) | set(RULES)
+    assert not (every & LEAKAGE_COLS), "a post-decision column is listed as a feature"
     o = rule_features(graph_features(opts, requests), requests)
     o = relative_features(o, requests)
     for c in CATEGORICAL:

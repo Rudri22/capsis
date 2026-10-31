@@ -67,7 +67,7 @@ def resolution_rate(pred: pd.Series, violations: pd.Series) -> np.ndarray:
 
 
 def violations(
-    chosen: pd.DataFrame, free: pd.Series | None, max_added: int, rooms: dict | None = None
+    chosen: pd.DataFrame, free: pd.Series | None, max_added: int, *, rooms: dict | None = None
 ) -> dict:
     """Independent checker on the final assignment (V_acad needs the SCRUM-37 rules engine: not yet).
     rooms: optional {(crn, ...): free seats}; students over a shared room's seats count in V_cap."""

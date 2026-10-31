@@ -11,9 +11,17 @@ import pandas as pd
 
 from . import metrics as M
 from .data import REJECT, Tables, folds, load, true_choice
-from .features import FEATURE_SETS, build_features
+from .features import build_features
+from .features import feature_set as features_for
 from .optimizer import OptimizerConfig, free_seats, new_section_budget, solve
-from .policy import PolicyConfig, TermSchedule, actions, build_policy_rows, solve_policy
+from .policy import (
+    PolicyConfig,
+    TermSchedule,
+    actions,
+    build_policy_rows,
+    schedule_violations,
+    solve_policy,
+)
 from .scorers import GBScorer, RuleBaseline, outcome_class_weights
 from .seats import load_resis, room_limits
 
@@ -38,8 +46,13 @@ def make_frame(t: Tables) -> pd.DataFrame:
     return build_features(o, t.requests)
 
 
-def scorers(weighting: str = "none", baseline_catalogue: bool = False, feature_set: str = "full"):
-    features, graph = FEATURE_SETS[feature_set]
+def scorers(
+    weighting: str = "none",
+    baseline_catalogue: bool = False,
+    feature_set: str = "full",
+    catalogue_features: bool = False,
+):
+    features, graph = features_for(feature_set, catalogue_features)
     no_graph = [f for f in features if f not in graph]
     return [
         RuleBaseline(catalogue=baseline_catalogue),
@@ -80,6 +93,7 @@ def run(
     resis_dir: str | None = None,
     baseline_catalogue: bool = False,
     feature_set: str = "full",
+    catalogue_features: bool = False,
     new_sections: str = "none",
     policy: bool = False,
     policy_lean: float = 1.0,
@@ -87,6 +101,7 @@ def run(
     """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
     baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
     feature_set: "full" or "transfer" (features.FEATURE_SETS) for both gradient-boosting scorers.
+    catalogue_features: add the 11 catalogue-rule features (features.RULES) to that set.
     new_sections: budget of courses that may get a new section per term: "none", "previous"
     (last term's count, known in advance) or "actual" (this term's count, a reference only).
     policy: decide with the department policy (policy.py: eligibility, schedule changes, other
@@ -110,6 +125,7 @@ def run(
             "room_limits": meetings is not None,
             "baseline_catalogue": baseline_catalogue,
             "feature_set": feature_set,
+            "catalogue_features": catalogue_features,
             "new_sections": new_sections,
             "policy": policy,
             "policy_lean": policy_lean if policy else None,
@@ -152,7 +168,11 @@ def run(
             (pd.to_numeric(staff_pick["clash_minutes"], errors="coerce").fillna(0) > 0).sum()
         )
         system_correct, system_resolved = {}, {}
-        for sc in scorers(baseline_catalogue=baseline_catalogue, feature_set=feature_set):
+        for sc in scorers(
+            baseline_catalogue=baseline_catalogue,
+            feature_set=feature_set,
+            catalogue_features=catalogue_features,
+        ):
             if kind == "dev-crossfit":
                 ev["score"] = _crossfit_scores(sc, ev, weighting, seed=seed)
             else:
@@ -209,7 +229,11 @@ def run(
                 ch = sol[sol["chosen"] == 1].set_index("request_id")["option_id"]
                 for rid in part["request_id"].unique():
                     choices[rid] = ch.get(rid, REJECT)
-                v = M.violations(sol, fr, cfg.max_added_seats, rooms)
+                v = M.violations(sol, fr, cfg.max_added_seats, rooms=rooms)
+                if policy:  # timetable check of each student's whole week, moves included
+                    st = schedule_violations(sol, ts)
+                    v["V_time"] = int(st.sum())
+                    v["per_request"] = v["per_request"].add(st, fill_value=0)
                 vt += v["V_time"]
                 vc += v["V_cap"]
                 viol_req.append(v["per_request"])
@@ -286,7 +310,11 @@ def run(
     if actions_all:
         pd.concat(actions_all).to_csv(out / "actions.csv", index=False)
     results["feature_importance"] = permutation_importance(
-        frame, truth, seed=seed, weighting=weighting, features=FEATURE_SETS[feature_set][0]
+        frame,
+        truth,
+        seed=seed,
+        weighting=weighting,
+        features=features_for(feature_set, catalogue_features)[0],
     )
     (out / "metrics.json").write_text(
         json.dumps(

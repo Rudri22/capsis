@@ -123,12 +123,23 @@ class TermSchedule:
         em = em[em["term_code"] == term].assign(c=lambda x: x["course"].map(_norm_course))
         self.student = {s: g for s, g in em.groupby("student")}
         self.free = free
+        self.requested = {}  # student -> courses requested this term (set_requests)
 
-    def schedule(self, student, drop_course):
+    def set_requests(self, frame: pd.DataFrame) -> None:
+        r = frame.drop_duplicates("request_id")
+        self.requested = r.groupby("student")["course"].apply(lambda c: set(c.map(_norm_course)))
+        self.requested = self.requested.to_dict()
+
+    def schedule(self, student, drop_course=None):
+        """The student's courses before any request is decided: final schedule minus every course
+        they requested this term (each request's outcome is decided jointly, not assumed)."""
         g = self.student.get(student)
         if g is None:
             return None
-        return g[g["c"] != _norm_course(drop_course)]
+        drop = set(self.requested.get(student, set()))
+        if drop_course is not None:
+            drop.add(_norm_course(drop_course))
+        return g[~g["c"].isin(drop)]
 
     def clash(self, crn, sched) -> int:
         mine = self.meets.get(int(crn), [])
@@ -231,6 +242,7 @@ def build_policy_rows(frame: pd.DataFrame, ts: TermSchedule, cfg: PolicyConfig) 
         .to_dict()
     )
     bad = ineligible(frame)
+    ts.set_requests(frame)
     for rid, opts in frame.groupby("request_id", sort=False):
         req = reqs.loc[rid]
         low = float(opts["score"].min())  # the model never saw other courses
@@ -239,6 +251,7 @@ def build_policy_rows(frame: pd.DataFrame, ts: TermSchedule, cfg: PolicyConfig) 
         for o in opts.itertuples():
             base = {
                 "request_id": rid,
+                "student": req.student,
                 "course": req.course,
                 "score": o.score,
                 "move_from": None,
@@ -251,7 +264,10 @@ def build_policy_rows(frame: pd.DataFrame, ts: TermSchedule, cfg: PolicyConfig) 
                 )
                 continue
             crn = int(o.option_id)
-            clash = pd.to_numeric(o.clash_minutes, errors="coerce")
+            if sched is not None:
+                clash = ts.clash(crn, sched)
+            else:  # no schedule on record: fall back to the option's own clash feature
+                clash = pd.to_numeric(o.clash_minutes, errors="coerce")
             if clash and clash > 0:
                 clashing[crn] = o.score
                 continue
@@ -271,6 +287,7 @@ def build_policy_rows(frame: pd.DataFrame, ts: TermSchedule, cfg: PolicyConfig) 
             rows.append(
                 {
                     "request_id": rid,
+                    "student": req.student,
                     "course": req.course,
                     "score": clashing[ch["crn"]],
                     "option_id": str(ch["crn"]),
@@ -288,6 +305,7 @@ def build_policy_rows(frame: pd.DataFrame, ts: TermSchedule, cfg: PolicyConfig) 
                 rows.append(
                     {
                         "request_id": rid,
+                        "student": req.student,
                         "course": oc["course"],
                         "score": low,
                         "option_id": str(oc["crn"]),
@@ -306,7 +324,9 @@ def build_policy_rows(frame: pd.DataFrame, ts: TermSchedule, cfg: PolicyConfig) 
     # the eligibility penalty applies to the requested course only; other electives were checked
     p["ineligible"] = p["request_id"].isin(bad.index) & (p["tier"] != 3)
     p["value"] = option_value(p, cfg)
-    p["clash_minutes"] = 0  # clashing sections are excluded; schedule changes remove the clash
+    # each row is clash-free on its own; combinations are kept apart in solve_policy and checked
+    # independently by schedule_violations, which supplies V_time for policy runs
+    p["clash_minutes"] = np.nan
     return p
 
 
@@ -319,6 +339,76 @@ def option_value(p: pd.DataFrame, cfg: PolicyConfig) -> pd.Series:
         + cfg.w_fill * p["fill"]
     )
     return cfg.assign_bonus + cfg.w_score * p["score"] - cfg.lean * penalty
+
+
+# ---- one student's combined week --------------------------------------------------------------
+def _row_meets(r, ts: TermSchedule, with_move: bool = True) -> list:
+    """Meetings an option adds to the student's week: its section and, for a schedule change, the
+    section the other course moves to. New sections have no time yet, so add none."""
+    out = list(ts.meets.get(int(r["crn"]), [])) if pd.notna(r["crn"]) else []
+    if with_move and pd.notna(r["move_to"]):
+        out += ts.meets.get(int(r["move_to"]), [])
+    return out
+
+
+def compatible(a, b, ts: TermSchedule) -> bool:
+    """Whether two options of one student, from different requests, can both be chosen."""
+    if _norm_course(a["course"]) == _norm_course(b["course"]):
+        return False  # the same course twice
+    same_move = pd.notna(a["move_to"]) and a["move_to"] == b["move_to"]
+    if pd.notna(a["move_course"]) and a["move_course"] == b["move_course"] and not same_move:
+        return False  # the same course moved to two different sections
+    ma, mb = _row_meets(a, ts), _row_meets(b, ts, with_move=not same_move)
+    return not any(_overlap(x, y) for x in ma for y in mb)
+
+
+def incompatible_pairs(f: pd.DataFrame, ts: TermSchedule) -> list[tuple[int, int]]:
+    """Row pairs (same student, different requests) whose combined schedule clashes or
+    contradicts itself; the solver may choose at most one of each pair."""
+    pairs = []
+    for _, g in f.groupby("student"):
+        if g["request_id"].nunique() < 2:
+            continue
+        idx = list(g.index)
+        for i, a in enumerate(idx):
+            for b in idx[i + 1 :]:
+                ra, rb = f.loc[a], f.loc[b]
+                if ra["request_id"] != rb["request_id"] and not compatible(ra, rb, ts):
+                    pairs.append((a, b))
+    return pairs
+
+
+def schedule_violations(sol: pd.DataFrame, ts: TermSchedule) -> pd.Series:
+    """Independent check of every student's final week (their schedule before the requests, moves
+    applied, chosen sections added): request_id -> 1 if its chosen option clashes with anything
+    else in that week or contradicts another chosen move."""
+    out = pd.Series(0, index=pd.Index(sol["request_id"].unique()))
+    ch = sol[sol["chosen"] == 1]
+    for student, g in ch.groupby("student"):
+        bad, moved = set(), {}
+        for r in g.itertuples():
+            if pd.notna(r.move_course):
+                prev = moved.get(r.move_course)
+                if prev is not None and prev[1] != r.move_to:
+                    bad |= {r.request_id, prev[0]}
+                moved[r.move_course] = (r.request_id, r.move_to)
+        week = []  # (owning request or None, crn, meeting)
+        base = ts.schedule(student)
+        if base is not None:
+            for o in base.itertuples():
+                if o.c not in moved:
+                    week.append((None, o.crn, (o.days, o.start_minute, o.end_minute)))
+        for owner, to in moved.values():
+            week += [(owner, int(to), m) for m in ts.meets.get(int(to), [])]
+        for r in g.itertuples():
+            if pd.notna(r.crn):
+                week += [(r.request_id, int(r.crn), m) for m in ts.meets.get(int(r.crn), [])]
+        for i, (oa, ca, ma) in enumerate(week):
+            for ob, cb, mb in week[i + 1 :]:
+                if ca != cb and (oa or ob) and _overlap(ma, mb):
+                    bad |= {x for x in (oa, ob) if x}
+        out[list(bad)] = 1
+    return out
 
 
 # ---- joint decision ------------------------------------------------------------------------------
@@ -344,6 +434,7 @@ def solve_policy(
     courses = sorted(f.loc[f["option_id"] == NEW, "course"].unique())
     reqs = list(dict.fromkeys(f["request_id"]))
     groups = [(g, s) for g, s in (rooms or {}).items() if set(g) & set(crns)]
+    pairs = incompatible_pairs(f, ts)
     nx, nd, ny = len(f), len(crns), len(courses)
     c = np.concatenate(
         [
@@ -355,7 +446,8 @@ def solve_policy(
     ub = np.concatenate(
         [np.ones(nx), [max_added_seats if k in own else 0 for k in crns], np.ones(ny)]
     )
-    nrows = len(reqs) + nd + ny + len(groups) + int(max_new_sections is not None and ny > 0)
+    budget = int(max_new_sections is not None and ny > 0)
+    nrows = len(reqs) + nd + ny + len(groups) + budget + len(pairs)
     A = lil_matrix((nrows, nx + nd + ny))
     lo, hi = [], []
     r_index = {r: i for i, r in enumerate(reqs)}
@@ -392,11 +484,18 @@ def solve_policy(
         lo.append(-np.inf)
         hi.append(float(seats))
     base += len(groups)
-    if max_new_sections is not None and ny > 0:
+    if budget:
         for i in range(ny):
             A[base, nx + nd + i] = 1
         lo.append(-np.inf)
         hi.append(float(max_new_sections))
+    base += budget
+    # one student's chosen options must fit together in one week
+    for k, (a, b) in enumerate(pairs):
+        A[base + k, a] = 1
+        A[base + k, b] = 1
+        lo.append(-np.inf)
+        hi.append(1.0)
     res = milp(
         c,
         integrality=np.ones(len(c)),
