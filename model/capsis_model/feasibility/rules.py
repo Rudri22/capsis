@@ -178,7 +178,10 @@ def r5_time_conflict(request: Request, option: Option, term: TermData, cfg: Conf
     back_to_back = cfg.params["R5"].get("allow_back_to_back", True)
     placed = [option.section] + [sw.to for sw in option.swaps]
     others = _after(request, option)
-    untimed = set()
+    untimed = {
+        s.label() for s in placed + others
+        if not s.meetings or any(not m.timed for m in s.meetings)
+    }
     for i, p in enumerate(placed):
         # Each placed section against everything the student keeps, and against the other
         # placed sections (a SWAP target must not clash with the requested section).

@@ -266,6 +266,19 @@ def test_r5_unknown_timetable_warns():
     assert r.status == WARN and r.missing == ("student registrations",)
 
 
+def test_r5_retained_section_without_meetings_warns():
+    held = Section("60002", "EECE 311")
+    r = run(req("EECE 290", held), EECE290_4, rule="R5")
+    assert r.status == WARN and r.missing == ("meeting times",)
+    assert "60002" in r.detail
+
+
+def test_r5_known_clash_still_fails_with_an_untimed_retained_section():
+    held = Section("60002", "EECE 311")
+    r = run(req("EECE 230", held, EECE321_5), EECE230_6, rule="R5")
+    assert r.status == FAIL and r.violated
+
+
 # --- R6 free seat -------------------------------------------------------------------------
 
 def test_r6_pass_free_seat():
@@ -623,6 +636,14 @@ def test_overrides_count_only_if_granted_before_the_request():
 def test_student_missing_from_schedule_file_is_unknown_not_clash_free():
     r = result(Checker(_tables()).check("Q2", "21270"), "R5")
     assert r.status == WARN and r.missing == ("student registrations",)
+
+
+def test_retained_enrollment_missing_from_section_export_is_unchecked():
+    tables = _tables()
+    tables["sections"] = tables["sections"][tables["sections"]["crn"] != 21219]
+    r = result(Checker(tables).check("Q1", "21215"), "R5")
+    assert r.status == WARN and r.missing == ("meeting times",)
+    assert "21219" in r.detail
 
 
 def test_new_option_is_checked_as_advisory():
