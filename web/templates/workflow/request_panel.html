@@ -1,6 +1,7 @@
 {% for message in messages %}<p class="alert alert-{{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
 <p class="product-muted">Request #{{ row.pk }} · {{ term.name }}</p>
 {% if row.submission.reason %}<p><strong>Student's explanation</strong><br>{{ row.submission.reason|linebreaksbr }}</p>{% endif %}
+{% for answer in row.submission.answers %}<p><strong>{{ answer.label }}</strong><br>{% if answer.value %}{{ answer.display }}{% else %}No answer{% endif %}</p>{% endfor %}
 <h2>{{ row.course.code }}{% if row.requested_section %} · Section {{ row.requested_section.number }}{% endif %}</h2>
 <div class="product-student-line"><strong>{{ student.pseudonym }}</strong><span>{{ student.major }} · {{ student.class_code }}</span><a href="{% url 'workflow:student' student.pk %}?term={{ term.pk }}">View full student profile</a></div>
 <dl class="product-facts"><dt>Request reason</dt><dd>{{ row.get_error_type_display }}</dd><dt>Submitted</dt><dd>{{ row.submitted_at|date:'M j, Y · H:i' }}</dd><dt>Other requests</dt><dd>{% for other in student_requests %}{% if other.pk != row.pk %}{{ other.course.code }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</dd></dl>

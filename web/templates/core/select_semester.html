@@ -16,7 +16,7 @@
     {% if not terms %}<p class="semester-selection__empty" role="status">No semesters are available yet.</p>{% endif %}
     <button type="submit" {% if not terms %}disabled{% endif %}><span>Continue</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </form>
-  {% if perms.core.upload_data %}<div class="mt-4 text-center"><a class="btn btn-outline-primary" href="{% url 'workflow:semester_create' %}">Create semester</a></div>{% endif %}
+  {% if perms.core.upload_data %}<div class="mt-4 text-center"><a class="btn btn-outline-primary" href="{% url 'workflow:semester_create' %}">Create semester</a> <a class="btn btn-outline-primary" href="{% url 'workflow:form_template_editor' %}">Student form template</a></div>{% endif %}
 </section>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/semester-selection.js' %}" defer></script>{% endblock %}

@@ -1,4 +1,7 @@
 (() => {
+  document.querySelectorAll('[data-form-preview]').forEach(form => {
+    form.addEventListener('submit', event => event.preventDefault());
+  });
   const course = document.getElementById('id_course');
   const section = document.getElementById('id_requested_section');
   const data = document.getElementById('section-options');

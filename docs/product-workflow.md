@@ -231,3 +231,35 @@ Only enabled request types are accepted. Explanations are preserved for staff
 review. Submissions create pending requests, never eligibility verification,
 approvals, seat assignments, emails or registration records. After closure, the
 existing coordinated generation, review, offer and registration workflows apply.
+
+
+## Editable student form definitions
+
+The semester selector includes a reusable **Student form template** editor.
+Staff with `core.upload_data` can design the form before creating a semester,
+save a named template, optionally make it the usual setup, then choose
+**Create semester with this form**. Semester setup also links its independent
+form editor and a staff-only preview. Saved templates copy wording, enabled
+request types and question definitions; subsequent template edits do not modify
+existing semesters.
+
+New blank semesters and new form templates offer all four supported registration
+errors: capacity, class restriction, prerequisite/test score, and major restriction.
+The department can disable types for an individual form. Course and registration
+error remain mandatory; optional section preference, petition and explanation
+questions can be configured. The petition checkbox cannot be made mandatory,
+which would otherwise force students to claim a petition exists.
+
+Editors can add up to ten additional questions: short answer, paragraph, dropdown,
+multiple-choice checkboxes or Yes/No. Server validation enforces required answers,
+choice lists, bounded text, unique question identifiers and the question limit.
+Question text and help are rendered as text. Submitted answers retain a snapshot
+of the question wording for coordinator review, even if the form is later edited.
+Custom answers never certify eligibility or approve a placement automatically.
+Previewing unsaved edits writes no form settings or student requests, and the
+standalone staff preview rejects submission POSTs. Published semester forms must
+be closed before editing, and generated solutions retain the existing setup lock.
+
+These editors currently store definitions and hosted responses in the CAP-SIS
+application database. They are the control interface for a future external intake
+integration; independent external storage and synchronization are not yet enabled.

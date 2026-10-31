@@ -49,6 +49,7 @@ def snapshot(term):
         "form_title": setup.form_title if setup else "Course request",
         "instructions": setup.instructions if setup else "",
         "request_types": setup.request_types if setup else ["capacity"],
+        "form_schema": deepcopy(setup.form_schema) if setup else {},
         "rooms": rooms,
         "budgets": list(
             CourseSeatBudget.objects.filter(term=term).values("course_id", "seats", "pool_key")
@@ -61,6 +62,8 @@ def snapshot(term):
 @never_cache
 def create(request):
     form = NewSemesterForm(request.POST or None, initial={"year": timezone.localdate().year})
+    if request.method == "GET" and request.GET.get("source") in dict(form.fields["source"].choices):
+        form.initial["source"] = request.GET["source"]
     if request.method == "POST" and form.is_valid():
         try:
             with transaction.atomic():
@@ -69,7 +72,8 @@ def create(request):
                 values = {
                     "form_title": "Course request",
                     "instructions": "",
-                    "request_types": ["capacity"],
+                    "request_types": list(Request.ErrorType.values),
+                    "form_schema": {},
                     "rooms": [],
                     "budgets": [],
                 }
@@ -87,7 +91,10 @@ def create(request):
                 SemesterSetup.objects.create(
                     term=term,
                     preset=preset,
-                    **{k: values[k] for k in ("form_title", "instructions", "request_types")},
+                    **{
+                        k: values[k]
+                        for k in ("form_title", "instructions", "request_types", "form_schema")
+                    },
                 )
                 for room in values["rooms"]:
                     SemesterRoom.objects.create(term=term, **room)
@@ -457,15 +464,20 @@ def student_intake(request, pk):
                     student=student,
                     course=form.cleaned_data["course"],
                     defaults={
-                        "requested_section": form.cleaned_data["requested_section"],
+                        "requested_section": form.cleaned_data.get("requested_section"),
                         "error_type": form.cleaned_data["error_type"],
-                        "has_petition": form.cleaned_data["has_petition"],
+                        "has_petition": form.cleaned_data.get("has_petition", False),
                         "submitted_at": timezone.now(),
                     },
                 )
                 if created:
+                    from .intake_schema import submission_answers
+
                     StudentSubmission.objects.create(
-                        request=submission, user=request.user, reason=form.cleaned_data["reason"]
+                        request=submission,
+                        user=request.user,
+                        reason=form.cleaned_data.get("reason", ""),
+                        answers=submission_answers(form, setup.form_schema),
                     )
                     messages.success(
                         request,
@@ -485,6 +497,7 @@ def student_intake(request, pk):
             "setup": setup,
             "form": form,
             "accepting": accepting(semester),
+            "roster": roster,
             "semester_selection": True,
             "submissions": Request.objects.filter(
                 term=term, student=roster.access.student

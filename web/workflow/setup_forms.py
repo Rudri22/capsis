@@ -119,11 +119,19 @@ class StudentRequestForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["course"].queryset = (
             Course.objects.filter(sections__term=term).distinct().order_by("code")
+            if term
+            else Course.objects.none()
         )
-        self.fields["requested_section"].queryset = term.sections.select_related("course").all()
-        self.fields["error_type"].choices = [
+        self.fields["requested_section"].queryset = (
+            term.sections.select_related("course").all() if term else Section.objects.none()
+        )
+        self.fields["course"].empty_label = "Select a course…"
+        self.fields["error_type"].choices = [("", "Select a registration error…")] + [
             c for c in Request.ErrorType.choices if c[0] in setup.request_types
         ]
+        from .intake_schema import apply_schema
+
+        apply_schema(self, setup.form_schema)
 
     def clean(self):
         data = super().clean()

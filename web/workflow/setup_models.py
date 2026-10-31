@@ -10,6 +10,7 @@ class SemesterPreset(models.Model):
     form_title = models.CharField(max_length=100, default="Course request")
     instructions = models.TextField(blank=True)
     request_types = models.JSONField(default=list)
+    form_schema = models.JSONField(default=dict, blank=True)
     rooms = models.JSONField(default=list)
     budgets = models.JSONField(default=list)
 
@@ -33,6 +34,7 @@ class SemesterSetup(models.Model):
     form_title = models.CharField(max_length=100, default="Course request")
     instructions = models.TextField(blank=True)
     request_types = models.JSONField(default=list)
+    form_schema = models.JSONField(default=dict, blank=True)
     published = models.BooleanField(default=False)
 
     def __str__(self):
@@ -82,6 +84,7 @@ class StudentSubmission(models.Model):
     )
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     reason = models.TextField(blank=True)
+    answers = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

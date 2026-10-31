@@ -1,9 +1,17 @@
 from django.urls import path
 
-from . import course_capacity, history, section_data, setup_views, views
+from . import course_capacity, history, intake_editor, section_data, setup_views, views
 
 app_name = "workflow"
 urlpatterns = [
+    path("forms/template/edit/", intake_editor.editor, name="form_template_editor"),
+    path(
+        "forms/templates/<int:pk>/preview/",
+        intake_editor.template_preview,
+        name="form_template_preview",
+    ),
+    path("semesters/<int:pk>/form/edit/", intake_editor.editor, name="form_editor"),
+    path("semesters/<int:pk>/form/preview/", intake_editor.preview, name="form_preview"),
     path("semesters/new/", setup_views.create, name="semester_create"),
     path("semesters/<int:pk>/setup/", setup_views.workspace, name="semester_setup"),
     path("semesters/<int:pk>/templates/<str:kind>/", setup_views.template, name="setup_template"),
