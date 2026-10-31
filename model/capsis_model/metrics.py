@@ -67,10 +67,17 @@ def resolution_rate(pred: pd.Series, violations: pd.Series) -> np.ndarray:
 
 
 def violations(
-    chosen: pd.DataFrame, free: pd.Series | None, max_added: int, *, rooms: dict | None = None
+    chosen: pd.DataFrame, free: pd.Series | None, max_added: int, rules=None,
+    *, rooms: dict | None = None
 ) -> dict:
-    """Independent checker on the final assignment (V_acad needs the SCRUM-37 rules engine: not yet).
-    rooms: optional {(crn, ...): free seats}; students over a shared room's seats count in V_cap."""
+    """Independent checker on the final assignment.
+
+    V_acad comes from the feasibility rules engine (SCRUM-50) when `rules` is given: either a
+    `feasibility.tables.Checker` or any callable (request_id, option_id) -> list[RuleResult].
+    Without it V_acad stays None, as before. `V_acad_unchecked` counts chosen options whose
+    academic rules could not run for missing data, so a 0 is never overstated.
+    rooms: optional {(crn, ...): free seats}; students over a shared room's seats count in V_cap.
+    """
     ch = chosen[chosen["chosen"] == 1]
     clash = pd.to_numeric(ch["clash_minutes"], errors="coerce").fillna(0) > 0
     v_time = int(clash.sum())
@@ -89,7 +96,29 @@ def violations(
                 v_cap += extra
                 bad |= set(group)
         per_req.loc[ch.loc[crn.isin(bad), "request_id"]] += 1
-    return {"V_acad": None, "V_time": v_time, "V_cap": v_cap, "per_request": per_req}
+    v_acad = unchecked = None
+    if rules is not None:
+        from .feasibility import ACADEMIC_RULES
+        from .feasibility import violations as academic
+
+        run = rules.check if hasattr(rules, "check") else rules
+        v_acad = unchecked = 0
+        for rid, oid in ch[["request_id", "option_id"]].itertuples(index=False):
+            if str(oid) == "REJECT":
+                continue
+            results = run(rid, oid)
+            if academic(results):
+                v_acad += 1
+                per_req.loc[rid] += 1
+            elif any(r.rule in ACADEMIC_RULES and r.unchecked for r in results):
+                unchecked += 1
+    return {
+        "V_acad": v_acad,
+        "V_acad_unchecked": unchecked,
+        "V_time": v_time,
+        "V_cap": v_cap,
+        "per_request": per_req,
+    }
 
 
 def paired_bootstrap(a: np.ndarray, b: np.ndarray, n: int = 1000, seed: int = 0) -> dict:
