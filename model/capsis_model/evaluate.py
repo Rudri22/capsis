@@ -51,14 +51,20 @@ def scorers(
     baseline_catalogue: bool = False,
     feature_set: str = "full",
     catalogue_features: bool = False,
+    gnn: str | None = None,
 ):
     features, graph = features_for(feature_set, catalogue_features)
     no_graph = [f for f in features if f not in graph]
-    return [
+    out = [
         RuleBaseline(catalogue=baseline_catalogue),
         GBScorer(features=no_graph, name="gb_no_graph"),
         GBScorer(features=features, name="gb_graph"),
     ]
+    if gnn:  # same feature columns as gb_graph; "scratch" trains without pretrained weights
+        from .gnn import GNNScorer
+
+        out.append(GNNScorer(features, pretrained=None if gnn == "scratch" else gnn))
+    return out
 
 
 def _weights(frame: pd.DataFrame, weighting: str):
@@ -97,6 +103,7 @@ def run(
     new_sections: str = "none",
     policy: bool = False,
     policy_lean: float = 1.0,
+    gnn: str | None = None,
 ) -> dict:
     """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
     baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
@@ -106,7 +113,8 @@ def run(
     (last term's count, known in advance) or "actual" (this term's count, a reference only).
     policy: decide with the department policy (policy.py: eligibility, schedule changes, other
     electives, new section last) instead of the plain optimizer; writes actions.csv for staff.
-    policy_lean: how strongly the policy's rules weigh against the learned score."""
+    policy_lean: how strongly the policy's rules weigh against the learned score.
+    gnn: add the GNN scorer (path to pretrained weights, or "scratch"); judged against gb_graph."""
     cfg = cfg or OptimizerConfig()
     pcfg = PolicyConfig(lean=policy_lean)
     t = load(clean_dir)
@@ -129,6 +137,7 @@ def run(
             "new_sections": new_sections,
             "policy": policy,
             "policy_lean": policy_lean if policy else None,
+            "gnn": gnn,
         },
         "folds": [],
     }
@@ -172,6 +181,7 @@ def run(
             baseline_catalogue=baseline_catalogue,
             feature_set=feature_set,
             catalogue_features=catalogue_features,
+            gnn=gnn,
         ):
             if kind == "dev-crossfit":
                 ev["score"] = _crossfit_scores(sc, ev, weighting, seed=seed)
@@ -304,6 +314,17 @@ def run(
                         res, agr, fold["scorers"][m]["V_time"] + fold["scorers"][m]["V_cap"]
                     ),
                 }
+        # Stage 2 protocol: the GNN is judged against gradient boosting with graph features
+        if "gnn" in system_correct and "gb_graph" in system_correct:
+            agr = M.paired_bootstrap(system_correct["gb_graph"], system_correct["gnn"], seed=seed)
+            res = M.paired_bootstrap(system_resolved["gb_graph"], system_resolved["gnn"], seed=seed)
+            g = fold["scorers"]["gnn"]
+            g["vs_gb_graph"] = {
+                "agreement": agr,
+                "resolution": res,
+                "mcnemar": M.mcnemar(system_correct["gb_graph"], system_correct["gnn"]),
+                "wins": M.win_rule(res, agr, g["V_time"] + g["V_cap"]),
+            }
         results["folds"].append(fold)
     if preds_all:
         pd.concat(preds_all).to_csv(out / "predictions.csv", index=False)

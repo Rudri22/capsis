@@ -74,6 +74,11 @@ def main():
         help="how strongly --policy follows the department's rules: 0 ignores them, 1 default, "
         "2 twice as strongly; the learned model decides the rest",
     )
+    e.add_argument(
+        "--gnn",
+        help="also evaluate the GNN on the same feature columns as gb_graph: path to weights "
+        "pretrained on synthetic data (python -m src.gnn synthetic), or 'scratch'",
+    )
     e.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
     if a.cmd == "evaluate":
@@ -94,6 +99,7 @@ def main():
             new_sections=a.new_sections,
             policy=a.policy,
             policy_lean=a.policy_lean,
+            gnn=a.gnn,
         )
         print(f"report: {write_report(a.out)}")
 
