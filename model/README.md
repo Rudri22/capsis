@@ -98,7 +98,7 @@ A deterministic synthetic generator lives in `src/synthetic.py` with documentati
 with `data_source=synthetic`. The generator deliberately reuses students, courses and
 section nodes so the GNN gets meaningful graph connectivity for message passing.
 
-- 1,200 requests are generated as `synthetic_split=train` for optional GNN augmentation.
+- 3,200 requests are generated as `synthetic_split=train` for optional GNN augmentation.
 - 300 separate requests are generated as `synthetic_split=validation` for synthetic-only stress checks.
 - Synthetic augmentation is off by default.
 - Synthetic data is forbidden from the locked real test term `202620`.
@@ -113,7 +113,7 @@ real = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
 # Main development training set: real only
 train_real = data.training_data(real, config.DEV_TERMS, include_synthetic=False)
 
-# Optional augmentation experiment: real + 1,200 graph-connected synthetic requests
+# Optional augmentation experiment: real + 3,200 graph-connected synthetic requests
 train_augmented = data.training_data(real, config.DEV_TERMS, include_synthetic=True)
 
 # Synthetic-only stress validation; never report this as real model performance

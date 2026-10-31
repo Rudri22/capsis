@@ -7,7 +7,7 @@ It contains no real student records and never reads the confidential clean-data 
 
 The generator creates shared graph structure instead of mostly independent request rows:
 
-- 1,200 synthetic training requests
+- 3,200 synthetic training requests (12,800 candidate-option rows)
 - 300 separate synthetic validation/stress requests
 - 300 training students and 100 validation students
 - repeated students making several requests

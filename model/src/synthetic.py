@@ -17,7 +17,7 @@ ERRORS = ("capacity", "time_conflict", "section_closed", "prerequisite")
 DAYS = ("MW", "TR", "MWF")
 INSTRUCTORS = ("SYN-I1", "SYN-I2", "SYN-I3", "SYN-I4", "SYN-I5", "SYN-I6")
 
-TRAIN_REQUESTS = 1200
+TRAIN_REQUESTS = 3200
 VALIDATION_REQUESTS = 300
 TRAIN_STUDENTS = 300
 VALIDATION_STUDENTS = 100
