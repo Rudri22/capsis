@@ -1,6 +1,7 @@
 """Synthetic stage of the GNN (Stage 2 protocol): pretraining and the planted-rule check.
 
     python -m src.gnn suite                        # 13-term suite: learning curve + pretraining
+    python -m src.gnn rejections                   # 13-term suite: rejection learning curve
     python -m src.gnn synthetic                    # small set, planted relational rule
     python -m src.gnn synthetic --labels original  # small set, the generator's own labels
 
@@ -210,6 +211,81 @@ def run_suite(out_dir: Path, sizes=CURVE) -> dict:
     return curve
 
 
+# ---- rejection learning curve (the professor's suggestion) -------------------------------------
+REJECT_FLAG = "is_reject_option"
+REJECT_FEATURES = [*FEATURES, REJECT_FLAG]
+# Columns that describe a specific section; a REJECT option has none of them.
+SECTION_LEVEL = ["is_new_section_option", "is_requested_section", "room_slack", "demand_pressure",
+                 "clash_minutes", "opt_clash_free", "n_clash_free_alternatives", "is_only_clash_free",
+                 "section_requests_per_seat", "time_rank", "fill_rank", "capacity_rel"]
+REJECT_CURVE = (0, 10, 25, 50, 100, 250, 500, None)  # None = every training rejection
+
+
+def add_reject_option(frame: pd.DataFrame) -> pd.DataFrame:
+    """One extra REJECT option per request (label 1 if staff rejected it), so a model can choose
+    rejection itself instead of rejection only happening when seats run out. It keeps the
+    request's own columns and has no section columns."""
+    f = frame.assign(**{REJECT_FLAG: 0.0})
+    r = f.drop_duplicates("request_id").copy()
+    r["label"] = (~r.request_id.isin(f.loc[f.label == 1, "request_id"])).astype(int)
+    r["option_id"] = r["candidate_crn"] = "REJECT"
+    r[REJECT_FLAG] = 1.0
+    r[SECTION_LEVEL] = np.nan
+    r[["is_new_section_option", "is_requested_section"]] = 0.0
+    return pd.concat([f, r], ignore_index=True)
+
+
+def reject_metrics(scores: np.ndarray, frame: pd.DataFrame) -> dict:
+    """Rejection recall and precision (REJECT ranked first), and exact agreement, in %."""
+    o = frame.assign(_s=scores)
+    top = o.loc[o.groupby("request_id")["_s"].idxmax()]
+    truth = o[o.label == 1].set_index("request_id").option_id
+    pred = top.set_index("request_id").option_id
+    is_rej, said_rej = truth.eq("REJECT"), pred.reindex(truth.index).eq("REJECT")
+    return {
+        "reject_recall": float(said_rej[is_rej].mean() * 100),
+        "reject_precision": float(is_rej[said_rej].mean() * 100) if said_rej.any() else float("nan"),
+        "predicted_rejections": int(said_rej.sum()),
+        "exact": float((pred.reindex(truth.index) == truth).mean() * 100),
+        "exact_placed": float((pred.reindex(truth.index) == truth)[~is_rej].mean() * 100),
+    }
+
+
+def run_rejections(out_dir: Path, sizes=REJECT_CURVE) -> dict:
+    """Train with N rejected requests (all other training requests kept) and evaluate on the
+    three separate evaluation terms with all their rejections. Same columns for both models."""
+    from src.synthetic_terms import EVALUATION_TERMS, TRAIN_TERMS
+
+    f, _ = load_suite()
+    f = add_reject_option(f)
+    ev = f[f.term_code.isin(EVALUATION_TERMS)]
+    tr_all = f[f.term_code.isin(TRAIN_TERMS)]
+    rejected = tr_all.loc[(tr_all.option_id == "REJECT") & (tr_all.label == 1), "request_id"].unique()
+    order = np.random.default_rng(config.SEED).permutation(rejected)
+    n_ev = int(((ev.option_id == "REJECT") & (ev.label == 1)).sum())
+    print(f"Rejection curve: {len(rejected)} rejected requests available in training, "
+          f"{n_ev} of {ev.request_id.nunique()} rejected in the evaluation terms")
+    curve = {}
+    for n in sizes:
+        keep = order if n is None else order[:n]
+        tr = tr_all[~tr_all.request_id.isin(rejected) | tr_all.request_id.isin(keep)]
+        label = "all" if n is None else str(n)
+        curve[label] = {}
+        for name, m in {"GB + graph": GBScorer(features=REJECT_FEATURES, seed=config.SEED),
+                        "GNN": GNNScorer(REJECT_FEATURES, seed=config.SEED)}.items():
+            print(f"  {label} training rejections: training {name} ...", flush=True)
+            m.fit(tr)
+            curve[label][name] = reject_metrics(m.score(ev), ev)
+    print("\nRejections in training -> rejection recall / precision / predicted rejections / exact, %")
+    for label, res in curve.items():
+        print(f"{label:>5s}  " + "   ".join(
+            f"{name}: {r['reject_recall']:5.1f} / {r['reject_precision']:5.1f} / {r['predicted_rejections']:4d} / {r['exact']:5.1f}"
+            for name, r in res.items()))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "synthetic_rejection_curve.json").write_text(json.dumps(curve, indent=1), encoding="utf-8")
+    return curve
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(prog="python -m src.gnn")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -221,8 +297,12 @@ if __name__ == "__main__":
     u.add_argument("--out", default=str(config.OUTPUT_DIR / "gnn"))
     u.add_argument("--sizes", default=",".join(map(str, CURVE)),
                    help="numbers of pretraining terms, comma-separated (default 1,2,5,10)")
+    j = sub.add_parser("rejections", help="rejection learning curve on the 13-term suite")
+    j.add_argument("--out", default=str(config.OUTPUT_DIR / "gnn"))
     a = p.parse_args()
-    if a.cmd == "suite":
+    if a.cmd == "rejections":
+        run_rejections(Path(a.out))
+    elif a.cmd == "suite":
         run_suite(Path(a.out), tuple(int(x) for x in a.sizes.split(",")))
     else:
         run_synthetic(a.labels, Path(a.out))

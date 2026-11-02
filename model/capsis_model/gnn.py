@@ -100,7 +100,8 @@ def build_feature_graph(
     keys = {
         "student": term + "|" + f["student"].astype(str),
         "request": f["request_id"].astype(str),
-        "section": np.where(oid.eq("NEW"), term + "|NEW:" + course, term + "|" + oid),
+        # NEW (and REJECT, when used) are not real sections: one node of each per course
+        "section": np.where(oid.isin(["NEW", "REJECT"]), term + "|" + oid + ":" + course, term + "|" + oid),
         "course": term + "|" + course,
     }
     reg = None

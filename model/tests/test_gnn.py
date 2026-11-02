@@ -68,3 +68,13 @@ def test_ensemble_averages_gb_and_gnn_per_request():
     names = [s.name for s in scorers(feature_set="transfer", catalogue_features=True,
                                        gnn="scratch", ensemble=True)]
     assert names[-2:] == ["gnn", "gb_gnn"]
+
+
+def test_reject_option_gives_every_request_one_correct_choice():
+    from src.gnn import REJECT_FLAG, add_reject_option, reject_metrics
+
+    frame = add_reject_option(_frame())
+    assert frame.groupby("request_id").label.sum().eq(1).all()
+    rej = frame[frame.option_id == "REJECT"]
+    assert len(rej) == frame.request_id.nunique() and rej[REJECT_FLAG].eq(1).all()
+    assert reject_metrics(frame.label.to_numpy(float), frame)["exact"] == 100.0
