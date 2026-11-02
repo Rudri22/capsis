@@ -44,3 +44,20 @@ comes from CI. Five focused GNN tests also passed locally before the slow ensemb
 test was interrupted; the seven-test local focused suite was not completed.
 No live research metrics were rerun. Passing existing tests does not cover the two
 reproduced failures. This review does not approve or merge the pull request.
+
+## Follow-up fixes on 2 November 2026
+
+Both findings above are addressed in the follow-up changes:
+
+- The new scorer's graph builder requires explicit synthetic provenance on registration
+  rows and option rows. Missing, blank or real provenance is rejected.
+- The full feature encoder learns course/day vocabularies only from training rows,
+  handles unseen categories, and saves/reuses those vocabularies in checkpoints.
+  Existing transfer-feature encoding remains byte-for-byte compatible with the old layout.
+- Seven small GNN regression tests pass, covering both boundaries, unseen categories,
+  legacy transfer encoding, and full-feature fitting/scoring/checkpoint fine-tuning.
+- All 72 pipeline tests pass, including granted-section schedule copying. Ruff and
+  whitespace checks pass. No real-data or locked-term model evaluation was run.
+
+The original findings describe head c3330d4, not the corrected follow-up head.
+Fresh GitHub CI must verify the pushed follow-up before merging.

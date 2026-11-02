@@ -64,6 +64,13 @@ class FeatureEncoder:
         self.nums = [c for c in self.features if c not in self.cats]
 
     def fit(self, frame: pd.DataFrame) -> FeatureEncoder:
+        # Keep the established transfer-feature layout compatible with saved weights.
+        # Course and days occur in the full feature set: learn their vocabulary from
+        # training rows only, and reserve an explicit unseen-category indicator.
+        self.vocab = {
+            c: list(VOCAB[c]) if c in VOCAB else sorted(frame[c].astype(str).unique())
+            for c in self.cats
+        }
         x = frame[self.nums].apply(pd.to_numeric, errors="coerce")
         self.mean = x.mean().fillna(0.0)
         self.std = x.std().replace(0, 1).fillna(1.0)
@@ -75,7 +82,11 @@ class FeatureEncoder:
         parts = [z.fillna(0.0).to_numpy(), x.isna().to_numpy(dtype=float)]
         for c in self.cats:
             v = frame[c].astype(str).to_numpy()
-            parts.append(np.column_stack([(v == k).astype(float) for k in VOCAB.get(c, [])]))
+            categories = self.vocab[c]
+            encoded = [(v == k).astype(float) for k in categories]
+            if c not in VOCAB:
+                encoded.append((~np.isin(v, categories)).astype(float))
+            parts.append(np.column_stack(encoded))
         return np.column_stack(parts).astype(np.float32)
 
 
@@ -106,8 +117,10 @@ def build_feature_graph(
     }
     reg = None
     if registrations is not None:
-        if not registrations.get("data_source", pd.Series(dtype=str)).eq("synthetic").all():
+        if "data_source" not in registrations or not registrations["data_source"].eq("synthetic").all():
             raise ValueError("only synthetic request-time schedules may enter the graph")
+        if "data_source" not in f or not f["data_source"].eq("synthetic").all():
+            raise ValueError("synthetic schedules cannot be attached to real option rows")
         terms = set(term)
         r = registrations[registrations["term_code"].astype(str).isin(terms)]
         reg = (r["term_code"].astype(str) + "|" + r["student"].astype(str),
@@ -236,13 +249,19 @@ class GNNScorer:
         torch.manual_seed(self.seed)
         self.train_ = frame
         self.encoder_ = FeatureEncoder(self.features).fit(frame)
-        g = self._graph(frame)
-        self.model_ = GNN(g.data[CAND].edge_attr.shape[1], g.data.metadata(), self.s["hidden"],
-                          self.s["layers"], self.s["dropout"])
+        state = None
         if self.pretrained:
             state = torch.load(self.pretrained, weights_only=False)
             if state["features"] != self.features:
                 raise ValueError("pretrained GNN was trained on a different feature list")
+            # The full feature set has learned categorical vocabularies. Reuse the
+            # checkpoint's layout even when fine-tuning sees different course codes.
+            if "categories" in state:
+                self.encoder_.vocab = state["categories"]
+        g = self._graph(frame)
+        self.model_ = GNN(g.data[CAND].edge_attr.shape[1], g.data.metadata(), self.s["hidden"],
+                          self.s["layers"], self.s["dropout"])
+        if state is not None:
             self.model_.load_state_dict(state["state_dict"])
         held = student_split(frame, 0.2, self.seed)
         req = frame.drop_duplicates("request_id")["request_id"]
@@ -263,7 +282,7 @@ class GNNScorer:
 
     def save(self, path) -> None:
         torch.save({"state_dict": self.model_.state_dict(), "features": self.features,
-                    "settings": self.s}, path)
+                    "settings": self.s, "categories": self.encoder_.vocab}, path)
 
 
 def per_request(scores: np.ndarray, frame: pd.DataFrame) -> np.ndarray:
