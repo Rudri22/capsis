@@ -34,6 +34,7 @@ from torch_geometric.nn import HeteroConv, SAGEConv
 from torch_geometric.utils import scatter, softmax
 
 from .features import CATEGORICAL, _norm_course
+from .schedules import PROVENANCE as REQUEST_TIME
 
 CAND = ("request", "candidate", "section")
 REVERSE = {
@@ -101,9 +102,11 @@ class FeatureGraph:
 def build_feature_graph(
     frame: pd.DataFrame, encoder: FeatureEncoder, registrations: pd.DataFrame | None = None
 ) -> FeatureGraph:
-    """registrations (synthetic only): students' registered sections at form opening, added as
-    student -registered-> section edges, including students who made no request. Real final
-    schedules come after the decisions and must never be passed here."""
+    """registrations: students' registered sections at request time, added as
+    student -registered-> section edges, including students who made no request. Accepted only
+    as synthetic schedules with synthetic rows, or as the request-time copies of real schedules
+    (capsis_model.schedules, confirmed by the department) with real rows. Raw final schedules come
+    after the decisions and are refused."""
     f = frame
     term = f["term_code"].astype(str)
     course = f["course"].map(_norm_course)
@@ -117,10 +120,16 @@ def build_feature_graph(
     }
     reg = None
     if registrations is not None:
-        if "data_source" not in registrations or not registrations["data_source"].eq("synthetic").all():
-            raise ValueError("only synthetic request-time schedules may enter the graph")
-        if "data_source" not in f or not f["data_source"].eq("synthetic").all():
+        synthetic = "data_source" in registrations and registrations["data_source"].eq("synthetic").all()
+        confirmed = ("schedule_provenance" in registrations
+                     and registrations["schedule_provenance"].eq(REQUEST_TIME).all())
+        if not (synthetic or confirmed):
+            raise ValueError("only synthetic or request-time-copy schedules may enter the graph")
+        rows_synthetic = "data_source" in f and f["data_source"].eq("synthetic").all()
+        if synthetic and not rows_synthetic:
             raise ValueError("synthetic schedules cannot be attached to real option rows")
+        if confirmed and "data_source" in f and f["data_source"].eq("synthetic").any():
+            raise ValueError("real schedules cannot be attached to synthetic option rows")
         terms = set(term)
         r = registrations[registrations["term_code"].astype(str).isin(terms)]
         reg = (r["term_code"].astype(str) + "|" + r["student"].astype(str),
@@ -300,9 +309,10 @@ class EnsembleScorer:
     name = "gb_gnn"
 
     def __init__(self, gb, features, pretrained=None, seed: int = 0, gnn_seeds: int = 3,
-                 weight_gb: float = 0.5):
+                 weight_gb: float = 0.5, registrations: pd.DataFrame | None = None):
         self.gb, self.weight_gb = gb, weight_gb
-        self.gnns = [GNNScorer(features, pretrained=pretrained, seed=seed + 100 * i)
+        self.gnns = [GNNScorer(features, pretrained=pretrained, seed=seed + 100 * i,
+                               registrations=registrations)
                      for i in range(gnn_seeds)]
 
     def fit(self, frame: pd.DataFrame, weights=None):

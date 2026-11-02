@@ -67,3 +67,22 @@ replacement for the Stage 2 result.
   learned the relational patterns itself if (1) it beats plain GB on average and in at least 4 of
   5 seeds, and (2) it is at most 1.5 points (the measured noise level) below GB + graph on
   average. Forward is reported but not part of the rule (182 training requests).
+
+## Additional run: request-time schedules
+
+Written 2 November 2026, before any result of this run. It is an additional run, not a
+replacement for the Stage 2 result.
+
+- **Data:** final schedules without the sections granted by override decisions
+  (`python -m capsis_data.request_time`). On 2 November 2026 the department confirmed that these
+  are the students' schedules at request time; if the professor or the department later says
+  otherwise, this run is withdrawn. The export covers requesting students only.
+- **Same information for every model:** `--schedules` gives GB + graph features two columns
+  (requesting students already registered in the option's section; sections in the student's
+  own schedule, unknown when no schedule exists) and gives the GNN the same schedules as
+  student -registered-> section edges. Plain GB and the rules baseline are unchanged.
+- **Setup:** the E4 command with `--gnn scratch --schedules data/request_time`, seeds 0 to 4.
+- **Decision rule (agreement after the optimizer):** the GNN with schedules beats GB + graph with
+  schedules if in cross-fit it is ahead on average and in at least 4 of 5 seeds, and on Forward
+  its average is not below GB + graph's. The value of the schedules themselves is reported by
+  comparing each model with its result without schedules, for the same seeds.

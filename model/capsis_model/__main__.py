@@ -96,6 +96,11 @@ def main():
         help="with --gnn: full = the same columns as gb_graph; no-graph = plain GB's columns, without "
         "the hand-made graph features, so the GNN must learn them from the graph (use --gnn scratch)",
     )
+    e.add_argument(
+        "--schedules",
+        help="folder with the request-time schedule copies (python -m capsis_data.request_time): "
+        "adds two schedule columns to GB + graph features and registered-section edges to the GNN",
+    )
     a = p.parse_args()
     if a.cmd == "evaluate":
         cap = a.max_added_seats
@@ -119,6 +124,7 @@ def main():
             models=tuple(a.models.split(",")) if a.models else None,
             ensemble=a.ensemble,
             gnn_inputs=a.gnn_inputs,
+            schedules_dir=a.schedules,
         )
         print(f"report: {write_report(a.out)}")
 

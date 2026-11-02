@@ -22,6 +22,7 @@ from .policy import (
     schedule_violations,
     solve_policy,
 )
+from .schedules import SCHEDULE_FEATURES, load_schedules, schedule_features
 from .scorers import GBScorer, RuleBaseline, outcome_class_weights
 from .seats import load_resis, room_limits
 
@@ -56,8 +57,11 @@ def scorers(
     models: tuple[str, ...] | None = None,
     ensemble: bool = False,
     gnn_inputs: str = "full",
+    schedules: pd.DataFrame | None = None,
 ):
     features, graph = features_for(feature_set, catalogue_features)
+    if schedules is not None:  # schedule columns count as graph features: gb_graph and the GNN
+        features, graph = features + SCHEDULE_FEATURES, graph + SCHEDULE_FEATURES
     no_graph = [f for f in features if f not in graph]
     out = [
         RuleBaseline(catalogue=baseline_catalogue),
@@ -70,12 +74,13 @@ def scorers(
         pre = None if gnn == "scratch" else gnn
         # no-graph: the GNN gets plain GB's columns and must find the relational patterns itself
         gnn_features = no_graph if gnn_inputs == "no-graph" else features
-        out.append(GNNScorer(gnn_features, pretrained=pre, seed=seed))
+        out.append(GNNScorer(gnn_features, pretrained=pre, seed=seed, registrations=schedules))
         if ensemble:  # GB + graph and a 3-seed GNN, averaged 50/50 (fixed before any result)
             from .gnn import EnsembleScorer
 
             gb = GBScorer(features=features, name="gb_graph", seed=seed)
-            out.append(EnsembleScorer(gb, gnn_features, pretrained=pre, seed=seed))
+            out.append(EnsembleScorer(gb, gnn_features, pretrained=pre, seed=seed,
+                                      registrations=schedules))
     return [s for s in out if models is None or s.name in models]
 
 
@@ -119,6 +124,7 @@ def run(
     models: tuple[str, ...] | None = None,
     ensemble: bool = False,
     gnn_inputs: str = "full",
+    schedules_dir: str | None = None,
 ) -> dict:
     """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
     baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
@@ -131,12 +137,17 @@ def run(
     policy_lean: how strongly the policy's rules weigh against the learned score.
     gnn: add the GNN scorer (path to pretrained weights, or "scratch"); judged against gb_graph.
     gnn_inputs: "full" (gb_graph's columns) or "no-graph" (gb_no_graph's, without the hand-made
-    graph features)."""
+    graph features).
+    schedules_dir: request-time schedule copies (capsis_model.schedules): two schedule columns for
+    gb_graph and registered-section edges for the GNN."""
     cfg = cfg or OptimizerConfig()
     pcfg = PolicyConfig(lean=policy_lean)
     t = load(clean_dir)
     meetings = load_resis(resis_dir)[1] if resis_dir else None
     frame = make_frame(t)
+    sched = load_schedules(schedules_dir) if schedules_dir else None
+    if sched is not None:
+        frame = schedule_features(frame, sched)
     truth = true_choice(t.decisions, t.options)
     req_crn = t.requests.set_index("request_id")["requested_crn"].map(
         lambda v: str(int(v)) if pd.notna(v) and str(v).replace(".0", "").isdigit() else None
@@ -156,6 +167,7 @@ def run(
             "policy_lean": policy_lean if policy else None,
             "gnn": gnn,
             "gnn_inputs": gnn_inputs if gnn else None,
+            "schedules": schedules_dir is not None,
         },
         "folds": [],
     }
@@ -204,6 +216,7 @@ def run(
             models=models,
             ensemble=ensemble,
             gnn_inputs=gnn_inputs,
+            schedules=sched,
         ):
             if kind == "dev-crossfit":
                 ev["score"] = _crossfit_scores(sc, ev, weighting, seed=seed)
