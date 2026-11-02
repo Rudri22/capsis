@@ -40,6 +40,7 @@ configuration with an actionable error before starting an evaluation.
   feature configurations. This is a configuration check, not a new real-data evaluation.
 
 The full local model suite was stopped after slow execution; full-suite coverage above
-comes from CI. Local focused GNN tests are recorded separately after completion.
+comes from CI. Five focused GNN tests also passed locally before the slow ensemble
+test was interrupted; the seven-test local focused suite was not completed.
 No live research metrics were rerun. Passing existing tests does not cover the two
 reproduced failures. This review does not approve or merge the pull request.
