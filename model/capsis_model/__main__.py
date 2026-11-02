@@ -89,6 +89,13 @@ def main():
         "--models",
         help="comma-separated subset to run, e.g. gb_graph,gnn (default: all)",
     )
+    e.add_argument(
+        "--gnn-inputs",
+        default="full",
+        choices=["full", "no-graph"],
+        help="with --gnn: full = the same columns as gb_graph; no-graph = plain GB's columns, without "
+        "the hand-made graph features, so the GNN must learn them from the graph (use --gnn scratch)",
+    )
     a = p.parse_args()
     if a.cmd == "evaluate":
         cap = a.max_added_seats
@@ -111,6 +118,7 @@ def main():
             gnn=a.gnn,
             models=tuple(a.models.split(",")) if a.models else None,
             ensemble=a.ensemble,
+            gnn_inputs=a.gnn_inputs,
         )
         print(f"report: {write_report(a.out)}")
 

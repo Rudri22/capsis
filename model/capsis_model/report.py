@@ -201,7 +201,8 @@ def write_report(out_dir: str) -> Path:
         f"new-section budget: {cfg.get('new_sections', 'none')}, "
         f"{'department policy, lean ' + str(cfg.get('policy_lean')) + ' (actions.csv), ' if cfg.get('policy') else ''}"
         f"new-section cost {cfg['new_section_cost']}, clashes forbidden: {cfg['forbid_clash']}. "
-        f"Training weights: {cfg['weighting']}.",
+        f"Training weights: {cfg['weighting']}."
+        f"{' GNN inputs: no hand-made graph features (plain GB columns).' if cfg.get('gnn_inputs') == 'no-graph' else ''}",
         "",
     ]
     for f in res["folds"]:

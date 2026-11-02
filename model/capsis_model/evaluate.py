@@ -55,6 +55,7 @@ def scorers(
     seed: int = 0,
     models: tuple[str, ...] | None = None,
     ensemble: bool = False,
+    gnn_inputs: str = "full",
 ):
     features, graph = features_for(feature_set, catalogue_features)
     no_graph = [f for f in features if f not in graph]
@@ -67,12 +68,14 @@ def scorers(
         from .gnn import GNNScorer
 
         pre = None if gnn == "scratch" else gnn
-        out.append(GNNScorer(features, pretrained=pre, seed=seed))
+        # no-graph: the GNN gets plain GB's columns and must find the relational patterns itself
+        gnn_features = no_graph if gnn_inputs == "no-graph" else features
+        out.append(GNNScorer(gnn_features, pretrained=pre, seed=seed))
         if ensemble:  # GB + graph and a 3-seed GNN, averaged 50/50 (fixed before any result)
             from .gnn import EnsembleScorer
 
             gb = GBScorer(features=features, name="gb_graph", seed=seed)
-            out.append(EnsembleScorer(gb, features, pretrained=pre, seed=seed))
+            out.append(EnsembleScorer(gb, gnn_features, pretrained=pre, seed=seed))
     return [s for s in out if models is None or s.name in models]
 
 
@@ -115,6 +118,7 @@ def run(
     gnn: str | None = None,
     models: tuple[str, ...] | None = None,
     ensemble: bool = False,
+    gnn_inputs: str = "full",
 ) -> dict:
     """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
     baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
@@ -125,7 +129,9 @@ def run(
     policy: decide with the department policy (policy.py: eligibility, schedule changes, other
     electives, new section last) instead of the plain optimizer; writes actions.csv for staff.
     policy_lean: how strongly the policy's rules weigh against the learned score.
-    gnn: add the GNN scorer (path to pretrained weights, or "scratch"); judged against gb_graph."""
+    gnn: add the GNN scorer (path to pretrained weights, or "scratch"); judged against gb_graph.
+    gnn_inputs: "full" (gb_graph's columns) or "no-graph" (gb_no_graph's, without the hand-made
+    graph features)."""
     cfg = cfg or OptimizerConfig()
     pcfg = PolicyConfig(lean=policy_lean)
     t = load(clean_dir)
@@ -149,6 +155,7 @@ def run(
             "policy": policy,
             "policy_lean": policy_lean if policy else None,
             "gnn": gnn,
+            "gnn_inputs": gnn_inputs if gnn else None,
         },
         "folds": [],
     }
@@ -196,6 +203,7 @@ def run(
             seed=seed,
             models=models,
             ensemble=ensemble,
+            gnn_inputs=gnn_inputs,
         ):
             if kind == "dev-crossfit":
                 ev["score"] = _crossfit_scores(sc, ev, weighting, seed=seed)

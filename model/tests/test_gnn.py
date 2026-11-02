@@ -52,6 +52,13 @@ def test_harness_adds_the_gnn_only_when_asked():
     assert names[-1] == "gnn"
 
 
+def test_gnn_without_graph_columns_reads_plain_gb_inputs():
+    sc = scorers(feature_set="transfer", catalogue_features=True, gnn="scratch", gnn_inputs="no-graph")
+    by = {s.name: s for s in sc}
+    assert by["gnn"].features == by["gb_no_graph"].features
+    assert len(by["gnn"].features) == len(by["gb_graph"].features) - len(GRAPH)
+
+
 def test_ensemble_averages_gb_and_gnn_per_request():
     from capsis_model.gnn import EnsembleScorer
     from capsis_model.scorers import GBScorer

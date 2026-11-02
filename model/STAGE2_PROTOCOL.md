@@ -53,3 +53,17 @@ The Stage 1 win rule, applied against `gb_graph`: agreement and resolution diffe
 After all choices are frozen, every model (rules, gradient boosting, gradient boosting with graph
 features, GNN) is evaluated once on 202620 with `--final`. Before that, the team decides in writing
 how resolution treats intended eligibility rejections under the policy.
+
+## Additional run: GNN without the hand-made graph features
+
+Written 2 November 2026, before any result of this run. It is an additional run, not a
+replacement for the Stage 2 result.
+
+- **Question:** can the GNN learn from the graph structure what the 10 hand-made graph features
+  give gradient boosting?
+- **Setup:** the E4 command with `--gnn scratch --gnn-inputs no-graph`: the GNN reads only plain
+  gradient boosting's 33 columns. Models: plain GB, GB + graph, GNN. Seeds 0 to 4.
+- **Decision rule (cross-fit, agreement after the optimizer, averaged over the 5 seeds):** the GNN
+  learned the relational patterns itself if (1) it beats plain GB on average and in at least 4 of
+  5 seeds, and (2) it is at most 1.5 points (the measured noise level) below GB + graph on
+  average. Forward is reported but not part of the rule (182 training requests).
