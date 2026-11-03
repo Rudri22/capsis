@@ -33,7 +33,7 @@ from torch_geometric.data import HeteroData
 from torch_geometric.nn import HeteroConv, SAGEConv
 from torch_geometric.utils import scatter, softmax
 
-from .features import CATEGORICAL, _norm_course
+from .features import CATEGORICAL, OPT_IN_CATEGORICAL, _norm_course
 from .schedules import PROVENANCE as REQUEST_TIME
 
 CAND = ("request", "candidate", "section")
@@ -61,7 +61,7 @@ class FeatureEncoder:
 
     def __init__(self, features):
         self.features = list(features)
-        self.cats = [c for c in self.features if c in CATEGORICAL]
+        self.cats = [c for c in self.features if c in CATEGORICAL + OPT_IN_CATEGORICAL]
         self.nums = [c for c in self.features if c not in self.cats]
 
     def fit(self, frame: pd.DataFrame) -> FeatureEncoder:

@@ -29,6 +29,7 @@ LEAKAGE_COLS = {
 }
 
 CATEGORICAL = ["term_type", "major", "error_type", "course", "days"]
+OPT_IN_CATEGORICAL = ["instructor"]  # department data (capsis_model.department), in no default set
 BOOLEAN = [
     "is_new_section_option",
     "has_petition",

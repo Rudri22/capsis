@@ -203,7 +203,8 @@ def write_report(out_dir: str) -> Path:
         f"new-section cost {cfg['new_section_cost']}, clashes forbidden: {cfg['forbid_clash']}. "
         f"Training weights: {cfg['weighting']}."
         f"{' GNN inputs: no hand-made graph features (plain GB columns).' if cfg.get('gnn_inputs') == 'no-graph' else ''}"
-        f"{' Request-time schedules: two columns for GB + graph features, registered-section edges for the GNN.' if cfg.get('schedules') else ''}",
+        f"{' Request-time schedules: two columns for GB + graph features, registered-section edges for the GNN.' if cfg.get('schedules') else ''}"
+        f"{' Department data: seats at form opening, earlier overrides, form fields and last term totals for every learned model.' if cfg.get('department') else ''}",
         "",
     ]
     for f in res["folds"]:

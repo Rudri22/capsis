@@ -86,3 +86,34 @@ replacement for the Stage 2 result.
   schedules if in cross-fit it is ahead on average and in at least 4 of 5 seeds, and on Forward
   its average is not below GB + graph's. The value of the schedules themselves is reported by
   comparing each model with its result without schedules, for the same seeds.
+
+## Additional run: all of the department's request-time data
+
+Written 3 November 2026, before any result of this run. It is an additional run, not a
+replacement for the Stage 2 result. Karen approved the data list on 3 November 2026.
+
+- **Data (`--department`, `capsis_model/department.py`), on top of the request-time schedules:**
+  - Seats at form opening: the section's free seats (Resis public limit minus final enrolled
+    minus students placed there by staff, the department's final-minus-granted rule applied to
+    section totals) and the seats left in its shared room (Resis room-sharing groups). The
+    student's own seat is taken out using their final schedule, so the value does not depend on
+    what staff decided for them; students without a schedule file are unknown.
+  - The registrar's override log, only grants dated before the request was submitted: capacity
+    overrides already given in the section to other students, and the student's own overrides
+    this term in other courses. Few capacity grants are dated before the form closes (24 in
+    202520, 8 in 202610), so the first column is almost always 0.
+  - Unused form fields: the student's "required course" note, the number of submissions, and the
+    section's instructor (a category; unseen instructors are handled like unseen courses).
+  - Last term's totals for the course from Resis: extra seats staff gave and capacity requests
+    (unknown for 202520, which has no earlier term).
+  - Not used: decision columns (the answer), `staff_added` (may reflect the decision), the form
+    type (same as `is_lab`), credits and same-season section changes (empty in both development
+    terms), and the test term until `--final`.
+- **Same information for every model:** the new columns go to plain GB, GB + graph features and
+  the GNN; the schedules reach GB + graph features and the GNN as in the schedules run.
+- **Setup:** the E4 command with `--gnn scratch --schedules data/request_time --department`,
+  seeds 0 to 4.
+- **Decision rule (agreement after the optimizer):** the GNN with all the data beats GB + graph
+  with all the data if in cross-fit it is ahead on average and in at least 4 of 5 seeds, and on
+  Forward its average is not below GB + graph's. The value of the new data is reported by
+  comparing each model with its result in the schedules run, for the same seeds.
