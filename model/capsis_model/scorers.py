@@ -14,7 +14,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .features import BOOLEAN, CATEGORICAL, FEATURES, GRAPH, NUMERIC
+from .features import BOOLEAN, CATEGORICAL, FEATURES, GRAPH, NUMERIC, OPT_IN_CATEGORICAL
 
 try:  # the SCRUM-9 library; absent where PyPI is not reachable
     from catboost import CatBoostClassifier  # type: ignore
@@ -74,7 +74,7 @@ class GBScorer:
     ):
         self.seed, self.calibrate = seed, calibrate
         self.features = list(features or FEATURES)
-        self.cat_cols = [c for c in CATEGORICAL if c in self.features]
+        self.cat_cols = [c for c in CATEGORICAL + OPT_IN_CATEGORICAL if c in self.features]
         if name:
             self.name = name
         self.backend = "catboost" if HAVE_CATBOOST else "sklearn-hgb"

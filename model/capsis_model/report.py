@@ -15,11 +15,19 @@ import pandas as pd
 from .data import TERM_NAMES
 
 # Reference palette (dataviz skill): categorical slots 1-3, validated all-pairs; text in ink tokens.
-SERIES = {"rule_baseline": "#8a8984", "gb_no_graph": "#2a78d6", "gb_graph": "#eb6834"}
+SERIES = {
+    "rule_baseline": "#8a8984",
+    "gb_no_graph": "#2a78d6",
+    "gb_graph": "#eb6834",
+    "gnn": "#1baf7a",
+    "gb_gnn": "#7a4fd6",
+}
 LABEL = {
     "rule_baseline": "Rule baseline",
     "gb_no_graph": "Gradient boosting",
     "gb_graph": "Gradient boosting + graph features",
+    "gnn": "Graph neural network",
+    "gb_gnn": "GB + graph features + GNN (averaged)",
 }
 INK, INK2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 CLASSES = ["placed_requested", "placed_alternative", "placed_new_section", "rejected"]
@@ -193,7 +201,10 @@ def write_report(out_dir: str) -> Path:
         f"new-section budget: {cfg.get('new_sections', 'none')}, "
         f"{'department policy, lean ' + str(cfg.get('policy_lean')) + ' (actions.csv), ' if cfg.get('policy') else ''}"
         f"new-section cost {cfg['new_section_cost']}, clashes forbidden: {cfg['forbid_clash']}. "
-        f"Training weights: {cfg['weighting']}.",
+        f"Training weights: {cfg['weighting']}."
+        f"{' GNN inputs: no hand-made graph features (plain GB columns).' if cfg.get('gnn_inputs') == 'no-graph' else ''}"
+        f"{' Request-time schedules: two columns for GB + graph features, registered-section edges for the GNN.' if cfg.get('schedules') else ''}"
+        f"{' Department data: seats at form opening, earlier overrides, form fields and last term totals for every learned model.' if cfg.get('department') else ''}",
         "",
     ]
     for f in res["folds"]:
@@ -216,6 +227,15 @@ def write_report(out_dir: str) -> Path:
                 f"{v.get('V_time', '–')} | {v.get('V_cap', '–')} | {v.get('seats_added', '–')} | {v.get('new_sections', '–')} |"
             )
         for s, v in f["scorers"].items():
+            if "vs_gb_graph" in v:
+                vg = v["vs_gb_graph"]
+                L.append(
+                    f"- **{LABEL.get(s, s)} vs GB + graph features** (after optimizer): agreement "
+                    f"{vg['agreement']['diff']:+.1f} pts [95% CI {vg['agreement']['lo']:+.1f}, "
+                    f"{vg['agreement']['hi']:+.1f}], resolution {vg['resolution']['diff']:+.1f} pts, "
+                    f"McNemar p = {vg['mcnemar']['p_value']:.3f} → "
+                    f"**{'wins' if vg['wins'] else 'does not win'}**."
+                )
             if "vs_baseline" in v:
                 vb = v["vs_baseline"]
                 L.append(
