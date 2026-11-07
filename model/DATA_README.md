@@ -92,15 +92,17 @@ new-section rate: 44 of their 49 requests are for EECE 230 and EECE 290.
 
 ## 4. What goes with getting the requested section
 
-Shares of requests that got the requested section, both terms together:
+Shares of requests that got the requested section, both terms together. Clashes are computed
+against the student's schedule at request time (final schedule without the sections staff granted),
+not the final schedule:
 
 | Situation | Requested section | Requests |
 |---|---|---|
-| No other clash-free section of the course | 93% | 144 |
-| One other clash-free section | 61% | 203 |
-| Two or more other clash-free sections | 40% | 282 |
-| The requested section is clash-free | 66% | 460 |
-| The requested section clashes with the student's schedule | 38% | 93 |
+| No other clash-free section of the course | 94% | 135 |
+| One other clash-free section | 61% | 201 |
+| Two or more other clash-free sections | 41% | 293 |
+| The requested section is clash-free | 63% | 480 |
+| The requested section clashes with the student's schedule | 46% | 72 |
 | The requested section is full (0 free seats or fewer) | 55% | 233 |
 | 1–3 free seats | 68% | 129 |
 | Over 10 free seats | 100% | 28 |
@@ -110,6 +112,9 @@ Shares of requests that got the requested section, both terms together:
 When the student has nowhere else to go, staff usually add a seat; even a full section still gives
 the requested section 55% of the time.
 
+Measured against the final schedule instead, a clash looked stronger (66% against 38%): part of
+that came from sections staff granted later, which the request-time schedule leaves out.
+
 ## 5. When staff move a student
 
 Of the 153 requests moved to another existing section:
@@ -117,8 +122,8 @@ Of the 153 requests moved to another existing section:
 | | Clash-free | Median free seats |
 |---|---|---|
 | The section staff chose | 91% | 2 |
-| The other sections staff did not choose | 56% | 0 |
-| The section the student asked for | 75% | 1 |
+| The other sections staff did not choose | 57% | 0 |
+| The section the student asked for | 82% | 1 |
 
 46% of the chosen sections start at the same time as the requested one; the median gap is half an
 hour. Staff pick a section that fits the student's schedule and has room.

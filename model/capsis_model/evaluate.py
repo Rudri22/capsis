@@ -23,13 +23,23 @@ from .policy import (
     schedule_violations,
     solve_policy,
 )
-from .schedules import SCHEDULE_FEATURES, load_schedules, schedule_features
+from .schedules import (
+    SCHEDULE_FEATURES,
+    load_schedule_meetings,
+    load_schedules,
+    load_section_meetings,
+    request_time_clashes,
+    schedule_features,
+)
 from .scorers import GBScorer, RuleBaseline, outcome_class_weights
 from .seats import load_resis, room_limits
 
 
-def make_frame(t: Tables) -> pd.DataFrame:
+def make_frame(t: Tables, clash_minutes: pd.Series | None = None) -> pd.DataFrame:
     """Model-ready rows using only requests whose true action exists in the option set.
+
+    clash_minutes: replaces options.csv's clash_minutes (same index as t.options) before any
+    feature is derived from it, e.g. schedules.request_time_clashes for --schedules.
 
     Rejected requests legitimately have no positive option. A placed request with no positive
     option is an option-coverage gap, not a negative example, so it is excluded from training
@@ -45,6 +55,8 @@ def make_frame(t: Tables) -> pd.DataFrame:
     usable = has_positive[has_positive].index.union(rejected[rejected].index)
     o = o[o["request_id"].isin(usable)].copy()
     o["label"] = o["label"].fillna(0).astype(int)
+    if clash_minutes is not None:
+        o["clash_minutes"] = clash_minutes.reindex(o.index)
     return build_features(o, t.requests)
 
 
@@ -118,7 +130,8 @@ def run(
     electives, new section last) instead of the plain optimizer; writes actions.csv for staff.
     policy_lean: how strongly the policy's rules weigh against the learned score.
     schedules_dir: request-time schedule copies (capsis_model.schedules): two schedule columns for
-    gb_graph.
+    gb_graph, and clash_minutes recomputed from the copied meetings for every model, the optimizer
+    and the metrics.
     department: add the rest of the department's request-time data (capsis_model.department:
     seats at form opening, earlier overrides, form fields, last term's course totals) for every
     learned model; needs resis_dir."""
@@ -128,8 +141,13 @@ def run(
     pcfg = PolicyConfig(lean=policy_lean)
     t = load(clean_dir)
     meetings = load_resis(resis_dir)[1] if resis_dir else None
-    frame = make_frame(t)
     sched = load_schedules(schedules_dir) if schedules_dir else None
+    clash = None
+    if sched is not None:  # request-time clashes replace the final-schedule ones before features
+        clash = request_time_clashes(t.options, t.requests, sched,
+                                     load_schedule_meetings(schedules_dir),
+                                     load_section_meetings(clean_dir))
+    frame = make_frame(t, clash_minutes=clash)
     if sched is not None:
         frame = schedule_features(frame, sched)
     if department:

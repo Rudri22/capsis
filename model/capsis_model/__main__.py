@@ -78,7 +78,7 @@ def main():
     e.add_argument(
         "--schedules",
         help="folder with the request-time schedule copies (python -m capsis_data.request_time): "
-        "adds two schedule columns to the GB + graph features",
+        "adds two schedule columns to the GB + graph features and recomputes clashes from them",
     )
     e.add_argument(
         "--department",

@@ -18,7 +18,13 @@ import pandas as pd
 from capsis_model.data import load
 from capsis_model.department import department_features, load_department
 from capsis_model.evaluate import make_frame
-from capsis_model.schedules import load_schedules, schedule_features
+from capsis_model.schedules import (
+    load_schedule_meetings,
+    load_schedules,
+    load_section_meetings,
+    request_time_clashes,
+    schedule_features,
+)
 
 TERMS = {202520: "Spring 2024-25", 202610: "Fall 2025-26"}
 CLASSES = {"placed_requested": "Requested section", "placed_alternative": "Another section",
@@ -30,9 +36,14 @@ def tables():
     t = load("data/clean")
     dec = t.decisions[t.decisions["term_code"].isin(TERMS)].copy()
     req = t.requests[t.requests["term_code"].isin(TERMS)].copy()
-    f = make_frame(t)
+    sched = load_schedules("data/request_time")
+    dev = t.options[t.options["term_code"].isin(TERMS)]  # never the locked test term
+    clash = request_time_clashes(dev, t.requests, sched,
+                                 load_schedule_meetings("data/request_time"),
+                                 load_section_meetings("data/clean"))
+    f = make_frame(t, clash_minutes=clash)  # clashes with the request-time schedule
     f = f[f["term_code"].isin(TERMS)]
-    f = schedule_features(f, load_schedules("data/request_time"))
+    f = schedule_features(f, sched)
     f = department_features(f, load_department("data/clean", "data/resis"), t.requests, t.decisions)
     return t, dec, req, f
 

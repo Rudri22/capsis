@@ -81,8 +81,8 @@ Coverage = share of existing-section option rows with a value, 202520 / 202610.
 
 | Input | Meaning | Status | Coverage |
 |---|---|---|---|
-| `clash_minutes`, `opt_clash_free` | weekly minutes the option overlaps the student's other courses | R, **fix** (Section 4.3) | 67 / 96 |
-| `n_clash_free_options`, `n_clash_free_alternatives`, `is_only_clash_free` | how many clash-free places the student has | R, **fix** | 67 / 96 |
+| `clash_minutes`, `opt_clash_free` | weekly minutes the option overlaps the student's other courses | R (fixed with `--schedules`, Section 4.3) | 67 / 96 |
+| `n_clash_free_options`, `n_clash_free_alternatives`, `is_only_clash_free` | how many clash-free places the student has | R (fixed with `--schedules`) | 67 / 96 |
 | `student_registered_sections` | sections in the student's request-time schedule | R | 67 / 96 |
 | `student_overrides_before` | overrides the student already got this term in other courses | A | 85 / 100 |
 
@@ -119,7 +119,7 @@ the professor.
 |---|---|---|---|
 | 4.1 | `major` has free-text values: `451L`, "didn't fill the form", `MECH`, "Mechanical Eng.", "Computational Science", `CS` | 12 requests | map to CCE / ECE / CSE / other / unknown |
 | 4.2 | missing `major`, `class_level`, `error_type`, submission time | 2–8% of requests (202620 worst) | keep the rows, mark as unknown (a tree can split on "unknown") |
-| 4.3 | `clash_minutes` uses the final schedule minus the requested course, so it still contains sections staff granted for the student's other requests | every row with a schedule | recompute from the request-time schedule copies |
+| 4.3 | `clash_minutes` uses the final schedule minus the requested course, so it still contains sections staff granted for the student's other requests | 112 of 2,664 development option rows with a known schedule (always lower, never higher) | **done:** with `--schedules`, recomputed from the copied meetings before any feature, the optimizer or the metrics use it |
 | 4.4 | sections with no capacity (22 in 202520, 6 in 202610) or capacity 0 (3 and 3; e.g. EECE 442 filled "by ID") | 5% / 4% of option rows | fill from Resis public limit; flag capacity 0 |
 | 4.5 | 57 of 183 training labels in 202520 (31%) have `section_from = assumed_requested`: the placed section was assumed to be the requested one, without evidence | 57 requests (6 in 202610) | keep but flag; test the model with and without them |
 | 4.6 | 95 labels come from the final schedule only (medium confidence); staff note and schedule disagree on 10 (202520) and 37 (202610) | 17 / 78 requests | keep; report agreement on high-confidence labels separately |
@@ -137,5 +137,5 @@ at most one positive option.
 2. **Output:** (a) request-level decision type (requested / alternative / new section / reject),
    most interpretable, plus a simple rule for which alternative section; or (b) the current
    option-level target, directly comparable with the GB results.
-3. **Cleaning:** apply 4.1–4.4 and 4.10; flag 4.5–4.6 and report results with and without them;
+3. **Cleaning:** apply 4.1, 4.2, 4.4 and 4.10 (4.3 is done); flag 4.5–4.6 and report results with and without them;
    ask the department for the final 202710 data (4.9).
