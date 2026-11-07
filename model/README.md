@@ -53,6 +53,9 @@ Use the pipeline's `S-` pseudonyms unchanged; do not re-hash them or use a place
 
 `data/` and every CSV are git-ignored. Never commit student data.
 
+What the data contains and what it shows (requests, options, decisions, data quality):
+[DATA_README.md](DATA_README.md). The audit of every input is in [DATA_SPEC.md](DATA_SPEC.md).
+
 - `options.csv` is the training table: one row per request x candidate section, with features and `label`.
 - `train_default == True` is the pipeline's default label set; `src/data.py` extends it (below).
 - Enrollments and overrides are post-decision. Use them for labels and clash checks only, never as model features.

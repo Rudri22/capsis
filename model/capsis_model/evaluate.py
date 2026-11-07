@@ -11,6 +11,7 @@ import pandas as pd
 
 from . import metrics as M
 from .data import REJECT, Tables, folds, load, true_choice
+from .department import DEPARTMENT_FEATURES, department_features, load_department
 from .features import build_features
 from .features import feature_set as features_for
 from .optimizer import OptimizerConfig, free_seats, new_section_budget, solve
@@ -22,6 +23,7 @@ from .policy import (
     schedule_violations,
     solve_policy,
 )
+from .schedules import SCHEDULE_FEATURES, load_schedules, schedule_features
 from .scorers import GBScorer, RuleBaseline, outcome_class_weights
 from .seats import load_resis, room_limits
 
@@ -51,8 +53,14 @@ def scorers(
     baseline_catalogue: bool = False,
     feature_set: str = "full",
     catalogue_features: bool = False,
+    schedules: pd.DataFrame | None = None,
+    department: bool = False,
 ):
     features, graph = features_for(feature_set, catalogue_features)
+    if schedules is not None:  # schedule columns count as graph features: gb_graph only
+        features, graph = features + SCHEDULE_FEATURES, graph + SCHEDULE_FEATURES
+    if department:  # not graph features: every learned model gets them, plain GB included
+        features = features + DEPARTMENT_FEATURES
     no_graph = [f for f in features if f not in graph]
     return [
         RuleBaseline(catalogue=baseline_catalogue),
@@ -97,6 +105,8 @@ def run(
     new_sections: str = "none",
     policy: bool = False,
     policy_lean: float = 1.0,
+    schedules_dir: str | None = None,
+    department: bool = False,
 ) -> dict:
     """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
     baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
@@ -106,12 +116,25 @@ def run(
     (last term's count, known in advance) or "actual" (this term's count, a reference only).
     policy: decide with the department policy (policy.py: eligibility, schedule changes, other
     electives, new section last) instead of the plain optimizer; writes actions.csv for staff.
-    policy_lean: how strongly the policy's rules weigh against the learned score."""
+    policy_lean: how strongly the policy's rules weigh against the learned score.
+    schedules_dir: request-time schedule copies (capsis_model.schedules): two schedule columns for
+    gb_graph.
+    department: add the rest of the department's request-time data (capsis_model.department:
+    seats at form opening, earlier overrides, form fields, last term's course totals) for every
+    learned model; needs resis_dir."""
+    if department and not resis_dir:
+        raise ValueError("department data needs the Resis inventory (resis_dir)")
     cfg = cfg or OptimizerConfig()
     pcfg = PolicyConfig(lean=policy_lean)
     t = load(clean_dir)
     meetings = load_resis(resis_dir)[1] if resis_dir else None
     frame = make_frame(t)
+    sched = load_schedules(schedules_dir) if schedules_dir else None
+    if sched is not None:
+        frame = schedule_features(frame, sched)
+    if department:
+        frame = department_features(frame, load_department(clean_dir, resis_dir), t.requests,
+                                    t.decisions)
     truth = true_choice(t.decisions, t.options)
     req_crn = t.requests.set_index("request_id")["requested_crn"].map(
         lambda v: str(int(v)) if pd.notna(v) and str(v).replace(".0", "").isdigit() else None
@@ -129,6 +152,8 @@ def run(
             "new_sections": new_sections,
             "policy": policy,
             "policy_lean": policy_lean if policy else None,
+            "schedules": schedules_dir is not None,
+            "department": department,
         },
         "folds": [],
     }
@@ -172,6 +197,8 @@ def run(
             baseline_catalogue=baseline_catalogue,
             feature_set=feature_set,
             catalogue_features=catalogue_features,
+            schedules=sched,
+            department=department,
         ):
             if kind == "dev-crossfit":
                 ev["score"] = _crossfit_scores(sc, ev, weighting, seed=seed)

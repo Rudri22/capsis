@@ -74,7 +74,18 @@ def main():
         help="how strongly --policy follows the department's rules: 0 ignores them, 1 default, "
         "2 twice as strongly; the learned model decides the rest",
     )
-    e.add_argument("--seed", type=int, default=0)
+    e.add_argument("--seed", type=int, default=0, help="random seed for the models and the bootstrap")
+    e.add_argument(
+        "--schedules",
+        help="folder with the request-time schedule copies (python -m capsis_data.request_time): "
+        "adds two schedule columns to the GB + graph features",
+    )
+    e.add_argument(
+        "--department",
+        action="store_true",
+        help="with --resis: the rest of the department's request-time data for every learned model "
+        "(seats at form opening, earlier overrides, form fields, last term's course totals)",
+    )
     a = p.parse_args()
     if a.cmd == "evaluate":
         cap = a.max_added_seats
@@ -94,6 +105,8 @@ def main():
             new_sections=a.new_sections,
             policy=a.policy,
             policy_lean=a.policy_lean,
+            schedules_dir=a.schedules,
+            department=a.department,
         )
         print(f"report: {write_report(a.out)}")
 
