@@ -97,7 +97,7 @@ Coverage = share of existing-section option rows with a value, 202520 / 202610.
 | `section_registered_requesters` | requesting students already in the section | R | 67 / 96 |
 | `free_seats_at_open` | public limit − (final enrolled − students staff placed there) | R | 63 / 93 |
 | `room_seats_left_at_open` | the same for the shared room | R | 63 / 93 |
-| `cap_overrides_before` | capacity overrides already given in the section | A (almost always 0) | 85 / 100 |
+| `cap_overrides_before` | capacity overrides already given in the section | A (almost always 0: nearly all capacity grants come after the form closes, Section 2; kept under `--department` for completeness, but close to a constant) | 85 / 100 |
 | `course_extra_seats_prev_term`, `course_capacity_requests_prev_term` | last term's totals for the course | A | 0 / 99 |
 
 ### 3.5 Never inputs (they are the answer or come after it)
@@ -111,19 +111,20 @@ a request may reflect the decision), the form type (same as `is_lab`), credits (
 Note: the clean-data guide says enrollment counts, overrides and final schedules are never
 features. The **R** inputs use them only through the department's final-minus-granted rule and
 only before the decision; this was approved for the Stage 3 runs and should be confirmed with
-the professor.
+the professor. They are opt-in (`--schedules`, `--department`) and never in the default feature
+set; until the professor confirms, no `--department` result is reported as a headline number.
 
 ## 4. Data problems found, and proposed cleaning
 
 | # | Problem | Size | Proposed fix |
 |---|---|---|---|
 | 4.1 | `major` has free-text values: `451L`, "didn't fill the form", `MECH`, "Mechanical Eng.", "Computational Science", `CS` | 12 requests | map to CCE / ECE / CSE / other / unknown |
-| 4.2 | missing `major`, `class_level`, `error_type`, submission time | 2–8% of requests (202620 worst) | keep the rows, mark as unknown (a tree can split on "unknown") |
+| 4.2 | missing `major`, `class_level`, `error_type`, submission time | Spring 2024-25: 2–3% of option rows (major, year, error type), 15% (submission time); Fall 2025-26: none | keep the rows, mark as unknown (a tree can split on "unknown") |
 | 4.3 | `clash_minutes` uses the final schedule minus the requested course, so it still contains sections staff granted for the student's other requests | 112 of 2,664 development option rows with a known schedule (always lower, never higher) | **done:** with `--schedules`, recomputed from the copied meetings before any feature, the optimizer or the metrics use it |
 | 4.4 | sections with no capacity (22 in 202520, 6 in 202610) or capacity 0 (3 and 3; e.g. EECE 442 filled "by ID") | 5% / 4% of option rows | fill from Resis public limit; flag capacity 0 |
 | 4.5 | 57 of 183 training labels in 202520 (31%) have `section_from = assumed_requested`: the placed section was assumed to be the requested one, without evidence | 57 requests (6 in 202610) | keep but flag; test the model with and without them |
 | 4.6 | 95 labels come from the final schedule only (medium confidence); staff note and schedule disagree on 10 (202520) and 37 (202610) | 17 / 78 requests | keep; report agreement on high-confidence labels separately |
-| 4.7 | placed in a section the option list does not contain | 1 (202520), 11 (202620) | stay excluded (no model can pick them) |
+| 4.7 | placed in a section the option list does not contain | 1 (202520) | stay excluded (no model can pick them) |
 | 4.8 | no schedule file for a third of 202520 requesters (67% covered) | 33% of 202520 option rows | keep as unknown; report results by coverage |
 | 4.9 | 202710 (Fall 2026-27, 192 labelled requests) is unused: the export is from August–September 2026, while the term was in progress | +30% training data | ask the department for the final 202710 export, then add it |
 | 4.10 | `room_capacity` empty for all 202710 options | 202710 only | fill from Resis |

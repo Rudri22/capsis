@@ -58,7 +58,10 @@ What the data contains and what it shows (requests, options, decisions, data qua
 
 - `options.csv` is the training table: one row per request x candidate section, with features and `label`.
 - `train_default == True` is the pipeline's default label set; `src/data.py` extends it (below).
-- Enrollments and overrides are post-decision. Use them for labels and clash checks only, never as model features.
+- Enrollments and overrides are post-decision. Use them for labels and clash checks; they are never in the
+  default feature set. Opt-in only: `--schedules` (request-time schedule copies) and `--department` (seats at
+  form opening and earlier overrides, via the department's final-minus-granted rule of 2 November 2026),
+  pending the professor's confirmation. Do not report a `--department` result as a headline number until then.
 - `202620` is the locked final test term. Never use it for setup evaluation, fitting or tuning.
 
 ## Labelled data (`src/data.py`)

@@ -106,7 +106,14 @@ def main(argv=None):
         frame.to_csv(args.out / f"{name}.csv", index=False)
     manifest = {
         "provenance": PROVENANCE, "request_time_verified": False,
-        "schedule_complete": False, "suitable_for_model_inputs": False,
+        "schedule_complete": False,
+        # department rule, 2 November 2026: final schedule minus granted sections = schedule at
+        # request time; capsis_model uses the copies only when asked (evaluate --schedules)
+        "suitable_for_model_inputs": True,
+        "model_input_mode": "opt-in only (capsis_model evaluate --schedules); "
+                            "never a default input",
+        "department_rule": "2026-11-02: final schedule minus granted sections = "
+                           "schedule at request time",
         "source_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest()
                           for name, path in files.items()},
         "terms": {},
@@ -125,9 +132,13 @@ def main(argv=None):
         "Retained rows are still final-schedule observations: unrelated later additions, "
         "dropped courses and swaps cannot be recovered. An empty result is not evidence "
         "of an empty schedule. Dates were not invented.\n\n"
-        "Do not load these files into model inputs, graph registration edges, occupancy, "
-        "or the live staff timetable. Original final schedules and decisions were preserved. "
-        "The removal audit uses decisions and is not an inference-time input.\n\n"
+        "The department confirmed on 2 November 2026 that the final schedule minus the "
+        "granted sections is the schedule at request time. On that basis capsis_model uses "
+        "schedules_without_granted_sections.csv and meetings_without_granted_sections.csv as an "
+        "opt-in model input (evaluate --schedules: schedule columns and request-time clashes). "
+        "They are never part of the default inputs and are not for occupancy or the live staff "
+        "timetable. Original final schedules and decisions were preserved. The removal audit "
+        "(removed_granted_sections.csv) uses decisions and is never a model input.\n\n"
         "Needed for verified schedules: an opening registration snapshot plus complete "
         "dated ADD/DROP events through each request, or a complete per-request snapshot "
         "with as-of timestamp, student pseudonym, term, course, CRN and meeting times.\n",

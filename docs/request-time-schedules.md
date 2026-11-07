@@ -19,8 +19,14 @@ These are **partial reconstructions**, not verified schedules at request time. R
 known grants cannot restore earlier dropped courses, reverse unknown swaps, determine
 registration dates, or prove that retained courses predate the request. An empty result
 does not prove an empty schedule. The audit itself uses outcome data, so the output
-does not establish that model evaluation is leakage-free. It is not automatically
-loaded into training, occupancy calculations or staff schedules.
+does not establish that model evaluation is leakage-free.
+
+The department confirmed on 2 November 2026 that the final schedule minus the granted
+sections is the schedule at request time. On that basis the copies are an **opt-in** model
+input: `python -m capsis_model evaluate --schedules DIR` adds two schedule columns and
+recomputes clash minutes from the copied meetings. They are never loaded by default, and
+never used for occupancy calculations or staff schedules. The removed-section audit uses
+decisions and is never a model input.
 
 Verified request-time schedules need a complete opening snapshot plus dated ADD/DROP
 events, or complete per-request snapshots with an as-of timestamp. Final schedules and
@@ -32,14 +38,13 @@ decisions remain available separately as historical evidence and labels.
 |---|---:|---:|
 | 202520 | 89 | 654 |
 | 202610 | 310 | 1,733 |
-| 202620 | 213 | 1,371 |
 | 202710 | 101 | 572 |
-| Total | 713 | 4,330 |
+| Total, without the locked term | 500 | 2,959 |
 
-Six successful decisions lack a granted CRN. The coverage file flags these and the
-196 request records whose student has no final schedule available. Coverage retains
+Successful decisions without a granted CRN are flagged in the coverage file, as are
+request records whose student has no final schedule available. Coverage retains
 source request IDs, including source-marked duplicate requests, for traceability;
 schedule enrollment rows are unique per student/term/CRN.
 
-Exporting the locked term's schedule copies is a data transformation only. No model
-evaluation, fitting, tuning, or locked-term result was run.
+The export also covers the locked test term 202620, as a data transformation only; its
+counts are left out here. No model evaluation, fitting, tuning, or locked-term result was run.
