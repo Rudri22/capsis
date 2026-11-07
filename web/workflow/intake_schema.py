@@ -6,6 +6,8 @@ from uuid import uuid4
 from django import forms
 from django.forms import BaseFormSet, formset_factory
 
+from .intake_defaults import NEW_QUESTIONS
+
 CORE_QUESTIONS = {
     "course": {
         "label": "Which course are you requesting?",
@@ -39,6 +41,12 @@ CORE_QUESTIONS = {
     },
 }
 MANDATORY = {"course", "error_type"}
+CORE_QUESTIONS.update(
+    {
+        key: {"label": label, "help_text": help_text, "required": required, "enabled": False}
+        for key, (label, help_text, required) in NEW_QUESTIONS.items()
+    }
+)
 QUESTION_TYPES = [
     ("short_text", "Short answer"),
     ("long_text", "Paragraph"),
@@ -205,4 +213,22 @@ def submission_answers(form, schema):
         value = form.cleaned_data.get("answer_" + q["id"], "")
         display = ", ".join(value) if isinstance(value, list) else str(value)
         answers.append({"id": q["id"], "label": q["label"], "value": value, "display": display})
+    for key in NEW_QUESTIONS:
+        if key not in form.fields:
+            continue
+        value = form.cleaned_data.get(key, "")
+        field = form.fields[key]
+        if isinstance(field, forms.ModelMultipleChoiceField):
+            display = "; ".join(field.label_from_instance(s) for s in value)
+            value = [s.pk for s in value]
+        elif isinstance(field, forms.ModelChoiceField):
+            display = field.label_from_instance(value) if value else ""
+            value = value.pk if value else None
+        else:
+            display = (
+                str(dict(field.choices).get(value, value))
+                if hasattr(field, "choices")
+                else str(value)
+            )
+        answers.append({"id": key, "label": field.label, "value": value, "display": display})
     return answers

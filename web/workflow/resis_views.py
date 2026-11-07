@@ -154,6 +154,17 @@ def bridge(request, action):
                     "message": snapshot.note,
                     "updated": snapshot.source_updated_at.isoformat(),
                 }
+        if action == "snapshot" and snapshot.applied:
+            from .google_client import GoogleError
+            from .google_forms import refresh_course_choices
+
+            try:
+                result["message"] += " " + refresh_course_choices(connection.term)
+            except GoogleError:
+                result["message"] += (
+                    " Course choices updated in CAP-SIS. The Google draft needs a retry "
+                    "from Google form controls."
+                )
         return cors(request, JsonResponse(result))
     except (ResisError, ValueError, UnicodeError):
         return cors(

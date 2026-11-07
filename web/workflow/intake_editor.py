@@ -16,6 +16,8 @@ from accounts.decorators import permission_needed
 from core.models import Request, Term
 
 from . import services
+from .intake_defaults import default_schema
+from .intake_inventory import section_options
 from .intake_schema import (
     CORE_QUESTIONS,
     CoreQuestionForm,
@@ -35,9 +37,7 @@ def preview_context(term, setup):
         "term": term,
         "setup": setup,
         "form": StudentRequestForm(term=term, setup=setup),
-        "section_options": [{"id": s.pk, "course": s.course_id} for s in term.sections.all()]
-        if term
-        else [],
+        "section_options": section_options(term),
         "has_courses": term.sections.exists() if term else False,
     }
 
@@ -67,7 +67,7 @@ def editor(request, pk=None):
             is_default=False,
             form_title="Course request",
             request_types=list(Request.ErrorType.values),
-            form_schema={},
+            form_schema=default_schema(),
             instructions="Submit a separate request for each course. Choose the registration "
             "error you received and tell the department what you need.",
         )

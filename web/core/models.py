@@ -2,7 +2,8 @@
 
 This is the shared contract between tasks: uploads and the demo generator write these tables,
 the engine writes Suggestions, and the review screens read them and write Decisions.
-Students are stored by pseudonym only; real IDs never enter this database.
+Core student records use pseudonyms. Private intake responses retain the supporting
+details submitted by students, separately from verified roster records.
 """
 
 from django.conf import settings

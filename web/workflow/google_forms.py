@@ -14,6 +14,8 @@ from core.models import Request, Term
 
 from .google_client import Client, GoogleError, digest
 from .google_models import GoogleFormResponse, GoogleStudentIdentity
+from .intake_defaults import CHOICES, GROUPS
+from .intake_inventory import section_label, sections_for_form
 from .intake_schema import effective_fields, submission_answers
 from .models import Semester
 from .setup_forms import StudentRequestForm
@@ -24,19 +26,23 @@ def definition(term):
     setup = term.setup
     schema = setup.form_schema
     fields = effective_fields(schema)
+    inventory = sections_for_form(term)
     courses = list(
-        term.sections.values_list("course__code", "course_id").distinct().order_by("course__code")
+        inventory.values_list("course__code", "course_id").distinct().order_by("course__code")
     )
-    sections = list(term.sections.select_related("course"))
+    sections = list(inventory)
     course_ids = dict(courses)
-    section_ids = {f"{s.course.code} · Section {s.number} · CRN {s.crn}": s.pk for s in sections}
+    section_ids = {section_label(s): s.pk for s in sections}
     errors = {
         label: code for code, label in Request.ErrorType.choices if code in setup.request_types
     }
+    if fields["request_purpose"]["enabled"] and "capacity" in setup.request_types:
+        errors["No registration error"] = "no_error"
     items, mapping = [], {}
 
     def add(key, label, help_text, required, *, options=None, kind="DROP_DOWN", paragraph=False):
-        qid = digest({"term": term.pk, "field": key})[:8]
+        # Google IDs must fit its signed 32-bit hexadecimal identifier range.
+        qid = digest({"term": term.pk, "field": key})[:7]
         if qid in mapping:
             raise GoogleError("Question identifiers conflict. Recreate this form template.")
         question = {"questionId": qid, "required": bool(required)}
@@ -65,10 +71,30 @@ def definition(term):
         + list(section_ids),
         "error_type": list(errors),
         "has_petition": ["Yes", "No"],
+        "current_section": ["Not currently registered in this course"] + list(section_ids),
+        "alternative_sections": list(section_ids),
+        "current_schedule": list(section_ids),
+        **{key: [label for _, label in values] for key, values in CHOICES.items()},
     }
-    for key, settings in fields.items():
+    order = [key for _, keys in GROUPS for key in keys]
+    group_starts = {}
+    if fields["student_id"]["enabled"]:
+        for title, keys in GROUPS:
+            visible = [key for key in keys if fields[key]["enabled"]]
+            if visible:
+                group_starts[visible[0]] = title
+    for key in order:
+        settings = fields[key]
         if not settings["enabled"]:
             continue
+        if key in group_starts:
+            items.append(
+                {
+                    "itemId": digest({"term": term.pk, "group": group_starts[key]})[:7],
+                    "title": group_starts[key],
+                    **({"textItem": {}} if not items else {"pageBreakItem": {}}),
+                }
+            )
         options = choices.get(key)
         if options == []:
             options = ["Sections not loaded yet"]
@@ -78,8 +104,12 @@ def definition(term):
             settings["help_text"],
             settings["required"],
             options=options,
-            kind="RADIO" if key in ("error_type", "has_petition") else "DROP_DOWN",
-            paragraph=key == "reason",
+            kind="CHECKBOX"
+            if key in ("alternative_sections", "current_schedule")
+            else "RADIO"
+            if key in ("error_type", "has_petition")
+            else "DROP_DOWN",
+            paragraph=key in ("reason", "other_courses"),
         )
     for q in schema.get("questions", []):
         options = q.get("options") if q["kind"] in ("single_choice", "multiple_choice") else None
@@ -94,6 +124,8 @@ def definition(term):
             kind="CHECKBOX" if q["kind"] == "multiple_choice" else "DROP_DOWN",
             paragraph=q["kind"] == "long_text",
         )
+    if len({item["itemId"] for item in items}) != len(items):
+        raise GoogleError("Form item identifiers conflict. Recreate this form template.")
     return {
         "title": f"{setup.form_title} — {term.name}",
         "description": setup.instructions,
@@ -104,7 +136,29 @@ def definition(term):
         "errors": errors,
         "schema": schema,
         "request_types": setup.request_types,
+        "support_choices": {
+            key: {label: value for value, label in values}
+            for key, values in CHOICES.items()
+            if fields[key]["enabled"]
+        },
     }
+
+
+@transaction.atomic
+def refresh_course_choices(term):
+    """Refresh an empty closed draft only; never edit a questionnaire already answered."""
+    from .google_models import GoogleFormConnection
+
+    Term.objects.select_for_update().get(pk=term.pk)
+    connection = GoogleFormConnection.objects.filter(term=term).select_related("account").first()
+    if not connection or not connection.form_id or not connection.account:
+        return "Semester form choices updated in CAP-SIS."
+    if connection.definition_digest == digest(definition(term)):
+        return "Semester form choices are current."
+    if connection.accepting or connection.copies.exists() or term.plans.exists():
+        return "CAP-SIS choices updated. The shared Google questionnaire was kept for staff review."
+    push(connection)
+    return "Semester choices updated in CAP-SIS and the closed Google draft."
 
 
 def responder_url(value):
@@ -178,6 +232,7 @@ def parsed_answers(copy):
         for q in d.get("schema", {}).get("questions", [])
         if q["kind"] == "multiple_choice"
     }
+    multiple.update({"alternative_sections", "current_schedule"})
     yes_no = {
         "answer_" + q["id"]
         for q in d.get("schema", {}).get("questions", [])
@@ -196,6 +251,23 @@ def parsed_answers(copy):
             if value and value != "Any suitable section" and value not in d.get("section_ids", {}):
                 raise GoogleError("The preferred section does not match this semester's form.")
             value = str(d.get("section_ids", {}).get(value, ""))
+        elif key in ("current_section", "alternative_sections", "current_schedule"):
+            section_ids = d.get("section_ids", {})
+            if key == "current_section" and value == "Not currently registered in this course":
+                value = ""
+            elif key == "current_section":
+                if value and value not in section_ids:
+                    raise GoogleError("The current section is not in this semester's form.")
+                value = str(section_ids.get(value, ""))
+            else:
+                if any(v not in section_ids for v in values):
+                    raise GoogleError("A section choice is not in this semester's form.")
+                values = [str(section_ids[v]) for v in values]
+        elif key in d.get("support_choices", {}):
+            choices = d["support_choices"][key]
+            if value and value not in choices:
+                raise GoogleError("A supporting answer is not in this form's choices.")
+            value = choices.get(value, "")
         elif key == "error_type":
             value = d.get("errors", {}).get(value, "")
         elif key == "has_petition":

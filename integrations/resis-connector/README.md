@@ -24,6 +24,12 @@ Department course budgets are never inferred/overwritten. RESIS has no verified
 physical room/shared-resource limit in this response, so fresh source counts do not
 authorize seat allocations: department room headroom still needs review.
 
+Student request menus use only the latest snapshot's sections for the paired
+semester. After a successful sync, CAP-SIS also refreshes its connected Google
+draft when that form is closed and has no responses. Open forms and forms with
+responses keep their existing questionnaire for staff review. Students' declared
+schedules remain supporting answers, separate from verified roster records.
+
 ## Data contract observed on 7 November 2026
 
 RESIS itself POSTs to `/server/process.php?process=download` with form fields

@@ -1,0 +1,156 @@
+"""Semester inventory, supporting answers and safe Google draft refresh."""
+
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+from django.utils import timezone
+
+from core.models import Course, Section, Term
+from workflow.google_forms import definition, parsed_answers, refresh_course_choices
+from workflow.google_models import GoogleFormConnection, GoogleFormsAccount
+from workflow.intake_defaults import default_schema
+from workflow.intake_schema import submission_answers
+from workflow.resis_models import ResisSnapshot
+from workflow.setup_forms import StudentRequestForm
+from workflow.setup_models import SemesterSetup
+
+pytestmark = pytest.mark.django_db
+
+
+def setup_for(term):
+    return SemesterSetup.objects.create(
+        term=term, form_schema=default_schema(), request_types=["capacity"]
+    )
+
+
+def answers(course):
+    return {
+        "course": course.pk,
+        "error_type": "capacity",
+        "student_id": "202500015",
+        "major": "CCE",
+        "year_level": "E3",
+        "request_purpose": "capacity",
+        "schedule_status": "empty",
+        "repeat_status": "failed",
+        "required_this_term": "yes",
+        "graduation_term": "Spring 2026-2027",
+        "confirmation": "yes",
+    }
+
+
+def test_supporting_answers_required_and_saved_without_touching_roster(
+    term, course, sections, student
+):
+    setup = setup_for(term)
+    data = answers(course)
+    form = StudentRequestForm(data, term=term, setup=setup)
+    assert form.is_valid(), form.errors
+    stored = {a["id"]: a for a in submission_answers(form, setup.form_schema)}
+    assert stored["repeat_status"]["value"] == "failed"
+    assert "previously failed" in stored["repeat_status"]["display"]
+    assert not student.current_sections.exists()
+    data.pop("repeat_status")
+    assert "repeat_status" in StudentRequestForm(data, term=term, setup=setup).errors
+
+
+def test_resis_inventory_excludes_absent_courses_and_other_semesters(term, course, sections):
+    setup = setup_for(term)
+    absent = Course.objects.create(code="EECE 200", level=200)
+    Section.objects.create(term=term, course=absent, crn="29999", number="1")
+    other = Term.objects.create(code="202710", name="Fall", term_type="fall")
+    Section.objects.create(term=other, course=absent, crn="19999", number="1")
+    ResisSnapshot.objects.create(
+        term=term,
+        source_updated_at=timezone.now(),
+        digest="x",
+        applied=True,
+        courses=[{"crn": sections[0].crn}],
+    )
+    form = StudentRequestForm(term=term, setup=setup)
+    assert list(form.fields["course"].queryset) == [course]
+    assert list(form.fields["requested_section"].queryset) == [sections[0]]
+    d = definition(term)
+    assert set(d["course_ids"]) == {course.code}
+    assert set(d["section_ids"].values()) == {sections[0].pk}
+    assert "9:00" in next(iter(d["section_ids"]))
+
+
+def test_section_change_and_schedule_consistency_validated_on_server(term, course, sections):
+    setup = setup_for(term)
+    data = {**answers(course), "request_purpose": "section_change"}
+    assert not StudentRequestForm(data, term=term, setup=setup).is_valid()
+    data.update(
+        current_section=sections[0].pk,
+        requested_section=sections[1].pk,
+        schedule_status="listed",
+        current_schedule=[sections[0].pk],
+    )
+    data["error_type"] = "no_error"
+    assert StudentRequestForm(data, term=term, setup=setup).is_valid()
+    foreign = Course.objects.create(code="EECE 200", level=200)
+    section = Section.objects.create(term=term, course=foreign, crn="29999", number="1")
+    data["alternative_sections"] = [section.pk]
+    assert "alternative_sections" in StudentRequestForm(data, term=term, setup=setup).errors
+
+
+def test_google_roundtrip_keeps_multi_section_answers(term, course, sections):
+    setup = setup_for(term)
+    d = definition(term)
+    values = {
+        **answers(course),
+        "course": course.code,
+        "error_type": "Capacity",
+        "major": "CCE",
+        "year_level": "E3",
+        "schedule_status": "I will list my currently registered courses below",
+        "request_purpose": "The section is full",
+        "repeat_status": "Yes, I previously failed it",
+        "required_this_term": "Yes",
+        "confirmation": "I have checked my answers and understand a seat is not guaranteed",
+        "current_schedule": list(d["section_ids"]),
+        "alternative_sections": [],
+        "has_petition": "No",
+    }
+    payload = {
+        "answers": {
+            qid: {
+                "textAnswers": {
+                    "answers": [
+                        {"value": str(v)}
+                        for v in (
+                            values[key]
+                            if isinstance(values.get(key), list)
+                            else [values.get(key, "")]
+                        )
+                    ]
+                }
+            }
+            for qid, key in d["mapping"].items()
+        }
+    }
+    parsed = parsed_answers(SimpleNamespace(definition=d, payload=payload))
+    form = StudentRequestForm(parsed, term=term, setup=setup)
+    assert form.is_valid(), form.errors
+    assert len(form.cleaned_data["current_schedule"]) == 2
+    assert form.cleaned_data["repeat_status"] == "failed"
+    assert len([i for i in d["items"] if "pageBreakItem" in i]) == 4
+
+
+def test_sync_updates_only_closed_empty_google_draft(term, sections, admin_user):
+    setup_for(term)
+    account = GoogleFormsAccount.objects.create(
+        user=admin_user, google_subject="x", email="a@example.edu"
+    )
+    connection = GoogleFormConnection.objects.create(
+        term=term, account=account, form_id="form_id_12345"
+    )
+    with patch("workflow.google_forms.push") as push:
+        assert "closed Google draft" in refresh_course_choices(term)
+        push.assert_called_once()
+    connection.accepting = True
+    connection.save()
+    with patch("workflow.google_forms.push") as push:
+        assert "kept for staff review" in refresh_course_choices(term)
+        push.assert_not_called()

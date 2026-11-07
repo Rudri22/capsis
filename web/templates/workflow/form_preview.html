@@ -5,7 +5,7 @@
 <div class="student-intake">
   <div class="form-preview-notice"><strong>Staff preview</strong><span>No request can be submitted here.</span><a class="btn btn-outline-primary btn-sm" href="{% if term %}{% url 'workflow:form_editor' term.pk %}{% else %}{% url 'workflow:form_template_editor' %}?preset={{ setup.pk }}{% endif %}">Edit form</a></div>
   <h1>{{ setup.form_title }}</h1><p>{{ term.name|default:"Reusable department form" }}</p>{{ setup.instructions|linebreaks }}
-  <p class="setup-note">{% if not term or term.setup.intake_provider == 'google' %}Google Forms collects the signed-in Google email. CAP-SIS matches it to the student's linked account after synchronization; private student records are not placed in the Google questionnaire.{% else %}Students will see their linked major and class here.{% endif %}</p>
+  <p class="setup-note">{% if not term or term.setup.intake_provider == 'google' %}Google Forms collects the signed-in email. Student details and schedules are submitted for department review; they do not replace verified account records.{% else %}Students will see their linked major and class here.{% endif %}</p>
   {% if not has_courses %}<p class="setup-note">Add this semester's timetable to populate the course and section menus. You can finish designing the form now.</p>{% endif %}
   <form class="product-form product-surface" method="post" data-form-preview>
     {% include 'workflow/student_questions.html' %}

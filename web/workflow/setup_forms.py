@@ -9,6 +9,8 @@ from django.utils.dateparse import parse_datetime
 
 from core.models import Course, Request, Section, Term
 
+from .intake_defaults import CHOICES, GROUPS, NEW_QUESTIONS
+from .intake_inventory import section_label, sections_for_form
 from .setup_models import SemesterPreset
 
 
@@ -117,14 +119,34 @@ class StudentRequestForm(forms.Form):
 
     def __init__(self, *args, term, setup, **kwargs):
         super().__init__(*args, **kwargs)
+        inventory = sections_for_form(term)
+        for key in NEW_QUESTIONS:
+            if key in ("current_section",):
+                field = forms.ModelChoiceField(queryset=inventory, required=False)
+                field.label_from_instance = section_label
+            elif key in ("alternative_sections", "current_schedule"):
+                field = forms.ModelMultipleChoiceField(
+                    queryset=inventory,
+                    required=False,
+                    widget=forms.SelectMultiple(attrs={"size": 6}),
+                )
+                field.label_from_instance = section_label
+            elif key in CHOICES:
+                field = forms.ChoiceField(choices=[("", "Choose…")] + CHOICES[key])
+            elif key == "other_courses":
+                field = forms.CharField(
+                    max_length=2000, required=False, widget=forms.Textarea(attrs={"rows": 3})
+                )
+            else:
+                field = forms.CharField(max_length=100)
+            self.fields[key] = field
         self.fields["course"].queryset = (
-            Course.objects.filter(sections__term=term).distinct().order_by("code")
+            Course.objects.filter(pk__in=inventory.values("course_id")).order_by("code")
             if term
             else Course.objects.none()
         )
-        self.fields["requested_section"].queryset = (
-            term.sections.select_related("course").all() if term else Section.objects.none()
-        )
+        self.fields["requested_section"].queryset = inventory
+        self.fields["requested_section"].label_from_instance = section_label
         self.fields["course"].empty_label = "Select a course…"
         self.fields["error_type"].choices = [("", "Select a registration error…")] + [
             c for c in Request.ErrorType.choices if c[0] in setup.request_types
@@ -132,6 +154,14 @@ class StudentRequestForm(forms.Form):
         from .intake_schema import apply_schema
 
         apply_schema(self, setup.form_schema)
+        if "request_purpose" in self.fields and "capacity" in setup.request_types:
+            self.fields["error_type"].choices.append(("no_error", "No registration error"))
+        self.question_groups = [
+            (title, [self[key] for key in keys if key in self.fields]) for title, keys in GROUPS
+        ]
+        extras = [self[key] for key in self.fields if key.startswith("answer_")]
+        if extras:
+            self.question_groups.insert(-1, ("Additional information", extras))
 
     def clean(self):
         data = super().clean()
@@ -141,4 +171,52 @@ class StudentRequestForm(forms.Form):
             and data["requested_section"].course_id != data["course"].pk
         ):
             self.add_error("requested_section", "Choose a section of the selected course.")
+        course = data.get("course")
+        if data.get("error_type") == "no_error":
+            if data.get("request_purpose") not in ("section_change", "conflict"):
+                self.add_error(
+                    "error_type", "Choose the registration error shown for this request."
+                )
+            else:
+                data["error_type"] = "capacity"
+        current = data.get("current_section")
+        if current and course and current.course_id != course.pk:
+            self.add_error("current_section", "Choose a section of the requested course.")
+        alternatives = data.get("alternative_sections")
+        if (
+            alternatives is not None
+            and course
+            and any(s.course_id != course.pk for s in alternatives)
+        ):
+            self.add_error(
+                "alternative_sections", "Choose alternatives for the requested course only."
+            )
+        if data.get("request_purpose") == "section_change":
+            if "current_section" not in self.fields or not current:
+                self.add_error(
+                    None, "For a section change, specify the section you currently hold."
+                )
+            elif current == data.get("requested_section"):
+                self.add_error(
+                    "requested_section", "Choose a different section from the one you hold."
+                )
+        schedule = data.get("current_schedule")
+        if (
+            data.get("schedule_status") == "listed"
+            and not schedule
+            and not data.get("other_courses")
+        ):
+            self.add_error(None, "Select your registered sections, or choose not registered yet.")
+        if data.get("schedule_status") == "empty" and (schedule or data.get("other_courses")):
+            self.add_error(None, "Remove the listed courses or change your registration answer.")
+        if current and schedule is not None and current not in schedule:
+            self.add_error(
+                "current_schedule", "Include the section you currently hold in your schedule."
+            )
+        if data.get("student_id") and not data["student_id"].isascii():
+            self.add_error("student_id", "Use the digits of your university student ID.")
+        elif data.get("student_id") and (
+            not data["student_id"].isdigit() or not 7 <= len(data["student_id"]) <= 12
+        ):
+            self.add_error("student_id", "Enter a valid university student ID (7–12 digits).")
         return data

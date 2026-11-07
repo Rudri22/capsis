@@ -17,6 +17,7 @@
 .extra-question.is-removed { opacity: .6; }
 .editor-actions { margin: 24px 0; }
 .intake-question { margin-bottom: 24px; }
+.intake-question-group + .intake-question-group { border-top: 1px solid #e9e4df; margin-top: 30px; padding-top: 26px; }
 .intake-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
 .intake-label small, .intake-question legend small { font-size: 12px; color: #716a70; font-weight: 400; }
 .intake-question legend { font-size: 16px; font-weight: 600; }

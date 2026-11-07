@@ -19,7 +19,7 @@
       </section>
       <section class="product-surface form-editor-section">
         <h2>Student questions</h2>
-        <p class="setup-note">Course choices and section choices come from this semester's timetable. Students' major and class come from their linked account records.</p>
+        <p class="setup-note">Course and section choices follow this semester's latest RESIS sync. Student answers are supporting information; verified account records remain separate.</p>
         {% for question in core_forms %}
         <details class="question-editor"><summary>{{ question.title }}{% if question.mandatory %}<small>Always included</small>{% endif %}</summary><div>{{ question.form.as_p }}</div></details>
         {% endfor %}

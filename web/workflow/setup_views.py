@@ -23,6 +23,8 @@ from core.models import Course, Request, Term
 
 from . import services, setup_data
 from .history_models import HistoricalBatch
+from .intake_defaults import default_schema
+from .intake_inventory import section_options
 from .models import CourseSeatBudget, Semester
 from .setup_forms import IntakeSettingsForm, NewSemesterForm, StudentRequestForm
 from .setup_models import SemesterPreset, SemesterRoom, SemesterSetup, StudentSubmission
@@ -73,7 +75,7 @@ def create(request):
                     "form_title": "Course request",
                     "instructions": "",
                     "request_types": list(Request.ErrorType.values),
-                    "form_schema": {},
+                    "form_schema": default_schema(),
                     "rooms": [],
                     "budgets": [],
                 }
@@ -529,6 +531,6 @@ def student_intake(request, pk):
             "submissions": Request.objects.filter(
                 term=term, student=roster.access.student
             ).select_related("course", "requested_section"),
-            "section_options": [{"id": s.pk, "course": s.course_id} for s in term.sections.all()],
+            "section_options": section_options(term),
         },
     )
