@@ -193,7 +193,9 @@ def write_report(out_dir: str) -> Path:
         f"new-section budget: {cfg.get('new_sections', 'none')}, "
         f"{'department policy, lean ' + str(cfg.get('policy_lean')) + ' (actions.csv), ' if cfg.get('policy') else ''}"
         f"new-section cost {cfg['new_section_cost']}, clashes forbidden: {cfg['forbid_clash']}. "
-        f"Training weights: {cfg['weighting']}.",
+        f"Training weights: {cfg['weighting']}."
+        f"{' Request-time schedules: two columns for GB + graph features; clashes recomputed from them.' if cfg.get('schedules') else ''}"
+        f"{' Department data: seats at form opening, earlier overrides, form fields and last term totals for every learned model.' if cfg.get('department') else ''}",
         "",
     ]
     for f in res["folds"]:
