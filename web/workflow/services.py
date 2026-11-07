@@ -247,6 +247,7 @@ def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
         "allocation_policy": "inventory-resources-v3",
+        "resis_observation": term.resis_snapshots.values_list("courses", flat=True).first(),
         "google_copies": list(
             term.google_form.copies.order_by("pk").values("pk", "digest", "state", "request_id")
         )
@@ -346,6 +347,9 @@ def _generate_locked(term, actor):
             "This semester displays imported historical records, not a new placement plan."
         )
     term = Term.objects.select_for_update().get(pk=term.pk)
+    latest_resis = term.resis_snapshots.first()
+    if latest_resis and not latest_resis.applied:
+        raise WorkflowError("Review the latest RESIS snapshot before generating another solution.")
     setup, _ = Semester.objects.get_or_create(term=term)
     if setup.forms_open:
         raise WorkflowError("Close the request forms before generating solutions.")

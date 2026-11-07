@@ -5,6 +5,7 @@ from . import (
     google_views,
     history,
     intake_editor,
+    resis_views,
     section_data,
     setup_views,
     views,
@@ -12,6 +13,8 @@ from . import (
 
 app_name = "workflow"
 urlpatterns = [
+    path("semesters/<int:pk>/resis/", resis_views.workspace, name="resis"),
+    path("resis/bridge/<str:action>/", resis_views.bridge, name="resis_bridge"),
     path("google/settings/", google_views.account_settings, name="google_settings"),
     path("google/connect/", google_views.connect, name="google_connect"),
     path("google/callback/", google_views.callback, name="google_callback"),

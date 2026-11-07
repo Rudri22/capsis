@@ -290,6 +290,7 @@ from .history_models import (  # noqa: E402,F401
     HistoricalOverride,
     HistoricalRequest,
 )
+from .resis_models import ResisConnection, ResisSnapshot  # noqa: E402,F401
 from .setup_models import (  # noqa: E402,F401
     SemesterPreset,
     SemesterRoom,
