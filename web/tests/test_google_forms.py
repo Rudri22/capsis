@@ -240,6 +240,34 @@ def test_question_updates_refuse_to_rebuild_a_form_with_responses(connected):
     )
 
 
+def test_question_sync_preserves_google_student_id_validation(connected):
+    from workflow.intake_defaults import default_schema
+
+    connection, _, client = connected
+    setup = connection.term.setup
+    setup.form_schema = default_schema()
+    setup.save()
+    current = google_forms.definition(connection.term)
+    items = copy.deepcopy(current["items"])
+    client.get.return_value["items"] = items
+    qid = next(q for q, key in current["mapping"].items() if key == "student_id")
+    index = next(
+        i
+        for i, item in enumerate(items)
+        if item.get("questionItem", {}).get("question", {}).get("questionId") == qid
+    )
+    google_forms.push(connection, client)
+    requests = client.update.call_args.args[1]["requests"]
+    assert index not in [
+        r["deleteItem"]["location"]["index"] for r in requests if "deleteItem" in r
+    ]
+    assert not any("updateItem" in r for r in requests)
+    assert not any(
+        r.get("createItem", {}).get("item", {}).get("itemId") == items[index]["itemId"]
+        for r in requests
+    )
+
+
 def test_publish_and_close_do_not_delete_responses(connected, admin_user):
     connection, _, client = connected
     google_forms.set_accepting(connection, True, admin_user, client)

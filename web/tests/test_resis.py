@@ -261,12 +261,12 @@ def test_all_departments_are_schedule_choices_only_and_upgrade_same_timestamp(te
     assert answer["value"] == ["resis:21999"] and "MATH 201" in answer["display"]
     d = definition(term)
     assert not any("MATH" in label for label in d["section_ids"])
-    math_label = next(label for label in d["schedule_ids"] if "MATH 201" in label)
+    assert "21999" in d["schedule_crns"]
     qid = next(qid for qid, key in d["mapping"].items() if key == "current_schedule")
     parsed = parsed_answers(
         SimpleNamespace(
             definition=d,
-            payload={"answers": {qid: {"textAnswers": {"answers": [{"value": math_label}]}}}},
+            payload={"answers": {qid: {"textAnswers": {"answers": [{"value": "21999"}]}}}},
         )
     )
     assert parsed.getlist("current_schedule") == ["resis:21999"]

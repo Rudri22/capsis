@@ -7,6 +7,7 @@ import pytest
 from django.utils import timezone
 
 from core.models import Course, Section, Term
+from workflow.google_client import GoogleError
 from workflow.google_forms import definition, parsed_answers, refresh_course_choices
 from workflow.google_models import GoogleFormConnection, GoogleFormsAccount
 from workflow.intake_defaults import default_schema
@@ -167,7 +168,7 @@ def test_google_roundtrip_keeps_multi_section_answers(term, course, sections):
         "repeat_status": "Yes, I previously failed it",
         "required_this_term": "Yes",
         "confirmation": "I have checked my answers and understand a seat is not guaranteed",
-        "current_schedule": list(d["section_ids"]),
+        "current_schedule": ", ".join(s.crn for s in sections),
         "alternative_sections": [],
         "has_petition": "No",
     }
@@ -194,6 +195,33 @@ def test_google_roundtrip_keeps_multi_section_answers(term, course, sections):
     assert len(form.cleaned_data["current_schedule"]) == 2
     assert form.cleaned_data["repeat_status"] == "failed"
     assert len([i for i in d["items"] if "pageBreakItem" in i]) == 4
+
+
+def test_google_crns_validate_deduplicate_and_keep_legacy_choices(term, course, sections):
+    setup_for(term)
+    d = definition(term)
+    qid = next(qid for qid, key in d["mapping"].items() if key == "current_schedule")
+
+    def parse(value, saved=d):
+        return parsed_answers(
+            SimpleNamespace(
+                definition=saved,
+                payload={"answers": {qid: {"textAnswers": {"answers": [{"value": value}]}}}},
+            )
+        )
+
+    assert parse(f"{sections[0].crn}, {sections[0].crn}; {sections[1].crn}").getlist(
+        "current_schedule"
+    ) == [str(s.pk) for s in sections]
+    assert parse("").getlist("current_schedule") == []
+    for invalid in ["99999", "not a CRN", "1234"]:
+        with pytest.raises(GoogleError):
+            parse(invalid)
+    legacy = {k: v for k, v in d.items() if k not in ("schedule_entry", "schedule_crns")}
+    label = next(iter(d["section_ids"]))
+    assert parse(label, legacy).getlist("current_schedule") == [str(sections[0].pk)]
+    legacy_ids = {**d, "mapping": {q.lstrip("0"): key for q, key in d["mapping"].items()}}
+    assert parse(sections[0].crn, legacy_ids).getlist("current_schedule") == [str(sections[0].pk)]
 
 
 def test_sync_updates_only_closed_empty_google_draft(term, sections, admin_user):

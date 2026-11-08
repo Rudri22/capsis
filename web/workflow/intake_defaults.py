@@ -32,7 +32,7 @@ CHOICES = {
 }
 
 NEW_QUESTIONS = {
-    "student_id": ("Student ID", "Enter your university student ID.", True),
+    "student_id": ("Student ID", "Enter your 9-digit university student ID.", True),
     "major": ("Major", "Choose your current major.", True),
     "year_level": ("Class standing", "Choose the class standing shown in AUBsis.", True),
     "request_purpose": ("What do you need?", "Choose the purpose of this request.", True),

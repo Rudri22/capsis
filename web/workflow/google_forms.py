@@ -1,5 +1,6 @@
 """Compile forms, retain every copied response version and load validated requests."""
 
+import re
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
@@ -34,7 +35,9 @@ def definition(term):
     sections = list(inventory)
     course_ids = dict(courses)
     section_ids = {section_label(s): s.pk for s in sections}
-    schedule_ids = {s["label"]: s["id"] for s in section_options(term)}
+    schedule_inventory = section_options(term)
+    schedule_ids = {s["label"]: s["id"] for s in schedule_inventory}
+    schedule_crns = {s["crn"]: str(s["id"]) for s in schedule_inventory}
     errors = {
         label: code for code, label in Request.ErrorType.choices if code in setup.request_types
     }
@@ -44,7 +47,7 @@ def definition(term):
 
     def add(key, label, help_text, required, *, options=None, kind="DROP_DOWN", paragraph=False):
         # Google IDs must fit its signed 32-bit hexadecimal identifier range.
-        qid = digest({"term": term.pk, "field": key})[:7]
+        qid = digest({"term": term.pk, "field": key})[:7].zfill(8)
         if qid in mapping:
             raise GoogleError("Question identifiers conflict. Recreate this form template.")
         question = {"questionId": qid, "required": bool(required)}
@@ -75,7 +78,7 @@ def definition(term):
         "has_petition": ["Yes", "No"],
         "current_section": ["Not currently registered in this course"] + list(section_ids),
         "alternative_sections": list(section_ids),
-        "current_schedule": list(schedule_ids),
+        "current_schedule": None,
         **{key: [label for _, label in values] for key, values in supporting_choices.items()},
     }
     order = [key for _, keys in GROUPS for key in keys]
@@ -103,7 +106,13 @@ def definition(term):
         add(
             key,
             settings["label"],
-            settings["help_text"],
+            (
+                "Enter the five-digit CRNs of your currently registered sections, "
+                "separated by commas. Include courses from every department. "
+                "Leave blank if you are not registered yet."
+                if key == "current_schedule"
+                else settings["help_text"]
+            ),
             settings["required"],
             options=options,
             kind="CHECKBOX"
@@ -136,6 +145,8 @@ def definition(term):
         "course_ids": course_ids,
         "section_ids": section_ids,
         "schedule_ids": schedule_ids,
+        "schedule_entry": "crns",
+        "schedule_crns": schedule_crns,
         "errors": errors,
         "schema": schema,
         "request_types": setup.request_types,
@@ -187,9 +198,30 @@ def push(connection, client=None):
             "semester/form for a changed questionnaire."
         )
     current = definition(connection.term)
+    # Google does not expose response-validation rules through the Forms API.
+    # Keep the Student ID item so a rule added in Google's editor survives sync.
+    student_qid = next(
+        (qid for qid, key in current["mapping"].items() if key == "student_id"), None
+    )
+    preserved = next(
+        (
+            item.get("itemId")
+            for item in remote.get("items", [])
+            if student_qid
+            and item.get("questionItem", {})
+            .get("question", {})
+            .get("questionId", "")
+            .lower()
+            .zfill(8)
+            == student_qid
+            and "textQuestion" in item.get("questionItem", {}).get("question", {})
+        ),
+        None,
+    )
     requests = [
         {"deleteItem": {"location": {"index": index}}}
         for index in reversed(range(len(remote.get("items", []))))
+        if remote["items"][index].get("itemId") != preserved or preserved is None
     ]
     requests += [
         {
@@ -205,10 +237,40 @@ def push(connection, client=None):
             }
         },
     ]
-    requests += [
-        {"createItem": {"item": item, "location": {"index": index}}}
-        for index, item in enumerate(current["items"])
-    ]
+    for index, item in enumerate(current["items"]):
+        if (
+            preserved
+            and item.get("questionItem", {}).get("question", {}).get("questionId") == student_qid
+        ):
+            old = next(i for i in remote["items"] if i.get("itemId") == preserved)
+            # Even a required-only question patch can reset Google's hidden
+            # validation. Leave an unchanged question completely untouched.
+            patch = {"itemId": preserved}
+            masks = []
+            for key in ("title", "description"):
+                if old.get(key, "") != item.get(key, ""):
+                    patch[key] = item.get(key, "")
+                    masks.append(key)
+            if (
+                old["questionItem"]["question"].get("required", False)
+                != item["questionItem"]["question"]["required"]
+            ):
+                patch["questionItem"] = {
+                    "question": {"required": item["questionItem"]["question"]["required"]}
+                }
+                masks.append("questionItem.question.required")
+            if masks:
+                requests.append(
+                    {
+                        "updateItem": {
+                            "item": patch,
+                            "location": {"index": index},
+                            "updateMask": ",".join(masks),
+                        }
+                    }
+                )
+        else:
+            requests.append({"createItem": {"item": item, "location": {"index": index}}})
     client.update(
         connection.form_id,
         {"requests": requests, "writeControl": {"requiredRevisionId": remote["revisionId"]}},
@@ -227,9 +289,14 @@ def text_values(payload, qid):
 def parsed_answers(copy):
     d = copy.definition
     data = QueryDict(mutable=True)
-    expected = d.get("mapping", {})
-    if set(copy.payload.get("answers", {})) - set(expected):
+    # Google returns eight-digit hexadecimal IDs, including leading zeroes.
+    # Older saved definitions used seven digits; accept both without losing answers.
+    expected = {qid.lower().zfill(8): key for qid, key in d.get("mapping", {}).items()}
+    raw_answers = copy.payload.get("answers", {})
+    normalized = {qid.lower().zfill(8): answer for qid, answer in raw_answers.items()}
+    if len(normalized) != len(raw_answers) or set(normalized) - set(expected):
         raise GoogleError("Google questions changed outside CAP-SIS. Review the saved response.")
+    payload = {"answers": normalized}
     multiple = {
         "answer_" + q["id"]
         for q in d.get("schema", {}).get("questions", [])
@@ -242,7 +309,7 @@ def parsed_answers(copy):
         if q["kind"] == "yes_no"
     }
     for qid, key in expected.items():
-        values = text_values(copy.payload, qid)
+        values = text_values(payload, qid)
         if any(not isinstance(v, str) or len(v) > 2000 for v in values):
             raise GoogleError("An answer is too long or invalid. Review the original in Google.")
         if key not in multiple and len(values) > 1:
@@ -254,6 +321,14 @@ def parsed_answers(copy):
             if value and value != "Any suitable section" and value not in d.get("section_ids", {}):
                 raise GoogleError("The preferred section does not match this semester's form.")
             value = str(d.get("section_ids", {}).get(value, ""))
+        elif key == "current_schedule" and d.get("schedule_entry") == "crns":
+            if len(values) > 1:
+                raise GoogleError("The schedule CRN field must contain a single answer.")
+            crns = re.split(r"[,;\s]+", value.strip()) if value.strip() else []
+            lookup = d.get("schedule_crns", {})
+            if any(not re.fullmatch(r"\d{5}", crn) or crn not in lookup for crn in crns):
+                raise GoogleError("A registered CRN is invalid or not in this semester's catalog.")
+            values = [lookup[crn] for crn in dict.fromkeys(crns)]
         elif key in ("current_section", "alternative_sections", "current_schedule"):
             section_ids = (
                 d.get("schedule_ids", d.get("section_ids", {}))
