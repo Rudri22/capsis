@@ -12,36 +12,98 @@
     return node;
   };
   const normalize = text => text.toLowerCase().replace(/\s+/g, '');
-  if (course && 'list' in document.createElement('input')) {
+  if (course) {
     const search = element('input');
     search.id = course.id + '_search';
     search.type = 'text';
     search.placeholder = 'Search for a course, e.g. EECE 310';
     search.autocomplete = 'off';
     search.required = course.required;
-    search.setAttribute('list', 'request-course-options');
-    const list = element('datalist');
+    search.setAttribute('role', 'combobox');
+    search.setAttribute('aria-autocomplete', 'list');
+    search.setAttribute('aria-expanded', 'false');
+    search.setAttribute('aria-controls', 'request-course-options');
+    const wrapper = element('div', 'course-search');
+    const list = element('div', 'course-search-options');
     list.id = 'request-course-options';
-    const options = Array.from(course.options).filter(o => o.value);
-    for (const option of options) {
-      const item = element('option');
-      item.value = option.text;
-      item.label = inventory.find(s => String(s.course) === option.value)?.title || '';
-      list.append(item);
-    }
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+    const options = Array.from(course.options).filter(o => o.value).map(o => ({
+      value: o.value, text: o.text,
+      title: inventory.find(s => String(s.course) === o.value)?.title || '',
+    }));
+    let matches = [], active = -1;
     search.value = options.find(o => o.value === course.value)?.text || '';
     for (const attr of ['aria-describedby', 'aria-invalid']) {
       if (course.hasAttribute(attr)) search.setAttribute(attr, course.getAttribute(attr));
     }
-    course.before(search, list);
+    wrapper.append(search, list);
+    course.before(wrapper);
     document.querySelector(`label[for="${course.id}"]`)?.setAttribute('for', search.id);
     course.hidden = true;
     course.required = false;
+    function close() {
+      list.hidden = true;
+      search.setAttribute('aria-expanded', 'false');
+      search.removeAttribute('aria-activedescendant');
+      active = -1;
+    }
+    function select(option) {
+      search.value = option.text;
+      course.value = option.value;
+      search.setCustomValidity('');
+      close();
+      course.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    function highlight(index) {
+      active = index;
+      const items = Array.from(list.querySelectorAll('[role="option"]'));
+      items.forEach((item, i) => item.setAttribute('aria-selected', String(i === index)));
+      if (items[index]) {
+        search.setAttribute('aria-activedescendant', items[index].id);
+        items[index].scrollIntoView({block: 'nearest'});
+      }
+    }
+    function render() {
+      const query = normalize(search.value);
+      matches = options.filter(o => normalize(`${o.text} ${o.title}`).includes(query));
+      list.replaceChildren();
+      active = -1;
+      search.removeAttribute('aria-activedescendant');
+      matches.forEach((option, i) => {
+        const item = element('div', 'course-search-option');
+        item.id = `request-course-option-${i}`;
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', 'false');
+        item.append(element('strong', '', option.text));
+        if (option.title) item.append(element('span', '', option.title));
+        item.addEventListener('mousedown', event => event.preventDefault());
+        item.addEventListener('click', () => select(option));
+        list.append(item);
+      });
+      if (!matches.length) list.append(element('p', 'course-search-empty', 'No matching courses in this semester.'));
+      list.hidden = false;
+      search.setAttribute('aria-expanded', 'true');
+    }
     search.addEventListener('input', () => {
       const match = options.find(o => normalize(o.text) === normalize(search.value));
       course.value = match?.value || '';
       search.setCustomValidity(search.value && !match ? 'Select a matching course from the list.' : '');
       course.dispatchEvent(new Event('change', {bubbles: true}));
+      render();
+    });
+    search.addEventListener('focus', render);
+    search.addEventListener('blur', close);
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (list.hidden) render();
+        if (matches.length) highlight((active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
+      }
+      if (event.key === 'Enter' && !list.hidden && matches.length) {
+        event.preventDefault(); select(matches[active < 0 ? 0 : active]);
+      }
     });
   }
   const scheduleField = document.getElementById('id_current_schedule');

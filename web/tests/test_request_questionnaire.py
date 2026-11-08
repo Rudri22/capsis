@@ -107,6 +107,7 @@ def test_resis_inventory_excludes_absent_courses_and_other_semesters(term, cours
 
 def test_section_change_and_schedule_consistency_validated_on_server(term, course, sections):
     setup = setup_for(term)
+    setup.form_schema["fields"]["alternative_sections"]["enabled"] = True
     data = {**answers(course), "request_purpose": "section_change"}
     assert not StudentRequestForm(data, term=term, setup=setup).is_valid()
     data.update(

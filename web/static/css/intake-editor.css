@@ -29,6 +29,13 @@
 .form-preview-notice a { margin-left: auto; }
 .intake-account { border-bottom: 1px solid #e9e4df; padding: 0 0 18px; margin-bottom: 24px; color: #655e63; }
 .student-intake [hidden] { display: none !important; }
+.course-search { position: relative; }
+.course-search-options { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #cfc6cb; border-radius: 0 0 4px 4px; box-shadow: 0 5px 12px rgb(35 25 30 / 10%); }
+.course-search-option { cursor: pointer; padding: 11px 14px; border-bottom: 1px solid #eee8eb; font-size: 14px; }
+.course-search-option strong, .course-search-option span { display: block; }
+.course-search-option span { color: #716a70; font-size: 12px; margin-top: 3px; }
+.course-search-option:hover, .course-search-option[aria-selected="true"] { background: #f6edf1; }
+.course-search-empty { padding: 14px; font-size: 14px; color: #716a70; margin: 0; }
 .intake-step-progress { color: #716a70; font-size: 13px; border-bottom: 1px solid #e9e4df; padding-bottom: 16px; margin-bottom: 24px; scroll-margin-top: 24px; }
 .intake-paged .intake-question-group { margin-top: 0; padding-top: 0; border-top: 0; }
 .intake-step-navigation { display: flex; align-items: center; gap: 16px; border-top: 1px solid #e9e4df; padding-top: 20px; margin-top: 24px; }

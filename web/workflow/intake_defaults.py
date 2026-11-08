@@ -112,7 +112,12 @@ def default_schema():
                 "enabled": True,
             },
             **{
-                key: {"label": label, "help_text": help_text, "required": required, "enabled": True}
+                key: {
+                    "label": label,
+                    "help_text": help_text,
+                    "required": required,
+                    "enabled": key != "alternative_sections",
+                }
                 for key, (label, help_text, required) in NEW_QUESTIONS.items()
             },
         },
