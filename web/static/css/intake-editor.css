@@ -28,6 +28,16 @@
 .form-preview-notice span { font-size: 14px; color: #716a70; }
 .form-preview-notice a { margin-left: auto; }
 .intake-account { border-bottom: 1px solid #e9e4df; padding: 0 0 18px; margin-bottom: 24px; color: #655e63; }
+.student-intake [hidden] { display: none !important; }
+.intake-step-progress { color: #716a70; font-size: 13px; border-bottom: 1px solid #e9e4df; padding-bottom: 16px; margin-bottom: 24px; scroll-margin-top: 24px; }
+.intake-paged .intake-question-group { margin-top: 0; padding-top: 0; border-top: 0; }
+.intake-step-navigation { display: flex; align-items: center; gap: 16px; border-top: 1px solid #e9e4df; padding-top: 20px; margin-top: 24px; }
+.intake-step-navigation > .btn:last-child { margin-left: auto; }
+.intake-step-navigation .intake-help { margin: 0; font-size: 12px; }
+.intake-review h3 { font-size: 16px; padding-top: 14px; }
+.intake-review dl { font-size: 14px; }
+.intake-review dt { font-weight: 500; margin-top: 14px; }
+.intake-review dd { color: #716a70; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 4px; }
 .schedule-editor { width: min(1240px, calc(100vw - 32px)); max-width: none; height: min(850px, calc(100dvh - 32px)); max-height: none; padding: 0; border: 1px solid #ddd4cc; border-radius: 6px; color: #302a2d; background: #fff; }
 .schedule-editor::backdrop { background: rgb(35 25 30 / 35%); }
 .schedule-editor[open] { display: flex; flex-direction: column; }
