@@ -37,14 +37,14 @@ Paths mirror where each file lived under `model/` before archiving (git history 
 | `model/environment.yml`, `model/requirements-gnn.txt` | Conda/pip environment with PyTorch and PyTorch Geometric. |
 
 The GNN training code itself was never merged. It is on the branch
-`feature/karen/gnn-training` (PR #46), also saved as the git tag `archive/gnn-training` so it
-survives if the branch is deleted.
+`feature/karen/gnn-training` (PR #46), also saved as the branch `archive/gnn-training` so it
+survives if the PR branch is deleted.
 
 ## If it is ever revived
 
 1. Move the files back to their old paths under `model/` (`git mv archive/gnn/model/... model/...`).
 2. Restore `requirements-gnn.txt` in CI and the `-Gnn` option in `setup_test_env.ps1`/`.sh`
    (see the commit that created this folder).
-3. Check out tag `archive/gnn-training` for the training code.
+3. Check out the branch `archive/gnn-training` for the training code.
 4. Note: `src/data.py` has its own label rules (e.g. treating "not placed" as rejected) that
    differ from `capsis_model/data.py`; reconcile them before comparing results.
