@@ -10,7 +10,7 @@ from django.utils.dateparse import parse_datetime
 from core.models import Course, Request, Section, Term
 
 from .intake_defaults import GROUPS, NEW_QUESTIONS, question_choices
-from .intake_inventory import section_label, sections_for_form
+from .intake_inventory import section_label, section_options, sections_for_form
 from .setup_models import SemesterPreset
 
 
@@ -125,7 +125,13 @@ class StudentRequestForm(forms.Form):
             if key in ("current_section",):
                 field = forms.ModelChoiceField(queryset=inventory, required=False)
                 field.label_from_instance = section_label
-            elif key in ("alternative_sections", "current_schedule"):
+            elif key == "current_schedule":
+                field = forms.MultipleChoiceField(
+                    choices=[(str(s["id"]), s["label"]) for s in section_options(term)],
+                    required=False,
+                    widget=forms.SelectMultiple(attrs={"size": 6}),
+                )
+            elif key == "alternative_sections":
                 field = forms.ModelMultipleChoiceField(
                     queryset=inventory,
                     required=False,
@@ -210,7 +216,7 @@ class StudentRequestForm(forms.Form):
             self.add_error(None, "Select your registered sections, or choose not registered yet.")
         if data.get("schedule_status") == "empty" and (schedule or data.get("other_courses")):
             self.add_error(None, "Remove the listed courses or change your registration answer.")
-        if current and schedule is not None and current not in schedule:
+        if current and schedule is not None and str(current.pk) not in schedule:
             self.add_error(
                 "current_schedule", "Include the section you currently hold in your schedule."
             )

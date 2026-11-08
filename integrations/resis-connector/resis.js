@@ -19,7 +19,6 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     if (!source || typeof source.courses !== "object") throw new Error("RESIS returned an unexpected response.");
     const courses = {};
     for (const [crn, row] of Object.entries(source.courses)) {
-      if (row.subject !== "EECE") continue;
       // Explicit allowlist: personal fields cannot reach the extension worker.
       courses[crn] = {crn: row.crn, subject: row.subject, num: row.num,
         section: row.section, title: row.title, mainProf: row.mainProf,
@@ -27,7 +26,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         sessions: (row.sessions || []).map(m => ({days: m.days, start: m.start,
           end: m.end, instructor: m.instructor, type: m.type, location: m.location}))};
     }
-    if (!Object.keys(courses).length) throw new Error("No EECE sections returned; existing data was kept.");
+    if (!Object.keys(courses).length) throw new Error("No sections returned; existing data was kept.");
     reply({ok: true, payload: {time: source.time, semester: source.semester, courses}});
   })().catch(() => reply({ok: false, error: "Cannot read RESIS courses. Sign in, refresh the RESIS tab, and retry."}));
   return true;

@@ -225,6 +225,9 @@ def submission_answers(form, schema):
         elif isinstance(field, forms.ModelChoiceField):
             display = field.label_from_instance(value) if value else ""
             value = value.pk if value else None
+        elif isinstance(field, forms.MultipleChoiceField):
+            labels = dict(field.choices)
+            display = "; ".join(str(labels[v]) for v in value)
         else:
             display = (
                 str(dict(field.choices).get(value, value))

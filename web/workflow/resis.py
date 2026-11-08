@@ -20,6 +20,9 @@ class ResisError(ValueError):
     pass
 
 
+MAX_SNAPSHOT_BYTES = 16 * 1024 * 1024
+
+
 def text(value, maximum):
     if not isinstance(value, str) or len(value) > maximum or "\x00" in value:
         raise ResisError("Invalid RESIS text field.")
@@ -37,7 +40,7 @@ def count(value):
 
 def validate(term, payload):
     if not isinstance(payload, dict) or set(payload) != {"time", "semester", "courses"}:
-        raise ResisError("Send only the RESIS semester timestamp, label and EECE courses.")
+        raise ResisError("Send only the RESIS semester timestamp, label and course catalog.")
     if not re.fullmatch(r"\d{4}(10|20|30)", term.code):
         raise ResisError("This semester needs a valid Banner term code before connecting RESIS.")
     seasons = {"10": "Fall", "20": "Spring", "30": "Summer"}
@@ -53,17 +56,22 @@ def validate(term, payload):
     if updated > timezone.now() + timedelta(minutes=10):
         raise ResisError("RESIS source timestamp is in the future.")
     raw = payload["courses"]
-    if not isinstance(raw, dict) or not 1 <= len(raw) <= 1000:
+    if not isinstance(raw, dict) or not 1 <= len(raw) <= 20000:
         raise ResisError("An empty, invalid or oversized course response cannot be applied.")
     courses = []
     for crn, row in raw.items():
         if not isinstance(row, dict) or not re.fullmatch(r"\d{5}", crn):
             raise ResisError("Invalid RESIS CRN.")
-        if row.get("crn") != crn or row.get("subject") != "EECE":
-            raise ResisError("The sync accepts EECE sections only.")
+        subject = text(row.get("subject"), 8)
+        if row.get("crn") != crn or not re.fullmatch(r"[A-Z][A-Z0-9]{0,7}", subject):
+            raise ResisError("Invalid RESIS subject or section identity.")
         num = text(row.get("num"), 12)
         section = text(row.get("section"), 5)
-        if not re.fullmatch(r"\d{3}[A-Z]*", num) or not section:
+        if (
+            not re.fullmatch(r"[A-Z0-9]{1,12}", num)
+            or not section
+            or (subject == "EECE" and not re.fullmatch(r"\d{3}[A-Z]*", num))
+        ):
             raise ResisError("Invalid RESIS course or section number.")
         seats = row.get("seats", {})
         sessions = row.get("sessions")
@@ -100,7 +108,7 @@ def validate(term, payload):
         courses.append(
             {
                 "crn": crn,
-                "course": f"EECE {num}",
+                "course": f"{subject} {num}",
                 "number": section,
                 "title": text(row.get("title"), 200),
                 "instructor": text(row.get("mainProf"), 250),
@@ -123,7 +131,20 @@ def receive(term, payload):
     existing = ResisSnapshot.objects.filter(term=term).first()
     if existing and updated < existing.source_updated_at:
         raise ResisError("An older RESIS snapshot cannot replace the latest data.")
-    if existing and updated == existing.source_updated_at and digest != existing.digest:
+    # An upgraded connector can expand a previously EECE-only observation at the
+    # same source timestamp, provided every existing section is exactly unchanged.
+    expanded = (
+        existing
+        and len(courses) > len(existing.courses)
+        and all(r["course"].startswith("EECE ") for r in existing.courses)
+        and all(r in courses for r in existing.courses)
+    )
+    if (
+        existing
+        and updated == existing.source_updated_at
+        and digest != existing.digest
+        and not expanded
+    ):
         raise ResisError("Conflicting data has the same RESIS timestamp; review the source.")
     snapshot, created = ResisSnapshot.objects.get_or_create(
         term=term, digest=digest, defaults={"source_updated_at": updated, "courses": courses}
@@ -146,6 +167,10 @@ def receive(term, payload):
     # remains unknown, and allocatable shared-room headroom is not guessed.
     for row in courses:
         code = row["course"]
+        # Other departments supply schedule choices only; do not create seats,
+        # budgets, solver candidates or readiness requirements for them.
+        if not code.startswith("EECE "):
+            continue
         course, _ = Course.objects.get_or_create(
             code=code,
             defaults={

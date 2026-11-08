@@ -15,7 +15,7 @@ Background checks run every 15 minutes only while Chrome and a signed-in RESIS t
 are available. This does not provide unattended server-only access or bypass RESIS
 authentication/protection. If the session expires, sign in directly to RESIS and retry.
 No password, RESIS session cookie, or personal saved schedule is copied to CAP-SIS.
-Only EECE course counts and meeting information are transferred. The connector token
+All departments’ course counts and meeting information are transferred. EECE courses populate capacity requests; the full catalog populates student schedules. The connector token
 is scoped to a single CAP-SIS semester and is revocable from its connection page.
 
 Before any solution exists, validated observations update the timetable and section
@@ -34,10 +34,17 @@ schedules remain supporting answers, separate from verified roster records.
 
 RESIS itself POSTs to `/server/process.php?process=download` with form fields
 `type=semester`, `semesterID=<six-digit term>`. Its response includes `semester`
-and personal `registered` data. The content script allowlists the EECE portion of
+and personal `registered` data. The content script allowlists course fields from
 `semester.courses` and drops all personal fields before messaging the background worker.
 `seats.reserved` is the displayed enrollment count; `seats.capacity` is the public limit.
 The source timestamp and matching semester label are validated by CAP-SIS.
 
 This is an observed website interface, not a documented official API. A source format
 change fails validation instead of replacing data with an empty or mismatched snapshot.
+
+## Updating an installed connector
+
+Reload version 0.2.0 in Chrome’s Extensions page, refresh the signed-in RESIS tab,
+and click Sync now. Pairing is retained. Older EECE-only snapshots cannot supply
+other departments until a full sync arrives. Non-EECE catalog entries remain
+schedule choices; they never create department seat budgets or allocation candidates.

@@ -15,7 +15,7 @@ from core.models import Request, Term
 from .google_client import Client, GoogleError, digest
 from .google_models import GoogleFormResponse, GoogleStudentIdentity
 from .intake_defaults import GROUPS, question_choices
-from .intake_inventory import section_label, sections_for_form
+from .intake_inventory import section_label, section_options, sections_for_form
 from .intake_schema import effective_fields, submission_answers
 from .models import Semester
 from .setup_forms import StudentRequestForm
@@ -34,6 +34,7 @@ def definition(term):
     sections = list(inventory)
     course_ids = dict(courses)
     section_ids = {section_label(s): s.pk for s in sections}
+    schedule_ids = {s["label"]: s["id"] for s in section_options(term)}
     errors = {
         label: code for code, label in Request.ErrorType.choices if code in setup.request_types
     }
@@ -74,7 +75,7 @@ def definition(term):
         "has_petition": ["Yes", "No"],
         "current_section": ["Not currently registered in this course"] + list(section_ids),
         "alternative_sections": list(section_ids),
-        "current_schedule": list(section_ids),
+        "current_schedule": list(schedule_ids),
         **{key: [label for _, label in values] for key, values in supporting_choices.items()},
     }
     order = [key for _, keys in GROUPS for key in keys]
@@ -134,6 +135,7 @@ def definition(term):
         "mapping": mapping,
         "course_ids": course_ids,
         "section_ids": section_ids,
+        "schedule_ids": schedule_ids,
         "errors": errors,
         "schema": schema,
         "request_types": setup.request_types,
@@ -253,7 +255,11 @@ def parsed_answers(copy):
                 raise GoogleError("The preferred section does not match this semester's form.")
             value = str(d.get("section_ids", {}).get(value, ""))
         elif key in ("current_section", "alternative_sections", "current_schedule"):
-            section_ids = d.get("section_ids", {})
+            section_ids = (
+                d.get("schedule_ids", d.get("section_ids", {}))
+                if key == "current_schedule"
+                else d.get("section_ids", {})
+            )
             if key == "current_section" and value == "Not currently registered in this course":
                 value = ""
             elif key == "current_section":

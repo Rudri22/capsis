@@ -6,7 +6,11 @@ from core.models import Section
 def sections_for_form(term):
     if term is None:
         return Section.objects.none()
-    sections = term.sections.select_related("course").prefetch_related("meetings")
+    sections = (
+        term.sections.filter(course__code__startswith="EECE ")
+        .select_related("course")
+        .prefetch_related("meetings")
+    )
     latest = term.resis_snapshots.first()
     if latest:
         sections = sections.filter(crn__in=[row["crn"] for row in latest.courses])
@@ -58,4 +62,36 @@ def section_options(term):
                 "meetings": meetings,
             }
         )
+    latest = term.resis_snapshots.first() if term else None
+    if latest and latest.applied:
+        for row in latest.courses:
+            if row["course"].startswith("EECE "):
+                continue
+            times = (
+                "; ".join(
+                    f'{m["days"]} {m["start"] // 60:02d}:{m["start"] % 60:02d}–'
+                    f'{m["end"] // 60:02d}:{m["end"] % 60:02d}'
+                    for m in row["meetings"]
+                )
+                or "TBA"
+            )
+            options.append(
+                {
+                    "id": f'resis:{row["crn"]}',
+                    "course": None,
+                    "code": row["course"],
+                    "title": row["title"],
+                    "number": row["number"],
+                    "crn": row["crn"],
+                    "room": row["meetings"][0]["room"] if row["meetings"] else "",
+                    "label": (
+                        f'{row["course"]} · Section {row["number"]} · '
+                        f'CRN {row["crn"]} · {times}'
+                    ),
+                    "meetings": [
+                        {"days": m["days"], "start": m["start"], "end": m["end"]}
+                        for m in row["meetings"]
+                    ],
+                }
+            )
     return options

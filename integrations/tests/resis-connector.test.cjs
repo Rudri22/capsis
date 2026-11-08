@@ -9,13 +9,15 @@ vm.runInNewContext(source,{
  chrome:{runtime:{id:'test',onMessage:{addListener:f=>listener=f}}},
  document:{getElementById:()=>({options:[{value:'202720'}]})},
  URLSearchParams,AbortSignal,
- fetch:async(url,options)=>{observed={url,options};return {ok:true,json:async()=>({semester:{time:'Nov 07 2026, 17:15:26',semester:'Spring 2026-2027',courses:{21259:row,12345:{subject:'MATH'}}},registered:{private:'saved schedule'}})}}
+ fetch:async(url,options)=>{observed={url,options};return {ok:true,json:async()=>({semester:{time:'Nov 07 2026, 17:15:26',semester:'Spring 2026-2027',courses:{21259:row,12345:{...row,crn:'12345',subject:'MATH',num:'201'}}},registered:{private:'saved schedule'}})}}
 });
 test('only course allowlist leaves signed-in page',async()=>{
  const result=await new Promise(resolve=>listener({action:'readCourses',term:'202720'},{id:'test'},resolve));
  assert.equal(result.ok,true);
  assert.deepEqual(Object.keys(result.payload).sort(),['courses','semester','time']);
- assert.deepEqual(Object.keys(result.payload.courses),['21259']);
+ assert.deepEqual(Object.keys(result.payload.courses),['12345','21259']);
+ assert.equal(result.payload.courses['12345'].subject,'MATH');
+ assert.equal(result.payload.courses['12345'].private,undefined);
  assert.equal(result.payload.courses['21259'].private,undefined);
  assert.equal(result.payload.registered,undefined);
  assert.equal(observed.options.credentials,'same-origin');

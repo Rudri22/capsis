@@ -5,7 +5,7 @@
 <section class="product-surface">
 <h2>{% if connection.enabled %}Browser connector paired{% else %}Connect your RESIS browser{% endif %}</h2>
 <p>The Chrome connector checks RESIS every 15 minutes while a signed-in RESIS tab is open. Use Sync now in the connector for an immediate refresh.</p>
-<p>Only EECE course counts and meetings are copied. Personal saved schedules and login credentials stay in RESIS. CAP-SIS keeps department budgets separate.</p>
+<p>Course counts and meetings from all departments are copied. Requests use EECE courses; student schedules use the full catalog. Personal saved schedules and login credentials stay in RESIS. CAP-SIS keeps department budgets separate.</p>
 {% if pairing %}<label for="resis-pair">One-time pairing code · valid for 10 minutes</label><input class="form-control" id="resis-pair" value="{{ pairing }}" readonly autocomplete="off"><p>Paste this code into the CAP-SIS RESIS connector. Generating a new code revokes the previous connection.</p>{% endif %}
 <form method="post">{% csrf_token %}<button class="btn btn-primary" name="action" value="pair">{% if connection.enabled %}Replace connection{% else %}Generate pairing code{% endif %}</button>{% if connection.enabled %} <button class="btn btn-outline-primary" name="action" value="disconnect">Disconnect</button>{% endif %}</form>
 </section>

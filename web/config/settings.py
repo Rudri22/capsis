@@ -150,3 +150,6 @@ LOGGING = {
     "handlers": {"safe_http": {"class": "logging.StreamHandler", "filters": ["google_oauth_safe"]}},
     "loggers": {"django.server": {"handlers": ["safe_http"], "level": "INFO", "propagate": False}},
 }
+
+# A semester-wide, course-only RESIS catalog may exceed Django’s 2.5 MB default.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024 * 1024

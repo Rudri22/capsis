@@ -16,7 +16,7 @@ from django.views.decorators.http import require_http_methods
 from accounts.decorators import permission_needed
 from core.models import Term
 
-from .resis import ResisError, receive
+from .resis import MAX_SNAPSHOT_BYTES, ResisError, receive
 from .resis_models import ResisConnection
 
 
@@ -54,8 +54,8 @@ def workspace(request, pk):
         elif action == "upload":
             try:
                 uploaded = request.FILES.get("snapshot")
-                if not uploaded or uploaded.size > 600000:
-                    raise ResisError("Choose a course-only RESIS JSON snapshot under 600 KB.")
+                if not uploaded or uploaded.size > MAX_SNAPSHOT_BYTES:
+                    raise ResisError("Choose a course-only RESIS JSON snapshot under 16 MB.")
                 snapshot = receive(term, json.loads(uploaded.read()))
                 messages.success(request, snapshot.note)
                 return redirect("workflow:resis", pk=pk)
@@ -94,7 +94,7 @@ def bridge(request, action):
     if request.method == "OPTIONS":
         return cors(request, HttpResponse(status=204))
     try:
-        if len(request.body) > 600000:
+        if len(request.body) > MAX_SNAPSHOT_BYTES:
             raise ResisError("Snapshot is too large.")
         payload = json.loads(request.body)
         if not isinstance(payload, dict):

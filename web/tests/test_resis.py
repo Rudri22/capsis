@@ -127,9 +127,7 @@ def test_new_snapshot_invalidates_plan_and_blocks_stale_regeneration(term, admin
 
 def test_unchanged_refresh_preserves_plan_fingerprint(term, admin_user):
     source = payload()
-    source["time"] = (timezone.localtime() - timedelta(minutes=1)).strftime(
-        "%b %d %Y, %H:%M:%S"
-    )
+    source["time"] = (timezone.localtime() - timedelta(minutes=1)).strftime("%b %d %Y, %H:%M:%S")
     receive(term, source)
     before = services.source_digest(term)
     Plan.objects.create(
@@ -211,3 +209,80 @@ def test_bridge_cors_is_limited_to_chrome_extensions(client):
     assert "Access-Control-Allow-Origin" not in r
     origin = "chrome-extension://" + "a" * 32
     assert client.options(url, HTTP_ORIGIN=origin)["Access-Control-Allow-Origin"] == origin
+
+
+def test_all_departments_are_schedule_choices_only_and_upgrade_same_timestamp(term, sections):
+    from types import SimpleNamespace
+
+    from workflow.google_forms import definition, parsed_answers
+    from workflow.intake_defaults import default_schema
+    from workflow.intake_schema import submission_answers
+    from workflow.setup_forms import StudentRequestForm
+    from workflow.setup_models import SemesterSetup
+
+    source = payload()
+    receive(term, source)
+    # The upgraded connector must accept the same source timestamp without
+    # permitting changed EECE counts to slip through the conflict check.
+    source["courses"]["21999"] = {
+        **copy.deepcopy(source["courses"]["21301"]),
+        "crn": "21999",
+        "subject": "MATH",
+        "num": "201",
+        "title": "Calculus",
+    }
+    snapshot = receive(term, source)
+    assert snapshot.applied and len(snapshot.courses) == 2
+    assert not Section.objects.filter(course__code="MATH 201").exists()
+    assert not SeatHeadroom.objects.filter(section__course__code="MATH 201").exists()
+    setup = SemesterSetup.objects.create(
+        term=term, form_schema=default_schema(), request_types=["capacity"]
+    )
+    data = {
+        "course": sections[0].course_id,
+        "error_type": "capacity",
+        "student_id": "202500015",
+        "major": "CCE",
+        "year_level": "SR",
+        "request_purpose": "capacity",
+        "schedule_status": "listed",
+        "current_schedule": ["resis:21999"],
+        "repeat_status": "first_time",
+        "required_this_term": "yes",
+        "graduation_term": "Not sure",
+        "confirmation": "yes",
+    }
+    form = StudentRequestForm(data, term=term, setup=setup)
+    assert form.is_valid(), form.errors
+    assert all(c.code.startswith("EECE ") for c in form.fields["course"].queryset)
+    answer = next(
+        a for a in submission_answers(form, setup.form_schema) if a["id"] == "current_schedule"
+    )
+    assert answer["value"] == ["resis:21999"] and "MATH 201" in answer["display"]
+    d = definition(term)
+    assert not any("MATH" in label for label in d["section_ids"])
+    math_label = next(label for label in d["schedule_ids"] if "MATH 201" in label)
+    qid = next(qid for qid, key in d["mapping"].items() if key == "current_schedule")
+    parsed = parsed_answers(
+        SimpleNamespace(
+            definition=d,
+            payload={"answers": {qid: {"textAnswers": {"answers": [{"value": math_label}]}}}},
+        )
+    )
+    assert parsed.getlist("current_schedule") == ["resis:21999"]
+    data["current_schedule"] = ["resis:99999"]
+    assert "current_schedule" in StudentRequestForm(data, term=term, setup=setup).errors
+    source["courses"]["21301"]["seats"]["reserved"] = "33"
+    with pytest.raises(ResisError):
+        receive(term, source)
+
+
+def test_semester_catalog_can_exceed_old_eece_only_limit(term):
+    source = payload()
+    row = source["courses"]["21301"]
+    for n in range(1000):
+        crn = str(30000 + n)
+        source["courses"][crn] = {**copy.deepcopy(row), "crn": crn, "subject": "ENGL", "num": "203"}
+    result = receive(term, source)
+    assert result.applied and len(result.courses) == 1001
+    assert Section.objects.filter(term=term).count() == 1

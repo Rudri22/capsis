@@ -90,7 +90,7 @@ def test_resis_inventory_excludes_absent_courses_and_other_semesters(term, cours
         source_updated_at=timezone.now(),
         digest="x",
         applied=True,
-        courses=[{"crn": sections[0].crn}],
+        courses=[{"crn": sections[0].crn, "course": course.code}],
     )
     form = StudentRequestForm(term=term, setup=setup)
     assert list(form.fields["course"].queryset) == [course]

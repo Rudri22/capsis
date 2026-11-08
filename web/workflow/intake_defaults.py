@@ -53,13 +53,15 @@ NEW_QUESTIONS = {
     ),
     "current_schedule": (
         "Your currently registered sections",
-        "Select your registered EECE sections. List non-EECE courses in the next question. "
+        "Add your registered sections from any department. "
+        "List courses missing from the catalog in the next question. "
         "Do not select a requested section unless you already hold it.",
         False,
     ),
     "other_courses": (
         "Other registered courses and meeting times",
-        "For non-EECE courses, list course, days and start/end times. Leave blank if none.",
+        "For courses missing from the catalog, list course, days and start/end times. "
+        "Leave blank if none.",
         False,
     ),
     "repeat_status": ("Are you repeating this course?", "No previous grade is needed.", True),
