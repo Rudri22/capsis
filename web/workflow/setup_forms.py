@@ -149,10 +149,11 @@ class StudentRequestForm(forms.Form):
             self.fields[key] = field
         self.fields["student_id"].widget.attrs.update(
             inputmode="numeric",
-            pattern="[0-9]{7,12}",
-            maxlength=12,
+            pattern="[0-9]{9}",
+            minlength=9,
+            maxlength=9,
             autocomplete="off",
-            title="Enter 7–12 digits.",
+            title="Enter exactly 9 digits.",
         )
         self.fields["course"].queryset = (
             Course.objects.filter(pk__in=inventory.values("course_id")).order_by("code")
@@ -230,7 +231,7 @@ class StudentRequestForm(forms.Form):
         if data.get("student_id") and not data["student_id"].isascii():
             self.add_error("student_id", "Use the digits of your university student ID.")
         elif data.get("student_id") and (
-            not data["student_id"].isdigit() or not 7 <= len(data["student_id"]) <= 12
+            not data["student_id"].isdigit() or len(data["student_id"]) != 9
         ):
-            self.add_error("student_id", "Enter a valid university student ID (7–12 digits).")
+            self.add_error("student_id", "Enter a valid university student ID (exactly 9 digits).")
         return data

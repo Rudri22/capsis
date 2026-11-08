@@ -64,6 +64,19 @@ def test_class_standing_codes_preserve_legacy_form_answers(term, course, section
     assert definition(term)["support_choices"]["year_level"]["E3"] == "E3"
 
 
+@pytest.mark.parametrize(
+    "student_id, valid", [("12345678", False), ("1234567890", False), ("012345678", True)]
+)
+def test_student_id_requires_exactly_nine_digits(term, course, sections, student_id, valid):
+    setup = setup_for(term)
+    form = StudentRequestForm({**answers(course), "student_id": student_id}, term=term, setup=setup)
+    assert form.is_valid() is valid, form.errors
+    if valid:
+        assert form.cleaned_data["student_id"] == student_id
+    else:
+        assert "student_id" in form.errors
+
+
 def test_supporting_answers_required_and_saved_without_touching_roster(
     term, course, sections, student
 ):
