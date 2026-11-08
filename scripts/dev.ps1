@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('serve', 'web-tests', 'pipeline-tests', 'model-tests', 'gnn-check')]
+    [ValidateSet('serve', 'web-tests', 'pipeline-tests', 'model-tests')]
     [string]$Action = 'serve'
 )
 $ErrorActionPreference = 'Stop'
@@ -18,7 +18,6 @@ switch ($Action) {
     'web-tests' { $capsisPart = 'web'; $capsisArgs = @('-m', 'pytest', '-q', 'tests') }
     'pipeline-tests' { $capsisPart = 'pipeline'; $capsisArgs = @('-m', 'pytest', '-q', 'tests') }
     'model-tests' { $capsisPart = 'model'; $capsisArgs = @('-m', 'pytest', '-q', 'tests') }
-    'gnn-check' { $capsisPart = 'model'; $capsisArgs = @('scripts/check_env.py') }
 }
 Push-Location (Join-Path $capsisRepo $capsisPart)
 try { & $capsisPython @capsisArgs; $capsisExit = $LASTEXITCODE }

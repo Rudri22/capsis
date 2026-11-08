@@ -14,11 +14,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: |
-            model/requirements.txt
-            model/requirements-gnn.txt
-      - run: pip install torch==2.6.0+cpu --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r model/requirements-gnn.txt
+          cache-dependency-path: model/requirements.txt
+      - run: pip install -r model/requirements.txt
       - run: pip check
       - run: ruff check pipeline model
       - name: Pipeline tests (synthetic data)
@@ -27,8 +24,6 @@ jobs:
       - name: Baseline model tests (synthetic data)
         working-directory: model
         run: python -m pytest tests
-      - name: GNN, baseline libraries and solver smoke check
-        run: python model/scripts/check_env.py --skip-data
   lint:
     runs-on: ubuntu-latest
     defaults:

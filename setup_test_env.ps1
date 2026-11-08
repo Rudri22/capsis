@@ -1,9 +1,7 @@
 param(
     [string]$EnvPath = "$env:USERPROFILE\capsis-env",
     [string]$Python = 'python',
-    [string]$CleanDir = $env:CAPSIS_CLEAN_DIR,
-    [switch]$Gnn,
-    [ValidateSet('cpu', 'cu124')][string]$TorchBuild = 'cpu'
+    [string]$CleanDir = $env:CAPSIS_CLEAN_DIR
 )
 $ErrorActionPreference = 'Stop'
 $capsisRepo = $PSScriptRoot
@@ -22,12 +20,7 @@ if (-not (Test-Path -LiteralPath $capsisPython)) {
 }
 Invoke-CapsisPython -c "import sys; assert (3, 10) <= sys.version_info[:2] <= (3, 12), 'Use a Python 3.11 or 3.12 environment'"
 
-if ($Gnn) {
-    Invoke-CapsisPython -m pip install "torch==2.6.0+$TorchBuild" --index-url "https://download.pytorch.org/whl/$TorchBuild"
-    Invoke-CapsisPython -m pip install -r "$capsisRepo\requirements-dev.txt" -r "$capsisRepo\model\requirements-gnn.txt"
-} else {
-    Invoke-CapsisPython -m pip install -r "$capsisRepo\requirements-dev.txt"
-}
+Invoke-CapsisPython -m pip install -r "$capsisRepo\requirements-dev.txt"
 Invoke-CapsisPython -m pip check
 
 # Resolve both packages from this checkout, rather than a separate OneDrive code copy.
@@ -50,5 +43,4 @@ foreach ($capsisPart in @('pipeline', 'model', 'web')) {
     try { Invoke-CapsisPython -m pytest -q tests }
     finally { Pop-Location }
 }
-if ($Gnn) { Invoke-CapsisPython "$capsisRepo\model\scripts\check_env.py" }
 Write-Host "Ready. Start the web app: .\scripts\dev.ps1 serve"
