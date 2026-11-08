@@ -267,8 +267,11 @@ def dashboard(request):
             }
             for ready, title, detail in checks[2:]
         )
-        if term.setup.intake_provider == "google":
+        if term.setup.intake_provider in ("google", "google_app"):
             from .google_forms import readiness
+
+            if term.setup.intake_provider == "google_app":
+                from .google_intake import readiness
 
             ready, detail = readiness(term)
             readiness_checks.append(
@@ -276,7 +279,12 @@ def dashboard(request):
                     "ready": ready,
                     "label": "Google response copies",
                     "detail": detail,
-                    "action": reverse("workflow:google_form", args=[term.pk]),
+                    "action": reverse(
+                        "workflow:google_intake"
+                        if term.setup.intake_provider == "google_app"
+                        else "workflow:google_form",
+                        args=[term.pk],
+                    ),
                     "action_label": "Google form controls",
                 }
             )
@@ -598,8 +606,11 @@ def solutions(request):
         from .setup_data import setup_checks
 
         can_generate = can_generate and all(ready for ready, _, _ in setup_checks(term))
-        if term.setup.intake_provider == "google":
+        if term.setup.intake_provider in ("google", "google_app"):
             from .google_forms import readiness
+
+            if term.setup.intake_provider == "google_app":
+                from .google_intake import readiness
 
             can_generate = can_generate and readiness(term)[0]
     return render(
@@ -626,6 +637,19 @@ def action(request):
     kind = request.POST.get("action")
     try:
         if kind in ("close_forms", "reopen_forms"):
+            if hasattr(term, "setup") and term.setup.intake_provider == "google_app":
+                from .google_client import GoogleError
+                from .google_intake import set_accepting
+
+                connection = getattr(term, "google_intake", None)
+                if not connection:
+                    raise services.WorkflowError("Connect the Google-hosted student form first.")
+                try:
+                    set_accepting(connection, kind == "reopen_forms", request.user)
+                except GoogleError as exc:
+                    raise services.WorkflowError(str(exc)) from exc
+                messages.success(request, "Student form collection updated.")
+                return redirect(url("dashboard", term))
             if hasattr(term, "setup") and term.setup.intake_provider == "google":
                 from .google_client import GoogleError
                 from .google_forms import set_accepting

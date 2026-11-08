@@ -143,12 +143,12 @@
     header.append(title, cancel);
     const body = element('div', 'schedule-editor-body');
     const sidebar = element('div', 'schedule-editor-sidebar');
-    const label = element('label', '', 'Find a course');
+    const label = element('label', '', 'Enter a CRN or find a course');
     label.htmlFor = 'schedule-course-search';
     const search = element('input');
     search.id = label.htmlFor;
     search.type = 'search';
-    search.placeholder = 'Course code, title or CRN';
+    search.placeholder = 'CRN, course code or title';
     const results = element('div', 'schedule-search-results');
     const count = element('p', 'intake-help');
     count.setAttribute('role', 'status');

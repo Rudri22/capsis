@@ -372,9 +372,9 @@ def issue(copy, message):
 
 
 @transaction.atomic
-def load_copy(copy):
+def load_copy(copy, *, response_model=GoogleFormResponse, answer_parser=None):
     term = Term.objects.select_for_update().get(pk=copy.connection.term_id)
-    copy = GoogleFormResponse.objects.select_for_update().get(pk=copy.pk)
+    copy = response_model.objects.select_for_update().get(pk=copy.pk)
     if copy.state != "copied":
         return False
     if copy.connection.copies.filter(response_id=copy.response_id, pk__gt=copy.pk).exists():
@@ -441,7 +441,7 @@ def load_copy(copy):
             copy, "This response is outside the collection dates or has an invalid submission date."
         )
     try:
-        data = parsed_answers(copy)
+        data = (answer_parser or parsed_answers)(copy)
         form = StudentRequestForm(
             data,
             term=term,

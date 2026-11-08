@@ -267,6 +267,14 @@ def workspace(request, pk):
                     setup.preset = preset
                     setup.save(update_fields=["preset"])
                 elif action in ("open", "close"):
+                    if setup.intake_provider == "google_app":
+                        from .google_intake import set_accepting
+
+                        connection = getattr(term, "google_intake", None)
+                        if not connection:
+                            raise ValueError("Connect the Google-hosted student form first.")
+                        set_accepting(connection, action == "open", request.user)
+                        return redirect("workflow:google_intake", pk=pk)
                     if setup.intake_provider == "google":
                         from .google_client import GoogleError
                         from .google_forms import set_accepting
@@ -320,7 +328,9 @@ def workspace(request, pk):
     preview = request.session.get(f"semester_preview_{pk}")
     checks = setup_data.setup_checks(term)
     has_plan = term.plans.exists()
-    google_connection = getattr(term, "google_form", None)
+    google_connection = getattr(
+        term, "google_intake" if setup.intake_provider == "google_app" else "google_form", None
+    )
     return render(
         request,
         "workflow/semester_setup.html",
@@ -343,7 +353,7 @@ def workspace(request, pk):
             else None,
             "student_url": (
                 (google_connection.responder_url if google_connection else "")
-                if setup.intake_provider == "google"
+                if setup.intake_provider in ("google", "google_app")
                 else request.build_absolute_uri(reverse("workflow:student_intake", args=[pk]))
             ),
             "rooms": term.setup_rooms.all(),
@@ -444,12 +454,14 @@ def template(request, pk, kind):
 def student_intake(request, pk):
     term = get_object_or_404(Term, pk=pk)
     setup = guard(term)
-    if setup.intake_provider == "google":
+    if setup.intake_provider in ("google", "google_app"):
         if request.method == "POST":
             return HttpResponseBadRequest(
                 "Submit this semester's requests through Google Forms. Nothing was saved here."
             )
-        connection = getattr(term, "google_form", None)
+        connection = getattr(
+            term, "google_intake" if setup.intake_provider == "google_app" else "google_form", None
+        )
         if connection and connection.responder_url:
             return redirect(connection.responder_url)
         return render(

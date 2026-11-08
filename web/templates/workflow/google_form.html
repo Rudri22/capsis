@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Google Forms · {{ term.name }} · CAP-SIS{% endblock %}
 {% block content %}
+<p><a class="btn btn-outline-primary" href="{% url 'workflow:google_intake' term.pk %}">Custom Google-hosted form with live CRN matching</a></p>
 <div class="product-heading"><div><h1>Google Forms</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a></div>
 <section class="product-surface">
   <p>Students submit on Google Forms. Originals stay there, even when CAP-SIS is offline. Sync saves local copies and loads valid requests without creating duplicates.</p>

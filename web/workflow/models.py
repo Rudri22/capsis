@@ -278,6 +278,7 @@ class SectionRestriction(models.Model):
         return f"Restriction for {self.section}"
 
 
+from .google_intake_models import GoogleIntakeConnection, GoogleIntakeResponse  # noqa: E402,F401
 from .google_models import (  # noqa: E402,F401
     GoogleFormConnection,
     GoogleFormResponse,

@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import (
     course_capacity,
+    google_intake_views,
     google_views,
     history,
     intake_editor,
@@ -13,6 +14,12 @@ from . import (
 
 app_name = "workflow"
 urlpatterns = [
+    path("semesters/<int:pk>/student-form/", google_intake_views.workspace, name="google_intake"),
+    path(
+        "semesters/<int:pk>/student-form/preview/",
+        google_intake_views.preview,
+        name="google_intake_preview",
+    ),
     path("semesters/<int:pk>/resis/", resis_views.workspace, name="resis"),
     path("resis/bridge/<str:action>/", resis_views.bridge, name="resis_bridge"),
     path("google/settings/", google_views.account_settings, name="google_settings"),

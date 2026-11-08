@@ -39,7 +39,11 @@ class SemesterSetup(models.Model):
     intake_provider = models.CharField(
         max_length=10,
         default="google",
-        choices=[("internal", "CAP-SIS hosted"), ("google", "Google Forms")],
+        choices=[
+            ("internal", "CAP-SIS hosted"),
+            ("google", "Google Forms"),
+            ("google_app", "Google-hosted custom form"),
+        ],
     )
 
     def __str__(self):

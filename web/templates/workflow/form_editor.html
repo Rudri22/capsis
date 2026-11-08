@@ -2,6 +2,7 @@
 {% block title %}Edit student form · CAP-SIS{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=2"><link rel="stylesheet" href="{% static 'css/intake-editor.css' %}">{% endblock %}
 {% block content %}
+{% if term %}<p><a class="btn btn-outline-primary" href="{% url 'workflow:google_intake' term.pk %}">Google-hosted student form</a></p>{% endif %}
 <div class="intake-editor">
   <div class="product-heading"><div><h1>{% if is_template %}Student form template{% else %}Student request form{% endif %}</h1><p>{{ term.name|default:"Reusable department form" }}</p></div><a class="btn btn-outline-primary" href="{{ setup_url }}">{% if is_template %}Semester selection{% else %}Semester setup{% endif %}</a></div>
   <p>Create the form students will fill in. Save it, then preview it before sharing the link.</p>

@@ -319,6 +319,20 @@ def record(actor, term, action, item=None, **data):
 
 
 def generate(term, actor):
+    if hasattr(term, "setup") and term.setup.intake_provider == "google_app":
+        from .google_client import GoogleError
+        from .google_intake import readiness, sync
+
+        connection = getattr(term, "google_intake", None)
+        if not connection or not connection.deployment_url:
+            raise WorkflowError("Connect the Google-hosted student form first.")
+        try:
+            sync(connection)
+        except GoogleError as exc:
+            raise WorkflowError(str(exc)) from exc
+        ready, detail = readiness(term)
+        if not ready:
+            raise WorkflowError(detail)
     if hasattr(term, "setup") and term.setup.intake_provider == "google":
         from .google_client import GoogleError
         from .google_forms import readiness, sync

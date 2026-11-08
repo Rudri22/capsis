@@ -2,6 +2,7 @@
 {% block title %}Semester setup · CAP-SIS{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}">{% endblock %}
 {% block content %}
+{% if setup.intake_provider == 'google_app' %}<p><a class="btn btn-primary" href="{% url 'workflow:google_intake' term.pk %}">Manage Google-hosted student form</a></p>{% endif %}
 <div class="setup-page">
 <div class="product-heading"><div><h1>Semester setup</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Dashboard</a></div>
 <section class="setup-status"><div><strong>Student form {% if semester.forms_open %}open{% else %}closed{% endif %}</strong><p>Complete the setup below, then open the form for students.</p></div>

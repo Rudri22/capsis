@@ -31,13 +31,46 @@ def deliver_offers(plan_id, actor_id, base, reminder=False):
 
 def copy_connected_forms(term_id=None):
     connections = (
-        GoogleFormConnection.objects.filter(form_id__isnull=False, account__user__is_active=True)
+        GoogleFormConnection.objects.filter(
+            form_id__isnull=False,
+            account__user__is_active=True,
+            term__setup__intake_provider="google",
+        )
         .exclude(form_id="")
         .select_related("term__workflow", "account__user")
     )
     if term_id is not None:
         connections = connections.filter(term_id=term_id)
     result = {"copied": 0, "loaded": 0, "failed": 0}
+    from . import google_intake
+    from .google_intake_models import GoogleIntakeConnection
+
+    custom = (
+        GoogleIntakeConnection.objects.filter(term__setup__intake_provider="google_app")
+        .exclude(deployment_url="")
+        .select_related("term__workflow")
+    )
+    if term_id is not None:
+        custom = custom.filter(term_id=term_id)
+    for connection in custom:
+        try:
+            if (
+                connection.accepting
+                and connection.term.workflow.closes_at
+                and connection.term.workflow.closes_at <= timezone.now()
+            ):
+                google_intake.configure(connection, accepting=False)
+                connection.closed_at = connection.term.workflow.closes_at
+                connection.save(update_fields=["closed_at"])
+                connection.term.workflow.forms_open = False
+                connection.term.workflow.save(update_fields=["forms_open"])
+            copied, loaded = google_intake.sync(connection)
+            result["copied"] += copied
+            result["loaded"] += loaded
+        except GoogleError as exc:
+            connection.last_sync_error = str(exc)[:300]
+            connection.save(update_fields=["last_sync_error"])
+            result["failed"] += 1
     for connection in connections:
         try:
             semester = connection.term.workflow

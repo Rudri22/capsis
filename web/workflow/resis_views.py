@@ -159,11 +159,23 @@ def bridge(request, action):
             from .google_forms import refresh_course_choices
 
             try:
-                result["message"] += " " + refresh_course_choices(connection.term)
+                custom = getattr(connection.term, "google_intake", None)
+                if (
+                    getattr(getattr(connection.term, "setup", None), "intake_provider", "")
+                    == "google_app"
+                    and custom
+                    and custom.deployment_url
+                ):
+                    from .google_intake import configure
+
+                    configure(custom)
+                    result["message"] += " Student form courses and CRN matches updated on Google."
+                else:
+                    result["message"] += " " + refresh_course_choices(connection.term)
             except GoogleError:
                 result["message"] += (
-                    " Course choices updated in CAP-SIS. The Google draft needs a retry "
-                    "from Google form controls."
+                    " Course choices updated in CAP-SIS. Retry the Google update "
+                    "from student form controls."
                 )
         return cors(request, JsonResponse(result))
     except (ResisError, ValueError, UnicodeError):

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Student form · {{ term.name }} · CAP-SIS{% endblock %}
+{% block content %}
+<div class="product-heading"><div><h1>Student form</h1><p>{{ term.name }} · Google-hosted</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a></div>
+<section class="product-surface">
+  <h2>Custom form with live CRN matching</h2>
+  <p>Students verify their university email, enter their details and build their schedule. Originals save to a private Google Sheet. CAP-SIS copies and checks them before creating requests.</p>
+  <div class="product-actions"><a class="btn btn-primary" href="{% url 'workflow:google_intake_preview' term.pk %}">Preview student form</a><a class="btn btn-outline-primary" href="{% url 'workflow:form_editor' term.pk %}">Edit questions</a></div>
+</section>
+{% if not connection.deployment_url %}
+<section class="product-surface"><h2>Connect the Google-hosted form</h2><p>The custom form is ready to preview. Deploy the private package in the department's Google account, then paste the web app URL below. The package includes setup instructions and a private pairing key.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="bundle">Download deployment package</button></form>
+<form class="product-form" method="post" data-busy-form="Connecting Google form…">{% csrf_token %}<label for="deployment-url">Google web app URL</label><input class="form-control" id="deployment-url" name="deployment_url" type="url" required placeholder="https://script.google.com/macros/s/…/exec"><button class="btn btn-primary" name="action" value="connect">Connect form</button></form></section>
+{% else %}
+<section class="product-surface"><h2>{% if connection.accepting %}Intake open{% else %}Intake closed{% endif %}</h2><label for="student-url">Student link</label><input class="form-control" id="student-url" readonly value="{{ connection.responder_url }}"><p>Last successful copy: {{ connection.last_sync_at|date:'M j, Y · H:i'|default:'Not synced yet' }}</p>
+{% if connection.last_sync_error %}<p role="alert">{{ connection.last_sync_error }}</p>{% endif %}
+<div class="product-actions"><form method="post" data-busy-form="Updating Google form…">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="configure">Send saved questions and courses</button></form><form method="post" data-busy-form="Updating intake…">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="{% if connection.accepting %}close{% else %}open{% endif %}">{% if connection.accepting %}Close intake{% else %}Open intake{% endif %}</button></form><form method="post" data-busy-form="Copying submissions…">{% csrf_token %}<button class="btn btn-primary" name="action" value="sync">Sync responses</button></form></div></section>
+{% endif %}
+{% if copies %}
+<section class="product-surface"><h2>Copied responses</h2>
+<p>Unmatched or changed submissions stay here for review. Existing decisions are preserved. “Keep as source only” records your review without creating or changing a request.</p>
+<table class="table"><thead><tr><th>Received</th><th>Student email</th><th>Status</th><th>Review</th></tr></thead><tbody>
+{% for copy in copies %}<tr><td>{{ copy.submitted_at|date:'M j, H:i' }}</td><td>{{ copy.respondent_email }}</td><td>{{ copy.get_state_display }}</td><td>{{ copy.issue }}
+<details><summary>View source answers</summary><dl>{% for key, value in copy.payload.answers.items %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl></details>
+{% if copy.state == 'copied' %}<form method="post">{% csrf_token %}<input type="hidden" name="copy" value="{{ copy.pk }}"><button class="btn btn-outline-primary btn-sm" name="action" value="retry">Check again</button><button class="btn btn-outline-primary btn-sm" name="action" value="retain">Keep as source only</button></form>{% endif %}
+</td></tr>{% endfor %}</tbody></table></section>
+{% endif %}
+{% endblock %}

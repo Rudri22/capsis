@@ -1,0 +1,25 @@
+# Google-hosted CAP-SIS student form
+
+This standalone Apps Script web app works while CAP-SIS is offline. Students verify their university email with a code, fill the five-step form, search the full RESIS schedule by CRN, and receive a receipt after their answers have been written to a private Google Sheet. Capacity requests list EECE courses only. Declared schedules are supporting evidence; imports never replace verified university registration or existing decisions.
+
+## Deploy once
+
+1. Download the semester deployment ZIP from CAP-SIS's Google-hosted form controls. It contains a private pairing secret in `Bootstrap.gs`; do not commit or share it.
+2. In the department Google account, create a standalone project at https://script.google.com/ . Add `Code.gs`, `Rules.gs`, `Bootstrap.gs`, and `Index.html` from the ZIP. Show the manifest in project settings and replace `appsscript.json`.
+3. Deploy as a **web app**, executing as the department account, with access **Anyone**. Review Google's spreadsheet and email permissions. This exposes the form, not the private spreadsheet or response ledger. Keep the resulting spreadsheet private.
+4. Paste the `/exec` deployment URL into CAP-SIS, connect, and send the configuration. CAP-SIS creates/configures the private Sheet through a signed server request. The form initially stays closed.
+5. Preview and verify all questions and semester courses. Open intake from CAP-SIS when ready. Share the displayed student URL.
+
+The spreadsheet is created automatically on the first configuration request. Its ID is retained in Script Properties as `LEDGER_ID`. Preserve that property and spreadsheet during code updates. The private pairing secret must match CAP-SIS's stored secret. This bundle is semester-specific; create a separate project for another semester so secrets and deployments remain independent.
+
+## Operate
+
+- Edit questions in CAP-SIS, then send the saved configuration. RESIS sync refreshes the course catalog automatically for a connected custom form.
+- Sync responses from the control page or run the existing scheduled `workflow.tasks.sync_google_forms` task. CAP-SIS stores immutable copies before importing. Repeated syncs retain one request per student/course, and changed/late/unmatched records wait for staff review.
+- Close intake in CAP-SIS before generating a solution. Google also checks configured opening/closing dates at submission time, even if CAP-SIS is offline.
+- Use a department Google Workspace account with an appropriate email quota for production. Verification codes use MailApp and are subject to Google's account quotas; deployment access may also be limited by your organization's policy.
+- A browser page retains unsent answers only while it remains open. A receipt confirms that Google saved the original. Google Sheets is not a substitute for the department's retention and backup policy.
+
+## Updating code
+
+Create a new version of the **existing deployment**, keeping its URL, Script Properties, and ledger. Uploading a new deployment changes the URL and requires re-pairing. Never publish `Bootstrap.gs` in a repository or include it in student page content.
