@@ -9,7 +9,7 @@ from django.utils.dateparse import parse_datetime
 
 from core.models import Course, Request, Section, Term
 
-from .intake_defaults import CHOICES, GROUPS, NEW_QUESTIONS
+from .intake_defaults import GROUPS, NEW_QUESTIONS, question_choices
 from .intake_inventory import section_label, sections_for_form
 from .setup_models import SemesterPreset
 
@@ -120,6 +120,7 @@ class StudentRequestForm(forms.Form):
     def __init__(self, *args, term, setup, **kwargs):
         super().__init__(*args, **kwargs)
         inventory = sections_for_form(term)
+        choices = question_choices(setup.form_schema)
         for key in NEW_QUESTIONS:
             if key in ("current_section",):
                 field = forms.ModelChoiceField(queryset=inventory, required=False)
@@ -131,8 +132,8 @@ class StudentRequestForm(forms.Form):
                     widget=forms.SelectMultiple(attrs={"size": 6}),
                 )
                 field.label_from_instance = section_label
-            elif key in CHOICES:
-                field = forms.ChoiceField(choices=[("", "Choose…")] + CHOICES[key])
+            elif key in choices:
+                field = forms.ChoiceField(choices=[("", "Choose…")] + choices[key])
             elif key == "other_courses":
                 field = forms.CharField(
                     max_length=2000, required=False, widget=forms.Textarea(attrs={"rows": 3})

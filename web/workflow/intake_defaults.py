@@ -2,7 +2,15 @@
 
 CHOICES = {
     "major": [(v, v) for v in ("CCE", "ECE", "Other")],
-    "year_level": [(v, v) for v in ("E1", "E2", "E3", "E4", "Graduate", "Other")],
+    "year_level": [
+        ("SO", "Sophomore (SO)"),
+        ("JR", "Junior (JR)"),
+        ("SR", "Senior (SR)"),
+        ("S4", "Fourth-Year Senior (S4)"),
+        ("GR", "Graduate (GR)"),
+        ("PH", "PhD (PH)"),
+        ("Other", "Other"),
+    ],
     "request_purpose": [
         ("capacity", "The section is full"),
         ("section_change", "I need to change sections"),
@@ -26,7 +34,7 @@ CHOICES = {
 NEW_QUESTIONS = {
     "student_id": ("Student ID", "Enter your university student ID.", True),
     "major": ("Major", "Choose your current major.", True),
-    "year_level": ("Year level", "Choose your current year level.", True),
+    "year_level": ("Class standing", "Choose the class standing shown in AUBsis.", True),
     "request_purpose": ("What do you need?", "Choose the purpose of this request.", True),
     "current_section": (
         "Section you currently hold for this course",
@@ -86,8 +94,16 @@ GROUPS = [
 ]
 
 
+def question_choices(schema):
+    choices = dict(CHOICES)
+    if not schema.get("class_standing_codes"):
+        choices["year_level"] = [(v, v) for v in ("E1", "E2", "E3", "E4", "Graduate", "Other")]
+    return choices
+
+
 def default_schema():
     return {
+        "class_standing_codes": True,
         "fields": {
             "error_type": {
                 "label": "Registration error, if shown",

@@ -105,7 +105,7 @@ def editor(request, pk=None):
             f.is_valid() for f in core_forms.values()
         ]
         if all(valid):
-            schema = serialize_schema(core_forms, extras)
+            schema = serialize_schema(core_forms, extras, base_schema=setup.form_schema)
             if action == "save":
                 try:
                     with transaction.atomic():

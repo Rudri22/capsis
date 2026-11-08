@@ -10,7 +10,7 @@ from core.models import Course, Section, Term
 from workflow.google_forms import definition, parsed_answers, refresh_course_choices
 from workflow.google_models import GoogleFormConnection, GoogleFormsAccount
 from workflow.intake_defaults import default_schema
-from workflow.intake_schema import submission_answers
+from workflow.intake_schema import serialize_schema, submission_answers
 from workflow.resis_models import ResisSnapshot
 from workflow.setup_forms import StudentRequestForm
 from workflow.setup_models import SemesterSetup
@@ -30,7 +30,7 @@ def answers(course):
         "error_type": "capacity",
         "student_id": "202500015",
         "major": "CCE",
-        "year_level": "E3",
+        "year_level": "SR",
         "request_purpose": "capacity",
         "schedule_status": "empty",
         "repeat_status": "failed",
@@ -38,6 +38,28 @@ def answers(course):
         "graduation_term": "Spring 2026-2027",
         "confirmation": "yes",
     }
+
+
+def test_class_standing_codes_preserve_legacy_form_answers(term, course, sections):
+    setup = setup_for(term)
+    form = StudentRequestForm(term=term, setup=setup)
+    assert form.fields["year_level"].label == "Class standing"
+    assert dict(form.fields["year_level"].choices) == {
+        "": "Choose…",
+        "SO": "Sophomore (SO)",
+        "JR": "Junior (JR)",
+        "SR": "Senior (SR)",
+        "S4": "Fourth-Year Senior (S4)",
+        "GR": "Graduate (GR)",
+        "PH": "PhD (PH)",
+        "Other": "Other",
+    }
+    assert serialize_schema({}, [], base_schema=setup.form_schema)["class_standing_codes"]
+    setup.form_schema.pop("class_standing_codes")
+    setup.save(update_fields=["form_schema"])
+    legacy = StudentRequestForm({**answers(course), "year_level": "E3"}, term=term, setup=setup)
+    assert legacy.is_valid(), legacy.errors
+    assert definition(term)["support_choices"]["year_level"]["E3"] == "E3"
 
 
 def test_supporting_answers_required_and_saved_without_touching_roster(
@@ -103,7 +125,7 @@ def test_google_roundtrip_keeps_multi_section_answers(term, course, sections):
         "course": course.code,
         "error_type": "Capacity",
         "major": "CCE",
-        "year_level": "E3",
+        "year_level": "Senior (SR)",
         "schedule_status": "I will list my currently registered courses below",
         "request_purpose": "The section is full",
         "repeat_status": "Yes, I previously failed it",

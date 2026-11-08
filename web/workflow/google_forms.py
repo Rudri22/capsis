@@ -14,7 +14,7 @@ from core.models import Request, Term
 
 from .google_client import Client, GoogleError, digest
 from .google_models import GoogleFormResponse, GoogleStudentIdentity
-from .intake_defaults import CHOICES, GROUPS
+from .intake_defaults import GROUPS, question_choices
 from .intake_inventory import section_label, sections_for_form
 from .intake_schema import effective_fields, submission_answers
 from .models import Semester
@@ -25,6 +25,7 @@ from .setup_models import SemesterSetup, StudentSubmission
 def definition(term):
     setup = term.setup
     schema = setup.form_schema
+    supporting_choices = question_choices(schema)
     fields = effective_fields(schema)
     inventory = sections_for_form(term)
     courses = list(
@@ -74,7 +75,7 @@ def definition(term):
         "current_section": ["Not currently registered in this course"] + list(section_ids),
         "alternative_sections": list(section_ids),
         "current_schedule": list(section_ids),
-        **{key: [label for _, label in values] for key, values in CHOICES.items()},
+        **{key: [label for _, label in values] for key, values in supporting_choices.items()},
     }
     order = [key for _, keys in GROUPS for key in keys]
     group_starts = {}
@@ -138,7 +139,7 @@ def definition(term):
         "request_types": setup.request_types,
         "support_choices": {
             key: {label: value for value, label in values}
-            for key, values in CHOICES.items()
+            for key, values in supporting_choices.items()
             if fields[key]["enabled"]
         },
     }

@@ -147,8 +147,9 @@ def extra_initial(schema):
     ]
 
 
-def serialize_schema(core_forms, question_set):
+def serialize_schema(core_forms, question_set, base_schema=None):
     return {
+        "class_standing_codes": bool((base_schema or {}).get("class_standing_codes")),
         "fields": {key: form.cleaned_data for key, form in core_forms.items()},
         "questions": [
             {
