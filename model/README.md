@@ -1,45 +1,32 @@
 # CAP-SIS placement model
 
-Predicts which candidate section (or a new section) a section request ends in.
+Predicts which candidate section (or a new section) a section request ends in, then decides
+for the whole term at once under seat limits.
 
-- **Main model:** a heterogeneous graph neural network (GraphSAGE, PyTorch Geometric).
-- **Baseline:** gradient-boosted trees (CatBoost, in `capsis_model/`) on the same rows, to show the graph adds value.
+- **Rule baseline:** the department's rules alone (`RuleBaseline` in `capsis_model/scorers.py`).
+- **Learned model:** gradient-boosted trees (CatBoost, or scikit-learn if CatBoost is missing),
+  with and without engineered graph features (counts of related requests, students and sections).
+- **Decision:** feasibility rules (R1–R12) remove impossible options; an integer program picks one
+  action per request within the seat limits.
+
+The graph neural network (GraphSAGE) is no longer pursued: graph features added only +0.5 to +3
+points over plain gradient boosting, too little to justify a GNN. Its code is kept, untested, in
+[`../archive/gnn/`](../archive/gnn/README.md).
 
 ## Set up
 
-Needs [Anaconda or Miniconda](https://docs.anaconda.com/miniconda/). From this folder:
-
-```bash
-conda env create -f environment.yml
-conda activate capsis-gnn
-python scripts/check_env.py
-```
-
-The environment installs the CUDA 12.4 build of PyTorch. Without an NVIDIA GPU, change the
-`--extra-index-url` in `environment.yml` to `https://download.pytorch.org/whl/cpu` before creating it.
-
-For a shared Windows environment with the web app, pipeline, CatBoost baseline and CPU GNN,
-run from the repository root (Python 3.11 or 3.12):
+From the repository root (Python 3.11 or 3.12):
 
 ```powershell
-.\setup_test_env.ps1 -Gnn -Python "C:\path\to\python.exe" -CleanDir "C:\path\to\clean"
-.\scripts\dev.ps1 gnn-check
+.\setup_test_env.ps1 -Python "C:\path\to\python.exe" -CleanDir "C:\path\to\clean"
 ```
-
-The default environment is `$env:USERPROFILE\capsis-env`, outside OneDrive. Pass
-`-TorchBuild cu124` for CUDA instead of CPU. The toy GNN and solver checks work on CPU;
-CUDA is optional. Notebooks remain optional and are included in the Conda environment.
-The check script returns a nonzero exit code on failure.
-
-For Linux/macOS, from the repository root:
 
 ```bash
-CAPSIS_GNN=1 CAPSIS_CLEAN_DIR="/path/to/clean" bash setup_test_env.sh
+CAPSIS_CLEAN_DIR="/path/to/clean" bash setup_test_env.sh      # Linux/macOS
 ```
 
-The Conda and pip dependency lists pin the same scientific/GNN versions. CI runs a
-tool-only smoke check with `python model/scripts/check_env.py --skip-data`; local setup
-checks the data filenames too, without reading their contents or evaluating the final term.
+This installs `requirements.txt`, then runs the pipeline, model and web tests. The default
+environment is `$env:USERPROFILE\capsis-env`, outside OneDrive.
 
 ## Data
 
@@ -54,88 +41,13 @@ Use the pipeline's `S-` pseudonyms unchanged; do not re-hash them or use a place
 `data/` and every CSV are git-ignored. Never commit student data.
 
 - `options.csv` is the training table: one row per request x candidate section, with features and `label`.
-- `train_default == True` is the pipeline's default label set; `src/data.py` extends it (below).
+- `train_default == True` is the pipeline's default label set; `capsis_model/data.py` loads it.
 - Enrollments and overrides are post-decision. Use them for labels and clash checks only, never as model features.
 - `202620` is the locked final test term. Never use it for setup evaluation, fitting or tuning.
 
-## Labelled data (`src/data.py`)
+## Running the model
 
-One loader for the GNN (and any scorer that wants the same rows):
-
-```python
-from src import config, data
-lab = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
-dev = lab.subset(config.DEV_TERMS)           # 202520 + 202610; leave 202620 locked
-X, y = dev.options[data.FEATURES], dev.options.label
-```
-
-`python -m src.data` prints every split. `lab.options` has one row per request x option
-(each section of the course, `NEW` = open a new section, `OTHER` = send to another course),
-34 request-time features and `label`. `lab.requests` has one row per request with its
-`outcome`, `target_crn`, `label_source` and `label_confidence`.
-
-Beyond `train_default`, five rules in `src/config.py` decide the labels. Each can be switched off:
-
-| Switch | Rule | Requests (all terms) |
-|---|---|---|
-| `DROP_NO_EVIDENCE` | Remove requests with no staff decision, no final schedule and no override | 36 removed |
-| `NOT_PLACED_AS_REJECTED` | No staff decision and the final schedule lacks the course: not placed (all options 0) | 117 |
-| `ALREADY_REGISTERED_FROM_SCHEDULE` | Staff wrote "already registered": the one section the schedule shows | 84 |
-| `OTHER_COURSE_OPTION` | Student sent to a different course (EECE 641 -> 798K): `OTHER` option = 1 | 9 |
-| `MERGE_CROSS_LISTED` | Twin codes of one class (EECE 493 sec 2 = EECE 693 sec 1) count as one CRN | 12 |
-
-Filled-in labels carry `label_source` `schedule_not_placed` or `schedule_already_registered`
-and confidence `low`, so results can be reported with and without them. With every rule on:
-1,340 labelled requests; dev 771 (64 rejected), locked test 356 (62 rejected).
-The splits follow SCRUM-10: leave-one-term-out over the dev terms (`data.term_folds()`),
-stratified student-grouped inner folds (`data.student_folds()`) and outcome weights capped at 10x
-(`data.class_weights()`).
-
-## Synthetic training augmentation
-
-A deterministic synthetic generator lives in `src/synthetic.py` with documentation in
-`data/synthetic/`. It contains no real student records and every generated row is tagged
-with `data_source=synthetic`. The generator deliberately reuses students, courses and
-section nodes so the GNN gets meaningful graph connectivity for message passing.
-
-- 3,200 requests are generated as `synthetic_split=train` for optional GNN augmentation.
-- 300 separate requests are generated as `synthetic_split=validation` for synthetic-only stress checks.
-
-For the additional 13-term schedule-aware suite (10 training + 3 evaluation terms, 600 requests
-each), run `python -m src.synthetic_terms --out data/synthetic/terms`. It includes full synthetic
-weekly schedules, dated registration events, seat snapshots and all 43 transfer/catalogue
-features. See [GNN data readiness](GNN_DATA_READINESS.md) for usage and the remaining AUB inputs.
-- Synthetic augmentation is off by default.
-- Synthetic data is forbidden from the locked real test term `202620`.
-
-Example:
-
-```python
-from src import config, data
-
-real = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
-
-# Main development training set: real only
-train_real = data.training_data(real, config.DEV_TERMS, include_synthetic=False)
-
-# Optional augmentation experiment: real + 3,200 graph-connected synthetic requests
-train_augmented = data.training_data(real, config.DEV_TERMS, include_synthetic=True)
-
-# Synthetic-only stress validation; never report this as real model performance
-synthetic_validation = data.load_synthetic_training("validation")
-
-# Locked real test remains real-only
-test = real.subset([config.TEST_TERM])
-```
-
-For every experiment, report whether training was `real-only` or `real+synthetic`.
-Compare both configurations on the same real validation/test data so any gain from synthetic
-augmentation is measurable rather than hidden.
-
-## Existing baseline and pipeline
-
-`capsis_model/` contains the existing rule/CatBoost scoring, evaluation and SciPy optimizer.
-It sits alongside the GNN scaffold in `src/`; a trained GNN is not implemented yet.
+`capsis_model/` contains the rule and gradient-boosting scoring, evaluation and SciPy optimizer.
 See [BASELINE.md](BASELINE.md) for the baseline's design and historical results.
 The pipeline is in `../pipeline/`. Tests use synthetic examples and do not read student data.
 
@@ -157,11 +69,12 @@ Do not add `--final` until all modelling choices are frozen and the team authori
 
 | Path | What |
 |---|---|
-| `src/config.py` | Paths, train/test terms, label rules, hyperparameters. Every module imports from here. |
-| `src/data.py` | Labelled requests and options, features, term and student folds, class weights. |
-| `scripts/check_env.py` | Checks libraries, GPU, a toy hetero GNN, PuLP and the data files. |
+| `capsis_model/` | Scorers, features, evaluation, optimizer, department policy, metrics, report. |
+| `capsis_model/feasibility/` | Feasibility rules engine R1–R12 (below). |
+| `rules/` | Catalogue rules parsed from the 2025-26 catalogue. |
+| `tests/` | Model tests on fabricated data (no student data). |
 | `data/clean/` | Input CSVs (not in git). |
-| `data/processed/`, `outputs/` | Built graphs, models and results (not in git). |
+| `outputs/` | Results (not in git). |
 
 ## Feasibility rules engine (SCRUM-50)
 
