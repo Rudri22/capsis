@@ -31,4 +31,31 @@ def section_label(section):
 
 
 def section_options(term):
-    return [{"id": s.pk, "course": s.course_id} for s in sections_for_form(term)]
+    options = []
+    for section in sections_for_form(term):
+        meetings = [
+            {"days": m.days, "start": m.start_minute, "end": m.end_minute}
+            for m in section.meetings.all()
+        ]
+        if not meetings:
+            meetings = [
+                {
+                    "days": section.days,
+                    "start": section.start_minute,
+                    "end": section.end_minute,
+                }
+            ]
+        options.append(
+            {
+                "id": section.pk,
+                "course": section.course_id,
+                "code": section.course.code,
+                "title": section.course.title,
+                "number": section.number,
+                "crn": section.crn,
+                "room": section.room,
+                "label": section_label(section),
+                "meetings": meetings,
+            }
+        )
+    return options

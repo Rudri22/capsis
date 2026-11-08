@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% load static %}
 {% block title %}Preview · {{ setup.form_title }} · CAP-SIS{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=2"><link rel="stylesheet" href="{% static 'css/intake-editor.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=2"><link rel="stylesheet" href="{% static 'css/intake-editor.css' %}?v=3">{% endblock %}
 {% block content %}
 <div class="student-intake">
   <div class="form-preview-notice"><strong>Staff preview</strong><span>No request can be submitted here.</span><a class="btn btn-outline-primary btn-sm" href="{% if term %}{% url 'workflow:form_editor' term.pk %}{% else %}{% url 'workflow:form_template_editor' %}?preset={{ setup.pk }}{% endif %}">Edit form</a></div>
@@ -14,4 +14,4 @@
 </div>
 {{ section_options|json_script:'section-options' }}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/student-intake.js' %}?v=2" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/student-intake.js' %}?v=3" defer></script>{% endblock %}

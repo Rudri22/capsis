@@ -10,7 +10,9 @@ from core.models import Course, Section, Term
 from workflow.google_forms import definition, parsed_answers, refresh_course_choices
 from workflow.google_models import GoogleFormConnection, GoogleFormsAccount
 from workflow.intake_defaults import default_schema
+from workflow.intake_inventory import section_options
 from workflow.intake_schema import serialize_schema, submission_answers
+from workflow.models import Meeting
 from workflow.resis_models import ResisSnapshot
 from workflow.setup_forms import StudentRequestForm
 from workflow.setup_models import SemesterSetup
@@ -97,6 +99,10 @@ def test_resis_inventory_excludes_absent_courses_and_other_semesters(term, cours
     assert set(d["course_ids"]) == {course.code}
     assert set(d["section_ids"].values()) == {sections[0].pk}
     assert "9:00" in next(iter(d["section_ids"]))
+    options = section_options(term)
+    assert len(options) == 1
+    assert options[0]["code"] == course.code
+    assert options[0]["meetings"] == [{"days": "MWF", "start": 540, "end": 590}]
 
 
 def test_section_change_and_schedule_consistency_validated_on_server(term, course, sections):
@@ -115,6 +121,22 @@ def test_section_change_and_schedule_consistency_validated_on_server(term, cours
     section = Section.objects.create(term=term, course=foreign, crn="29999", number="1")
     data["alternative_sections"] = [section.pk]
     assert "alternative_sections" in StudentRequestForm(data, term=term, setup=setup).errors
+
+
+def test_timetable_keeps_all_meetings_and_unknown_times(term, course, sections):
+    Meeting.objects.create(section=sections[0], days="MWF", start_minute=540, end_minute=590)
+    Meeting.objects.create(
+        section=sections[0], kind="lab", days="R", start_minute=840, end_minute=960
+    )
+    sections[1].start_minute = None
+    sections[1].end_minute = None
+    sections[1].save()
+    options = {s["id"]: s for s in section_options(term)}
+    assert options[sections[0].pk]["meetings"] == [
+        {"days": "MWF", "start": 540, "end": 590},
+        {"days": "R", "start": 840, "end": 960},
+    ]
+    assert options[sections[1].pk]["meetings"] == [{"days": "TR", "start": None, "end": None}]
 
 
 def test_google_roundtrip_keeps_multi_section_answers(term, course, sections):
