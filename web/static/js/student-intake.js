@@ -1,4 +1,14 @@
 (() => {
+  const studentId = document.getElementById('id_student_id');
+  studentId?.addEventListener('input', () => {
+    const position = studentId.selectionStart;
+    const before = studentId.value.slice(0, position).replace(/[^0-9]/g, '').length;
+    const digits = studentId.value.replace(/[^0-9]/g, '');
+    if (studentId.value !== digits) {
+      studentId.value = digits;
+      studentId.setSelectionRange(before, before);
+    }
+  });
   document.querySelectorAll('[data-form-preview]').forEach(form => {
     form.addEventListener('submit', event => event.preventDefault());
   });

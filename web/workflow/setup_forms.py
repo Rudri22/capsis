@@ -147,6 +147,13 @@ class StudentRequestForm(forms.Form):
             else:
                 field = forms.CharField(max_length=100)
             self.fields[key] = field
+        self.fields["student_id"].widget.attrs.update(
+            inputmode="numeric",
+            pattern="[0-9]{7,12}",
+            maxlength=12,
+            autocomplete="off",
+            title="Enter 7–12 digits.",
+        )
         self.fields["course"].queryset = (
             Course.objects.filter(pk__in=inventory.values("course_id")).order_by("code")
             if term

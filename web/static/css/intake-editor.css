@@ -28,6 +28,15 @@
 .form-preview-notice span { font-size: 14px; color: #716a70; }
 .form-preview-notice a { margin-left: auto; }
 .intake-account { border-bottom: 1px solid #e9e4df; padding: 0 0 18px; margin-bottom: 24px; color: #655e63; }
+.student-intake > h1 { font-size: 26px; line-height: 1.3; margin-bottom: 8px; }
+.intake-term { color: #716a70; font-size: 14px; margin-bottom: 20px; }
+.intake-intro { font-size: 14px; margin-bottom: 10px; }
+.intake-instructions { color: #716a70; font-size: 13px; margin-bottom: 22px; }
+.intake-instructions summary, .intake-extra summary { cursor: pointer; }
+.intake-instructions p { margin: 12px 0; line-height: 1.6; }
+.intake-extra { font-size: 14px; color: #716a70; }
+.intake-extra[open] summary { margin-bottom: 16px; }
+.intake-extra input, .intake-extra textarea { color: #302a2d; }
 .student-intake [hidden] { display: none !important; }
 .course-search { position: relative; }
 .course-search-options { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #cfc6cb; border-radius: 0 0 4px 4px; box-shadow: 0 5px 12px rgb(35 25 30 / 10%); }

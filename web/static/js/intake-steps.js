@@ -43,6 +43,7 @@
             if (c.type === 'checkbox' || c.type === 'radio') return c.checked ? [c.closest('label')?.textContent.trim() || 'Yes'] : [];
             return c.value.trim() ? [c.value] : [];
           });
+          if (!values.length) continue;
           const term = document.createElement('dt');
           term.textContent = question.querySelector('.intake-label label, legend, label')?.textContent.trim() || 'Answer';
           const answer = document.createElement('dd');
@@ -60,7 +61,7 @@
     function show(index, focus = true) {
       current = index;
       steps.forEach((step, i) => { step.hidden = i !== index; });
-      progress.textContent = `Step ${index + 1} of ${steps.length} · ${steps[index].querySelector('h2').textContent}`;
+      progress.textContent = `Step ${index + 1} of ${steps.length}`;
       back.hidden = index === 0;
       next.hidden = index === steps.length - 1;
       finalActions.hidden = index !== steps.length - 1;
