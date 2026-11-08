@@ -222,7 +222,12 @@
   const scheduleStatus = document.getElementById('id_schedule_status');
   const schedule = document.getElementById('id_current_schedule');
   function conditional() {
-    if (purpose && current) current.required = purpose.value === 'section_change';
+    if (purpose && current) {
+      const changingSection = purpose.value === 'section_change';
+      current.required = changingSection;
+      current.closest('.intake-question').hidden = !changingSection;
+      if (!changingSection) current.value = '';
+    }
     if (scheduleStatus && schedule) {
       schedule.closest('.intake-question').hidden = scheduleStatus.value !== 'listed';
       // A student may have only non-EECE registrations, listed in the text field.
