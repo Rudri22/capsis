@@ -21,8 +21,8 @@ of the requested course plus one `NEW` (open a new section). `label = 1` on the 
 chose, 0 on the others; a rejected request has no positive option. A model scores every option,
 and the optimizer picks one action per request for the whole term within the seat limits.
 
-**Decision needed (Section 5, question 2):** for an interpretable decision tree, either keep this
-option-level target, or predict the request-level decision type directly (the four rows above).
+**Decided (Section 5, question 2):** the decision tree predicts the request-level decision type
+directly (the four rows above), one row per request, instead of this option-level target.
 
 ## 2. When the prediction is made
 
@@ -35,7 +35,7 @@ dated after the form closes: 24 of 463 EECE capacity grants before close in 2025
 - **At form close:** everything submitted on the form that term (all requests, the student's
   other requests, total demand per course).
 
-Both are known before any decision. **Recommended:** prediction at form close, and every input
+Both are known before any decision. **Decided:** prediction at form close, and every input
 defined at that cut-off (Section 5, question 1).
 
 ## 3. Inputs available at prediction time
@@ -128,15 +128,23 @@ set; until the professor confirms, no `--department` result is reported as a hea
 | 4.8 | no schedule file for a third of 202520 requesters (67% covered) | 33% of 202520 option rows | keep as unknown; report results by coverage |
 | 4.9 | 202710 (Fall 2026-27, 192 labelled requests) is unused: the export is from August–September 2026, while the term was in progress | +30% training data | ask the department for the final 202710 export, then add it |
 | 4.10 | `room_capacity` empty for all 202710 options | 202710 only | fill from Resis |
+| 4.11 | the option list is every section in the **final** schedule, so sections staff opened after the form (the new-section decision) are listed as options and leak into the number of sections, clash-free alternatives, relative capacity and ranks | 7 sections, 214 option rows in options.csv (development terms); 3 more used for new sections were asked for on the form and stay | **done:** `data.staff_opened_sections` removes them before any feature (trees, data report, and `evaluate` unless `--keep-opened-sections`) |
 
 Not problems: no duplicate request ids, no student with the same course twice, every request has
 at most one positive option.
 
-## 5. Decisions needed before the decision-tree run
+## 5. Decisions for the decision-tree run (decided 8 November 2026)
 
-1. **Prediction time:** form close (recommended), so every input uses the same cut-off.
-2. **Output:** (a) request-level decision type (requested / alternative / new section / reject),
-   most interpretable, plus a simple rule for which alternative section; or (b) the current
-   option-level target, directly comparable with the GB results.
-3. **Cleaning:** apply 4.1, 4.2, 4.4 and 4.10 (4.3 is done); flag 4.5–4.6 and report results with and without them;
-   ask the department for the final 202710 data (4.9).
+1. **Prediction time: at form close.** The model predicts once the form closes, for all of the
+   term's requests together, as staff do. Every input uses that cut-off: anything known at form
+   close may be used (the term's whole demand, the student's other requests, schedules and seats
+   at form close); nothing after it (decisions, overrides granted for these requests, final
+   schedules beyond the department's final-minus-granted rule).
+2. **Output: one decision per request.** One row per request; the tree predicts requested section,
+   another section, new section or rejected. When it predicts another section, a simple rule picks
+   which one (clash-free first, then most free seats), and that rule is reported separately.
+   Option-level scores stay available for comparison with the earlier GB results.
+3. **Cleaning: fix, flag, test both.** Apply 4.1, 4.2, 4.4 and 4.10 (4.3 and 4.11 are done). Keep the
+   assumed and schedule-only labels (4.5, 4.6) but flag them, and report every result with and
+   without them. Ask the department whether the "not placed" requests are rejections and for the
+   final 202710 export (4.9).

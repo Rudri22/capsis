@@ -159,6 +159,30 @@ python -m capsis_model evaluate --clean "$env:CAPSIS_CLEAN_DIR" --out outputs/de
 
 Do not add `--final` until all modelling choices are frozen and the team authorizes the final run.
 
+## Decision trees (one decision per request)
+
+The interpretable model, following the decisions in [DATA_SPEC.md](DATA_SPEC.md) section 5:
+prediction at form close, one row per request, output = requested section / another section /
+new section / rejected. `capsis_model/trees.py` builds the request table (the form, the course and
+the requested section's inputs) and compares four models on the same inputs: always the most
+common decision, one small CART tree (depth picked by grouped cross-validation on the training
+part, at least 15 requests per leaf), and a random forest and gradient boosting as accuracy
+references. Development terms only: the locked test term's rows are dropped right after reading
+and never used. The options are the sections listed at form close: sections staff opened after
+the form (`data.staff_opened_sections`: the section of a new-section decision that no student
+asked for) are removed before any input is computed.
+
+```powershell
+python -m capsis_model trees --clean data/clean --resis data/resis --schedules data/request_time --department --out outputs/trees/run1
+```
+
+It writes `report.md` (accuracy, balanced accuracy, macro F1, harder cases where the student had
+another clash-free section, and results without the flagged labels, on the cross-fit, forward and
+backward folds, with a "Read this first" section on what the numbers do not show),
+`tree_rules.txt` (the tree trained on all development requests, as rules), `results.json` and
+`predictions.csv`. Intervals resample students; input importance is measured on held-out
+requests. Inputs will be revised once the new request form is final.
+
 ## Layout
 
 | Path | What |

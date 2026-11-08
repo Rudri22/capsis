@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from . import metrics as M
-from .data import REJECT, Tables, folds, load, true_choice
+from .data import REJECT, Tables, folds, load, staff_opened_sections, true_choice
 from .department import DEPARTMENT_FEATURES, department_features, load_department
 from .features import build_features
 from .features import feature_set as features_for
@@ -35,11 +35,15 @@ from .scorers import GBScorer, RuleBaseline, outcome_class_weights
 from .seats import load_resis, room_limits
 
 
-def make_frame(t: Tables, clash_minutes: pd.Series | None = None) -> pd.DataFrame:
+def make_frame(t: Tables, clash_minutes: pd.Series | None = None,
+               drop_opened: bool = False) -> pd.DataFrame:
     """Model-ready rows using only requests whose true action exists in the option set.
 
     clash_minutes: replaces options.csv's clash_minutes (same index as t.options) before any
     feature is derived from it, e.g. schedules.request_time_clashes for --schedules.
+    drop_opened: remove the sections staff opened after the form (data.staff_opened_sections)
+    from the option lists before any feature is derived, and recount sections_of_course, so the
+    options are the sections listed at form close. Off by default (earlier results unchanged).
 
     Rejected requests legitimately have no positive option. A placed request with no positive
     option is an option-coverage gap, not a negative example, so it is excluded from training
@@ -49,6 +53,12 @@ def make_frame(t: Tables, clash_minutes: pd.Series | None = None) -> pd.DataFram
     train_ids = dec.index[dec["train_default"]]
     o = t.options[t.options["request_id"].isin(train_ids)].copy()
     o["outcome"] = o["request_id"].map(dec["outcome"])
+    if drop_opened:
+        opened = staff_opened_sections(t.decisions, t.requests)
+        key = zip(o["term_code"].astype(int), o["option_id"].astype(str), strict=True)
+        o = o[[k not in opened for k in key]].copy()
+        listed = ~o["is_new_section_option"].astype(bool)
+        o["sections_of_course"] = listed.groupby(o["request_id"]).transform("sum")
 
     has_positive = o["label"].eq(1).groupby(o["request_id"]).any()
     rejected = dec["outcome"].eq("rejected")
@@ -119,6 +129,7 @@ def run(
     policy_lean: float = 1.0,
     schedules_dir: str | None = None,
     department: bool = False,
+    keep_opened_sections: bool = False,
 ) -> dict:
     """resis_dir: Resis section inventory; when given, the optimizer also respects shared-room seats.
     baseline_catalogue: the rules baseline also uses the catalogue rules (same information as GB).
@@ -134,7 +145,10 @@ def run(
     and the metrics.
     department: add the rest of the department's request-time data (capsis_model.department:
     seats at form opening, earlier overrides, form fields, last term's course totals) for every
-    learned model; needs resis_dir."""
+    learned model; needs resis_dir.
+    keep_opened_sections: keep the sections staff opened after the form as listed options, as
+    runs before 8 November 2026 did. They leak the new-section decision into the option-derived
+    inputs (data.staff_opened_sections), so by default they are removed before any feature."""
     if department and not resis_dir:
         raise ValueError("department data needs the Resis inventory (resis_dir)")
     cfg = cfg or OptimizerConfig()
@@ -147,7 +161,7 @@ def run(
         clash = request_time_clashes(t.options, t.requests, sched,
                                      load_schedule_meetings(schedules_dir),
                                      load_section_meetings(clean_dir))
-    frame = make_frame(t, clash_minutes=clash)
+    frame = make_frame(t, clash_minutes=clash, drop_opened=not keep_opened_sections)
     if sched is not None:
         frame = schedule_features(frame, sched)
     if department:
@@ -172,6 +186,7 @@ def run(
             "policy_lean": policy_lean if policy else None,
             "schedules": schedules_dir is not None,
             "department": department,
+            "opened_sections_removed": not keep_opened_sections,
         },
         "folds": [],
     }

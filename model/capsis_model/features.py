@@ -291,8 +291,11 @@ def relative_features(opts: pd.DataFrame, requests: pd.DataFrame) -> pd.DataFram
     o["capacity_rel"] = cap / g["capacity"].transform(
         lambda s: pd.to_numeric(s, errors="coerce").mean()
     )
-    hours = pd.to_numeric(o["hours_since_form_open"], errors="coerce")
-    o["submit_rank"] = hours.groupby(o["term_code"]).rank(pct=True)
+    # rank among all of the term's form requests (not only the labelled rows that survive, which
+    # would make the rank depend on outcomes)
+    h = pd.to_numeric(requests["hours_since_form_open"], errors="coerce")
+    rank = h.groupby(requests["term_code"]).rank(pct=True)
+    o["submit_rank"] = o["request_id"].map(pd.Series(rank.to_numpy(), index=requests["request_id"]))
 
     r = requests[["term_code", "course"]].assign(c=lambda d: d["course"].map(_norm_course))
     n_req = r.groupby(["term_code", "c"]).size()

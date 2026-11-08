@@ -86,7 +86,40 @@ def main():
         help="with --resis: the rest of the department's request-time data for every learned model "
         "(seats at form opening, earlier overrides, form fields, last term's course totals)",
     )
+    e.add_argument(
+        "--keep-opened-sections",
+        action="store_true",
+        help="keep sections staff opened after the form as listed options (leaks the new-section "
+        "decision; only to reproduce runs before 8 November 2026)",
+    )
+    tr = sub.add_parser(
+        "trees",
+        help="decision tree, random forest and gradient boosting on one row per request "
+        "(development terms only)",
+    )
+    tr.add_argument("--clean", required=True, help="folder with the capsis_data clean/*.csv tables")
+    tr.add_argument("--out", required=True, help="results folder (report.md, tree_rules.txt, ...)")
+    tr.add_argument("--resis", help="Resis exports folder (needed for --department)")
+    tr.add_argument("--schedules", help="request-time schedule copies (python -m capsis_data.request_time)")
+    tr.add_argument("--department", action="store_true",
+                    help="with --resis: seats at form opening, earlier overrides, form fields, "
+                    "last term's totals")
+    tr.add_argument("--depths", default="2,3,4,5", help="tree depths to choose from, e.g. 2,3,4,5")
+    tr.add_argument("--min-leaf", type=int, default=15, help="fewest requests in a leaf")
+    tr.add_argument("--weighting", default="none", choices=["none", "balanced"])
+    tr.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
+    if a.cmd == "trees":
+        from .trees import load_frame, request_table
+        from .trees import run as run_trees
+
+        frame, decisions = load_frame(a.clean, a.resis, a.schedules, a.department)
+        table = request_table(frame, decisions)
+        run_trees(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
+                  leaf=a.min_leaf, weighting=a.weighting, seed=a.seed,
+                  config={"schedules": a.schedules is not None, "department": a.department})
+        print(f"report: {a.out}/report.md")
+        return
     if a.cmd == "evaluate":
         cap = a.max_added_seats
         if cap is None:
@@ -107,6 +140,7 @@ def main():
             policy_lean=a.policy_lean,
             schedules_dir=a.schedules,
             department=a.department,
+            keep_opened_sections=a.keep_opened_sections,
         )
         print(f"report: {write_report(a.out)}")
 

@@ -112,3 +112,21 @@ def folds(include_final: bool = False):
             )
         )
     return f
+
+
+def _crn(s: pd.Series) -> pd.Series:
+    return s.astype(str).str.replace(r"\.0$", "", regex=True).str.strip()
+
+
+def staff_opened_sections(decisions: pd.DataFrame, requests: pd.DataFrame) -> set[tuple[int, str]]:
+    """(term_code, crn) of sections that did not exist at form close: the section a new-section
+    decision placed students in, unless some student asked for that CRN on the form that term
+    (then it was already listed). They appear in the final schedule, so without this they show up
+    as ordinary listed options and leak the decision into every option-derived input. Removing
+    them restores the form-close section list, like the department's final-minus-granted rule."""
+    new = decisions[decisions["outcome"].eq("placed_new_section")]
+    opened = {(int(t), c) for t, c in zip(new["term_code"], _crn(new["placed_crn"]), strict=True)
+              if c and c not in ("nan", "None", "<NA>")}
+    asked = {(int(t), c) for t, c in zip(requests["term_code"], _crn(requests["requested_crn"]),
+                                         strict=True)}
+    return opened - asked
