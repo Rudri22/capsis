@@ -1,6 +1,6 @@
 # Google-hosted CAP-SIS student form
 
-This standalone Apps Script web app works while CAP-SIS is offline. Students verify their university email with a code, fill the five-step form, search the full RESIS schedule by CRN, and receive a receipt after their answers have been written to a private Google Sheet. Capacity requests list EECE courses only. Declared schedules are supporting evidence; imports never replace verified university registration or existing decisions.
+This standalone Apps Script web app works while CAP-SIS is offline. Students verify their university email with a code, fill the four-step request form, and receive a receipt after their answers have been written to a private Google Sheet. Capacity requests list EECE courses only. The department supplies student schedules separately after requests close; CAP-SIS matches student IDs and resolves their CRNs against the same semester's RESIS catalog. Existing Google responses and decisions are preserved.
 
 ## Deploy once
 

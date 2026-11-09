@@ -414,11 +414,9 @@ def profile_data(student, term, plan):
         student.major = roster.major
         student.class_code = roster.class_code
         student.class_level = roster.class_level
-    current = list(
-        student.current_sections.filter(term=term)
-        .select_related("course")
-        .prefetch_related("meetings")
-    )
+    from .department_schedules import student_sections
+
+    current = student_sections(student, term)
     proposed = {s.pk: s for s in current}
     kinds, current_kinds = {}, {}
     items = (

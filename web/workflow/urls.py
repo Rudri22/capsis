@@ -7,6 +7,7 @@ from . import (
     history,
     intake_editor,
     resis_views,
+    schedule_views,
     section_data,
     setup_views,
     views,
@@ -14,6 +15,17 @@ from . import (
 
 app_name = "workflow"
 urlpatterns = [
+    path("semesters/<int:pk>/schedules/", schedule_views.workspace, name="department_schedules"),
+    path(
+        "semesters/<int:pk>/schedules/template/",
+        schedule_views.template,
+        name="department_schedule_template",
+    ),
+    path(
+        "semesters/<int:pk>/schedules/export/",
+        schedule_views.export,
+        name="department_schedule_export",
+    ),
     path("semesters/<int:pk>/student-form/", google_intake_views.workspace, name="google_intake"),
     path(
         "semesters/<int:pk>/student-form/preview/",

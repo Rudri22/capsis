@@ -32,7 +32,7 @@ function validateStudentAnswers_(config, submitted) {
   if (schedule.some(id => !byId.has(id))) throw new Error('A registered section is not in this semester.');
   if (answers.schedule_status === 'listed' && !schedule.length && !answers.other_courses) throw new Error('Add your registered courses to the schedule.');
   if (answers.schedule_status === 'empty' && (schedule.length || answers.other_courses)) throw new Error('Remove the listed courses or change your registration answer.');
-  if (answers.current_section && !schedule.includes(answers.current_section)) throw new Error('Include your current section in your schedule.');
+  if (fields.has('current_schedule') && answers.current_section && !schedule.includes(answers.current_section)) throw new Error('Include your current section in your schedule.');
   return {answers, schedule: schedule.map(id => byId.get(id))};
 }
 

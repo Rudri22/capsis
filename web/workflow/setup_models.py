@@ -91,7 +91,9 @@ class StudentSubmission(models.Model):
     request = models.OneToOneField(
         "core.Request", on_delete=models.PROTECT, related_name="submission"
     )
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT
+    )
     reason = models.TextField(blank=True)
     answers = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

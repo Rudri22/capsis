@@ -68,7 +68,11 @@ def definition(term, *, accepting=False):
             for title, group in form.question_groups
             if group
         ],
-        "sections": section_options(term),
+        "sections": [
+            s
+            for s in section_options(term)
+            if not setup.form_schema.get("department_schedules") or s["code"].startswith("EECE ")
+        ],
         "email_domains": ["mail.aub.edu", "aub.edu.lb"],
         "accepting": accepting,
         "opens_at": semester.opens_at.isoformat() if semester.opens_at else None,
@@ -209,6 +213,8 @@ def parse_copy(copy):
 
 
 def sync(connection):
+    from .department_schedules import identity_for
+
     copied = loaded = 0
     try:
         # Bound each job; cursor permits the next run to continue a large backlog.
@@ -252,7 +258,10 @@ def sync(connection):
                     )
                     copied += created
                     loaded += load_copy(
-                        copy, response_model=GoogleIntakeResponse, answer_parser=parse_copy
+                        copy,
+                        response_model=GoogleIntakeResponse,
+                        answer_parser=parse_copy,
+                        identity_resolver=identity_for,
                     )
                 # Overlapping workers may re-copy a page but must never rewind.
                 saved = type(connection).objects.select_for_update().get(pk=connection.pk)

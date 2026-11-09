@@ -88,8 +88,13 @@ def workspace(request, pk):
                     copy.save(update_fields=["state"])
                     record(request.user, term, "custom_google_source_retained", copy=copy.pk)
                 elif action == "retry":
+                    from .department_schedules import identity_for
+
                     load_copy(
-                        copy, response_model=GoogleIntakeResponse, answer_parser=intake.parse_copy
+                        copy,
+                        response_model=GoogleIntakeResponse,
+                        answer_parser=intake.parse_copy,
+                        identity_resolver=identity_for,
                     )
                 messages.success(request, "Source copy checked. Review its status below.")
             else:

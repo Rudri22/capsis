@@ -492,7 +492,7 @@ def setup_checks(term):
     budgets = set(CourseSeatBudget.objects.filter(term=term).values_list("course_id", flat=True))
     rooms = {r.room: r for r in term.setup_rooms.all()}
     issues = [s for s in sections if not section_ready(s, rooms)]
-    return [
+    checks = [
         (
             bool(sections) and not issues,
             "Rooms and section timetable",
@@ -516,3 +516,14 @@ def setup_checks(term):
             "with a blank CRN.",
         ),
     ]
+    if hasattr(term, "setup") and term.setup.form_schema.get("department_schedules"):
+        from .department_schedules import readiness
+
+        ready, detail = readiness(term)
+        checks[2] = (
+            term.requests.exists(),
+            "Student requests",
+            f"{term.requests.count()} requests matched by student ID",
+        )
+        checks[3] = (ready, "Department student schedules", detail)
+    return checks

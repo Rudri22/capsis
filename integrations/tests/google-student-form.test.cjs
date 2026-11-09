@@ -40,6 +40,11 @@ test('section changes require a held section included in the declared schedule',
 test('empty registration contradicting selected courses fails',()=>{
  assert.throws(()=>sandbox.validateStudentAnswers_(config,{...answer,schedule_status:'empty'}));
 });
+test('department schedule mode accepts a section change without a student timetable',()=>{
+ const c={...config,fields:config.fields.filter(f=>!['current_schedule','schedule_status'].includes(f.name))};
+ const a={student_id:'012345678',course:'1',request_purpose:'section_change',current_section:'3',requested_section:'2'};
+ assert.equal(sandbox.validateStudentAnswers_(c,a).answers.current_section,'3');
+});
 test('university email domain checks do not accept suffix tricks',()=>{
  assert.equal(sandbox.isUniversityEmail_('test@mail.aub.edu',['mail.aub.edu']),true);
  assert.equal(sandbox.isUniversityEmail_('test@mail.aub.edu.evil.test',['mail.aub.edu']),false);

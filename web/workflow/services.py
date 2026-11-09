@@ -247,6 +247,12 @@ def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
         "allocation_policy": "inventory-resources-v3",
+        "department_schedules": list(term.department_schedules.order_by("pk").values()),
+        "custom_google_copies": list(
+            term.google_intake.copies.order_by("pk").values("pk", "digest", "state", "request_id")
+        )
+        if hasattr(term, "google_intake")
+        else [],
         "resis_observation": term.resis_snapshots.values_list("courses", flat=True).first(),
         "google_copies": list(
             term.google_form.copies.order_by("pk").values("pk", "digest", "state", "request_id")
@@ -354,7 +360,10 @@ def generate(term, actor):
 
 @transaction.atomic
 def _generate_locked(term, actor):
+    from .department_schedules import resolved_for_term, student_sections
     from .history_models import HistoricalBatch
+
+    schedule_cache = resolved_for_term(term)
 
     if HistoricalBatch.objects.filter(term=term, active=True).exists():
         raise WorkflowError(
@@ -427,11 +436,11 @@ def _generate_locked(term, actor):
         fact = facts.get(request.pk)
         if fact and fact.eligibility_verified and fact.eligible is False:
             continue
-        current = list(
-            request.student.current_sections.filter(term=term)
-            .exclude(course=request.course)
-            .prefetch_related("meetings")
-        )
+        current = [
+            s
+            for s in student_sections(request.student, term, schedule_cache)
+            if s.course.code != request.course.code
+        ]
         candidates = [
             s
             for cid in families.get(request.course_id, [request.course_id])
@@ -567,9 +576,9 @@ def _generate_locked(term, actor):
         if drop:
             reason += f" Conditional on dropping {drop.course.code} section {drop.number}."
         original = {
-            "baseline_sections": list(
-                request.student.current_sections.filter(term=term).values_list("pk", flat=True)
-            ),
+            "baseline_sections": [
+                s.pk for s in student_sections(request.student, term, schedule_cache)
+            ],
             "outcome": outcome,
             "section": section.pk if section else None,
             "drop_section": drop.pk if drop else None,
@@ -590,6 +599,9 @@ def _generate_locked(term, actor):
 
 
 def revalidate(plan):
+    from .department_schedules import resolved_for_term, student_sections
+
+    schedule_cache = resolved_for_term(plan.term)
     plan.refresh_from_db()
     setup, _ = Semester.objects.get_or_create(term=plan.term)
     items = list(
@@ -660,9 +672,11 @@ def revalidate(plan):
             ).exists()
         ):
             errors[item.pk].append("The proposed drop is not in this student's current term.")
-        current = item.request.student.current_sections.filter(term_id=plan.term_id).exclude(
-            course_id=item.request.course_id
-        )
+        current = [
+            s
+            for s in student_sections(item.request.student, plan.term, schedule_cache)
+            if s.course.code != item.request.course.code
+        ]
         for existing in current:
             if not known_time(existing):
                 errors[item.pk].append("A current enrollment has unverified meeting times.")

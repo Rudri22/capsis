@@ -92,6 +92,10 @@ def editor(request, pk=None):
     core_forms = {
         key: CoreQuestionForm(data, key=key, initial=fields[key], prefix="question_" + key)
         for key in CORE_QUESTIONS
+        if not (
+            setup.form_schema.get("department_schedules")
+            and key in {"current_schedule", "schedule_status", "other_courses"}
+        )
     }
     extras = ExtraQuestionSet(data, initial=extra_initial(setup.form_schema), prefix="extra")
     current_preview = setup

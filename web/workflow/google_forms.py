@@ -372,7 +372,9 @@ def issue(copy, message):
 
 
 @transaction.atomic
-def load_copy(copy, *, response_model=GoogleFormResponse, answer_parser=None):
+def load_copy(
+    copy, *, response_model=GoogleFormResponse, answer_parser=None, identity_resolver=None
+):
     term = Term.objects.select_for_update().get(pk=copy.connection.term_id)
     copy = response_model.objects.select_for_update().get(pk=copy.pk)
     if copy.state != "copied":
@@ -423,9 +425,22 @@ def load_copy(copy, *, response_model=GoogleFormResponse, answer_parser=None):
         ).select_related("access__student")
         if copy.respondent_email and matches.count() == 1:
             roster = matches.first()
-    if not roster or not roster.access.user.is_active:
+    department_identity = bool(
+        identity_resolver and term.setup.form_schema.get("department_schedules")
+    )
+    if department_identity:
+        try:
+            roster = identity_resolver(
+                copy, term, existing_student=roster.access.student if roster else None
+            )
+        except ValidationError as exc:
+            return issue(copy, " ".join(exc.messages))
+    if not roster or (roster.access.user is not None and not roster.access.user.is_active):
         return issue(
-            copy, "Link this verified Google email to a student account before loading the request."
+            copy,
+            "Waiting for the department schedule file with this student ID and semester."
+            if department_identity
+            else "Link this verified Google email to a student account before loading the request.",
         )
     semester = Semester.objects.get(term=term)
     if not term.setup.published:

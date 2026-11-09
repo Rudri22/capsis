@@ -63,6 +63,11 @@ def effective_fields(schema):
             fields[key].update(value)
     for key in MANDATORY:
         fields[key].update(enabled=True, required=True)
+    if schema.get("department_schedules"):
+        from .department_schedules import SCHEDULE_FIELDS
+
+        for key in SCHEDULE_FIELDS:
+            fields[key].update(enabled=False, required=False)
     # A required checkbox would force students to claim a petition exists.
     fields["has_petition"]["required"] = False
     return fields
@@ -149,6 +154,7 @@ def extra_initial(schema):
 
 def serialize_schema(core_forms, question_set, base_schema=None):
     return {
+        "department_schedules": bool((base_schema or {}).get("department_schedules")),
         "class_standing_codes": bool((base_schema or {}).get("class_standing_codes")),
         "fields": {key: form.cleaned_data for key, form in core_forms.items()},
         "questions": [

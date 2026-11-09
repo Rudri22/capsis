@@ -105,6 +105,7 @@ def question_choices(schema):
 
 def default_schema():
     return {
+        "department_schedules": True,
         "class_standing_codes": True,
         "fields": {
             "has_petition": {"enabled": False, "required": False},
@@ -120,7 +121,13 @@ def default_schema():
                     "label": label,
                     "help_text": help_text,
                     "required": required,
-                    "enabled": key != "alternative_sections",
+                    "enabled": key
+                    not in {
+                        "alternative_sections",
+                        "schedule_status",
+                        "current_schedule",
+                        "other_courses",
+                    },
                 }
                 for key, (label, help_text, required) in NEW_QUESTIONS.items()
             },

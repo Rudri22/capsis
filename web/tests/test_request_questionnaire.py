@@ -22,9 +22,12 @@ pytestmark = pytest.mark.django_db
 
 
 def setup_for(term):
-    return SemesterSetup.objects.create(
-        term=term, form_schema=default_schema(), request_types=["capacity"]
-    )
+    # Existing Google Forms with student-declared schedules remain readable.
+    schema = default_schema()
+    schema["department_schedules"] = False
+    for key in ("current_schedule", "schedule_status", "other_courses"):
+        schema["fields"][key]["enabled"] = True
+    return SemesterSetup.objects.create(term=term, form_schema=schema, request_types=["capacity"])
 
 
 def answers(course):

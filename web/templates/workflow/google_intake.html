@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Student form · {{ term.name }} · CAP-SIS{% endblock %}
 {% block content %}
+<p><a class="btn btn-outline-primary" href="{% url 'workflow:department_schedules' term.pk %}">Department student schedules</a></p>
 <div class="product-heading"><div><h1>Student form</h1><p>{{ term.name }} · Google-hosted</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a></div>
 <section class="product-surface">
   <h2>Custom form with live CRN matching</h2>

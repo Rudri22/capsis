@@ -235,9 +235,11 @@ def test_all_departments_are_schedule_choices_only_and_upgrade_same_timestamp(te
     assert snapshot.applied and len(snapshot.courses) == 2
     assert not Section.objects.filter(course__code="MATH 201").exists()
     assert not SeatHeadroom.objects.filter(section__course__code="MATH 201").exists()
-    setup = SemesterSetup.objects.create(
-        term=term, form_schema=default_schema(), request_types=["capacity"]
-    )
+    schema = default_schema()
+    schema["department_schedules"] = False
+    for key in ("current_schedule", "schedule_status", "other_courses"):
+        schema["fields"][key]["enabled"] = True
+    setup = SemesterSetup.objects.create(term=term, form_schema=schema, request_types=["capacity"])
     data = {
         "course": sections[0].course_id,
         "error_type": "capacity",

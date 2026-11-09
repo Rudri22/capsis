@@ -347,6 +347,9 @@ def workspace(request, pk):
             "files": [
                 {"kind": k, "label": k.title(), "guide": setup_data.GUIDANCE[k]}
                 for k in setup_data.HEADERS
+                if not (
+                    setup.form_schema.get("department_schedules") and k in {"students", "schedules"}
+                )
             ],
             "preview": {**preview, "display": preview["rows"][:8], "count": len(preview["rows"])}
             if preview
