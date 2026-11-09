@@ -29,6 +29,13 @@ from .test_semester_setup import prepare
 pytestmark = pytest.mark.django_db
 
 
+def test_numeric_course_codes_tolerate_excel_losing_leading_zeros():
+    assert schedules.course_identity("EXCH 062") == schedules.course_identity("EXCH 62")
+    assert schedules.course_identity("EXPR 0000") == schedules.course_identity("EXPR 0")
+    assert schedules.course_identity("EECE 210A") != schedules.course_identity("EECE 210B")
+    assert schedules.course_identity("MATH 201") != schedules.course_identity("EECE 201")
+
+
 @pytest.fixture
 def department(term):
     Semester.objects.create(term=term, forms_open=False)

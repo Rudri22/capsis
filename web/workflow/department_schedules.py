@@ -42,6 +42,15 @@ def header(value):
     return re.sub(r"[^a-z0-9]", "", scalar(value).lower())
 
 
+def course_identity(value):
+    """Excel may turn numeric 062 / 0000 into 62 / 0; preserve department and suffix."""
+    code = scalar(value).upper()
+    match = re.fullmatch(r"([A-Z]+)\s+([0-9]+)([A-Z][A-Z0-9]*)?", code)
+    if match:
+        return match[1], str(int(match[2])), match[3] or ""
+    return code
+
+
 def read_rows(raw, name):
     if not raw or len(raw) > MAX_BYTES:
         raise ValidationError("Choose an Excel or CSV file up to 20 MB.")
@@ -172,7 +181,7 @@ def preview(raw, name, term):
             continue
         if row.get("subjcode") and row.get("coursenumber"):
             code = f'{scalar(row["subjcode"])} {scalar(row["coursenumber"])}'.upper()
-            if code != section["course"]:
+            if course_identity(code) != course_identity(section["course"]):
                 issue(f"Row {number}: CRN {crn} course differs from RESIS ({section['course']}).")
         if row.get("sectionnumber") and scalar(row["sectionnumber"]).lstrip("0") != str(
             section["number"]
