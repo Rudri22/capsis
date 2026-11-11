@@ -106,8 +106,9 @@ def test_copy_retry_deduplicates_and_never_mutates_google(connected):
 
 
 @pytest.mark.parametrize("major,registrar_major", [("CCE", "ECMP"), ("CSE", "CSE"), ("CSE", "")])
+@pytest.mark.parametrize("petition", ["Yes", "No"])
 def test_native_google_form_waits_for_department_schedule_then_matches_by_student_id(
-    connected, client, admin_user, major, registrar_major
+    connected, client, admin_user, major, registrar_major, petition
 ):
     from workflow.intake_defaults import default_schema
     from workflow.resis_models import ResisSnapshot
@@ -156,6 +157,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
         "required_this_term": "yes",
         "graduation_term": "Spring 2027",
         "confirmation": "yes",
+        "has_petition": petition,
     }
     for key, choices in definition["support_choices"].items():
         if key in values:
@@ -189,6 +191,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
     assert saved.state == "imported", saved.issue
     assert saved.request.student == term.department_schedules.get().student
     assert saved.request.student.major == major
+    assert saved.request.has_petition is (petition == "Yes")
     assert saved.payload == original and not saved.request.submission.user
     assert google_forms.sync(connection, api) == (0, 0)
     assert term.requests.count() == 1

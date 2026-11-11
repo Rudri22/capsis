@@ -108,7 +108,7 @@ def default_schema():
         "department_schedules": True,
         "class_standing_codes": True,
         "fields": {
-            "has_petition": {"enabled": False, "required": False},
+            "has_petition": {"enabled": True, "required": False},
             "reason": {"enabled": False, "required": False},
             "error_type": {
                 "label": "Registration error, if shown",

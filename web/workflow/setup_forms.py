@@ -109,7 +109,11 @@ class StudentRequestForm(forms.Form):
         queryset=Section.objects.none(), required=False, empty_label="Any suitable section"
     )
     error_type = forms.ChoiceField(label="Request type")
-    has_petition = forms.BooleanField(required=False, label="I have submitted a related petition")
+    has_petition = forms.BooleanField(
+        required=False,
+        label="Have you submitted a petition for this request?",
+        widget=forms.Select(choices=[("", "Choose…"), ("True", "Yes"), ("False", "No")]),
+    )
     reason = forms.CharField(
         max_length=2000,
         required=False,

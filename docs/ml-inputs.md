@@ -43,6 +43,7 @@ current form uses these internal keys:
 | `course`, `request_purpose`, `error_type` | Course and registration request |
 | `current_section`, `requested_section` | Held/preferred section when applicable, validated against the course |
 | `repeat_status`, `required_this_term`, `graduation_term` | Supporting details supplied by the student |
+| `has_petition` | Whether a related petition has been submitted (Yes/No) |
 | `confirmation` | Student confirmation |
 
 Supporting answers are not automatically verified eligibility evidence or

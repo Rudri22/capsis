@@ -46,6 +46,14 @@ def answers(course):
     }
 
 
+@pytest.mark.parametrize("answer,expected", [("True", True), ("False", False)])
+def test_petition_yes_no_preserves_false_answer(term, course, sections, answer, expected):
+    setup = setup_for(term)
+    form = StudentRequestForm({**answers(course), "has_petition": answer}, term=term, setup=setup)
+    assert form.is_valid(), form.errors
+    assert form.cleaned_data["has_petition"] is expected
+
+
 def test_class_standing_codes_preserve_legacy_form_answers(term, course, sections):
     setup = setup_for(term)
     form = StudentRequestForm(term=term, setup=setup)
