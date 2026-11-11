@@ -394,6 +394,35 @@ def test_guided_setup_shows_one_step_and_next_does_not_complete_it(client, admin
     assert not draft.workflow.forms_open and not draft.setup.published
 
 
+def test_new_semester_entry_requires_setup_and_cannot_finish_with_missing_inputs(
+    client, admin_user, staff_user, draft
+):
+    draft.setup.onboarding_complete = False
+    draft.setup.save()
+    entry = reverse("workflow:semester_onboarding", args=[draft.pk])
+    dashboard = reverse("workflow:dashboard") + f"?term={draft.pk}"
+    client.force_login(admin_user)
+    assert client.get(dashboard).url == entry
+    assert client.get(setup_url(draft)).url == entry
+    page = client.get(entry, {"step": "review"})
+    assert len(page.context["steps"]) == 4 and not page.context["initial_ready"]
+    assert b'aria-label="Main navigation"' not in page.content
+    response = client.post(entry, {"action": "finish_setup"})
+    assert b"Complete the setup checks" in response.content
+    draft.setup.refresh_from_db()
+    assert not draft.setup.onboarding_complete
+    client.force_login(staff_user)
+    assert client.get(entry).status_code == 403
+    page = client.get(dashboard)
+    assert page.status_code == 200 and b"department is setting up" in page.content
+
+
+def test_existing_semesters_remain_accessible_without_initial_setup(client, admin_user, draft):
+    client.force_login(admin_user)
+    assert draft.setup.onboarding_complete
+    assert client.get(reverse("workflow:dashboard"), {"term": draft.pk}).status_code == 200
+
+
 def test_default_capacity_templates_include_synced_names_without_inventing_numbers(
     client, admin_user, draft
 ):

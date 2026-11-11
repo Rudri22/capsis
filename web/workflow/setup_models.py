@@ -36,6 +36,8 @@ class SemesterSetup(models.Model):
     request_types = models.JSONField(default=list)
     form_schema = models.JSONField(default=dict, blank=True)
     published = models.BooleanField(default=False)
+    # Existing semesters stay accessible; the create flow explicitly starts new ones unfinished.
+    onboarding_complete = models.BooleanField(default=True)
     intake_provider = models.CharField(
         max_length=10,
         default="google",

@@ -30,8 +30,10 @@ from .setup_forms import IntakeSettingsForm, NewSemesterForm, StudentRequestForm
 from .setup_models import SemesterPreset, SemesterRoom, SemesterSetup, StudentSubmission
 
 
-def location(term):
-    return reverse("workflow:semester_setup", args=[term.pk])
+def location(term, initial=False):
+    return reverse(
+        "workflow:semester_onboarding" if initial else "workflow:semester_setup", args=[term.pk]
+    )
 
 
 def snapshot(term):
@@ -94,6 +96,7 @@ def create(request):
                 SemesterSetup.objects.create(
                     term=term,
                     preset=preset,
+                    onboarding_complete=False,
                     **{
                         k: values[k]
                         for k in ("form_title", "instructions", "request_types", "form_schema")
@@ -108,7 +111,7 @@ def create(request):
             messages.success(
                 request, "Semester created. Review its setup before opening the request form."
             )
-            return redirect(location(term))
+            return redirect(location(term, initial=True))
         except IntegrityError:
             form.add_error(None, "This semester already exists. Select it from the semester page.")
     return render(
@@ -135,15 +138,21 @@ def mutable(term, semester):
 @permission_needed("core.upload_data")
 @require_http_methods(["GET", "POST"])
 @never_cache
-def workspace(request, pk):
+def workspace(request, pk, initial=False):
     term = get_object_or_404(Term, pk=pk)
     setup = guard(term)
+    if request.method == "GET" and not initial and not setup.onboarding_complete:
+        target = location(term, initial=True)
+        step = request.GET.get("step")
+        if step in {"catalog", "form", "capacity", "review"}:
+            target += f"?step={step}"
+        return redirect(target)
     semester = Semester.objects.get(term=term)
-    initial = {k: getattr(setup, k) for k in ("form_title", "instructions", "request_types")}
-    initial.update(
+    form_initial = {k: getattr(setup, k) for k in ("form_title", "instructions", "request_types")}
+    form_initial.update(
         {k: getattr(semester, k) for k in ("opens_at", "closes_at", "registration_deadline")}
     )
-    form = IntakeSettingsForm(initial=initial)
+    form = IntakeSettingsForm(initial=form_initial)
     preview = request.session.get(f"semester_preview_{pk}")
     if request.method == "POST":
         try:
@@ -178,7 +187,7 @@ def workspace(request, pk):
                         "at": timezone.now().isoformat(),
                     }
                     request.session[f"semester_preview_{pk}"] = preview
-                    return redirect(location(term) + "#import-preview")
+                    return redirect(location(term, initial) + "#import-preview")
                 elif action == "confirm":
                     mutable(term, semester)
                     if not preview or not secrets.compare_digest(
@@ -267,6 +276,26 @@ def workspace(request, pk):
                     )
                     setup.preset = preset
                     setup.save(update_fields=["preset"])
+                elif action == "finish_setup":
+                    from .semester_progress import onboarding_progress
+
+                    connection = getattr(
+                        term,
+                        "google_intake" if setup.intake_provider == "google_app" else "google_form",
+                        None,
+                    )
+                    state = onboarding_progress(
+                        term, setup, semester, setup_data.setup_checks(term), connection
+                    )
+                    if not setup.onboarding_complete and not state["initial_ready"]:
+                        raise ValidationError(
+                            "Complete the setup checks before opening the Dashboard."
+                        )
+                    if not setup.onboarding_complete:
+                        setup.onboarding_complete = True
+                        setup.save(update_fields=["onboarding_complete"])
+                        services.record(request.user, term, "semester_onboarding_completed")
+                    return redirect(reverse("workflow:dashboard") + f"?term={pk}")
                 elif action in ("open", "close"):
                     if setup.intake_provider == "google_app":
                         from .google_intake import set_accepting
@@ -328,7 +357,7 @@ def workspace(request, pk):
                 action,
                 "capacity" if preview and preview["kind"] in {"rooms", "budgets"} else "catalog",
             )
-            return redirect(location(term) + f"?step={step}")
+            return redirect(location(term, initial) + f"?step={step}")
         except (ValidationError, ValueError) as exc:
             messages.error(
                 request, " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
@@ -343,12 +372,13 @@ def workspace(request, pk):
     google_connection = getattr(
         term, "google_intake" if setup.intake_provider == "google_app" else "google_form", None
     )
-    from .semester_progress import progress
+    from .semester_progress import onboarding_progress, progress
 
     selected_step = (
         "collect" if request.POST.get("action") == "settings" else request.GET.get("step")
     )
-    navigation = progress(term, setup, semester, checks, google_connection, selected_step)
+    build_progress = onboarding_progress if initial else progress
+    navigation = build_progress(term, setup, semester, checks, google_connection, selected_step)
     budgets_by_course = {
         b.course_id: b for b in CourseSeatBudget.objects.filter(term=term).select_related("course")
     }
@@ -367,9 +397,10 @@ def workspace(request, pk):
     ]
     return render(
         request,
-        "workflow/semester_setup.html",
+        "workflow/semester_onboarding.html" if initial else "workflow/semester_setup.html",
         {
             **navigation,
+            "onboarding": initial,
             "term": term,
             "setup": setup,
             "semester": semester,
@@ -399,6 +430,13 @@ def workspace(request, pk):
             "editable": not semester.forms_open and not has_plan,
         },
     )
+
+
+@permission_needed("core.upload_data")
+@require_http_methods(["GET", "POST"])
+@never_cache
+def onboarding(request, pk):
+    return workspace(request, pk, initial=True)
 
 
 @permission_needed("core.upload_data")
