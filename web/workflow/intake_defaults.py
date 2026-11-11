@@ -1,7 +1,7 @@
 """An editable department questionnaire, separate from historical form definitions."""
 
 CHOICES = {
-    "major": [(v, v) for v in ("CCE", "ECE", "Other")],
+    "major": [(v, v) for v in ("CCE", "ECE", "CSE", "Other")],
     "year_level": [
         ("SO", "Sophomore (SO)"),
         ("JR", "Junior (JR)"),

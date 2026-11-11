@@ -105,8 +105,9 @@ def test_copy_retry_deduplicates_and_never_mutates_google(connected):
     client.publish.assert_not_called()
 
 
+@pytest.mark.parametrize("major,registrar_major", [("CCE", "ECMP"), ("CSE", "CSE"), ("CSE", "")])
 def test_native_google_form_waits_for_department_schedule_then_matches_by_student_id(
-    connected, client, admin_user
+    connected, client, admin_user, major, registrar_major
 ):
     from workflow.intake_defaults import default_schema
     from workflow.resis_models import ResisSnapshot
@@ -148,7 +149,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
         "student_id": "202500001",
         "course": "EECE 310",
         "error_type": "Capacity",
-        "major": "CCE",
+        "major": major,
         "year_level": "JR",
         "request_purpose": "capacity",
         "repeat_status": "first_time",
@@ -178,6 +179,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
     assert client.get(workspace(connection)).status_code == 200
     url = reverse("workflow:department_schedules", args=[term.pk])
     raw = source(term, [("202500001", "99999", "RE")])
+    raw = raw.replace(b"ECMP", registrar_major.encode())
     client.post(url, {"action": "preview", "file": SimpleUploadedFile("source.csv", raw)})
     preview = client.session[f"department-schedule-preview-{term.pk}"]
     assert not preview["issues"]
@@ -186,6 +188,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
     saved.refresh_from_db()
     assert saved.state == "imported", saved.issue
     assert saved.request.student == term.department_schedules.get().student
+    assert saved.request.student.major == major
     assert saved.payload == original and not saved.request.submission.user
     assert google_forms.sync(connection, api) == (0, 0)
     assert term.requests.count() == 1

@@ -446,7 +446,7 @@ def identity_for(copy, term, existing_student=None, answers=None):
         klass, level = levels.get(
             schedule.profile.get("class") or answers.get("year_level", ""), ("", 0)
         )
-        major = {"ECMP": "CCE", "EECE": "ECE", "CCE": "CCE", "ECE": "ECE"}.get(
+        major = {"ECMP": "CCE", "EECE": "ECE", "CCE": "CCE", "ECE": "ECE", "CSE": "CSE"}.get(
             schedule.profile.get("major") or answers.get("major", "")
         )
         if not klass or not major:

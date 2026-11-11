@@ -47,6 +47,8 @@ current form uses these internal keys:
 
 Supporting answers are not automatically verified eligibility evidence or
 decision labels. Google retains originals; CAP-SIS receives local copies.
+Major choices include CCE, ECE, CSE and Other. CSE is retained as CSE when a
+request is joined to the department's registration input.
 
 ## Exact schedule Excel contract
 
