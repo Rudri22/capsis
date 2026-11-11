@@ -425,16 +425,25 @@ def load_copy(
         ).select_related("access__student")
         if copy.respondent_email and matches.count() == 1:
             roster = matches.first()
-    department_identity = bool(
-        identity_resolver and term.setup.form_schema.get("department_schedules")
-    )
+    department_identity = bool(term.setup.form_schema.get("department_schedules"))
     if department_identity:
         try:
-            roster = identity_resolver(
-                copy, term, existing_student=roster.access.student if roster else None
+            existing_student = roster.access.student if roster else None
+            if identity_resolver:
+                roster = identity_resolver(copy, term, existing_student=existing_student)
+            else:
+                from .department_schedules import identity_for
+
+                roster = identity_for(
+                    copy,
+                    term,
+                    existing_student=existing_student,
+                    answers=(answer_parser or parsed_answers)(copy),
+                )
+        except (ValidationError, GoogleError) as exc:
+            return issue(
+                copy, " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
             )
-        except ValidationError as exc:
-            return issue(copy, " ".join(exc.messages))
     if not roster or (roster.access.user is not None and not roster.access.user.is_active):
         return issue(
             copy,

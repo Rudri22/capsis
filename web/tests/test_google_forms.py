@@ -105,6 +105,92 @@ def test_copy_retry_deduplicates_and_never_mutates_google(connected):
     client.publish.assert_not_called()
 
 
+def test_native_google_form_waits_for_department_schedule_then_matches_by_student_id(
+    connected, client, admin_user
+):
+    from workflow.intake_defaults import default_schema
+    from workflow.resis_models import ResisSnapshot
+
+    from .test_department_schedules import source
+
+    connection, _, api = connected
+    term = connection.term
+    term.setup.form_schema = default_schema()
+    term.setup.save()
+    ResisSnapshot.objects.create(
+        term=term,
+        applied=True,
+        digest="d" * 64,
+        source_updated_at=timezone.now(),
+        courses=[
+            {
+                "crn": "12345",
+                "course": "EECE 310",
+                "number": "1",
+                "title": "Course",
+                "meetings": [{"days": "MWF", "start": 540, "end": 590, "room": "A 101"}],
+            },
+            {
+                "crn": "99999",
+                "course": "MATH 201",
+                "number": "1",
+                "title": "Math",
+                "meetings": [{"days": "TR", "start": 660, "end": 735, "room": "M 1"}],
+            },
+        ],
+    )
+    definition = google_forms.definition(term)
+    connection.definition = definition
+    connection.definition_digest = google_client.digest(definition)
+    connection.save()
+    api.get.return_value["items"] = copy.deepcopy(definition["items"])
+    values = {
+        "student_id": "202500001",
+        "course": "EECE 310",
+        "error_type": "Capacity",
+        "major": "CCE",
+        "year_level": "JR",
+        "request_purpose": "capacity",
+        "repeat_status": "first_time",
+        "required_this_term": "yes",
+        "graduation_term": "Spring 2027",
+        "confirmation": "yes",
+    }
+    for key, choices in definition["support_choices"].items():
+        if key in values:
+            values[key] = next(label for label, value in choices.items() if value == values[key])
+    original = {
+        "responseId": "native-department-1",
+        "createTime": timezone.now().isoformat(),
+        "respondentEmail": "native-student@mail.aub.edu",
+        "answers": {
+            qid: {"textAnswers": {"answers": [{"value": values[key]}]}}
+            for qid, key in definition["mapping"].items()
+            if key in values
+        },
+    }
+    api.page.return_value = {"responses": [original]}
+    assert google_forms.sync(connection, api) == (1, 0)
+    saved = connection.copies.get()
+    assert "department schedule" in saved.issue
+    client.force_login(admin_user)
+    # The paginated Google form has non-question page-break items as well as questions.
+    assert client.get(workspace(connection)).status_code == 200
+    url = reverse("workflow:department_schedules", args=[term.pk])
+    raw = source(term, [("202500001", "99999", "RE")])
+    client.post(url, {"action": "preview", "file": SimpleUploadedFile("source.csv", raw)})
+    preview = client.session[f"department-schedule-preview-{term.pk}"]
+    assert not preview["issues"]
+    captured = timezone.localtime(timezone.now() - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
+    client.post(url, {"action": "confirm", "token": preview["token"], "captured_at": captured})
+    saved.refresh_from_db()
+    assert saved.state == "imported", saved.issue
+    assert saved.request.student == term.department_schedules.get().student
+    assert saved.payload == original and not saved.request.submission.user
+    assert google_forms.sync(connection, api) == (0, 0)
+    assert term.requests.count() == 1
+
+
 def test_interrupted_pagination_keeps_committed_copies_and_retries(connected):
     connection, _, client = connected
     first = response(connection)

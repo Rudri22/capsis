@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}RESIS connection · CAP-SIS{% endblock %}
 {% block content %}
-<div class="product-heading"><div><h1>RESIS connection</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:settings' %}?term={{ term.pk }}">Semester settings</a></div>
+<div class="product-heading"><div><h1>RESIS connection</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% if term.setup %}{% url 'workflow:semester_setup' term.pk %}{% else %}{% url 'workflow:settings' %}?term={{ term.pk }}{% endif %}">{% if term.setup %}Semester setup{% else %}Semester settings{% endif %}</a></div>
 <section class="product-surface">
 <h2>{% if connection.enabled %}Browser connector paired{% else %}Connect your RESIS browser{% endif %}</h2>
 <p>The Chrome connector checks RESIS every 15 minutes while a signed-in RESIS tab is open. Use Sync now in the connector for an immediate refresh.</p>

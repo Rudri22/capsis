@@ -379,3 +379,82 @@ def test_invalid_calendar_date_is_a_form_error(client, admin_user, draft):
     )
     assert response.status_code == 200
     assert "Enter a valid date and time" in response.content.decode()
+
+
+def test_guided_setup_shows_one_step_and_next_does_not_complete_it(client, admin_user, draft):
+    client.force_login(admin_user)
+    response = client.get(setup_url(draft))
+    assert response.context["step"]["key"] == "catalog"
+    assert len(response.context["steps"]) == 6
+    assert b"Download budgets template" not in response.content
+    response = client.get(setup_url(draft), {"step": "review"})
+    assert response.context["step"]["key"] == "review"
+    assert not response.context["inputs_ready"]
+    assert not next(s for s in response.context["steps"] if s["key"] == "catalog")["complete"]
+    assert not draft.workflow.forms_open and not draft.setup.published
+
+
+def test_default_capacity_templates_include_synced_names_without_inventing_numbers(
+    client, admin_user, draft
+):
+    prepare(draft)
+    draft.setup_rooms.all().delete()
+    CourseSeatBudget.objects.filter(term=draft).delete()
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:setup_template", args=[draft.pk, "rooms"]))
+    assert list(csv.DictReader(io.StringIO(response.content.decode()))) == [
+        {"room": "A 101", "capacity": "", "status": "uncertain"}
+    ]
+    response = client.get(reverse("workflow:setup_template", args=[draft.pk, "budgets"]))
+    assert list(csv.DictReader(io.StringIO(response.content.decode()))) == [
+        {"course": "EECE 310", "extra_seats": "", "budget_group": ""}
+    ]
+    response = client.get(setup_url(draft), {"step": "capacity"})
+    assert response.context["budgets"][0]["seats"] == ""
+    assert b"Save as the department" in response.content
+    course = draft.sections.get().course
+    client.post(
+        setup_url(draft) + "?step=capacity",
+        {"action": "budget", "course_id": course.pk, "seats": "0"},
+    )
+    assert CourseSeatBudget.objects.get(term=draft, course=course).seats == 0
+
+
+def test_closed_synced_collection_moves_to_schedule_matching_before_requests_are_bound(
+    client, admin_user, draft
+):
+    from workflow.google_intake_models import GoogleIntakeConnection
+    from workflow.intake_defaults import default_schema
+    from workflow.resis_models import ResisSnapshot
+
+    prepare(draft)
+    setup = draft.setup
+    setup.intake_provider = "google_app"
+    setup.form_schema = default_schema()
+    setup.save()
+    ResisSnapshot.objects.create(
+        term=draft,
+        applied=True,
+        digest="c" * 64,
+        source_updated_at=timezone.now(),
+        courses=[{"crn": "12345", "course": "EECE 310"}],
+    )
+    from workflow.google_intake import definition
+
+    connection = GoogleIntakeConnection.objects.create(
+        term=draft,
+        deployment_url="https://script.google.com/macros/s/test/exec",
+        definition_digest=definition(draft)["version"],
+        opened_at=timezone.now() - timedelta(hours=2),
+        closed_at=timezone.now(),
+        last_sync_at=timezone.now(),
+    )
+    client.force_login(admin_user)
+    response = client.get(setup_url(draft))
+    assert response.context["step"]["key"] == "schedules"
+    assert not draft.requests.exists()  # Matching happens after the department upload.
+    assert not response.context["inputs_ready"]
+    connection.definition_digest = "old-version"
+    connection.save()
+    response = client.get(setup_url(draft))
+    assert response.context["step"]["key"] == "form"

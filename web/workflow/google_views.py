@@ -223,6 +223,11 @@ def workspace(request, pk):
                     Term.objects.select_for_update().get(pk=pk)
                     semester = Semester.objects.get(term=term)
                     mutable(term, semester)
+                    previous = getattr(term, "google_intake", None)
+                    if previous and previous.accepting:
+                        raise google.GoogleError(
+                            "Close the previous student form before switching."
+                        )
                     setup.intake_provider = "google"
                     setup.save(update_fields=["intake_provider"])
                     GoogleFormConnection.objects.get_or_create(
@@ -394,6 +399,7 @@ def workspace(request, pk):
                 ),
             }
             for item in row.definition.get("items", [])
+            if "questionItem" in item
         ]
     return render(
         request,
@@ -407,6 +413,9 @@ def workspace(request, pk):
             "page": page,
             "identity_form": IdentityForm(term=term),
             "pending_count": connection.copies.filter(state="copied").count() if connection else 0,
+            "previous_source_count": (
+                term.google_intake.copies.count() if hasattr(term, "google_intake") else 0
+            ),
             "changed": bool(
                 connection
                 and connection.form_id

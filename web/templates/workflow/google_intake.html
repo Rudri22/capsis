@@ -1,11 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}Student form · {{ term.name }} · CAP-SIS{% endblock %}
 {% block content %}
-<p><a class="btn btn-outline-primary" href="{% url 'workflow:department_schedules' term.pk %}">Department student schedules</a></p>
 <div class="product-heading"><div><h1>Student form</h1><p>{{ term.name }} · Google-hosted</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a></div>
 <section class="product-surface">
-  <h2>Custom form with live CRN matching</h2>
-  <p>Students verify their university email, enter their details and build their schedule. Originals save to a private Google Sheet. CAP-SIS copies and checks them before creating requests.</p>
+  <h2>Student request form</h2>
+  <p>Students verify their university email and submit their course request. The department uploads their schedules after collection closes. Originals save to a private Google Sheet. CAP-SIS copies and checks them before creating requests.</p>
   <div class="product-actions"><a class="btn btn-primary" href="{% url 'workflow:google_intake_preview' term.pk %}">Preview student form</a><a class="btn btn-outline-primary" href="{% url 'workflow:form_editor' term.pk %}">Edit questions</a></div>
 </section>
 {% if not connection.deployment_url %}

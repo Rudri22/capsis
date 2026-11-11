@@ -84,6 +84,7 @@ def create(request):
                     values = {k: deepcopy(getattr(preset, k)) for k in values}
                 elif source.startswith("t:"):
                     values = snapshot(get_object_or_404(Term, pk=source[2:]))
+                values["form_schema"]["department_schedules"] = True
                 term = Term.objects.create(
                     code=form.cleaned_data["code"],
                     name=form.cleaned_data["name"],
@@ -316,7 +317,18 @@ def workspace(request, pk):
                 if action not in ("open", "close")
                 else f"Student form {'opened' if action == 'open' else 'closed'}.",
             )
-            return redirect(location(term))
+            step = {
+                "room": "capacity",
+                "budget": "capacity",
+                "preset": "capacity",
+                "settings": "form",
+                "open": "collect",
+                "close": "collect",
+            }.get(
+                action,
+                "capacity" if preview and preview["kind"] in {"rooms", "budgets"} else "catalog",
+            )
+            return redirect(location(term) + f"?step={step}")
         except (ValidationError, ValueError) as exc:
             messages.error(
                 request, " ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
@@ -331,10 +343,33 @@ def workspace(request, pk):
     google_connection = getattr(
         term, "google_intake" if setup.intake_provider == "google_app" else "google_form", None
     )
+    from .semester_progress import progress
+
+    selected_step = (
+        "collect" if request.POST.get("action") == "settings" else request.GET.get("step")
+    )
+    navigation = progress(term, setup, semester, checks, google_connection, selected_step)
+    budgets_by_course = {
+        b.course_id: b for b in CourseSeatBudget.objects.filter(term=term).select_related("course")
+    }
+    budget_rows = [
+        {
+            "course": course,
+            "course_id": course.pk,
+            "seats": budgets_by_course[course.pk].seats if course.pk in budgets_by_course else "",
+            "pool_key": budgets_by_course[course.pk].pool_key
+            if course.pk in budgets_by_course
+            else "",
+        }
+        for course in Course.objects.filter(Q(sections__term=term) | Q(courseseatbudget__term=term))
+        .distinct()
+        .order_by("code")
+    ]
     return render(
         request,
         "workflow/semester_setup.html",
         {
+            **navigation,
             "term": term,
             "setup": setup,
             "semester": semester,
@@ -360,7 +395,7 @@ def workspace(request, pk):
                 else request.build_absolute_uri(reverse("workflow:student_intake", args=[pk]))
             ),
             "rooms": term.setup_rooms.all(),
-            "budgets": CourseSeatBudget.objects.filter(term=term).select_related("course"),
+            "budgets": budget_rows,
             "editable": not semester.forms_open and not has_plan,
         },
     )
@@ -391,6 +426,16 @@ def template(request, pk, kind):
 
     if kind == "rooms":
         write_rows(term.setup_rooms.values_list("room", "capacity", "status"))
+        from .models import Meeting
+
+        known = set(term.setup_rooms.values_list("room", flat=True))
+        synced = set(term.sections.exclude(room="").values_list("room", flat=True))
+        synced.update(
+            Meeting.objects.filter(section__term=term)
+            .exclude(room="")
+            .values_list("room", flat=True)
+        )
+        write_rows((room, "", "uncertain") for room in sorted(synced - known))
     elif kind == "budgets":
         write_rows(
             CourseSeatBudget.objects.filter(term=term).values_list(
@@ -404,6 +449,7 @@ def template(request, pk, kind):
             .exclude(pk__in=existing)
             .values_list("code", flat=True)
             .distinct()
+            .order_by("code")
         )
     elif kind in ("sections", "meetings"):
 

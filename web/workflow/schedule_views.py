@@ -8,10 +8,10 @@ import secrets
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.decorators import permission_needed
 from core.models import Term
@@ -44,6 +44,15 @@ def workspace(request, pk):
     )
     lookup = StudentLookupForm(request.POST if request.POST.get("action") == "lookup" else None)
     student_schedule = None
+    if request.method == "GET" and request.GET.get("schedule"):
+        try:
+            schedule_id = forms.IntegerField(min_value=1).clean(request.GET["schedule"])
+        except ValidationError as exc:
+            raise Http404("Schedule not found.") from exc
+        student_schedule = get_object_or_404(
+            term.department_schedules.select_related("batch__snapshot"),
+            pk=schedule_id,
+        )
     key = f"department-schedule-preview-{pk}"
     if request.method == "POST":
         action = request.POST.get("action")
@@ -66,6 +75,9 @@ def workspace(request, pk):
                     term,
                     request.user,
                     BeirutDateTimeField().clean(request.POST.get("captured_at")),
+                    no_fixed_crns=[r["crn"] for r in report.get("timing_reviews", [])]
+                    if request.POST.get("confirm_no_fixed") == "yes"
+                    else [],
                 )
                 del request.session[key]
                 # Retry preserved Google copies now that their student schedules exist.
@@ -82,6 +94,12 @@ def workspace(request, pk):
                             answer_parser=parse_copy,
                             identity_resolver=schedules.identity_for,
                         )
+                native = getattr(term, "google_form", None)
+                if native:
+                    from .google_forms import load_copy
+
+                    for copy in native.copies.filter(state="copied"):
+                        load_copy(copy)
                 messages.success(
                     request,
                     f"{batch.stats['students']} student schedules "
@@ -107,6 +125,7 @@ def workspace(request, pk):
             messages.error(request, " ".join(exc.messages))
     report = request.session.get(key)
     ready, detail = schedules.readiness(term)
+    sections = schedules.resolved_sections(student_schedule) if student_schedule else []
     return render(
         request,
         "workflow/department_schedules.html",
@@ -119,9 +138,22 @@ def workspace(request, pk):
             "batches": term.schedule_batches.order_by("-pk")[:10],
             "open": term.workflow.forms_open,
             "lookup": lookup,
-            "student_sections": schedules.resolved_sections(student_schedule)
-            if student_schedule
-            else [],
+            "student_sections": sections,
+            "schedule_options": term.department_schedules.select_related("student").order_by("pk"),
+            "selected_schedule": student_schedule,
+            "timetable": [
+                {
+                    "course": s.course.code,
+                    "section": s.number,
+                    "crn": s.crn,
+                    "no_fixed_time": s.no_fixed_time,
+                    "meetings": [
+                        {"days": m.days, "start": m.start_minute, "end": m.end_minute}
+                        for m in s.meetings.all()
+                    ],
+                }
+                for s in sections
+            ],
             "has_student_schedule": student_schedule is not None,
         },
     )
@@ -137,6 +169,33 @@ def template(request, pk):
     response = HttpResponse(out.getvalue(), content_type="text/csv")
     response["Content-Disposition"] = f'attachment; filename="student-schedules-{term.code}.csv"'
     return response
+
+
+@permission_needed("core.upload_data")
+@require_POST
+@never_cache
+def training_export(request, pk):
+    from .schedule_training import training_rows, workbook_bytes
+
+    term = get_object_or_404(Term, pk=pk)
+    form = ScheduleUploadForm(request.POST, request.FILES)
+    try:
+        if not form.is_valid():
+            raise ValidationError("Choose the original imported department file.")
+        uploaded = form.cleaned_data["file"]
+        rows = training_rows(uploaded.read(schedules.MAX_BYTES + 1), uploaded.name, term)
+        response = HttpResponse(
+            workbook_bytes(rows),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="Student schedule {term.code}.xlsx"'
+        )
+        response["Cache-Control"] = "no-store, private"
+        return response
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("workflow:department_schedules", pk=pk)
 
 
 @permission_needed("core.upload_data")
@@ -168,6 +227,7 @@ def export(request, pk):
                         "crn": s.crn,
                         "course": s.course.code,
                         "section": s.number,
+                        "no_fixed_time": s.no_fixed_time,
                         "meetings": [
                             {
                                 "days": m.days,

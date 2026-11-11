@@ -61,6 +61,9 @@ def read_rows(raw, name):
                 if sum(i.file_size for i in archive.infolist()) > 150 * 1024 * 1024:
                     raise ValidationError("The expanded Excel file is too large.")
             book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+            for sheet in book:
+                if sheet.max_row is None:
+                    sheet.calculate_dimension(force=True)
             populated = [s for s in book if s.max_row and s.max_row > 1]
             if len(populated) != 1:
                 raise ValidationError("Use one worksheet containing the registration table.")
@@ -74,7 +77,12 @@ def read_rows(raw, name):
             raise ValidationError("Column headings must be unique.")
         aliases = {
             "term": "termcode",
+            "termcodekey": "termcode",
             "studentid": "id",
+            "crnkey": "crn",
+            "crsenumber": "coursenumber",
+            "class": "clascode",
+            "major": "majrcode1",
             "registrationstatus": "registrationstatuscode",
         }
         names = [aliases.get(n, n) for n in names]
@@ -111,6 +119,7 @@ def preview(raw, name, term):
         "issues": [],
         "issue_count": 0,
         "records": [],
+        "timing_reviews": [],
     }
 
     def issue(message):
@@ -134,6 +143,7 @@ def preview(raw, name, term):
         else {}
     )
     records, pairs, blanks = {}, set(), set()
+    timing_reviews = {}
     for number, row in rows:
         try:
             key = student_key(row.get("id"))
@@ -187,7 +197,13 @@ def preview(raw, name, term):
             section["number"]
         ).lstrip("0"):
             issue(f"Row {number}: CRN {crn} section number differs from RESIS.")
-        if not section["meetings"] or any(
+        if not section["meetings"]:
+            timing_reviews[crn] = {
+                "crn": crn,
+                "course": section["course"],
+                "section": section["number"],
+            }
+        elif any(
             not m["days"] or m["start"] is None or m["end"] is None or m["end"] <= m["start"]
             for m in section["meetings"]
         ):
@@ -196,11 +212,12 @@ def preview(raw, name, term):
         if records[key]["crns"]:
             issue("A student has both a no-registration row and registered CRNs.")
     report.update(students=len(records), registrations=len(pairs), records=list(records.values()))
+    report["timing_reviews"] = [timing_reviews[k] for k in sorted(timing_reviews)]
     return report
 
 
 @transaction.atomic
-def apply(report, term, actor, captured_at):
+def apply(report, term, actor, captured_at, no_fixed_crns=None):
     term = Term.objects.select_for_update().get(pk=term.pk)
     if term.workflow.forms_open or term.plans.exists():
         raise ValidationError(
@@ -222,6 +239,13 @@ def apply(report, term, actor, captured_at):
         raise ValidationError(
             "Resolve the preview issues and validate again against the latest RESIS sync."
         )
+    expected = {r["crn"] for r in report.get("timing_reviews", [])}
+    confirmed = set(no_fixed_crns or [])
+    if confirmed != expected:
+        raise ValidationError(
+            "Confirm which listed courses have no fixed meeting time, "
+            "or correct RESIS and validate again."
+        )
     batch, created = ScheduleBatch.objects.get_or_create(
         term=term,
         digest=report["digest"],
@@ -230,7 +254,10 @@ def apply(report, term, actor, captured_at):
             "uploaded_by": actor,
             "captured_at": captured_at,
             "source_name": report["source_name"],
-            "stats": {k: v for k, v in report.items() if k not in {"records", "issues"}},
+            "stats": {
+                **{k: v for k, v in report.items() if k not in {"records", "issues"}},
+                "no_fixed_crns": sorted(confirmed),
+            },
         },
     )
     if not created:
@@ -278,7 +305,14 @@ def apply(report, term, actor, captured_at):
         bind_core(saved)
     from .services import record as audit
 
-    audit(actor, term, "department_schedules_imported", batch=batch.pk, students=report["students"])
+    audit(
+        actor,
+        term,
+        "department_schedules_imported",
+        batch=batch.pk,
+        students=report["students"],
+        no_fixed_crns=sorted(confirmed),
+    )
     return batch, True
 
 
@@ -295,6 +329,7 @@ def resolved_sections(schedule, catalog=None, core=None):
             SimpleNamespace(
                 pk=local.pk if local else f"resis:{crn}",
                 crn=crn,
+                no_fixed_time=crn in schedule.batch.stats.get("no_fixed_crns", []),
                 number=source["number"],
                 course=SimpleNamespace(code=source["course"]),
                 course_id=local.course_id if local else None,
@@ -371,9 +406,10 @@ def readiness(term):
     )
 
 
-def identity_for(copy, term, existing_student=None):
+def identity_for(copy, term, existing_student=None, answers=None):
     """Join a Google-backed request to department registration data by student ID."""
-    answers = copy.payload.get("answers", {})
+    if answers is None:
+        answers = copy.payload.get("answers", {})
     key = student_key(answers.get("student_id"))
     schedule = DepartmentSchedule.objects.filter(term=term, student_key=key).first()
     if not schedule:
@@ -396,6 +432,10 @@ def identity_for(copy, term, existing_student=None):
     student = schedule.student
     if not student:
         levels = {
+            "E1": ("E1", 1),
+            "E2": ("E2", 2),
+            "E3": ("E3", 3),
+            "E4": ("E4", 4),
             "SO": ("E1", 1),
             "JR": ("E2", 2),
             "SR": ("E3", 3),

@@ -15,6 +15,11 @@ from . import (
 
 app_name = "workflow"
 urlpatterns = [
+    path(
+        "semesters/<int:pk>/schedules/training/",
+        schedule_views.training_export,
+        name="department_schedule_training",
+    ),
     path("semesters/<int:pk>/schedules/", schedule_views.workspace, name="department_schedules"),
     path(
         "semesters/<int:pk>/schedules/template/",

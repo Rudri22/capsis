@@ -31,6 +31,8 @@ class WorkflowError(ValueError):
 
 
 def meetings(section):
+    if getattr(section, "no_fixed_time", False):
+        return []
     extra = list(section.meetings.all())
     return extra or [section]
 

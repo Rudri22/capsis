@@ -345,6 +345,7 @@ _DAYS = [
     ("THURSDAY", "R"),
     ("FRIDAY", "F"),
     ("SATURDAY", "S"),
+    ("SUNDAY", "U"),
 ]
 
 

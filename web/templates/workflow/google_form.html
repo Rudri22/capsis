@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Google Forms · {{ term.name }} · CAP-SIS{% endblock %}
 {% block content %}
-<p><a class="btn btn-outline-primary" href="{% url 'workflow:google_intake' term.pk %}">Custom Google-hosted form with live CRN matching</a></p>
 <div class="product-heading"><div><h1>Google Forms</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a></div>
 <section class="product-surface">
   <p>Students submit on Google Forms. Originals stay there, even when CAP-SIS is offline. Sync saves local copies and loads valid requests without creating duplicates.</p>
@@ -29,13 +28,14 @@
   {% endif %}
   {% if connection.last_sync_error %}<p class="product-warning" role="status">{{ connection.last_sync_error }}</p>{% endif %}
 </section>
+{% if previous_source_count %}<details class="product-surface"><summary>Earlier submissions ({{ previous_source_count }})</summary><p>Submissions received through the previous form have been preserved.</p><a class="btn btn-outline-primary" href="{% url 'workflow:google_intake' term.pk %}">View earlier source records</a></details>{% endif %}
 {% if connection.form_id %}
-<section class="product-surface"><h2>Copied responses</h2><p>{{ pending_count }} need review. Nothing here deletes a Google original or replaces an approved request.</p>
+<section class="product-surface"><h2>Copied responses</h2>{% if setup.form_schema.department_schedules %}<p>Responses match by student ID after the department registration file is imported. Students do not enter their schedules.</p><a class="btn btn-outline-primary" href="{% url 'workflow:department_schedules' term.pk %}">Match department schedules</a>{% endif %}<p>{{ pending_count }} need review. Nothing here deletes a Google original or replaces an approved request.</p>
 {% for copy in page %}<details class="mb-3"><summary>Copy #{{ copy.pk }} · {{ copy.respondent_email|default:'No verified email' }} · {{ copy.get_state_display }}</summary>
 <div class="mt-3"><p>{{ copy.submitted_at|date:'M j, Y · H:i' }}</p>{% if copy.issue %}<p class="product-warning">{{ copy.issue }}</p>{% endif %}
 <dl class="product-facts">{% for answer in copy.details %}<dt>{{ answer.label }}</dt><dd>{{ answer.answer|default:'No answer' }}</dd>{% endfor %}</dl>
 {% if copy.state == 'copied' %}
-{% if copy.email_verified %}<details><summary>Verify student account link</summary><form method="post" class="product-form">{% csrf_token %}<input type="hidden" name="copy" value="{{ copy.pk }}">{{ identity_form.as_p }}<button name="action" value="identity" class="btn btn-outline-primary">Save verified link and check response</button></form></details>{% endif %}
+{% if copy.email_verified and not setup.form_schema.department_schedules %}<details><summary>Verify student account link</summary><form method="post" class="product-form">{% csrf_token %}<input type="hidden" name="copy" value="{{ copy.pk }}">{{ identity_form.as_p }}<button name="action" value="identity" class="btn btn-outline-primary">Save verified link and check response</button></form></details>{% endif %}
 <details><summary>Keep this as a source record only</summary><form method="post" class="product-form">{% csrf_token %}<input type="hidden" name="copy" value="{{ copy.pk }}"><label>Review note<textarea name="evidence" minlength="10" maxlength="1000" required></textarea></label><p class="product-muted">This does not add or change a student request. The copied response and Google original are kept.</p><button name="action" value="record_only" class="btn btn-outline-secondary">Keep as record only</button></form></details>
 {% endif %}</div></details>{% empty %}<p>No responses have been copied yet.</p>{% endfor %}
 <div class="product-pagination">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}</div>

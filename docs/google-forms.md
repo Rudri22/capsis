@@ -6,7 +6,7 @@ alone does not update or publish a Google form.
 
 ## Connect the owner once
 
-1. From **Semester setup → Google form controls**, select Google Forms if needed.
+1. From **Semester setup → Prepare the student form → Connect and update Google form**, select Google Forms if needed.
 2. Open **Set up Google connection**. Use the Google account that should own the
    department's forms and a Google Cloud project controlled by the department.
 3. Enable the **Google Forms API**. Configure Google Auth Platform, then create
@@ -48,10 +48,11 @@ Forms sign-in, rather than the staff OAuth connection.
 4. Choose **Open Google form**, then share the actual Google student link.
    Student submissions are stored by Google even while CAP-SIS is unavailable.
 5. **Sync responses now** retrieves local copies. The background process does
-   the same automatically. Verified Google email matching one linked semester
-   account allows a validated pending request to load. An unknown email remains
-   in the copied-response review queue; staff can verify an alias without
-   changing the university account's email address.
+   the same automatically. In the department-schedule workflow, students supply
+   their 9-digit ID and request details, not a timetable. Responses wait for the
+   department registration Excel, then match by student ID within this semester.
+   Importing the schedules automatically retries preserved Google responses.
+   Older account-roster workflows still support verified email/account links.
 6. Close the Google form, sync and review pending copies before finding a
    solution. Generation performs a fresh Google sync/check. Unavailable Google
    access, an open form or unresolved copies blocks generation.
@@ -60,6 +61,11 @@ Opening/closing is an explicit Google API action. Planned closing dates are
 applied by the background sync process while it is running. Responses outside
 the configured collection window are retained for review. The integration does
 not claim that a CAP-SIS process can control Google while that process is offline.
+
+When switching from the earlier custom Google-hosted form, close it before
+selecting Google Forms. Its original Sheet and copied responses remain intact;
+**Earlier submissions** in the controls opens those source records. Only the
+selected intake provider is polled for new submissions.
 
 ## Automatic copying
 

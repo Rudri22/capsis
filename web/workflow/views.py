@@ -386,6 +386,17 @@ def schedule_rows(sections, kinds=None):
     rows = []
     kinds = kinds or {}
     for section in sections:
+        if getattr(section, "no_fixed_time", False):
+            rows.append(
+                {
+                    "course": section.course.code,
+                    "section": section.number,
+                    "days": "—",
+                    "time": "No fixed meeting time",
+                    "kind": "unscheduled",
+                    "change": kinds.get(section.pk, "Unchanged"),
+                }
+            )
         for meeting in services.meetings(section):
             rows.append(
                 {

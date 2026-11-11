@@ -85,7 +85,7 @@ def validate(term, payload):
             start, end = m.get("start"), m.get("end")
             if not days and start in ("TBA", "") and end in ("TBA", ""):
                 continue
-            if not days or set(days) - set("MTWRFS"):
+            if not days or set(days) - set("MTWRFSU"):
                 raise ResisError("Invalid meeting days.")
             for clock in (start, end):
                 if not isinstance(clock, str) or not re.fullmatch(

@@ -1,5 +1,8 @@
 # CAP-SIS placement model
 
+For the current Google student form, department inputs and preserved 53-column
+schedule Excel format, see the [student form and ML handoff](../docs/ml-inputs.md).
+
 Predicts which candidate section (or a new section) a section request ends in.
 
 - **Main model:** a heterogeneous graph neural network (GraphSAGE, PyTorch Geometric).

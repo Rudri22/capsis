@@ -7,6 +7,7 @@ from datetime import timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 
@@ -20,7 +21,8 @@ from workflow.intake_defaults import default_schema
 from workflow.models import Semester
 from workflow.resis_models import ResisSnapshot
 from workflow.schedule_models import DepartmentSchedule
-from workflow.services import overlaps
+from workflow.schedule_training import HEADERS, training_rows
+from workflow.services import known_time, overlaps
 from workflow.setup_forms import StudentRequestForm
 from workflow.setup_models import SemesterSetup
 
@@ -130,7 +132,9 @@ def test_semester_mismatch_and_unknown_crns_block_import(department, admin_user)
     assert not DepartmentSchedule.objects.exists()
 
 
-def test_missing_meetings_and_stale_resis_block_import(department, admin_user):
+def test_no_fixed_meetings_need_confirmation_and_stale_resis_blocks_import(
+    department, admin_user, client
+):
     preview = report(department)
     old = department.resis_snapshots.first()
     courses = [{**r, "meetings": []} for r in old.courses]
@@ -143,9 +147,43 @@ def test_missing_meetings_and_stale_resis_block_import(department, admin_user):
     )
     with pytest.raises(ValidationError):
         schedules.apply(preview, department, admin_user, timezone.now())
-    assert schedules.preview(
+    review = schedules.preview(
         source(department, [("202500001", "99999", "RE")]), "x.csv", department
-    )["issue_count"]
+    )
+    assert review["issue_count"] == 0
+    assert review["timing_reviews"] == [{"crn": "99999", "course": "MATH 201", "section": "2"}]
+    with pytest.raises(ValidationError, match="no fixed meeting time"):
+        schedules.apply(review, department, admin_user, timezone.now())
+    with pytest.raises(ValidationError):
+        schedules.apply(review, department, admin_user, timezone.now(), ["12345", "99999"])
+    batch, _ = schedules.apply(review, department, admin_user, timezone.now(), ["99999"])
+    section = schedules.resolved_sections(batch.schedules.get())[0]
+    assert known_time(section)
+    assert not overlaps(department.sections.get(), section)
+    from workflow.views import schedule_rows
+
+    assert schedule_rows([section])[0]["time"] == "No fixed meeting time"
+    client.force_login(admin_user)
+    registration = client.get(
+        reverse("workflow:department_schedule_export", args=[department.pk])
+    ).json()[0]["registrations"][0]
+    assert registration["no_fixed_time"] and registration["meetings"] == []
+    assert registration["course"] == "MATH 201"
+    response = client.post(
+        reverse("workflow:department_schedules", args=[department.pk]),
+        {"action": "lookup", "student_id": "202500001"},
+    )
+    assert b"No fixed meeting time" in response.content
+
+
+def test_malformed_scheduled_meetings_still_block_import(department, admin_user):
+    snapshot = department.resis_snapshots.first()
+    snapshot.courses[1]["meetings"][0]["end"] = 500
+    snapshot.save()
+    review = report(department)
+    assert review["issue_count"] and not review["timing_reviews"]
+    with pytest.raises(ValidationError):
+        schedules.apply(review, department, admin_user, timezone.now(), ["99999"])
 
 
 def test_cannot_import_while_requests_open(department, admin_user):
@@ -223,3 +261,72 @@ def test_upload_and_export_are_staff_only_and_export_uses_pseudonyms(
     response = client.post(url, {"action": "lookup", "student_id": "202500001"})
     assert response.status_code == 200 and b"MATH 201" in response.content
     assert "09:00–09:50" in response.content.decode()
+
+
+def test_training_export_matches_registrar_schema_and_preserves_all_meeting_groups(
+    department, admin_user, client
+):
+    from openpyxl import load_workbook
+
+    raw = source(department, [("202500001", "99999", "RE"), ("202500001", "99999", "RE")])
+    preview = schedules.preview(raw, "input.csv", department)
+    schedules.apply(preview, department, admin_user, timezone.now())
+    url = reverse("workflow:department_schedule_training", args=[department.pk])
+    assert client.post(url).status_code == 302
+    client.force_login(admin_user)
+    response = client.post(url, {"file": SimpleUploadedFile("input.csv", raw)})
+    assert response.status_code == 200 and "no-store" in response["Cache-Control"]
+    book = load_workbook(io.BytesIO(response.content), read_only=True, data_only=True)
+    assert book.sheetnames == ["Sheet1_Query"]
+    rows = list(book.active.values)
+    assert len(rows) == 2 and list(rows[0]) == HEADERS and len(HEADERS) == 53
+    row = dict(zip(HEADERS, rows[1], strict=True))
+    assert row["ID"] == "202500001" and row["CLASS"] == "JR" and row["MAJOR"] == "ECMP"
+    assert row["TERM_CODE_KEY"] == department.code and row["CRN_KEY"] == "99999"
+    assert row["SUBJ_CODE"] == "MATH" and row["CRSE_NUMBER"] == "201"
+    assert row["DEPT_CODE"] is None  # Not supplied; never infer department from subject.
+    assert (row["BEGIN_TIME1"], row["END_TIME1"]) == (900, 950)
+    assert [row[f"{day}_IND1"] for day in ("MONDAY", "WEDNESDAY", "FRIDAY")] == ["M", "W", "F"]
+    assert (row["BEGIN_TIME2"], row["END_TIME2"], row["TUESDAY_IND2"]) == (1000, 1050, "T")
+    assert all(row[f"BEGIN_TIME{k}"] is None for k in range(3, 6))
+    # The exported format can be accepted again without header remapping by the department.
+    assert schedules.preview(response.content, "roundtrip.xlsx", department)["issue_count"] == 0
+    assert "202500001" not in str(DepartmentSchedule.objects.get().profile)
+    book.close()
+    selected = DepartmentSchedule.objects.get()
+    page = client.get(
+        reverse("workflow:department_schedules", args=[department.pk]), {"schedule": selected.pk}
+    )
+    assert b"department-timetable-data" in page.content and b"MATH 201" in page.content
+
+
+def test_training_export_rejects_changed_sources_and_more_than_five_meetings(
+    department, admin_user
+):
+    raw = source(department, [("202500001", "99999", "RE")])
+    with pytest.raises(ValidationError, match="Import this file"):
+        training_rows(raw, "x.csv", department)
+    snapshot = department.resis_snapshots.first()
+    snapshot.courses[1]["meetings"] *= 3
+    snapshot.save()
+    schedules.apply(
+        schedules.preview(raw, "x.csv", department), department, admin_user, timezone.now()
+    )
+    with pytest.raises(ValidationError, match="more than five"):
+        training_rows(raw, "x.csv", department)
+
+
+def test_training_export_preserves_confirmed_untimed_courses(department, admin_user):
+    snapshot = department.resis_snapshots.first()
+    snapshot.courses[1]["meetings"] = []
+    snapshot.save()
+    raw = source(department, [("202500001", "99999", "RE")])
+    schedules.apply(
+        schedules.preview(raw, "x.csv", department),
+        department,
+        admin_user,
+        timezone.now(),
+        ["99999"],
+    )
+    row = training_rows(raw, "x.csv", department)[0]
+    assert row[4] == "99999" and all(value is None for value in row[8:])

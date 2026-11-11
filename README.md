@@ -7,6 +7,11 @@ revise or reject each one with a full audit log.
 For the semester-first interface, coordinated review, email offers and enrollment verification,
 see the [product workflow walkthrough and deployment notes](docs/product-workflow.md).
 
+For the external student Google Form, department setup and ML input contract, start with
+the [student form and ML handoff](docs/ml-inputs.md). The
+[semester setup guide](docs/semester-setup.md) covers RESIS sync, editable templates,
+student schedule matching and course seat allowances.
+
 ## Find a task or file
 
 - [Sprint 2 tasks by category, owner, status, and branch](docs/tasks/sprint-2/README.md)

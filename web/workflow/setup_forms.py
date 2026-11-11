@@ -48,7 +48,7 @@ class NewSemesterForm(forms.Form):
         presets = list(SemesterPreset.objects.all())
         terms = Term.objects.filter(code__startswith="20").order_by("-code")
         self.fields["source"].choices = (
-            [("", "Blank setup")]
+            [("", "Standard templates (editable)")]
             + [(f"p:{p.pk}", p.name + (" (usual)" if p.is_default else "")) for p in presets]
             + [(f"t:{t.pk}", f"Reuse {t.name} settings") for t in terms]
         )
