@@ -51,6 +51,33 @@ decision labels. Google retains originals; CAP-SIS receives local copies.
 Major choices include CCE, ECE, CSE and Other. CSE is retained as CSE when a
 request is joined to the department's registration input.
 
+### How the form lines up with the training data
+
+The decision tree learns from the past forms (202520, 202610), so a question is a
+model input only if the past forms asked it the same way.
+
+| Question | Past forms | Model |
+| --- | --- | --- |
+| Major: CCE, ECE, CSE, Other | CCE, ECE, CSE | input |
+| Class standing: SO, JR, SR, S4, GR, PH | E1, E2, E3, E4, GR, PhD | input, as the year 1–6 |
+| Registration error: capacity, class, prereq, major | same four codes | input |
+| Petition | petition number given | input |
+| Preferred section | always a section | input (clashes, free seats) |
+| Course, submission time | same | input |
+| What do you need?, "No registration error" | not asked: every past request had an error | section changes and conflicts go to staff, not the model |
+| Repeating?, Required this semester?, When do you expect to graduate? | not asked | collected; inputs once a term or two of answers exists |
+
+- **Class standing** is the standing in the requested semester. Past forms used the
+  same convention: "E2 going to E3" counts as E3, so E1→SO, E2→JR, E3→SR, E4→S4.
+- **Preferred section** is required by default: the section the student tried to
+  register in. "Any suitable section" leaves the section inputs empty.
+- **Expected graduation** is relative to the requested semester (this semester, next
+  semester, later, not sure), so answers mean the same thing in every term.
+- **Schedules** for request-time inputs must be exported when the form closes, before
+  staff decide anything; otherwise granted sections leak into the inputs.
+- Saved schemas keep their own settings: a form created before these defaults needs
+  the same changes in the form editor.
+
 ## Exact schedule Excel contract
 
 **Match student schedules → Download training Excel** exports one `Sheet1_Query`

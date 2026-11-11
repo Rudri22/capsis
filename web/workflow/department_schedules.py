@@ -15,6 +15,7 @@ from django.utils.crypto import salted_hmac
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
+from core.imports import CLASSES
 from core.models import Student, Term
 
 from .schedule_models import DepartmentSchedule, ScheduleBatch
@@ -452,23 +453,20 @@ def identity_for(copy, term, existing_student=None, answers=None):
         schedule.save(update_fields=["student"])
     student = schedule.student
     if not student:
-        levels = {
-            "E1": ("E1", 1),
-            "E2": ("E2", 2),
-            "E3": ("E3", 3),
-            "E4": ("E4", 4),
-            "SO": ("E1", 1),
-            "JR": ("E2", 2),
-            "SR": ("E3", 3),
-            "S4": ("E4", 4),
-            "GR": ("GR", 5),
-            "PH": ("PhD", 6),
-        }
-        klass, level = levels.get(
-            schedule.profile.get("class") or answers.get("year_level", ""), ("", 0)
+        # The student's own answers come first, as in the training data. The registrar's codes
+        # are only a fallback: ECMP covers both CCE and CSE, and a file exported when the form
+        # closes may show the current year rather than the year of the requested semester.
+        def standing(value):
+            return CLASSES.get(str(value or "").strip().upper())
+
+        klass, level = (
+            standing(answers.get("year_level"))
+            or standing(schedule.profile.get("class"))
+            or ("", 0)
         )
-        major = {"ECMP": "CCE", "EECE": "ECE", "CCE": "CCE", "ECE": "ECE", "CSE": "CSE"}.get(
-            schedule.profile.get("major") or answers.get("major", "")
+        majors = {"ECMP": "CCE", "EECE": "ECE", "CCE": "CCE", "ECE": "ECE", "CSE": "CSE"}
+        major = majors.get(answers.get("major") or "") or majors.get(
+            schedule.profile.get("major") or ""
         )
         if not klass or not major:
             raise ValidationError(

@@ -236,11 +236,12 @@ def test_form_omits_schedule_and_google_copy_joins_department_id_without_an_acco
         "major": "CCE",
         "year_level": "JR",
         "course": str(department.sections.get().course_id),
+        "requested_section": str(department.sections.get().pk),
         "request_purpose": "capacity",
         "error_type": "capacity",
         "repeat_status": "first_time",
         "required_this_term": "yes",
-        "graduation_term": "Spring 2027",
+        "graduation_term": "this_term",
         "confirmation": "yes",
     }
     payload = {"answers": answers}

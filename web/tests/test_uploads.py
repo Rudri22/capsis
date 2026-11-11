@@ -88,7 +88,8 @@ def test_sections_requests_preview_then_commit(client, admin_user, term, extensi
     assert not Student.objects.exists()
     assert confirm(client).status_code == 302
     saved = Request.objects.get()
-    assert saved.student.class_code == "E3" and saved.student.class_level == 3
+    # JR is the second engineering year, the same mapping as the student form (SO = E1).
+    assert saved.student.class_code == "E2" and saved.student.class_level == 2
     assert saved.student.major == "CCE"
     assert saved.requested_section == section and saved.has_petition
     assert saved.status == "pending"

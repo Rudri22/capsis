@@ -24,6 +24,13 @@ CHOICES = {
         ("improve", "Yes, I am repeating it to improve my grade"),
     ],
     "required_this_term": [("yes", "Yes"), ("no", "No"), ("unsure", "Not sure")],
+    # Relative to the requested semester, so answers compare across terms.
+    "graduation_term": [
+        ("this_term", "At the end of this semester"),
+        ("next_term", "At the end of the next semester"),
+        ("later", "Later"),
+        ("unsure", "Not sure"),
+    ],
     "schedule_status": [
         ("listed", "I will list my currently registered courses below"),
         ("empty", "I am not registered in any sections yet"),
@@ -34,7 +41,11 @@ CHOICES = {
 NEW_QUESTIONS = {
     "student_id": ("Student ID", "Enter your 9-digit university student ID.", True),
     "major": ("Major", "Choose your current major.", True),
-    "year_level": ("Class standing", "Choose the class standing shown in AUBsis.", True),
+    "year_level": (
+        "Class standing",
+        "Choose your class standing in the semester you are requesting.",
+        True,
+    ),
     "request_purpose": ("What do you need?", "Choose the purpose of this request.", True),
     "current_section": (
         "Section you currently hold for this course",
@@ -67,8 +78,8 @@ NEW_QUESTIONS = {
     "repeat_status": ("Are you repeating this course?", "No previous grade is needed.", True),
     "required_this_term": ("Is this course required for you this semester?", "", True),
     "graduation_term": (
-        "Expected graduation semester",
-        "For example, Spring 2026–2027. Enter Not sure if you do not know yet.",
+        "When do you expect to graduate?",
+        "Counted from the semester you are requesting.",
         True,
     ),
     "confirmation": ("Review and confirm", "Check your answers before submitting.", True),
@@ -109,6 +120,13 @@ def default_schema():
         "class_standing_codes": True,
         "fields": {
             "has_petition": {"enabled": True, "required": False},
+            # Past forms always named a section; the model's section inputs come from it.
+            "requested_section": {
+                "label": "Preferred section",
+                "help_text": "Choose the section you tried to register in.",
+                "enabled": True,
+                "required": True,
+            },
             "reason": {"enabled": False, "required": False},
             "error_type": {
                 "label": "Registration error, if shown",

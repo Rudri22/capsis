@@ -105,10 +105,14 @@ def test_copy_retry_deduplicates_and_never_mutates_google(connected):
     client.publish.assert_not_called()
 
 
-@pytest.mark.parametrize("major,registrar_major", [("CCE", "ECMP"), ("CSE", "CSE"), ("CSE", "")])
+@pytest.mark.parametrize(
+    "major,registrar_major",
+    [("CCE", "ECMP"), ("CSE", "ECMP"), ("CSE", "CSE"), ("CSE", ""), ("ECE", "EECE")],
+)
+@pytest.mark.parametrize("registrar_class", ["JR", "SO"])
 @pytest.mark.parametrize("petition", ["Yes", "No"])
 def test_native_google_form_waits_for_department_schedule_then_matches_by_student_id(
-    connected, client, admin_user, major, registrar_major, petition
+    connected, client, admin_user, major, registrar_major, registrar_class, petition
 ):
     from workflow.intake_defaults import default_schema
     from workflow.resis_models import ResisSnapshot
@@ -150,12 +154,13 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
         "student_id": "202500001",
         "course": "EECE 310",
         "error_type": "Capacity",
+        "requested_section": next(iter(definition["section_ids"])),
         "major": major,
         "year_level": "JR",
         "request_purpose": "capacity",
         "repeat_status": "first_time",
         "required_this_term": "yes",
-        "graduation_term": "Spring 2027",
+        "graduation_term": "this_term",
         "confirmation": "yes",
         "has_petition": petition,
     }
@@ -182,6 +187,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
     url = reverse("workflow:department_schedules", args=[term.pk])
     raw = source(term, [("202500001", "99999", "RE")])
     raw = raw.replace(b"ECMP", registrar_major.encode())
+    raw = raw.replace(b",JR,", f",{registrar_class},".encode())
     client.post(url, {"action": "preview", "file": SimpleUploadedFile("source.csv", raw)})
     preview = client.session[f"department-schedule-preview-{term.pk}"]
     assert not preview["issues"]
@@ -191,6 +197,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
     assert saved.state == "imported", saved.issue
     assert saved.request.student == term.department_schedules.get().student
     assert saved.request.student.major == major
+    assert (saved.request.student.class_code, saved.request.student.class_level) == ("E2", 2)
     assert saved.request.has_petition is (petition == "Yes")
     assert saved.payload == original and not saved.request.submission.user
     assert google_forms.sync(connection, api) == (0, 0)

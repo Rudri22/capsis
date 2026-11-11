@@ -42,18 +42,24 @@ HEADERS = {
         "submitted_at",
     ],
 }
+# The one class-standing mapping (student form, uploads and registration files). AUB codes
+# follow the engineering years: Sophomore (SO) is the first year, E1, and Fourth-Year Senior
+# (S4) the fourth, E4. The past request forms used E1-E4 for the same years.
 CLASSES = {
     "E1": ("E1", 1),
     "FR": ("E1", 1),
+    "SO": ("E1", 1),
     "E2": ("E2", 2),
-    "SO": ("E2", 2),
+    "JR": ("E2", 2),
     "E3": ("E3", 3),
-    "JR": ("E3", 3),
+    "SR": ("E3", 3),
     "E4": ("E4", 4),
-    "SR": ("E4", 4),
+    "S4": ("E4", 4),
     "GR": ("GR", 5),
     "PG": ("GR", 5),
+    "GRADUATE": ("GR", 5),
     "PHD": ("PhD", 6),
+    "PH": ("PhD", 6),
 }
 
 
@@ -270,7 +276,7 @@ def validate(source, kind, term, *, corrections=False):
             data["major"] = major
             klass = field("class", lambda v: CLASSES[v.upper()] if v.upper() in CLASSES else None)
             if klass is None:
-                row["errors"].append("class: Use E1-E4, GR, PhD, FR, SO, JR, SR or PG.")
+                row["errors"].append("class: Use E1-E4, SO, JR, SR, S4, GR, PhD, FR or PG.")
             else:
                 data["class_code"], data["class_level"] = klass
             crn = field("requested_crn", lambda v: identifier(v, 10) if v else "")

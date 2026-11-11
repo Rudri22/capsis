@@ -34,6 +34,7 @@ def answers(course):
     return {
         "course": course.pk,
         "error_type": "capacity",
+        "requested_section": Section.objects.filter(course=course).order_by("pk").first().pk,
         "student_id": "202500015",
         "major": "CCE",
         "year_level": "SR",
@@ -41,7 +42,7 @@ def answers(course):
         "schedule_status": "empty",
         "repeat_status": "failed",
         "required_this_term": "yes",
-        "graduation_term": "Spring 2026-2027",
+        "graduation_term": "this_term",
         "confirmation": "yes",
     }
 
@@ -172,12 +173,14 @@ def test_google_roundtrip_keeps_multi_section_answers(term, course, sections):
         **answers(course),
         "course": course.code,
         "error_type": "Capacity",
+        "requested_section": next(iter(d["section_ids"])),
         "major": "CCE",
         "year_level": "Senior (SR)",
         "schedule_status": "I will list my currently registered courses below",
         "request_purpose": "The section is full",
         "repeat_status": "Yes, I previously failed it",
         "required_this_term": "Yes",
+        "graduation_term": "At the end of this semester",
         "confirmation": "I have checked my answers and understand a seat is not guaranteed",
         "current_schedule": ", ".join(s.crn for s in sections),
         "alternative_sections": [],
@@ -251,3 +254,27 @@ def test_sync_updates_only_closed_empty_google_draft(term, sections, admin_user)
     with patch("workflow.google_forms.push") as push:
         assert "kept for staff review" in refresh_course_choices(term)
         push.assert_not_called()
+
+
+def test_default_form_matches_the_training_data(term, course, sections):
+    """The decision tree learns from past forms, so the default questions ask the same things:
+    CSE as a major, the petition, the section tried, and graduation relative to the term."""
+    setup = SemesterSetup.objects.create(
+        term=term, form_schema=default_schema(), request_types=["capacity"]
+    )
+    form = StudentRequestForm(term=term, setup=setup)
+    assert [v for v, _ in form.fields["major"].choices if v] == ["CCE", "ECE", "CSE", "Other"]
+    assert "has_petition" in form.fields and not form.fields["has_petition"].required
+    assert form.fields["requested_section"].required
+    assert "requesting" in form.fields["year_level"].help_text
+    assert [v for v, _ in form.fields["graduation_term"].choices if v] == [
+        "this_term",
+        "next_term",
+        "later",
+        "unsure",
+    ]
+    data = {**answers(course), "requested_section": ""}
+    assert "requested_section" in StudentRequestForm(data, term=term, setup=setup).errors
+    data["requested_section"] = sections[0].pk
+    data["graduation_term"] = "Spring 2027"  # free text is no longer accepted
+    assert "graduation_term" in StudentRequestForm(data, term=term, setup=setup).errors
