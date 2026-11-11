@@ -28,8 +28,8 @@ CORE_QUESTIONS = {
         "enabled": True,
     },
     "has_petition": {
-        "label": "I have submitted a related petition",
-        "help_text": "Leave unchecked if you have not submitted a petition.",
+        "label": "Have you submitted a petition for this request?",
+        "help_text": "Select Yes if a related petition has been submitted; otherwise select No.",
         "required": False,
         "enabled": True,
     },
@@ -68,7 +68,7 @@ def effective_fields(schema):
 
         for key in SCHEDULE_FIELDS:
             fields[key].update(enabled=False, required=False)
-    # A required checkbox would force students to claim a petition exists.
+    # A required BooleanField would reject a valid "No" answer.
     fields["has_petition"]["required"] = False
     return fields
 

@@ -119,14 +119,8 @@ def default_schema():
         "department_schedules": True,
         "class_standing_codes": True,
         "fields": {
-            # Petition and preferred section match the training data: past forms asked for a
-            # petition (most pre-requisite requests had one) and always named a section.
-            "has_petition": {
-                "label": "Have you submitted a petition for this course?",
-                "help_text": "Needed for a pre-requisite / test score error.",
-                "enabled": True,
-                "required": False,
-            },
+            "has_petition": {"enabled": True, "required": False},
+            # Past forms always named a section; the model's section inputs come from it.
             "requested_section": {
                 "label": "Preferred section",
                 "help_text": "Choose the section you tried to register in.",

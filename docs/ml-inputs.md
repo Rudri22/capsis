@@ -43,10 +43,13 @@ current form uses these internal keys:
 | `course`, `request_purpose`, `error_type` | Course and registration request |
 | `current_section`, `requested_section` | Held/preferred section when applicable, validated against the course |
 | `repeat_status`, `required_this_term`, `graduation_term` | Supporting details supplied by the student |
+| `has_petition` | Whether a related petition has been submitted (Yes/No) |
 | `confirmation` | Student confirmation |
 
 Supporting answers are not automatically verified eligibility evidence or
 decision labels. Google retains originals; CAP-SIS receives local copies.
+Major choices include CCE, ECE, CSE and Other. CSE is retained as CSE when a
+request is joined to the department's registration input.
 
 ### How the form lines up with the training data
 
