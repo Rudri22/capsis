@@ -1,0 +1,61 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Edit student form · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=2"><link rel="stylesheet" href="{% static 'css/intake-editor.css' %}">{% endblock %}
+{% block content %}
+<div class="intake-editor">
+  <div class="product-heading"><div><h1>{% if is_template %}Student form template{% else %}Student request form{% endif %}</h1><p>{{ term.name|default:"Reusable department form" }}</p></div><a class="btn btn-outline-primary" href="{{ setup_url }}">{% if is_template %}Semester selection{% else %}Semester setup{% endif %}</a></div>
+  <p>Create the form students will fill in. Save it, then preview it before sharing the link.</p>
+  {% if term and term.setup.intake_provider == 'google' %}<p class="setup-note">These are your saved CAP-SIS questions. Use <a href="{% url 'workflow:google_form' term.pk %}">Google form controls</a> to send them to Google and manage collection. Saving here does not change the Google form by itself.</p>{% endif %}
+  {% if not editable %}<p class="product-notice">Close intake before editing. Forms belonging to a generated solution are read-only.</p>{% endif %}
+  <form method="post" class="product-form" id="intake-editor" data-busy-form="Preparing student form…">
+    {% csrf_token %}
+    <fieldset {% if not editable %}disabled{% endif %}>
+      <section class="product-surface form-editor-section">
+        <h2>Form details</h2>{% if is_template %}<p>{{ settings_form.template_name.label_tag }}{{ settings_form.template_name }}{{ settings_form.template_name.errors }}</p>{% endif %}
+        {{ settings_form.non_field_errors }}
+        <p>{{ settings_form.form_title.label_tag }}{{ settings_form.form_title }}{{ settings_form.form_title.errors }}</p>
+        <p>{{ settings_form.instructions.label_tag }}{{ settings_form.instructions }}{{ settings_form.instructions.errors }}</p>
+        <fieldset><legend>Registration errors students can choose</legend>{{ settings_form.request_types }}{{ settings_form.request_types.errors }}</fieldset>
+      </section>
+      <section class="product-surface form-editor-section">
+        <h2>Student questions</h2>
+        <p class="setup-note">Course and section choices follow this semester's latest RESIS sync. Student answers are supporting information; verified account records remain separate.</p>
+        {% for question in core_forms %}
+        <details class="question-editor"><summary>{{ question.title }}{% if question.mandatory %}<small>Always included</small>{% endif %}</summary><div>{{ question.form.as_p }}</div></details>
+        {% endfor %}
+      </section>
+      <section class="product-surface form-editor-section">
+        <h2>Additional questions</h2>
+        <p class="setup-note">Add up to 10 questions: short answers, paragraphs, dropdowns, checkboxes or Yes / No. These answers are available to reviewers.</p>
+        {{ extras.management_form }}{{ extras.non_form_errors }}
+        <div id="extra-questions">{% for question in extras %}{% include 'workflow/extra_question_editor.html' %}{% endfor %}</div>
+        <button type="button" class="btn btn-outline-primary" id="add-question">Add question</button>
+        <p id="question-limit" role="status" class="setup-note"></p>
+      </section>
+      {% if not is_template %}<details class="setup-step" {% if settings_form.opens_at.errors or settings_form.closes_at.errors or settings_form.registration_deadline.errors %}open{% endif %}>
+        <summary>Form dates</summary><div class="setup-step-body">
+        <p class="setup-note">You can set these later. Times use Beirut time.</p>
+        <p>{{ settings_form.opens_at.label_tag }}{{ settings_form.opens_at }}{{ settings_form.opens_at.errors }}</p>
+        <p>{{ settings_form.closes_at.label_tag }}{{ settings_form.closes_at }}{{ settings_form.closes_at.errors }}</p>
+        <p>{{ settings_form.registration_deadline.label_tag }}{{ settings_form.registration_deadline }}{{ settings_form.registration_deadline.errors }}</p>
+        </div>
+      </details>
+      {% endif %}
+      {% if is_template %}<p><label>{{ settings_form.make_usual }} {{ settings_form.make_usual.label }}</label></p><p class="setup-note">Saving with an existing template name updates its form wording and questions. Existing semesters keep their own copies.</p>{% endif %}
+      <div class="product-actions editor-actions"><button class="btn btn-primary" name="action" value="save">{% if is_template %}Save form template{% else %}Save form{% endif %}</button><button class="btn btn-outline-primary" name="action" value="preview">Preview changes</button></div>
+    </fieldset>
+  </form>
+  {% if saved_template_id %}<p><a class="btn btn-outline-primary" href="{% url 'workflow:semester_create' %}?source=p:{{ saved_template_id }}">Create semester with this form</a></p>{% endif %}
+  <template id="extra-question-template">{% include 'workflow/extra_question_editor.html' with question=extras.empty_form %}</template>
+  <details class="setup-step" id="student-preview" {% if unsaved_preview %}open{% endif %}><summary>Preview student form{% if unsaved_preview %} · unsaved changes{% endif %}</summary>
+    <div class="setup-step-body">
+      {% if unsaved_preview %}<p class="setup-note" role="status">This preview has not been saved. Choose Save form above to keep your changes.</p>{% endif %}
+      <h2>{{ preview.setup.form_title }}</h2>{{ preview.setup.instructions|linebreaks }}
+      {% if not preview.has_courses %}<p class="setup-note">Course and section choices will appear after you add this semester's timetable.</p>{% endif %}
+      <fieldset disabled class="product-form">{% include 'workflow/student_questions.html' with form=preview.form %}</fieldset>
+      {% if saved_preview_url %}<a class="btn btn-outline-primary" href="{{ saved_preview_url }}">Open saved form preview</a>{% endif %}
+    </div>
+  </details>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/intake-editor.js' %}?v=2" defer></script>{% endblock %}

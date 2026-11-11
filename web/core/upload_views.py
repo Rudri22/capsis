@@ -28,7 +28,8 @@ PREVIEW_SECONDS = 15 * 60
 @never_cache
 @require_http_methods(["GET", "POST"])
 def upload(request):
-    context = {"form": UploadForm(), "terms": Term.objects.all()}
+    selected = request.GET.get("term") or request.session.get("selected_term")
+    context = {"form": UploadForm(initial={"term": selected}), "terms": Term.objects.all()}
     if request.method == "POST" and request.POST.get("action") == "confirm":
         preview = request.session.get(PREVIEW_KEY)
         if (

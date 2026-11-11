@@ -9,7 +9,7 @@
       {% elif form.errors %}
         <p class="cl-auth__error" id="cl-auth-error" role="alert">Enter your username and password.</p>
       {% endif %}
-      <form class="cl-flow__form" method="post" data-form="identity" data-django-login>
+      <form class="cl-flow__form" method="post" data-form="identity" data-busy-form="Signing in…" data-django-login>
         {% csrf_token %}
         <div data-identity-fields>
           <label class="cl-flow__label" for="id_username">Email or username</label>
@@ -22,7 +22,7 @@
           </div>
         </div>
         <input type="hidden" name="next" value="{{ next }}">
-        <div class="cl-flow__actions"><button class="cl-flow__button cl-flow__button--continue" type="submit" data-signin-submit>Sign in</button></div>
+        <div class="cl-flow__actions"><button class="cl-flow__button cl-flow__button--continue" type="submit" data-signin-submit>Continue</button></div>
         <div class="cl-flow__footer"><a class="cl-flow__link" href="mailto:capsis.aub@gmail.com" data-help-link>Need help signing in?</a></div>
       </form>
     </div>

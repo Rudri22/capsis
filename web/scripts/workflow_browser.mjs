@@ -21,15 +21,16 @@ const token = () => page.locator('input[name=csrfmiddlewaretoken]').first().getA
 async function login(user) {
   await page.goto('/login/');
   await page.getByLabel('Email or username').fill(user.username);
-  await page.getByRole('button', {name:'Next', exact:true}).click();
+  await page.getByRole('button', {name:'Continue', exact:true}).click();
   await page.getByLabel('Password', {exact:true}).fill(user.password);
   await Promise.all([
     page.waitForURL(url => !url.pathname.startsWith('/login')),
-    page.getByRole('button', {name:'Sign in', exact:true}).click(),
+    page.getByRole('button', {name:'Continue', exact:true}).click(),
   ]);
 }
 
 async function logout() {
+  await page.getByRole('button', {name:/^Account:/}).click();
   await page.getByRole('button', {name:'Log out',exact:true}).click();
   await page.waitForURL('**/login/');
   await page.goto('/review/');
@@ -69,13 +70,17 @@ async function reporting(role) {
     }
   }
   await charts();
-  await page.getByLabel('Term',{exact:true}).selectOption(String(fixture.empty_term_id));
-  await page.getByRole('button',{name:'Apply term',exact:true}).click();
+  await page.getByRole('link',{name:'Change semester',exact:true}).click();
+  await page.getByLabel('Semester',{exact:true}).selectOption(String(fixture.empty_term_id));
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.goto(fixture.reporting.overview+'?term='+fixture.empty_term_id);
   assert.equal(await page.locator('[data-metric=total]').innerText(),'0');
   assert.equal(await page.locator('canvas').count(),0);
   await page.getByText('No requests yet',{exact:true}).waitFor();
-  await page.getByLabel('Term',{exact:true}).selectOption(String(fixture.term_id));
-  await page.getByRole('button',{name:'Apply term',exact:true}).click();
+  await page.getByRole('link',{name:'Change semester',exact:true}).click();
+  await page.getByLabel('Semester',{exact:true}).selectOption(String(fixture.term_id));
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.goto(fixture.reporting.overview+'?term='+fixture.term_id);
   await charts();
   for (const [kind,label] of [['csv','Export CSV'],['xlsx','Export Excel']]) {
     const pending=page.waitForEvent('download');
@@ -103,7 +108,14 @@ try {
     assert.ok(new URL(download.url()).pathname.startsWith('/login'));
   }
   await login(fixture.admin);
-  if(fixture.reporting) await page.goto(fixture.reporting.overview+'?term='+fixture.term_id);
+  if(fixture.reporting) {
+    await page.getByRole('heading',{name:'Select a Semester',exact:true}).waitFor();
+    await page.getByLabel('Semester',{exact:true}).selectOption(String(fixture.term_id));
+    await page.getByRole('button',{name:'Continue',exact:true}).click();
+    // Login now opens the department Dashboard. This journey verifies the
+    // reporting screen and its legacy import/review flow explicitly.
+    await page.goto(fixture.reporting.overview+'?term='+fixture.term_id);
+  }
   await page.getByText('No requests yet',{exact:true}).waitFor();
   await upload('sections',[['invalid_header'],['invalid row']],true);
   await upload('sections',[

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CAP-SIS{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+  <div class="product-heading dashboard-heading">
+    <div><h1>Dashboard</h1><div class="dashboard-semester"><span>{{ term.name }}</span><span class="dashboard-stage">{{ phase }}</span></div></div>
+    <div class="product-actions">{% if term.setup and perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a>{% endif %}<a class="btn btn-outline-primary btn-sm" href="{% url 'core:home' %}">Change semester</a></div>
+  </div>
+
+    <section class="dashboard-counts" aria-label="Request totals">
+      <div class="dashboard-total"><span>Total Requests</span><strong>{{ count }}</strong></div>
+      <div class="dashboard-total"><span>Unique Students</span><strong>{{ students }}</strong></div>
+    </section>
+
+  <div class="dashboard-support">
+    <details class="dashboard-disclosure">
+      <summary><span>Data checklist</span><span class="dashboard-check-count {% if readiness_attention %}has-issues{% endif %}">{{ readiness_ready }} of {{ readiness_checks|length }} ready</span></summary>
+      <div class="dashboard-disclosure-body">
+    <ul class="product-readiness" aria-label="Data readiness checklist">
+      {% for check in readiness_checks %}
+      <li class="product-readiness-item">
+        <span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-hidden="true">{% if check.ready %}&#10003;{% else %}!{% endif %}</span>
+        <div><span class="visually-hidden">{% if check.ready %}Ready:{% else %}Needs attention:{% endif %} </span><strong>{{ check.label }}</strong><p>{{ check.detail }}</p>{% if check.action and perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm dashboard-check-action" href="{{ check.action }}">{{ check.action_label }}</a>{% endif %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+
+      </div>
+    </details>
+    <details class="dashboard-disclosure">
+      <summary><span>Request forms</span><span class="dashboard-summary-hint">Forms {{ setup.forms_open|yesno:'open,closed' }}</span></summary>
+      <div class="dashboard-disclosure-body">
+<dl class="product-facts"><dt>Forms</dt><dd>{{ setup.forms_open|yesno:'Open,Closed' }}</dd><dt>Open date</dt><dd>{{ setup.opens_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Close date</dt><dd>{{ setup.closes_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Registration deadline</dt><dd>{{ setup.registration_deadline|date:'M j, Y · H:i'|default:'Not set' }}</dd>{% if plan %}<dt>Plan</dt><dd>Version {{ plan.version }} · {{ plan.created_at|date:'M j, H:i' }}</dd>{% endif %}</dl>
+  {% if perms.core.generate_suggestions %}<div class="product-actions"><form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}{% if setup.forms_open %}<button class="btn btn-outline-primary" name="action" value="close_forms">Close forms</button>{% else %}<button class="btn btn-outline-secondary" name="action" value="reopen_forms">Reopen forms</button>{% endif %}</form><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:settings' %}?term={{ term.pk }}">Semester settings</a></div>{% endif %}
+
+      </div>
+    </details>
+  </div>
+
+    <section class="product-phase dashboard-next" aria-labelledby="phase-title">
+      <div><span class="product-phase-label">Next step</span>
+        <h2 id="phase-title">{% if not count %}Start with your request data{% elif setup.forms_open %}Collecting requests{% elif not plan %}Find a solution for this semester{% elif phase == 'Coordinator review' %}Review the proposed placements{% else %}Follow up on approved offers{% endif %}</h2>
+        <p id="generation-help">{% if not plan and not can_generate %}Complete all data checklist items and close request forms to enable this button.{% elif not plan %}Find suitable placements across all student requests.{% elif phase == 'Coordinator review' %}Check the recommendations before approving them.{% else %}Check student responses and registration updates.{% endif %}</p>
+        <div class="dashboard-next-action">
+        {% if not plan and perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating coordinated plan…">{% csrf_token %}<input type="hidden" name="action" value="generate"><button class="btn btn-primary" {% if not can_generate %}disabled aria-describedby="generation-help"{% endif %}>Find a solution</button></form>
+        {% elif setup.forms_open %}<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">View requests</a>
+        {% elif plan and phase == 'Coordinator review' %}<a class="btn btn-primary" href="{% url 'workflow:solutions' %}?term={{ term.pk }}">Review Solutions</a>
+        {% elif plan %}<a class="btn btn-primary" href="{% url 'workflow:tracking' %}?term={{ term.pk }}">Track registration</a>{% endif %}
+        </div>
+      </div>
+    </section>
+
+  <details class="dashboard-disclosure dashboard-progress">
+    <summary><span>{% if plan and phase != 'Coordinator review' %}Registration progress{% else %}Request outcomes{% endif %}</span><span class="dashboard-summary-hint">{% if cards %}View breakdown{% else %}Not generated yet{% endif %}</span></summary>
+    {% if cards %}<div class="product-outcomes">{% for card in cards %}<a href="{{ card.url }}"><span>{{ card.label }}</span><strong>{{ card.value }}</strong></a>{% endfor %}</div>
+    {% else %}<p class="dashboard-empty-outcomes">Request outcomes will appear after you find a solution.</p>{% endif %}
+  </details>
+</div>
+{% endblock %}

@@ -6,6 +6,7 @@ import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 env = environ.Env(
     DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
@@ -15,8 +16,22 @@ env = environ.Env(
 )
 environ.Env.read_env(BASE_DIR.parent / ".env")
 
+# Originals stay outside the checkout and OneDrive by default, never on a public media URL.
+MEDIA_ROOT = Path(
+    env("CAPSIS_PRIVATE_STORAGE", default=str(Path.home() / ".capsis" / "private-uploads"))
+)
+
 SECRET_KEY = env("SECRET_KEY", default="dev-only-insecure-key-change-me")
 DEBUG = env("DEBUG")
+WORKFLOW_EMAIL_ENABLED = env.bool("WORKFLOW_EMAIL_ENABLED", default=False)
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="capsis@example.invalid")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
@@ -33,6 +48,7 @@ INSTALLED_APPS = [
     "core",
     "engine",
     "review",
+    "workflow",
 ]
 
 MIDDLEWARE = [
@@ -59,6 +75,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "accounts.context_processors.roles",
+                "workflow.context.term_context",
             ],
         },
     },
@@ -103,7 +120,6 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "media/"
-MEDIA_ROOT = env("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -116,3 +132,24 @@ CELERY_TASK_TRACK_STARTED = True
 # Which scorer the worker uses. "stub" until the trained model exists.
 SCORER = env("SCORER", default="stub")
 MODEL_PATH = env("MODEL_PATH", default="/models/current.cbm")
+
+# OAuth credentials and tokens are held in private storage, never in public media or Git.
+GOOGLE_FORMS_CLIENT_ID = env("GOOGLE_FORMS_CLIENT_ID", default="")
+GOOGLE_FORMS_CLIENT_SECRET = env("GOOGLE_FORMS_CLIENT_SECRET", default="")
+GOOGLE_FORMS_REDIRECT_URI = env(
+    "GOOGLE_FORMS_REDIRECT_URI", default="http://127.0.0.1:8000/workflow/google/callback/"
+)
+CELERY_BEAT_SCHEDULE = {
+    "copy-google-form-responses": {"task": "workflow.tasks.sync_google_forms", "schedule": 60.0}
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"google_oauth_safe": {"()": "config.logfilters.GoogleOAuthLogFilter"}},
+    "handlers": {"safe_http": {"class": "logging.StreamHandler", "filters": ["google_oauth_safe"]}},
+    "loggers": {"django.server": {"handlers": ["safe_http"], "level": "INFO", "propagate": False}},
+}
+
+# A semester-wide, course-only RESIS catalog may exceed Django’s 2.5 MB default.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024 * 1024

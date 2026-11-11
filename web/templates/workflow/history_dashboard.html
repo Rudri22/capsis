@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CAP-SIS{% endblock %}
+{% block content %}
+<div class="dashboard-layout">
+<div class="product-heading dashboard-heading"><div><h1>Dashboard</h1><div class="dashboard-semester"><span>{{ term.name }}</span><span class="dashboard-stage">Historical records</span></div></div><a class="btn btn-outline-primary btn-sm" href="{% url 'core:home' %}">Change semester</a></div>
+<section class="dashboard-counts" aria-label="Historical request totals"><div class="dashboard-total"><span>Total Requests</span><strong>{{ count }}</strong></div><div class="dashboard-total"><span>Unique Students</span><strong>{{ students }}</strong></div></section>
+<section class="dashboard-decisions" aria-labelledby="decisions-title"><h2 id="decisions-title">Decisions</h2><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:solutions' %}?term={{ term.pk }}">View decisions</a></section>
+<details class="dashboard-disclosure dashboard-progress"><summary><span>Request outcomes</span><span class="dashboard-summary-hint">View breakdown</span></summary><div class="dashboard-disclosure-body"><table class="product-table"><thead><tr><th>Historical outcome</th><th>Requests</th></tr></thead><tbody>{% for item in outcome_counts %}<tr><td>{{ item.label }}</td><td>{{ item.count }}</td></tr>{% endfor %}</tbody></table></div></details>
+</div>
+{% endblock %}

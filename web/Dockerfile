@@ -1,4 +1,4 @@
-# Web image: Django served by Gunicorn. No ML libraries here (they live in the worker image).
+# Web image: Django served by Gunicorn. SciPy coordinates plans; trained ML inference lives in the worker image.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

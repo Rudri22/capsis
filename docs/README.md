@@ -1,5 +1,10 @@
 # Project guide
 
+- [Student Google Form and ML input handoff](ml-inputs.md)
+- [Department semester setup and editable templates](semester-setup.md)
+- [Student schedule matching and training Excel format](department-schedules.md)
+- [Google Forms connection and response copying](google-forms.md)
+
 Start with the [Sprint 2 task directory](tasks/sprint-2/README.md) to find a task by number, category, owner, or branch.
 Use the [complete file map](file-map.md) to understand a file you are looking at.
 

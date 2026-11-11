@@ -1,0 +1,1159 @@
+"""Synthetic workflow acceptance: shared constraints, consent and enrollment evidence."""
+
+from datetime import timedelta
+from io import BytesIO
+from unittest.mock import patch
+
+import pytest
+from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+from django.utils import timezone
+from openpyxl import Workbook
+
+from core.models import Course, Request, Section, Student, Term
+from workflow import communications, enrollment, services
+from workflow.models import (
+    Audit,
+    CourseSeatBudget,
+    EnrollmentBatch,
+    Meeting,
+    ReviewFacts,
+    Semester,
+    StudentAccess,
+    Verification,
+    VerificationEvent,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def ready(a_request, admin_user, tmp_path, settings):
+    settings.MEDIA_ROOT = tmp_path
+    settings.WORKFLOW_EMAIL_ENABLED = True
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    # Both alternatives have a departmental reserve, separate from registration seats.
+    for section in a_request.term.sections.all():
+        if section.room_capacity == section.capacity:
+            section.room_capacity = section.capacity + 5
+            section.save(update_fields=["room_capacity"])
+    for course in Course.objects.filter(sections__term=a_request.term).distinct():
+        CourseSeatBudget.objects.create(term=a_request.term, course=course, seats=100)
+    Semester.objects.create(
+        term=a_request.term,
+        forms_open=False,
+        enrollment_complete=True,
+        resource_reviewed=True,
+        evidence="Synthetic verified baseline",
+    )
+    ReviewFacts.objects.create(
+        request=a_request,
+        eligibility_verified=True,
+        eligible=True,
+        evidence="Synthetic prerequisite, priority and credit review",
+    )
+    return a_request
+
+
+@pytest.fixture
+def approved(ready, admin_user):
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    return plan.items.get()
+
+
+def student_access(item, django_user_model):
+    user = django_user_model.objects.create_user(
+        "synthetic-student", "student@example.invalid", "Synthetic-password-123"
+    )
+    StudentAccess.objects.create(user=user, student=item.request.student)
+    return user
+
+
+def csv_file(student, crn):
+    return SimpleUploadedFile("synthetic.csv", f"student,crn\n{student},{crn}\n".encode())
+
+
+def test_semester_dashboard_is_scoped_without_invented_outcomes(client, admin_user, a_request):
+    other = Term.objects.create(code="209910", name="Other synthetic", term_type="fall")
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:dashboard"), {"term": a_request.term_id})
+    assert response.context["count"] == response.context["students"] == 1
+    assert response.context["cards"] == []
+    assert response.context["phase"] == "Forms open"
+    assert b"Unique Students" in response.content and b"Registration Tracking" in response.content
+    assert client.session["selected_term"] == a_request.term_id
+    assert client.get(reverse("workflow:dashboard"), {"term": other.pk}).context["count"] == 0
+
+
+def test_forms_must_close_and_missing_evidence_blocks_approval(a_request, admin_user):
+    CourseSeatBudget.objects.create(term=a_request.term, course=a_request.course, seats=10)
+    Semester.objects.create(term=a_request.term)
+    with pytest.raises(services.WorkflowError, match="Close"):
+        services.generate(a_request.term, admin_user)
+    setup = a_request.term.workflow
+    setup.forms_open = False
+    setup.save()
+    plan = services.generate(a_request.term, admin_user)
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+    assert plan.items.get().approval == "pending"
+
+
+def test_global_capacity_priorities_and_original_proposal(ready, sections, admin_user):
+    sections[0].capacity = 1
+    sections[0].room_capacity = 2
+    sections[0].save()
+    sections[1].capacity = 0
+    sections[1].room_capacity = 0
+    sections[1].save()
+    other = Student.objects.create(pseudonym="S-other", major="CCE", class_code="E4", class_level=4)
+    req = Request.objects.create(
+        term=ready.term,
+        student=other,
+        course=ready.course,
+        requested_section=sections[0],
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=req,
+        priority=100,
+        eligibility_verified=True,
+        eligible=True,
+        evidence="Synthetic graduation priority",
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.filter(section=sections[0]).count() == 1
+    assert plan.items.get(request=req).outcome == "accepted"
+    item = plan.items.get(request=ready)
+    assert item.outcome == "cannot" and item.original["section"] is None
+
+
+def test_one_students_multiple_requests_do_not_clash(ready, sections, admin_user):
+    course = Course.objects.create(code="EECE 430", title="Synthetic", level=400)
+    CourseSeatBudget.objects.create(term=ready.term, course=course, seats=1)
+    conflicting = Section.objects.create(
+        term=ready.term,
+        course=course,
+        number="1",
+        crn="30001",
+        days="MWF",
+        start_minute=540,
+        end_minute=590,
+        capacity=10,
+        room_capacity=11,
+    )
+    second = Request.objects.create(
+        term=ready.term,
+        student=ready.student,
+        course=course,
+        requested_section=conflicting,
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=second, eligibility_verified=True, eligible=True, evidence="Synthetic"
+    )
+    plan = services.generate(ready.term, admin_user)
+    placements = list(plan.items.exclude(section=None).select_related("section"))
+    assert len(placements) == 2  # first request moves to its nonclashing TR alternative
+    assert not services.overlaps(placements[0].section, placements[1].section)
+
+
+def test_all_meetings_including_labs_are_checked(ready, sections, admin_user):
+    course = Course.objects.create(code="EECE 330", title="Synthetic", level=300)
+    current = Section.objects.create(
+        term=ready.term,
+        course=course,
+        number="1",
+        crn="30002",
+        days="S",
+        start_minute=900,
+        end_minute=950,
+        capacity=10,
+        room_capacity=10,
+    )
+    Meeting.objects.create(
+        section=current, kind="lecture", days="S", start_minute=900, end_minute=950
+    )
+    Meeting.objects.create(
+        section=current, kind="lab", days="MWF", start_minute=540, end_minute=590
+    )
+    ready.student.current_sections.add(current)
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.get().section_id == sections[1].pk
+
+
+def test_conditional_requires_recorded_drop_and_graduation_review(ready, sections, admin_user):
+    course = Course.objects.create(code="EECE 999", title="Synthetic elective", level=400)
+    current = Section.objects.create(
+        term=ready.term,
+        course=course,
+        number="1",
+        crn="30003",
+        days="MTWRF",
+        start_minute=480,
+        end_minute=800,
+        capacity=10,
+        room_capacity=10,
+    )
+    ready.student.current_sections.add(current)
+    facts = ready.facts
+    facts.drop_section = current
+    facts.graduation_checked = True
+    facts.save()
+    plan = services.generate(ready.term, admin_user)
+    item = plan.items.get()
+    assert item.outcome == "conditional" and item.drop_section_id == current.pk
+    assert not item.validation_errors
+    services.approve(plan, admin_user)
+
+
+def test_manual_revision_invalidates_offers_and_retains_original(
+    approved, admin_user, django_user_model, sections
+):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    offer = approved.offers.get()
+    token = communications.token_for(offer)
+    original = approved.original.copy()
+    services.revise(
+        approved,
+        admin_user,
+        sections[1],
+        None,
+        "alternative",
+        "Synthetic evidence",
+        20,
+        True,
+        False,
+    )
+    approved.refresh_from_db()
+    assert approved.original == original and approved.approval == "pending"
+    with pytest.raises(services.WorkflowError, match="changed|withdrawn"):
+        communications.load_offer(token, user)
+    assert Audit.objects.filter(action="revise_plan").exists()
+
+
+def test_changed_source_invalidates_approval_and_offer(approved, admin_user, django_user_model):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    token = communications.token_for(approved.offers.get())
+    approved.section.capacity = 0
+    approved.section.save()
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(approved.plan, admin_user)
+    with pytest.raises(services.WorkflowError, match="data changed"):
+        communications.load_offer(token, user)
+
+
+def test_email_review_delivery_and_authenticated_reply(
+    approved, admin_user, django_user_model, client
+):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    assert not hasattr(mail, "outbox") or not mail.outbox
+    assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (1, 0)
+    offer = approved.offers.get()
+    assert offer.delivery == "sent" and len(mail.outbox) == 1
+    assert "not a seat reservation" in mail.outbox[0].body
+    token = communications.token_for(offer)
+    route = reverse("workflow:offer", args=[token])
+    assert client.get(route).status_code == 302
+    client.force_login(admin_user)
+    assert client.get(route).status_code == 400  # forwarded link cannot authorize the wrong account
+    client.force_login(user)
+    assert client.get(route).status_code == 200
+    assert client.post(route, {"reply": "accepted"}).status_code == 200
+    offer.refresh_from_db()
+    assert offer.reply == "accepted"
+    assert not approved.request.student.current_sections.exists()  # no automatic registration
+    assert client.post(route, {"reply": "declined"}).status_code == 400
+
+
+def test_expired_and_tampered_links_cannot_record_response(approved, admin_user, django_user_model):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    offer = approved.offers.get()
+    token = communications.token_for(offer)
+    offer.expires_at = timezone.now() - timedelta(seconds=1)
+    offer.save()
+    with pytest.raises(services.WorkflowError):
+        communications.respond(token, user, "accepted")
+    with pytest.raises(services.WorkflowError):
+        communications.load_offer(token + "broken", user)
+
+
+def test_failed_email_is_retained_and_retry_is_explicit(approved, admin_user, django_user_model):
+    student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    with patch("workflow.communications.send_mail", side_effect=RuntimeError("synthetic")):
+        assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (
+            0,
+            1,
+        )
+    assert approved.offers.get().delivery == "failed"
+    assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (1, 0)
+    assert communications.send_batch(approved.plan, admin_user, "https://example.invalid") == (0, 0)
+
+
+def test_import_preview_does_not_change_status_or_send_and_confirmation_is_idempotent(
+    approved, admin_user
+):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    assert not Verification.objects.exists()
+    assert not hasattr(mail, "outbox") or not mail.outbox
+    enrollment.confirm(batch, admin_user)
+    assert Verification.objects.get(item=approved).status == "resolved"
+    assert VerificationEvent.objects.count() == 1
+    enrollment.confirm(batch, admin_user)
+    assert VerificationEvent.objects.count() == 1
+    repeat = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    assert any("exact file" in warning for warning in repeat.warnings)
+
+
+def test_partial_absence_preserves_resolution_and_contradiction_keeps_history(
+    approved, admin_user, sections
+):
+    term = approved.plan.term
+    student = approved.request.student.pseudonym
+    enrollment.confirm(
+        enrollment.preview(term, admin_user, csv_file(student, approved.section.crn), True),
+        admin_user,
+    )
+    partial = enrollment.preview(term, admin_user, csv_file(student, ""), False)
+    enrollment.confirm(partial, admin_user)
+    assert Verification.objects.get(item=approved).status == "resolved"
+    contradiction = enrollment.preview(term, admin_user, csv_file(student, sections[1].crn), True)
+    enrollment.confirm(contradiction, admin_user)
+    assert Verification.objects.get(item=approved).status == "needs_review"
+    assert VerificationEvent.objects.filter(
+        item=approved, previous="resolved", current="needs_review"
+    ).exists()
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"wrong,columns\na,b\n",
+        b"student,crn\nRAW-ID,21301\n",
+        b"student,crn\nS-0000demo,21301\nS-0000demo,21301\n",
+    ],
+)
+def test_bad_imports_never_create_a_batch(approved, admin_user, content):
+    with pytest.raises(services.WorkflowError):
+        enrollment.preview(
+            approved.plan.term, admin_user, SimpleUploadedFile("bad.csv", content), True
+        )
+    assert not EnrollmentBatch.objects.exists()
+
+
+def test_excel_preview_and_uploader_confirmation(approved, admin_user, staff_user):
+    book = Workbook()
+    book.active.append(["student", "crn"])
+    book.active.append([approved.request.student.pseudonym, approved.section.crn])
+    stream = BytesIO()
+    book.save(stream)
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        SimpleUploadedFile("synthetic.xlsx", stream.getvalue()),
+        True,
+    )
+    with pytest.raises(services.WorkflowError, match="uploader"):
+        enrollment.confirm(batch, staff_user)
+    assert batch.row_count == 1
+
+
+def test_workflow_pages_and_server_permissions(client, admin_user, staff_user, ready):
+    term = ready.term
+    for name in ("dashboard", "requests", "solutions", "tracking", "emails", "settings"):
+        route = reverse("workflow:" + name)
+        assert client.get(route, {"term": term.pk}).status_code == 302
+        client.force_login(admin_user)
+        response = client.get(route, {"term": term.pk})
+        assert response.status_code == 200, name
+        client.logout()
+    client.force_login(staff_user)
+    route = reverse("workflow:action") + f"?term={term.pk}"
+    assert client.post(route, {"action": "generate"}).status_code == 403
+    assert client.get(reverse("workflow:settings"), {"term": term.pk}).status_code == 403
+    assert client.post(reverse("workflow:enrollment_upload"), {}).status_code == 403
+
+
+def test_request_drawer_keeps_filter_neighbors_and_does_not_leak_terms(client, admin_user, ready):
+    client.force_login(admin_user)
+    route = reverse("workflow:request", args=[ready.pk])
+    response = client.get(route, {"term": ready.term_id, "drawer": "1", "q": "NO-MATCH"})
+    assert response.status_code == 200 and response.context["next"] is None
+    assert b"Current Timetable" in response.content
+    other = Term.objects.create(code="209910", name="Other synthetic", term_type="fall")
+    assert client.get(route, {"term": other.pk}).status_code == 404
+
+
+@pytest.mark.parametrize("kind", ["csv", "xlsx"])
+def test_export_separates_original_coordinator_and_actual_states(
+    client, admin_user, approved, kind
+):
+    client.force_login(admin_user)
+    response = client.get(
+        reverse("workflow:export"), {"term": approved.plan.term_id, "format": kind}
+    )
+    assert response.status_code == 200
+    assert "no-store" in response["Cache-Control"]
+    assert response["Content-Disposition"].endswith(f'.{kind}"')
+
+
+def test_ineligible_request_cannot_receive_placement(ready, admin_user, sections):
+    facts = ready.facts
+    facts.eligible = False
+    facts.save()
+    plan = services.generate(ready.term, admin_user)
+    item = plan.items.get()
+    assert item.outcome == "cannot" and item.section_id is None
+    assert "eligibility" in item.reason
+    services.approve(plan, admin_user)
+    services.revise(
+        item,
+        admin_user,
+        sections[0],
+        None,
+        "accepted",
+        "Synthetic ineligibility evidence",
+        0,
+        True,
+        False,
+        False,
+    )
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+
+
+def test_preview_cannot_confirm_against_revised_plan(approved, admin_user):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    services.revise(
+        approved,
+        admin_user,
+        approved.section,
+        None,
+        "accepted",
+        "Synthetic unchanged placement reviewed",
+        0,
+        True,
+        False,
+        True,
+    )
+    services.approve(approved.plan, admin_user)
+    with pytest.raises(services.WorkflowError, match="changed after this preview"):
+        enrollment.confirm(batch, admin_user)
+    assert not VerificationEvent.objects.exists()
+
+
+def test_confirmed_import_page_retains_comparison_history(client, approved, admin_user):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    enrollment.confirm(batch, admin_user)
+    services.verification_change(approved, "needs_attention", {"synthetic": True})
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:batch", args=[batch.pk]))
+    assert response.context["changes"][0]["after"] == "Resolved"
+    assert Verification.objects.get(item=approved).status == "needs_review"
+
+
+def test_revision_reopens_registration_review(approved, admin_user):
+    services.verification_change(approved, "resolved", {"synthetic": True})
+    services.revise(
+        approved,
+        admin_user,
+        approved.section,
+        None,
+        "accepted",
+        "Synthetic revised evidence",
+        0,
+        True,
+        False,
+        True,
+    )
+    assert Verification.objects.get(item=approved).status == "needs_review"
+    event = VerificationEvent.objects.filter(item=approved).latest("pk")
+    assert event.previous == "resolved"
+
+
+def test_unissued_offer_cannot_be_accepted(approved, admin_user, django_user_model):
+    user = student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    token = communications.token_for(approved.offers.get())
+    with pytest.raises(services.WorkflowError, match="not been issued"):
+        communications.respond(token, user, "accepted")
+
+
+def test_email_queue_requires_explicit_review(client, approved, admin_user, django_user_model):
+    student_access(approved, django_user_model)
+    communications.prepare(approved.plan, admin_user)
+    client.force_login(admin_user)
+    route = reverse("workflow:email_action") + "?term=" + str(approved.plan.term_id)
+    with patch("workflow.views.deliver_offers.delay") as queue:
+        client.post(route, {"action": "send"})
+        queue.assert_not_called()
+        client.post(route, {"action": "send", "confirmed": "yes"})
+        queue.assert_called_once()
+
+
+def test_changed_constraints_block_enrollment_confirmation(approved, admin_user):
+    batch = enrollment.preview(
+        approved.plan.term,
+        admin_user,
+        csv_file(approved.request.student.pseudonym, approved.section.crn),
+        True,
+    )
+    approved.section.capacity = 0
+    approved.section.save()
+    with pytest.raises(services.WorkflowError, match="Revalidate"):
+        enrollment.confirm(batch, admin_user)
+    assert not Verification.objects.exists()
+
+
+def test_drawer_targets_survive_fragment_navigation(client, approved, admin_user):
+    client.force_login(admin_user)
+    route = (
+        reverse("workflow:requests")
+        + "?term="
+        + str(approved.plan.term_id)
+        + "&course="
+        + approved.request.course.code
+    )
+    content = client.get(route).content.decode()
+    assert 'hx-target="#request-drawer-content" hx-swap="innerHTML"' in content
+    route = reverse("workflow:request", args=[approved.request_id])
+    detail = client.get(route, {"term": approved.plan.term_id, "drawer": "1"})
+    assert 'hx-target="#request-drawer-content" hx-swap="innerHTML"' in detail.content.decode()
+
+
+def test_section_readiness_uses_loaded_checks_not_manual_flags(client, ready, admin_user):
+    setup = ready.term.workflow
+    setup.enrollment_complete = setup.resource_reviewed = False
+    setup.save()
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:dashboard"), {"term": ready.term_id})
+    assert all(check["ready"] for check in response.context["readiness_checks"])
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    ready.requested_section.capacity = None
+    ready.requested_section.save()
+    response = client.get(reverse("workflow:dashboard"), {"term": ready.term_id})
+    assert not response.context["readiness_checks"][-1]["ready"]
+    assert b"needs confirmation" not in response.content
+
+
+def correction_file(section, capacity="12"):
+    from core.imports import HEADERS
+
+    header = ",".join(HEADERS["sections"])
+    row = [
+        section.term.code,
+        section.course.code,
+        section.crn,
+        section.number,
+        "MWF",
+        "09:00",
+        "09:50",
+        capacity,
+        "45",
+        "Synthetic Instructor",
+    ]
+    return SimpleUploadedFile("corrections.csv", (header + "\n" + ",".join(row) + "\n").encode())
+
+
+def test_section_corrections_preview_confirm_and_stale_guard(client, ready, admin_user):
+    client.force_login(admin_user)
+    section = ready.requested_section
+    route = reverse("workflow:section_data") + "?term=" + str(ready.term_id)
+    original = section.capacity
+    response = client.post(route, {"action": "preview", "file": correction_file(section)})
+    section.refresh_from_db()
+    assert section.capacity == original
+    token = response.context["preview"]["token"]
+    assert client.post(route, {"action": "confirm", "token": token}).status_code == 302
+    section.refresh_from_db()
+    assert section.capacity == 12
+    assert Audit.objects.filter(action="correct_section_data").exists()
+    response = client.post(route, {"action": "preview", "file": correction_file(section, "13")})
+    token = response.context["preview"]["token"]
+    section.capacity = 11
+    section.save()
+    response = client.post(route, {"action": "confirm", "token": token})
+    assert "Data changed" in response.context["error"]
+    section.refresh_from_db()
+    assert section.capacity == 11
+
+
+def test_section_corrections_reject_unknown_or_inconsistent_rows(client, ready, admin_user):
+    client.force_login(admin_user)
+    route = reverse("workflow:section_data") + "?term=" + str(ready.term_id)
+    response = client.post(
+        route, {"action": "preview", "file": correction_file(ready.requested_section, "99")}
+    )
+    assert response.context["rows"][0]["errors"]
+    assert response.context["preview"] is None
+    assert not Audit.objects.filter(action="correct_section_data").exists()
+
+
+def test_section_restrictions_are_enforced_and_withdraw_stale_links(ready, admin_user, sections):
+    from workflow.models import SectionRestriction
+
+    SectionRestriction.objects.create(
+        section=sections[0], no_additional_students=True, reason="Synthetic department restriction"
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.get().section_id == sections[1].pk
+    item = plan.items.get()
+    services.revise(
+        item, admin_user, sections[0], None, "accepted", "Synthetic evidence", 0, True, False, True
+    )
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+
+
+@pytest.mark.parametrize("extension", ["csv", "xlsx"])
+def test_section_template_and_workspace_permissions(
+    client, ready, admin_user, staff_user, extension
+):
+    route = reverse("workflow:section_template", args=[extension]) + "?term=" + str(ready.term_id)
+    client.force_login(staff_user)
+    assert client.get(route).status_code == 403
+    assert client.post(reverse("workflow:section_data"), {"term": ready.term_id}).status_code == 403
+    client.force_login(admin_user)
+    response = client.get(route)
+    assert response.status_code == 200
+    assert "section-corrections" in response["Content-Disposition"]
+
+
+def test_department_reserve_is_automatic_and_decreases_on_approval(ready, admin_user, sections):
+    first, second = sections
+    first.capacity, first.room_capacity = 40, 50
+    first.save()
+    second.room_capacity = second.capacity
+    second.save()
+    # Two ordinary enrolled students do not turn the 10-seat reserve into 48 vacancies.
+    for index in range(2):
+        student = Student.objects.create(
+            pseudonym=f"S-base-{index}", major="CCE", class_code="E3", class_level=3
+        )
+        student.current_sections.add(first)
+    for index in range(2):
+        student = Student.objects.create(
+            pseudonym=f"S-new-{index}", major="CCE", class_code="E3", class_level=3
+        )
+        request = Request.objects.create(
+            term=ready.term,
+            student=student,
+            course=ready.course,
+            requested_section=first,
+            error_type="capacity",
+            submitted_at=ready.submitted_at,
+        )
+        ReviewFacts.objects.create(
+            request=request,
+            eligibility_verified=True,
+            eligible=True,
+            evidence="Synthetic verified eligibility",
+        )
+    before = services.seat_balances(ready.term)[first.pk]
+    assert before["reserve_total"] == before["reserve_remaining"] == 10
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.filter(section=first).count() == 3
+    services.approve(plan, admin_user)
+    after = services.seat_balances(ready.term)[first.pk]
+    assert after["reserve_used"] == 3 and after["reserve_remaining"] == 7
+    first.refresh_from_db()
+    assert first.capacity == 40 and first.room_capacity == 50
+    services.reject(plan.items.first(), admin_user, "Synthetic withdrawal")
+    assert services.seat_balances(ready.term)[first.pk]["reserve_remaining"] == 8
+
+
+def test_retired_extra_authorization_does_not_control_reserve(ready):
+    from workflow.models import SectionRestriction
+
+    section = ready.requested_section
+    section.capacity, section.room_capacity = 40, 60
+    section.save()
+    rule = SectionRestriction.objects.create(section=section, additional_seats=0)
+    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 20
+    rule.additional_seats = 32767
+    rule.save()
+    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 20
+
+
+def test_baseline_enrollment_above_registration_limit_uses_reserve_once(ready, admin_user):
+    section = ready.requested_section
+    section.capacity, section.room_capacity = 1, 3
+    section.save()
+    extra = Student.objects.create(
+        pseudonym="S-baseline-extra", major="CCE", class_code="E3", class_level=3
+    )
+    section.enrolled_students.add(ready.student, extra)
+    balance = services.seat_balances(ready.term)[section.pk]
+    assert balance["reserve_total"] == 2
+    assert balance["reserve_used"] == balance["reserve_remaining"] == 1
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    assert services.seat_balances(ready.term)[section.pk]["reserve_used"] == 1
+
+
+def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_user):
+    CourseSeatBudget.objects.create(term=a_request.term, course=a_request.course, seats=10)
+    client.force_login(admin_user)
+    dashboard = reverse("workflow:dashboard") + "?term=" + str(a_request.term_id)
+    response = client.get(dashboard)
+    assert b">Close forms</button>" in response.content
+    assert not response.context["can_generate"]
+    assert b'disabled aria-describedby="generation-help"' in response.content
+    response = client.post(
+        reverse("workflow:action") + "?term=" + str(a_request.term_id),
+        {"action": "close_forms"},
+        follow=True,
+    )
+    assert b">Find a solution</button>" in response.content
+    assert not a_request.term.plans.exists()  # closing alone never runs the solver
+    response = client.post(
+        reverse("workflow:action") + "?term=" + str(a_request.term_id),
+        {"action": "generate"},
+        follow=True,
+    )
+    assert a_request.term.plans.filter(active=True).count() == 1
+    assert b"Coordinated plan 1" in response.content
+
+
+def test_generation_requires_all_checklist_items_in_browser_and_on_server(
+    client, ready, admin_user
+):
+    client.force_login(admin_user)
+    section = ready.requested_section
+    original = section.room_capacity
+    section.room_capacity = None
+    section.save()
+    dashboard = reverse("workflow:dashboard") + "?term=" + str(ready.term_id)
+    response = client.get(dashboard)
+    assert not response.context["can_generate"]
+    assert response.context["phase"] == "Data incomplete"
+    assert b'disabled aria-describedby="generation-help"' in response.content
+    assert b'id="attention-title"' not in response.content
+    action = reverse("workflow:action") + "?term=" + str(ready.term_id)
+    response = client.post(action, {"action": "generate"}, follow=True)
+    assert not ready.term.plans.exists()
+    assert b"Complete the data checklist" in response.content
+    section.room_capacity = original
+    section.save()
+    response = client.get(dashboard)
+    assert response.context["can_generate"]
+    assert b'disabled aria-describedby="generation-help"' not in response.content
+    client.post(action, {"action": "generate"})
+    assert ready.term.plans.filter(active=True).count() == 1
+
+
+def test_capacity_landing_groups_courses_without_student_rows(client, ready, admin_user):
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:requests"), {"term": ready.term_id})
+    assert response.context["courses"][0].code == ready.course.code
+    assert response.context["courses"][0].request_count == 1
+    assert ready.student.pseudonym.encode() not in response.content
+    assert b"Seats you can assign" not in response.content
+    ready.error_type = "major"
+    ready.save()
+    assert not client.get(reverse("workflow:requests"), {"term": ready.term_id}).context["courses"]
+    assert client.get(
+        reverse("workflow:requests"), {"term": ready.term_id, "request_type": "all"}
+    ).context["courses"]
+
+
+def test_course_capacity_is_term_scoped_and_refreshes_balances(client, approved, admin_user):
+    client.force_login(admin_user)
+    route = reverse("workflow:requests")
+    params = {"term": approved.plan.term_id, "course": approved.request.course.code}
+    response = client.get(route, params)
+    assert response.context["selected_course"] == approved.request.course
+    assert len(response.context["page"]) == 1
+    assert b"Sections &amp; rooms" in response.content
+    before = response.context["reserve_remaining"]
+    services.reject(approved, admin_user, "Synthetic withdrawal")
+    response = client.get(route, params, HTTP_HX_TARGET="course-capacity-panel")
+    assert response.context["reserve_remaining"] == before + 1
+    assert b'id="course-capacity-panel"' in response.content
+    assert b"<html" not in response.content
+    other = Term.objects.create(code="209910", name="Other synthetic", term_type="fall")
+    assert (
+        client.get(route, {"term": other.pk, "course": approved.request.course.code}).status_code
+        == 404
+    )
+
+
+def test_seat_edit_returns_to_selected_course_and_preserves_scope(
+    client, ready, admin_user, sections
+):
+    client.force_login(admin_user)
+    section = sections[0]
+    route = reverse("workflow:section_data")
+    query = f"?term={ready.term_id}&return_to=course&course={ready.course.code}"
+    response = client.post(
+        route + query,
+        {
+            "action": "restriction",
+            "section": section.pk,
+            "additional_seats": "1",
+            "room_name": "Synthetic Room 12",
+        },
+        follow=True,
+    )
+    assert response.status_code == 200
+    assert response.context["selected_course"] == ready.course
+    section.refresh_from_db()
+    assert section.room == "Synthetic Room 12"
+    assert section.workflow_restriction.additional_seats == 0
+    assert b"Total extra seats authorized" not in response.content
+    wrong = query.replace(ready.course.code, "WRONG 101")
+    assert (
+        client.post(
+            route + wrong, {"action": "restriction", "section": section.pk, "additional_seats": "0"}
+        ).status_code
+        == 404
+    )
+
+
+def test_course_before_analysis_shows_requests_without_empty_outcome_columns(
+    client, ready, admin_user
+):
+    client.force_login(admin_user)
+    response = client.get(
+        reverse("workflow:requests"), {"term": ready.term_id, "course": ready.course.code}
+    )
+    assert ready.student.pseudonym.encode() in response.content
+    assert b"Not analyzed" not in response.content
+    assert b"<th>Proposed outcome</th>" not in response.content
+    assert b"<th>Requested section</th>" in response.content
+
+
+def test_course_list_sorts_by_recorded_level_then_code_without_type_filter(
+    client, ready, admin_user
+):
+    client.force_login(admin_user)
+    for code, level in [("ZZZZ 100", 100), ("AAAA 400", 400), ("BBBB 200", 200)]:
+        course = Course.objects.create(code=code, level=level)
+        Request.objects.create(
+            term=ready.term,
+            course=course,
+            student=ready.student,
+            error_type="capacity",
+            submitted_at=ready.submitted_at,
+        )
+    response = client.get(reverse("workflow:requests"), {"term": ready.term_id})
+    levels = [course.level for course in response.context["courses"]]
+    assert levels == sorted(levels)
+    assert response.context["courses"][0].code == "ZZZZ 100"
+    assert b'<select name="request_type"' not in response.content
+
+
+def test_solver_cannot_spend_regular_registration_vacancies_as_reserve(ready, admin_user, sections):
+    first, second = sections
+    first.capacity, first.room_capacity = 40, 50
+    first.save()
+    second.room_capacity = second.capacity
+    second.save()
+    for index in range(10):
+        student = Student.objects.create(
+            pseudonym=f"S-reserve-{index}", major="CCE", class_code="E3", class_level=3
+        )
+        request = Request.objects.create(
+            term=ready.term,
+            student=student,
+            course=ready.course,
+            requested_section=first,
+            error_type="capacity",
+            submitted_at=ready.submitted_at,
+        )
+        ReviewFacts.objects.create(
+            request=request,
+            eligibility_verified=True,
+            eligible=True,
+            evidence="Synthetic verified eligibility",
+        )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.exclude(section=None).count() == 10
+    assert plan.items.filter(outcome="cannot").count() == 1
+    services.approve(plan, admin_user)
+    assert services.seat_balances(ready.term)[first.pk]["reserve_remaining"] == 0
+    cannot = plan.items.get(outcome="cannot")
+    services.revise(
+        cannot, admin_user, first, None, "accepted", "Synthetic extra request", 0, True, False, True
+    )
+    with pytest.raises(services.WorkflowError, match="validation"):
+        services.approve(plan, admin_user)
+
+
+def test_reserve_labels_replace_expansion_and_authorization(client, ready, admin_user):
+    client.force_login(admin_user)
+    response = client.get(
+        reverse("workflow:requests"), {"term": ready.term_id, "course": ready.course.code}
+    )
+    assert b"Course budget remaining" in response.content
+    assert b"Public registration limit" in response.content
+    for label in (
+        b"Room to expand",
+        b"Room places left",
+        b"Extra allowance",
+        b"Seats available",
+        b'name="additional_seats"',
+    ):
+        assert label not in response.content
+
+
+def test_inline_section_fix_uses_validated_preview_and_confirmation(client, ready, admin_user):
+    client.force_login(admin_user)
+    section = ready.requested_section
+    section.room_capacity = None
+    section.save()
+    route = reverse("workflow:section_data") + f"?term={ready.term_id}"
+    response = client.get(route)
+    assert [s.pk for s in response.context["needs_fixing"]] == [section.pk]
+    assert b"Review correction" in response.content
+    values = {
+        "action": "edit",
+        "section": section.pk,
+        "capacity": "40",
+        "room_capacity": "50",
+        "days": "MWF",
+        "start_time": "09:00",
+        "end_time": "09:50",
+        "crn": "tampered",
+        "course": "EECE 999",
+    }
+    response = client.post(route, values)
+    assert not response.context["rows"][0]["errors"]
+    section.refresh_from_db()
+    assert section.room_capacity is None
+    token = response.context["preview"]["token"]
+    assert client.post(route, {"action": "confirm", "token": token}).status_code == 302
+    section.refresh_from_db()
+    assert (section.capacity, section.room_capacity) == (40, 50)
+    assert section.crn != "tampered"
+    assert not client.get(route).context["needs_fixing"]
+    values["capacity"] = "60"
+    response = client.post(route, values)
+    assert response.context["preview"] is None
+    assert response.context["rows"][0]["errors"]
+    section.refresh_from_db()
+    assert section.capacity == 40
+
+
+def test_inline_section_fix_rejects_other_term(client, ready, admin_user, sections):
+    client.force_login(admin_user)
+    other = Term.objects.create(code="209910", name="Other term")
+    route = reverse("workflow:section_data") + f"?term={other.pk}"
+    response = client.post(route, {"action": "edit", "section": ready.requested_section_id})
+    assert response.status_code == 404
+
+
+def sourced_headroom(section, *, left=16, enrolled=44, public=40, room=60, note=""):
+    from datetime import date
+
+    from workflow.models import SeatHeadroom
+
+    return SeatHeadroom.objects.create(
+        section=section,
+        term_name=section.term.name,
+        crn=section.crn,
+        course_label=f"{section.course.code}-{section.number}",
+        request_count=7,
+        enrolled=enrolled,
+        public_capacity=public,
+        room="Shared room",
+        room_capacity=room,
+        seats_left=left,
+        note=note,
+        captured_on=date(2026, 10, 30),
+        source_digest="a" * 64,
+    )
+
+
+def test_source_counts_and_course_budget_are_independent(client, ready, sections, admin_user):
+    first, second = sections
+    sourced_headroom(first)
+    sourced_headroom(second, left=5, enrolled=43, room=48)
+    budget = CourseSeatBudget.objects.get(term=ready.term, course=ready.course)
+    budget.seats = 1
+    budget.save()
+    other = Request.objects.create(
+        term=ready.term,
+        student=Student.objects.create(
+            pseudonym="S-budget0001", major="ECE", class_code="E3", class_level=3
+        ),
+        course=ready.course,
+        requested_section=second,
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=other, eligibility_verified=True, eligible=True, evidence="Test"
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.exclude(section=None).count() == 1
+    services.approve(plan, admin_user)
+    balances = services.seat_balances(ready.term)
+    assert balances[first.pk]["enrolled"] == 44
+    assert balances[first.pk]["already_given"] == 4
+    assert balances[first.pk]["available"] == balances[second.pk]["available"] == 0
+    client.force_login(admin_user)
+    response = client.post(
+        reverse("workflow:course_budget") + f"?term={ready.term_id}",
+        {"course": ready.course_id, "seats": "0"},
+    )
+    assert response.status_code == 302
+    budget.refresh_from_db()
+    assert budget.seats == 1
+    plan.items.update(section=first, outcome="accepted", approval="pending")
+    errors = services.revalidate(plan)
+    assert any("course's extra-seat budget" in e for values in errors.values() for e in values)
+
+
+def test_shared_headroom_is_not_counted_twice(ready, sections, admin_user):
+    for section in sections:
+        sourced_headroom(section, left=1, note="Room shared with a parallel section (counted)")
+    second_request = Request.objects.create(
+        term=ready.term,
+        student=Student.objects.create(
+            pseudonym="S-shared0001", major="ECE", class_code="E3", class_level=3
+        ),
+        course=ready.course,
+        requested_section=sections[1],
+        error_type="capacity",
+        submitted_at=ready.submitted_at,
+    )
+    ReviewFacts.objects.create(
+        request=second_request, eligibility_verified=True, eligible=True, evidence="Test"
+    )
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.exclude(section=None).count() == 1
+    services.approve(plan, admin_user)
+    assert all(b["reserve_remaining"] == 0 for b in services.seat_balances(ready.term).values())
+
+
+def test_headroom_import_preserves_core_and_matches_full_identity(ready, tmp_path):
+    import json
+
+    from django.core.management import call_command
+
+    from workflow.models import SeatHeadroom
+
+    section = ready.requested_section
+    original = section.capacity
+    source = tmp_path / "headroom.html"
+    rows = {
+        ready.term.name: [
+            [
+                section.crn,
+                f"{section.course.code}-{section.number}",
+                7,
+                44,
+                40,
+                4,
+                "Room A",
+                60,
+                16,
+                "",
+            ]
+        ],
+        "Other semester": [
+            [
+                section.crn,
+                f"{section.course.code}-{section.number}",
+                7,
+                43,
+                40,
+                3,
+                "Room B",
+                48,
+                5,
+                "",
+            ]
+        ],
+    }
+    source.write_text("const ALL=" + json.dumps(rows) + ";const TERMS=[];", encoding="utf-8")
+    call_command("import_headroom", str(source))
+    assert not SeatHeadroom.objects.exists()
+    call_command("import_headroom", str(source), apply=True)
+    call_command("import_headroom", str(source), apply=True)
+    assert SeatHeadroom.objects.count() == 2
+    assert SeatHeadroom.objects.filter(section=section).get().seats_left == 16
+    assert SeatHeadroom.objects.filter(section=None).count() == 1
+    section.refresh_from_db()
+    assert section.capacity == original
+
+
+def test_budget_seed_uses_positive_extras_and_preserves_department_setting(ready, tmp_path):
+    import json
+
+    from django.core.management import call_command
+
+    first, second = list(ready.term.sections.all())
+    rows = {
+        ready.term.name: [
+            [first.crn, f"{first.course.code}-{first.number}", 7, 44, 40, 4, "A", 60, 16, ""],
+            [second.crn, f"{second.course.code}-{second.number}", 2, 38, 40, -2, "B", 60, 22, ""],
+        ]
+    }
+    path = tmp_path / "headroom.html"
+    path.write_text("const ALL=" + json.dumps(rows) + ";const TERMS=[];", encoding="utf-8")
+    CourseSeatBudget.objects.filter(term=ready.term).delete()
+    call_command("import_headroom", str(path), apply=True, seed_budgets=True)
+    budget = CourseSeatBudget.objects.get(term=ready.term, course=ready.course)
+    assert budget.seats == 4 and budget.from_history
+    budget.seats, budget.from_history = 15, False
+    budget.save()
+    call_command("import_headroom", str(path), apply=True, seed_budgets=True)
+    budget.refresh_from_db()
+    assert budget.seats == 15 and not budget.from_history
+
+
+def test_missing_course_budget_blocks_generation(client, ready, admin_user):
+    CourseSeatBudget.objects.filter(term=ready.term).delete()
+    with pytest.raises(services.WorkflowError, match="course extra-seat budgets"):
+        services.generate(ready.term, admin_user)
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:dashboard"), {"term": ready.term_id})
+    assert not response.context["can_generate"]
+
+
+def test_registered_placement_does_not_release_current_course_budget(ready, admin_user):
+    sourced_headroom(ready.requested_section)
+    budget = CourseSeatBudget.objects.get(term=ready.term, course=ready.course)
+    budget.seats = 1
+    budget.save()
+    plan = services.generate(ready.term, admin_user)
+    services.approve(plan, admin_user)
+    section = plan.items.get().section
+    before = services.seat_balances(ready.term)[section.pk]
+    ready.student.current_sections.add(section)
+    after = services.seat_balances(ready.term)[section.pk]
+    assert before["approved"] == after["approved"] == 1
+    assert before["reserve_remaining"] == after["reserve_remaining"]
+    assert after["available"] == 0

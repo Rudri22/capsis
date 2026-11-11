@@ -1,0 +1,21 @@
+{{ form.non_field_errors }}
+{% for title, fields in form.question_groups %}
+{% if fields %}<section class="intake-question-group"><h2>{{ title }}</h2>
+{% for field in fields %}
+<div class="intake-question">
+  {% if field.name == 'other_courses' %}<details class="intake-extra"{% if field.errors or field.value or field.field.required %} open{% endif %}><summary>Can't find a registered course?</summary>{% endif %}
+  {% if field.name == 'has_petition' %}
+    <label class="intake-checkbox" for="{{ field.id_for_label }}">{{ field }} <span>{{ field.label }}</span></label>
+  {% elif field.use_fieldset %}
+    <fieldset><legend>{{ field.label }} {% if field.field.required %}<small>Required</small>{% endif %}</legend>{{ field }}</fieldset>
+  {% else %}
+    <div class="intake-label">{{ field.label_tag }}{% if field.field.required %}<small>Required</small>{% endif %}</div>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<p class="intake-help{% if field.name == 'student_id' or field.name == 'major' or field.name == 'year_level' %} visually-hidden{% endif %}" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+  {{ field.errors }}
+  {% if field.name == 'other_courses' %}</details>{% endif %}
+</div>
+{% endfor %}
+</section>{% endif %}
+{% endfor %}

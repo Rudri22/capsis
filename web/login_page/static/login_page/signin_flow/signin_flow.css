@@ -195,6 +195,7 @@
 
 /* The back control exists only once there is an account to go back to. */
 .cl-flow__identity[hidden] { display: none; }
+.cl-flow__button--continue:disabled { background:#e3e3e6; border-color:#e3e3e6; color:#72727b; cursor:not-allowed; box-shadow:none; }
 .cl-flow__identity { margin: 0 0 16px; font-size: 13px; }
 
 @media (max-width: 940px) {

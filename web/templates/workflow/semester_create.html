@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Create semester · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}">{% endblock %}
+{% block content %}
+<div class="semester-create">
+  <h1>Create semester</h1><p>Choose a semester and use the standard templates or the department’s usual setup.</p>
+  <p class="setup-note">Next, CAP-SIS guides you through RESIS sync, the student form, schedules and seat allowances.</p>
+  <form method="post" class="product-form" data-busy-form="Creating semester…">{% csrf_token %}{{ form.as_p }}
+    <p class="setup-note">Reuses room details, extra-seat budgets and form wording. Section schedules, students, requests, decisions and dates start fresh. Room limits copied from historical reports need confirmation.</p>
+    <div class="product-actions"><a class="btn btn-outline-secondary" href="{% url 'core:home' %}">Cancel</a><button class="btn btn-primary">Create semester</button></div>
+  </form>
+</div>
+{% endblock %}

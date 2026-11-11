@@ -14,6 +14,10 @@
   const submit = root.querySelector('[data-signin-submit]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let step = section.dataset.loginErrors === 'true' ? 'password' : 'identity';
+  function updateContinue() {
+    if (root.getAttribute('aria-busy') === 'true') return;
+    submit.disabled = step === 'identity' ? !username.value.trim() : !password.value.length;
+  }
   function animate() {
     if (!motion.matches && content.animate) content.animate([
       {opacity:0,transform:'perspective(1000px) rotateY(-5deg) translateX(10px)'},
@@ -28,10 +32,13 @@
     back.hidden = !enteringPassword;
     section.querySelector('[data-signin-account]').textContent = username.value;
     title.textContent = enteringPassword ? 'Enter your password' : 'Sign in';
-    submit.textContent = enteringPassword ? 'Sign in' : 'Next';
+    submit.textContent = 'Continue';
+    updateContinue();
     if (focus) { animate(); (enteringPassword ? password : username).focus({preventScroll:true}); }
   }
   root.addEventListener('submit', event => {
+    updateContinue();
+    if (submit.disabled) { event.preventDefault(); return; }
     if (step !== 'identity') return; // A real, CSRF-protected POST to Django.
     event.preventDefault();
     username.value = username.value.trim();
@@ -44,6 +51,9 @@
     step = 'identity';
     showStep();
   });
+  root.addEventListener('input', updateContinue);
+  root.addEventListener('change', updateContinue);
+  window.addEventListener('pageshow', updateContinue);
   const toggle = root.querySelector('[data-password-toggle]');
   toggle.hidden = false;
   toggle.addEventListener('click', () => {

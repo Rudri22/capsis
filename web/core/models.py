@@ -2,7 +2,8 @@
 
 This is the shared contract between tasks: uploads and the demo generator write these tables,
 the engine writes Suggestions, and the review screens read them and write Decisions.
-Students are stored by pseudonym only; real IDs never enter this database.
+Core student records use pseudonyms. Private intake responses retain the supporting
+details submitted by students, separately from verified roster records.
 """
 
 from django.conf import settings
@@ -11,7 +12,7 @@ from django.db import models
 from .import_history import ImportHistory  # noqa: F401
 from .reporting_models import ExportLog  # noqa: F401
 
-DAY_CODES = "MTWRFS"  # Monday..Saturday; R = Thursday (AUB convention)
+DAY_CODES = "MTWRFSU"  # Monday..Sunday; U = Sunday; R = Thursday (AUB convention)
 
 
 class Term(models.Model):

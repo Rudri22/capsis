@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Capacity Requests · CAP-SIS{% endblock %}
+{% block content %}
+<div class="product-heading"><div><h1>{% if request_type == "all" %}Student Requests{% else %}Capacity Requests{% endif %}</h1><p>{{ term.name }} · Courses ordered from introductory to advanced level. Select a course to review seats and requests.</p></div></div>
+<form method="get" class="product-filters course-search"><input type="hidden" name="term" value="{{ term.pk }}">{% if outcome %}<input type="hidden" name="outcome" value="{{ outcome }}">{% endif %}
+<label>Find a course<input name="q" type="search" value="{{ query }}" placeholder="Course code or title" maxlength="80"></label>
+<input type="hidden" name="request_type" value="{{ request_type }}"><button class="btn btn-outline-primary">Search</button></form>
+<div class="course-list">{% for course in courses %}
+<a class="course-list-item" href="{% url 'workflow:requests' %}?term={{ term.pk }}&amp;course={{ course.code|urlencode }}&amp;request_type={{ request_type }}{% if outcome %}&amp;outcome={{ outcome|urlencode }}{% endif %}"><div><h2>{{ course.code }}</h2>{% if course.title %}<p>{{ course.title }}</p>{% endif %}<small>{{ course.section_count }} section{{ course.section_count|pluralize }}</small></div><div class="course-list-count"><strong>{{ course.request_count }}</strong><span>request{{ course.request_count|pluralize }}</span></div><span class="course-list-open">View course <span aria-hidden="true">→</span></span></a>
+{% empty %}<section class="product-empty"><h2>No courses found</h2><p>{% if query %}Try a different course code or title.{% elif request_type == 'capacity' %}There are no capacity requests for this semester.{% else %}There are no requests for this semester.{% endif %}</p></section>{% endfor %}</div>
+{% endblock %}

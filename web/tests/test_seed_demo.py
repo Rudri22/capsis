@@ -100,7 +100,7 @@ def test_demo_users_get_roles_and_the_printed_password():
     queue = client.get(reverse("review:queue"))
     assert queue.status_code == 200
     assert Request.objects.first().student.pseudonym in queue.content.decode()
-    overview = client.get(reverse("core:home"))
+    overview = client.get(reverse("core:home"), {"term": Term.objects.get(code="202620").pk})
     assert overview.context["term"].code == "202620"
     assert overview.context["total"] == overview.context["pending"] == 30
 

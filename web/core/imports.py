@@ -186,7 +186,7 @@ def identifier(value, maximum):
     return value
 
 
-def validate(source, kind, term):
+def validate(source, kind, term, *, corrections=False):
     """Collect field errors for every row without writing domain data."""
     result = []
     seen = {}
@@ -228,9 +228,9 @@ def validate(source, kind, term):
             days = field("days", lambda v: re.sub(r"[\s,/-]", "", v.upper()))
             if days in ("TBA", ""):
                 days = ""
-            if days and any(day not in "MTWRFS" for day in days):
-                row["errors"].append("days: Use MTWRFS; R means Thursday.")
-            data["days"] = "".join(day for day in "MTWRFS" if day in (days or ""))
+            if days and any(day not in "MTWRFSU" for day in days):
+                row["errors"].append("days: Use MTWRFSU; R means Thursday.")
+            data["days"] = "".join(day for day in "MTWRFSU" if day in (days or ""))
             data["start_minute"] = field("start_time", minutes)
             data["end_minute"] = field("end_time", minutes)
             start, end = data["start_minute"], data["end_minute"]
@@ -247,7 +247,15 @@ def validate(source, kind, term):
             if len(data["instructor"]) > 120:
                 row["errors"].append("instructor: At most 120 characters.")
             key = data["crn"]
-            if key and Section.objects.filter(term=term, crn=key).exists():
+            existing = Section.objects.filter(term=term, crn=key).select_related("course").first()
+            if corrections:
+                if not existing:
+                    row["errors"].append("crn: Not found in this term; use the new-section import.")
+                elif (
+                    existing.course.code != data.get("course") or existing.number != data["number"]
+                ):
+                    row["errors"].append("crn: Course and section must match the existing section.")
+            if not corrections and existing:
                 row["errors"].append(
                     "crn: Already exists in this term; existing rows are preserved."
                 )
@@ -338,7 +346,7 @@ def validate(source, kind, term):
             "days": "Days",
             "start_minute": "Start time",
             "end_minute": "End time",
-            "capacity": "Capacity",
+            "capacity": "Registration limit",
             "room_capacity": "Room capacity",
             "instructor": "Instructor",
             "pseudonym": "Pseudonym",

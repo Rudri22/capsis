@@ -1,0 +1,8 @@
+.app-loading-spinner{display:inline-block;box-sizing:border-box;width:16px;height:16px;flex:0 0 16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:capsis-loading-spin .75s linear infinite;vertical-align:middle}
+.app-loading-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:wait!important}.app-loading-button:disabled{opacity:1}
+.app-loading-status{position:fixed;right:24px;bottom:24px;z-index:2000;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid #e7e1d8;border-radius:5px;box-shadow:0 4px 18px rgb(48 42 45 / .1);font:13px/1.5 "Segoe UI",Arial,sans-serif;color:#840034;pointer-events:none}.app-loading-status[hidden]{display:none}
+@keyframes capsis-loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.app-loading-spinner{animation:none;border-style:dotted;border-right-color:currentColor}}
+@media(max-width:600px){.app-loading-status{right:16px;bottom:16px}}
+
+.app-loading-inline{display:flex;align-items:center;gap:10px;padding:12px 0;color:#840034;font-size:13px}

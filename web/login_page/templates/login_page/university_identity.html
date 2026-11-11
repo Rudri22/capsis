@@ -7,18 +7,40 @@
     </div>
   </div>
   <div class="cl-university__actions">
-    <details class="cl-university__menu" name="cl-header-menu">
-      <summary class="cl-university__control" aria-label="Notifications" title="Notifications">
+      <button type="button" class="cl-university__control" aria-label="Notifications" title="Notifications" aria-haspopup="dialog" aria-controls="cl-notifications-panel" aria-expanded="false" data-header-panel="cl-notifications-panel">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-      </summary>
-      <div class="cl-university__popover" role="status"><strong>Notifications</strong><p>Sign in to view your notifications.</p></div>
-    </details>
-    <details class="cl-university__menu" name="cl-header-menu">
-      <summary class="cl-university__control cl-university__guest" aria-label="{% if user.is_authenticated %}Account: {{ user.get_full_name|default:user.get_username }}{% else %}Guest account, not signed in{% endif %}" title="{% if user.is_authenticated %}{{ user.get_full_name|default:user.get_username }}{% else %}Not signed in{% endif %}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
-        <span>{% if user.is_authenticated %}{{ user.get_full_name|default:user.get_username }}{% else %}Guest{% endif %}</span>
-      </summary>
-      <div class="cl-university__popover"><strong>{% if user.is_authenticated %}{{ user.get_full_name|default:user.get_username }}{% else %}Not signed in{% endif %}</strong><p>{% if user.is_authenticated %}Signed in to CAP-SIS.{% else %}Use the form below to sign in to CAP-SIS.{% endif %}</p></div>
-    </details>
+      </button>
+      <button type="button" class="cl-university__control cl-university__avatar{% if user.is_authenticated %} cl-university__avatar--signed-in{% endif %}" aria-label="{% if user.is_authenticated %}Account: {{ user.get_full_name|default:user.get_username }}{% else %}Guest account, not signed in{% endif %}" title="{% if user.is_authenticated %}{{ user.get_full_name|default:user.get_username }}{% else %}Not signed in{% endif %}" aria-haspopup="dialog" aria-controls="cl-account-panel" aria-expanded="false" data-header-panel="cl-account-panel">
+        {% if user.is_authenticated %}<span aria-hidden="true">{{ user.get_username|first|upper }}</span>{% else %}<svg class="cl-university__avatar-person" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg>{% endif %}
+      </button>
   </div>
 </header>
+
+<dialog class="cl-header-panel" id="cl-notifications-panel" aria-labelledby="cl-notifications-title">
+  <div class="cl-header-panel__heading">
+    <h2 id="cl-notifications-title">Notifications</h2>
+    <button type="button" class="cl-header-panel__close" aria-label="Close notifications" data-header-close autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  {% if notification_items %}<div class="cl-header-panel__updates">{% for notification in notification_items %}<a href="{{ notification.url }}">{{ notification.text }}</a>{% endfor %}</div>{% else %}<div class="cl-header-panel__empty">
+    <svg class="cl-header-panel__tray" viewBox="0 0 80 64" aria-hidden="true"><path d="m8 30 16-22h32l16 22v25H8Z"/><path d="M8 30h20l6 10h12l6-10h20"/></svg>
+    <h3>No notifications</h3>
+    <p>{% if user.is_authenticated %}There are currently no notifications to display.{% else %}Sign in to view your notifications.{% endif %}</p>
+  </div>
+{% endif %}</dialog>
+
+<dialog class="cl-header-panel" id="cl-account-panel" aria-labelledby="cl-account-title">
+  <div class="cl-header-panel__heading cl-header-panel__heading--account">
+    <button type="button" class="cl-header-panel__close" aria-label="Close account panel" data-header-close autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="cl-header-panel__identity">
+    <span class="cl-header-panel__avatar" aria-hidden="true">{% if user.is_authenticated %}{{ user.get_username|first|upper }}{% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg>{% endif %}</span>
+    <div><h2 id="cl-account-title">{% if user.is_authenticated %}{{ user.get_full_name|default:user.get_username }}{% else %}Not signed in{% endif %}</h2>{% if user.is_authenticated %}<p>{{ user.get_username }}{% if user_role %} · {{ user_role }}{% endif %}</p>{% endif %}</div>
+  </div>
+  {% if user.is_authenticated %}
+    {% if perms.core.generate_suggestions %}<div class="cl-header-panel__section"><a class="cl-header-panel__action" href="{% url 'workflow:settings' %}{% if selected_term %}?term={{ selected_term.pk }}{% endif %}">Settings</a></div>{% endif %}
+    <div class="cl-header-panel__section"><p>Signed in to CAP-SIS.</p></div>
+    <form class="cl-header-panel__section" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="cl-header-panel__action" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v16h5m5-13 5 5-5 5M8 12h11"/></svg>Log out</button></form>
+  {% else %}
+    <div class="cl-header-panel__section"><p>Use your department account to sign in to CAP-SIS.</p><button type="button" class="cl-header-panel__action" data-header-close>Back to sign in</button></div>
+  {% endif %}
+</dialog>

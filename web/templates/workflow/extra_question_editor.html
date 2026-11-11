@@ -1,0 +1,11 @@
+<div class="extra-question" data-extra-question>
+  {% for field in question %}
+    {% if field.is_hidden %}{{ field }}
+    {% elif field.name == 'options' %}
+      <p data-extra-options>{{ field.label_tag }}{{ field }}{{ field.errors }}</p>
+    {% else %}
+      <p>{{ field.label_tag }}{{ field }}{{ field.errors }}</p>
+    {% endif %}
+  {% endfor %}
+  {{ question.non_field_errors }}
+</div>
