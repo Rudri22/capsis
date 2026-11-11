@@ -242,6 +242,7 @@ def test_all_departments_are_schedule_choices_only_and_upgrade_same_timestamp(te
     setup = SemesterSetup.objects.create(term=term, form_schema=schema, request_types=["capacity"])
     data = {
         "course": sections[0].course_id,
+        "requested_section": sections[0].pk,
         "error_type": "capacity",
         "student_id": "202500015",
         "major": "CCE",
@@ -251,7 +252,7 @@ def test_all_departments_are_schedule_choices_only_and_upgrade_same_timestamp(te
         "current_schedule": ["resis:21999"],
         "repeat_status": "first_time",
         "required_this_term": "yes",
-        "graduation_term": "Not sure",
+        "graduation_term": "unsure",
         "confirmation": "yes",
     }
     form = StudentRequestForm(data, term=term, setup=setup)

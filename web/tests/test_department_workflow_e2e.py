@@ -91,11 +91,12 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
                 "major": "CCE",
                 "year_level": "JR",
                 "course": str(course.pk),
+                "requested_section": str(term.sections.get().pk),
                 "request_purpose": "capacity",
                 "error_type": "capacity",
                 "repeat_status": "first_time",
                 "required_this_term": "yes",
-                "graduation_term": "Spring 2028",
+                "graduation_term": "later",
                 "confirmation": "yes",
             },
         }

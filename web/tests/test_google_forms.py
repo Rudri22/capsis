@@ -148,12 +148,13 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
         "student_id": "202500001",
         "course": "EECE 310",
         "error_type": "Capacity",
+        "requested_section": next(iter(definition["section_ids"])),
         "major": "CCE",
         "year_level": "JR",
         "request_purpose": "capacity",
         "repeat_status": "first_time",
         "required_this_term": "yes",
-        "graduation_term": "Spring 2027",
+        "graduation_term": "this_term",
         "confirmation": "yes",
     }
     for key, choices in definition["support_choices"].items():
