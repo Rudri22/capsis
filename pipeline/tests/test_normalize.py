@@ -5,6 +5,11 @@ import pytest
 from capsis_data import normalize as nz
 
 
+def test_sunday_day_codes_are_not_dropped():
+    assert nz.days("U") == "U"
+    assert nz.days("R, U") == "RU"
+
+
 @pytest.mark.parametrize(
     "raw,code,other",
     [

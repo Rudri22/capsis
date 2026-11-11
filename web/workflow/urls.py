@@ -52,6 +52,7 @@ urlpatterns = [
     path("semesters/<int:pk>/form/edit/", intake_editor.editor, name="form_editor"),
     path("semesters/<int:pk>/form/preview/", intake_editor.preview, name="form_preview"),
     path("semesters/new/", setup_views.create, name="semester_create"),
+    path("semesters/<int:pk>/start/", setup_views.onboarding, name="semester_onboarding"),
     path("semesters/<int:pk>/setup/", setup_views.workspace, name="semester_setup"),
     path("semesters/<int:pk>/templates/<str:kind>/", setup_views.template, name="setup_template"),
     path("semesters/<int:pk>/request/", setup_views.student_intake, name="student_intake"),

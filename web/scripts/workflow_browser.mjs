@@ -112,6 +112,9 @@ try {
     await page.getByRole('heading',{name:'Select a Semester',exact:true}).waitFor();
     await page.getByLabel('Semester',{exact:true}).selectOption(String(fixture.term_id));
     await page.getByRole('button',{name:'Continue',exact:true}).click();
+    // Login now opens the department Dashboard. This journey verifies the
+    // reporting screen and its legacy import/review flow explicitly.
+    await page.goto(fixture.reporting.overview+'?term='+fixture.term_id);
   }
   await page.getByText('No requests yet',{exact:true}).waitFor();
   await upload('sections',[['invalid_header'],['invalid row']],true);

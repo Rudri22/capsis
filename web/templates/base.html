@@ -16,7 +16,7 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
   {% if user.is_authenticated %}
   <div class="app-banner">{% include "login_page/university_identity.html" %}</div>
-  {% if not semester_selection %}
+  {% if not semester_selection and not onboarding %}
   <nav class="navbar navbar-expand-lg app-nav" aria-label="Main navigation">
     <div class="container-xl">
       <a class="navbar-brand" href="{% url 'core:home' %}" aria-label="CAP-SIS Dashboard"><img class="app-logo" src="{% static 'login_page/capsis_identity/capsis-logo.png' %}" alt="CAP-SIS" width="1992" height="796"></a>

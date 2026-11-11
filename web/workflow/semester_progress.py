@@ -2,6 +2,8 @@
 
 from django.urls import reverse
 
+from .models import Meeting
+
 
 def progress(term, setup, semester, checks, connection, selected=None):
     latest = term.resis_snapshots.first()
@@ -151,4 +153,70 @@ def progress(term, setup, semester, checks, connection, selected=None):
         )
         if external
         else "",
+    }
+
+
+def onboarding_progress(term, setup, semester, checks, connection, selected=None):
+    """Initial configuration precedes collection; it does not require student submissions."""
+    state = progress(term, setup, semester, checks, connection)
+    required_rooms = set(term.sections.exclude(room="").values_list("room", flat=True))
+    required_rooms.update(
+        Meeting.objects.filter(section__term=term).exclude(room="").values_list("room", flat=True)
+    )
+    confirmed_rooms = set(
+        term.setup_rooms.filter(status="confirmed").values_list("room", flat=True)
+    )
+    room_ready = not (required_rooms - confirmed_rooms)
+    budget_ready = bool(checks[1][0])
+    initial_checks = [
+        {
+            "ready": state["steps"][0]["complete"],
+            "title": "Semester courses synced",
+            "step": "catalog",
+            "detail": state["steps"][0]["detail"],
+        },
+        {
+            "ready": state["steps"][1]["complete"],
+            "title": "Student Google Form prepared",
+            "step": "form",
+            "detail": state["steps"][1]["detail"],
+        },
+        {
+            "ready": budget_ready,
+            "title": "Course seat allowances entered",
+            "step": "capacity",
+            "detail": "Set each course's allowance. Enter zero if no extra seats are allowed.",
+        },
+        {
+            "ready": room_ready,
+            "title": "Room limits confirmed",
+            "step": "capacity",
+            "detail": f"{len(required_rooms - confirmed_rooms)} room limits need confirmation.",
+        },
+    ]
+    ready = all(c["ready"] for c in initial_checks)
+    steps = [
+        {**state["steps"][0], "number": 1},
+        {**state["steps"][1], "number": 2},
+        {**state["steps"][4], "number": 3, "complete": room_ready and budget_ready},
+        {
+            "key": "review",
+            "number": 4,
+            "title": "Finish setup",
+            "complete": setup.onboarding_complete,
+            "detail": "Check your settings and open the Dashboard",
+        },
+    ]
+    current = next((s for s in steps if not s["complete"]), steps[-1])
+    active = next((s for s in steps if s["key"] == selected), current)
+    index = steps.index(active)
+    return {
+        **state,
+        "steps": steps,
+        "step": active,
+        "initial_checks": initial_checks,
+        "initial_ready": ready,
+        "completed_steps": sum(s["complete"] for s in steps),
+        "previous_step": steps[index - 1] if index else None,
+        "next_step": steps[index + 1] if index < len(steps) - 1 else None,
     }

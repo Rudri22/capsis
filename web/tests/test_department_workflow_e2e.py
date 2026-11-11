@@ -32,8 +32,23 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
     )
     assert response.status_code == 302
     term = Term.objects.get(code="202820")
+    entry = reverse("workflow:semester_onboarding", args=[term.pk])
     assert term.setup.form_schema["department_schedules"] and not term.workflow.forms_open
-    assert client.get(setup_url(term)).context["step"]["key"] == "catalog"
+    assert response.url == entry
+    assert client.get(entry).context["step"]["key"] == "catalog"
+
+    def import_setup(kind, rows):
+        response = client.post(
+            entry,
+            {
+                "action": "preview",
+                "kind": kind,
+                "file": SimpleUploadedFile(f"{kind}.csv", file_bytes(kind, rows)),
+            },
+        )
+        assert response.status_code == 302
+        preview = client.session[f"semester_preview_{term.pk}"]
+        client.post(entry, {"action": "confirm", "token": preview["token"]})
 
     catalog = payload()
     catalog["semester"] = term.name
@@ -55,7 +70,7 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
     }
     receive(term, catalog)
     assert term.sections.count() == 1  # The full catalog is retained without MATH seat allocation.
-    assert client.get(setup_url(term)).context["step"]["key"] == "form"
+    assert client.get(entry).context["step"]["key"] == "form"
 
     records = []
 
@@ -72,11 +87,18 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
         {"action": "connect", "deployment_url": "https://script.google.com/macros/s/test/exec"},
     )
     term.refresh_from_db()
+    assert client.get(entry).context["step"]["key"] == "capacity"
+    course = term.sections.get().course
+    import_setup("rooms", [["IOEC 224B", 60, "confirmed"]])
+    import_setup("budgets", [[course.code, 8, ""]])
+    assert client.get(entry).context["initial_ready"]
+    assert not term.requests.exists()
+    finished = client.post(entry, {"action": "finish_setup"})
+    assert finished.status_code == 302 and "dashboard" in finished.url
     assert client.get(setup_url(term)).context["step"]["key"] == "collect"
     client.post(controls, {"action": "open"})
     term.refresh_from_db()
     assert term.workflow.forms_open
-    course = term.sections.get().course
     records.append(
         {
             "id": str(uuid.uuid4()),
@@ -120,23 +142,6 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
         schedules_url, {"action": "confirm", "token": preview["token"], "captured_at": captured}
     )
     assert term.requests.count() == 1 and term.department_schedules.count() == 1
-    assert client.get(setup_url(term)).context["step"]["key"] == "capacity"
-
-    def import_setup(kind, rows):
-        response = client.post(
-            setup_url(term),
-            {
-                "action": "preview",
-                "kind": kind,
-                "file": SimpleUploadedFile(f"{kind}.csv", file_bytes(kind, rows)),
-            },
-        )
-        assert response.status_code == 302
-        preview = client.session[f"semester_preview_{term.pk}"]
-        client.post(setup_url(term), {"action": "confirm", "token": preview["token"]})
-
-    import_setup("rooms", [["IOEC 224B", 60, "confirmed"]])
-    import_setup("budgets", [[course.code, 8, ""]])
     assert CourseSeatBudget.objects.get(term=term).seats == 8
     page = client.get(setup_url(term))
     assert page.context["step"]["key"] == "review" and page.context["inputs_ready"]

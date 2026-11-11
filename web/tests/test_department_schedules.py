@@ -4,6 +4,7 @@ import csv
 import io
 import uuid
 from datetime import timedelta
+from zipfile import ZipFile
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -102,6 +103,34 @@ def report(term):
         "department.csv",
         term,
     )
+
+
+@pytest.mark.parametrize("row", ["202620,202500001", "202620,202500001,12345,extra"])
+def test_registration_csv_rejects_missing_or_extra_cells(row):
+    with pytest.raises(ValidationError, match="every column"):
+        schedules.read_rows(f"TERM_CODE,ID,CRN\n{row}\n".encode(), "bad.csv")
+    # An explicitly blank CRN is a deliberate no-registration row, not a missing cell.
+    assert len(schedules.read_rows(b"TERM_CODE,ID,CRN\n202620,202500001,\n", "empty.csv")) == 1
+
+
+def test_malformed_excel_metadata_is_a_validation_error():
+    out = io.BytesIO()
+    with ZipFile(out, "w") as archive:
+        archive.writestr("not-a-workbook.txt", "No Excel metadata")
+    with pytest.raises(ValidationError, match="Could not read"):
+        schedules.read_rows(out.getvalue(), "broken.xlsx")
+
+
+def test_replaying_replaced_import_does_not_claim_old_schedules_are_current(department, admin_user):
+    original = report(department)
+    schedules.apply(original, department, admin_user, timezone.now())
+    newer = schedules.preview(
+        source(department, [("202500001", "12345", "RE")]), "new.csv", department
+    )
+    schedules.apply(newer, department, admin_user, timezone.now())
+    with pytest.raises(ValidationError, match="earlier import has been replaced"):
+        schedules.apply(original, department, admin_user, timezone.now())
+    assert DepartmentSchedule.objects.get().crns == ["12345"]
 
 
 def test_deduplicate_and_exclude_withdrawals_and_resolve_non_eece_meetings(department, admin_user):

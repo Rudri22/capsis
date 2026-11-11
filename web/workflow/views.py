@@ -144,6 +144,10 @@ def dashboard(request):
     archived = render_archive(request, term, "dashboard")
     if archived is not None:
         return archived
+    if hasattr(term, "setup") and not term.setup.onboarding_complete:
+        if request.user.has_perm("core.upload_data"):
+            return redirect("workflow:semester_onboarding", pk=term.pk)
+        return render(request, "workflow/semester_pending.html", {"term": term, "onboarding": True})
     setup, _ = Semester.objects.get_or_create(term=term)
     plan = services.latest_plan(term)
     count = term.requests.count()

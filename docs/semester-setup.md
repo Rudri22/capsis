@@ -2,6 +2,16 @@
 
 Create a semester from **Standard templates (editable)** or a saved usual setup. Only form settings, room defaults and course allowances are reused. Courses, registration snapshots, students, requests, decisions and collection dates start fresh.
 
+## Before entering the Dashboard
+
+New semesters open a four-step initial setup page: **Sync semester courses → Prepare the student form → Set rooms and seat budgets → Finish setup**. The Dashboard redirects authorized setup staff back here until initial setup is finished. Staff without setup permission see a setup-in-progress message. Back/Next navigation never marks setup complete.
+
+The Finish action checks the saved catalog, current external form definition, course budgets and confirmed limits for named rooms. It does not require student requests or schedules, and does not open collection or generate a solution. Meeting/feasibility checks still run before analysis. Existing semesters retain access; this entry requirement applies to newly created semesters. Completion is stored separately from whether student intake has been published or opened.
+
+The `workflow.0019` migration adds `SemesterSetup.onboarding_complete`. Run migrations after pulling. Existing rows start complete for compatibility; the new-semester creation flow explicitly starts unfinished. Completion is audited.
+
+## After entering the Dashboard
+
 1. **Sync semester courses.** Pair the Chrome extension to this CAP-SIS semester. Select the matching semester in RESIS and sync. EECE courses populate requests; the full catalog resolves registrations from every department.
 2. **Prepare the student form.** Edit the standard questions, preview the result, connect Google and send the saved questions/course choices. Changing the saved definition makes this step incomplete until Google is updated.
 3. **Collect student requests.** Share the public student link. At the end, close collection and sync responses. Copied responses awaiting schedule matching are preserved for the next step.

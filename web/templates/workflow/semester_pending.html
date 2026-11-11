@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Semester setup in progress · CAP-SIS{% endblock %}
+{% block content %}<section class="product-surface"><h1>{{ term.name }}</h1><p>The department is setting up this semester. A staff member with setup access must finish before the Dashboard opens.</p><a class="btn btn-outline-primary" href="{% url 'core:home' %}">Change semester</a></section>{% endblock %}

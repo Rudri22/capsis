@@ -154,6 +154,57 @@ def test_public_vacancies_shared_rooms_and_course_budget_are_separate(draft):
     assert services.assignable_capacity(draft, [s, other], services.seat_balances(draft), 100) <= 5
 
 
+def test_sunday_sections_keep_confirmed_room_resources_and_valid_meetings(draft):
+    from workflow.models import Meeting
+
+    prepare(draft)
+    load(
+        draft, "sections", [["EECE 310", "12345", "1", 40, 35, "A 101", "U", "09:00", "09:50", ""]]
+    )
+    section = draft.sections.get()
+    assert setup_data.section_ready(section)
+    assert services.reserve_budget(section) == 20
+    assert any(":U:" in key for key in services.resource_pools(section))
+    Meeting(section=section, days="U", start_minute=540, end_minute=590).full_clean()
+
+
+def test_room_refresh_cannot_reactivate_a_section_absent_from_resis(draft, admin_user):
+    from workflow.resis_models import ResisSnapshot
+
+    prepare(draft)
+    load(
+        draft, "sections", [["EECE 310", "12346", "2", 40, 35, "A 101", "TR", "10:00", "10:50", ""]]
+    )
+    removed = draft.sections.get(crn="12346")
+    ResisSnapshot.objects.create(
+        term=draft,
+        applied=True,
+        digest="e" * 64,
+        source_updated_at=timezone.now(),
+        courses=[{"crn": "12345", "course": "EECE 310"}],
+    )
+    setup_data.refresh_resources(draft)
+    removed.refresh_from_db()
+    assert removed.headroom.resources == [] and services.reserve_budget(removed) == 0
+    roster = draft.student_roster.get()
+    Request.objects.create(
+        term=draft,
+        student=roster.access.student,
+        course=removed.course,
+        requested_section=removed,
+        error_type="capacity",
+        submitted_at=timezone.now(),
+    )
+    plan = services.generate(draft, admin_user)
+    item = plan.items.get()
+    assert item.section.crn == "12345"
+    item.section = removed
+    item.save()
+    assert any(
+        "not in the latest RESIS catalog" in error for error in services.revalidate(plan)[item.pk]
+    )
+
+
 def test_uncertain_rooms_and_missing_budgets_prevent_opening(client, admin_user, draft):
     prepare(draft)
     client.force_login(admin_user)
@@ -392,6 +443,35 @@ def test_guided_setup_shows_one_step_and_next_does_not_complete_it(client, admin
     assert not response.context["inputs_ready"]
     assert not next(s for s in response.context["steps"] if s["key"] == "catalog")["complete"]
     assert not draft.workflow.forms_open and not draft.setup.published
+
+
+def test_new_semester_entry_requires_setup_and_cannot_finish_with_missing_inputs(
+    client, admin_user, staff_user, draft
+):
+    draft.setup.onboarding_complete = False
+    draft.setup.save()
+    entry = reverse("workflow:semester_onboarding", args=[draft.pk])
+    dashboard = reverse("workflow:dashboard") + f"?term={draft.pk}"
+    client.force_login(admin_user)
+    assert client.get(dashboard).url == entry
+    assert client.get(setup_url(draft)).url == entry
+    page = client.get(entry, {"step": "review"})
+    assert len(page.context["steps"]) == 4 and not page.context["initial_ready"]
+    assert b'aria-label="Main navigation"' not in page.content
+    response = client.post(entry, {"action": "finish_setup"})
+    assert b"Complete the setup checks" in response.content
+    draft.setup.refresh_from_db()
+    assert not draft.setup.onboarding_complete
+    client.force_login(staff_user)
+    assert client.get(entry).status_code == 403
+    page = client.get(dashboard)
+    assert page.status_code == 200 and b"department is setting up" in page.content
+
+
+def test_existing_semesters_remain_accessible_without_initial_setup(client, admin_user, draft):
+    client.force_login(admin_user)
+    assert draft.setup.onboarding_complete
+    assert client.get(reverse("workflow:dashboard"), {"term": draft.pk}).status_code == 200
 
 
 def test_default_capacity_templates_include_synced_names_without_inventing_numbers(
