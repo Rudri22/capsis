@@ -10,8 +10,8 @@ from src.synthetic import graph_stats
 
 def test_synthetic_files_are_tagged_and_consistent():
     syn = load_synthetic_training()
-    assert len(syn.requests) == 1200
-    assert len(syn.options) == 4800
+    assert len(syn.requests) == 3200
+    assert len(syn.options) == 12800
     assert syn.requests.data_source.eq("synthetic").all()
     assert syn.options.data_source.eq("synthetic").all()
     assert syn.requests.request_id.str.startswith("SYN-").all()
@@ -47,7 +47,7 @@ def test_synthetic_is_added_only_when_requested():
     plain = training_data(real, [config.DEV_TERMS[0]], include_synthetic=False)
     augmented = training_data(real, [config.DEV_TERMS[0]], include_synthetic=True)
     assert len(plain.requests) == 1
-    assert len(augmented.requests) == 1201
+    assert len(augmented.requests) == 3201
     assert set(augmented.requests.data_source) == {"real", "synthetic"}
 
 

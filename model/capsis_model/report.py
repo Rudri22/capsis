@@ -174,7 +174,7 @@ def _fmt(v, d=1):
 
 def write_report(out_dir: str) -> Path:
     out = Path(out_dir)
-    res = json.loads((out / "metrics.json").read_text())
+    res = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
     preds = pd.read_csv(out / "predictions.csv") if (out / "predictions.csv").exists() else None
     files = charts(res, preds, out)
     L = [
@@ -185,7 +185,13 @@ def write_report(out_dir: str) -> Path:
     ]
     cfg = res["config"]
     L += [
-        f"Optimizer: max {cfg['max_added_seats']} added seats per section, seat cost {cfg['seat_cost']}, "
+        f"Optimizer: max {cfg['max_added_seats']} added seats per section"
+        f"{', shared-room seats respected' if cfg.get('room_limits') else ''}, seat cost {cfg['seat_cost']}, "
+        f"{'rules baseline uses the catalogue rules, ' if cfg.get('baseline_catalogue') else ''}"
+        f"feature set: {cfg.get('feature_set', 'full')}"
+        f"{' + catalogue rules' if cfg.get('catalogue_features') else ''}, "
+        f"new-section budget: {cfg.get('new_sections', 'none')}, "
+        f"{'department policy, lean ' + str(cfg.get('policy_lean')) + ' (actions.csv), ' if cfg.get('policy') else ''}"
         f"new-section cost {cfg['new_section_cost']}, clashes forbidden: {cfg['forbid_clash']}. "
         f"Training weights: {cfg['weighting']}.",
         "",
@@ -218,6 +224,33 @@ def write_report(out_dir: str) -> Path:
                     f"{vb['resolution']['diff']:+.1f} pts, McNemar p = {vb['mcnemar']['p_value']:.3f} → "
                     f"**{'wins' if vb['wins'] else 'does not win'}** under the spec's rule."
                 )
+        if any("policy_actions" in v for v in f["scorers"].values()):
+            kinds = [
+                "requested",
+                "alternative",
+                "schedule_change",
+                "other_course",
+                "new_section",
+                "reject_ineligible",
+                "reject_no_fit",
+            ]
+            L += [
+                "",
+                "Department policy decisions (number of requests):",
+                "",
+                "| Scorer | "
+                + " | ".join(k.replace("_", " ") for k in kinds)
+                + " | of which placed with an override |",
+                "|---|" + "---|" * (len(kinds) + 1),
+            ]
+            for s, v in f["scorers"].items():
+                pa = v.get("policy_actions", {})
+                counts = [pa.get(k, 0) + pa.get(f"{k}_override", 0) for k in kinds]
+                overrides = sum(n for k, n in pa.items() if k.endswith("_override"))
+                L.append(
+                    f"| {LABEL.get(s, s)} | " + " | ".join(map(str, counts)) + f" | {overrides} |"
+                )
+            L.append("")
         if any("system_terms" in v for v in f["scorers"].values()):
             st = next(v["system_terms"] for v in f["scorers"].values() if "system_terms" in v)
             L.append(
@@ -227,5 +260,6 @@ def write_report(out_dir: str) -> Path:
         L.append("")
     L += ["## Charts", ""] + [f"![{x}]({x})" for x in files] + [""]
     p = out / "report.md"
-    p.write_text("\n".join(L))
+    # the report uses non-ASCII (->); Windows defaults to cp1252
+    p.write_text("\n".join(L), encoding="utf-8")
     return p
