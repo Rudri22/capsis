@@ -20,6 +20,12 @@ from capsis_model.policy import (
 from capsis_model.scorers import RuleBaseline
 
 
+def test_sunday_idle_time_is_included():
+    from capsis_model.policy import _idle
+
+    assert _idle([("U", 540, 600), ("U", 660, 720)]) == 60
+
+
 def _spec_example():
     # SCRUM-10 worked example: A, B, C request section 1 (1 free seat); D's only option is reject.
     true = pd.Series({"A": "101", "B": "102", "C": "REJECT", "D": "REJECT"})
@@ -124,22 +130,46 @@ def test_missing_positive_is_not_trained_as_negative():
         "clash_minutes": 0,
         "candidate_crn": 101,
     }
-    opts = pd.DataFrame([
-        dict(base, request_id="placed-missing", label=np.nan),
-        dict(base, request_id="rejected", label=np.nan),
-    ])
-    dec = pd.DataFrame([
-        {"request_id": "placed-missing", "term_code": 202520, "train_default": True,
-         "outcome": "placed_requested"},
-        {"request_id": "rejected", "term_code": 202520, "train_default": True,
-         "outcome": "rejected"},
-    ])
-    req = pd.DataFrame([
-        {"request_id": "placed-missing", "term_code": 202520, "student": "S1",
-         "course": "EECE 300", "hours_since_form_open": 1.0},
-        {"request_id": "rejected", "term_code": 202520, "student": "S1",
-         "course": "EECE 300", "hours_since_form_open": 2.0},
-    ])
+    opts = pd.DataFrame(
+        [
+            dict(base, request_id="placed-missing", label=np.nan),
+            dict(base, request_id="rejected", label=np.nan),
+        ]
+    )
+    dec = pd.DataFrame(
+        [
+            {
+                "request_id": "placed-missing",
+                "term_code": 202520,
+                "train_default": True,
+                "outcome": "placed_requested",
+            },
+            {
+                "request_id": "rejected",
+                "term_code": 202520,
+                "train_default": True,
+                "outcome": "rejected",
+            },
+        ]
+    )
+    req = pd.DataFrame(
+        [
+            {
+                "request_id": "placed-missing",
+                "term_code": 202520,
+                "student": "S1",
+                "course": "EECE 300",
+                "hours_since_form_open": 1.0,
+            },
+            {
+                "request_id": "rejected",
+                "term_code": 202520,
+                "student": "S1",
+                "course": "EECE 300",
+                "hours_since_form_open": 2.0,
+            },
+        ]
+    )
     sec = pd.DataFrame({"term_code": [202520]})
     frame = make_frame(Tables(opts, dec, req, sec))
     assert set(frame["request_id"]) == {"rejected"}
@@ -271,8 +301,14 @@ def _one_student_two_requests():
     ts.meets = {101: [mon], 102: [tue], 201: [mon], 202: [tue]}
     ts.student = {
         "S": pd.DataFrame(
-            {"crn": [201], "course": ["EECE 311"], "c": ["EECE 311"], "days": ["M"],
-             "start_minute": [600], "end_minute": [650]}
+            {
+                "crn": [201],
+                "course": ["EECE 311"],
+                "c": ["EECE 311"],
+                "days": ["M"],
+                "start_minute": [600],
+                "end_minute": [650],
+            }
         )
     }
     ts.free = pd.Series({101: 5.0, 102: 5.0, 201: 5.0, 202: 5.0})

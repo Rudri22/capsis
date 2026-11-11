@@ -106,7 +106,7 @@ def major(value) -> str | None:
 
 
 # ---------------------------------------------------------------- times and days
-DAY_ORDER = "MTWRFS"
+DAY_ORDER = "MTWRFSU"
 
 
 def days(value) -> str | None:

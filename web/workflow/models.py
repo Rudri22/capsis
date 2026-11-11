@@ -79,8 +79,8 @@ class Meeting(models.Model):
 
         if self.start_minute >= self.end_minute or self.end_minute > 1440:
             raise ValidationError("A meeting must start before it ends within the same day.")
-        if not self.days or set(self.days) - set("MTWRFS"):
-            raise ValidationError("Use weekday codes M, T, W, R, F, S.")
+        if not self.days or set(self.days) - set("MTWRFSU"):
+            raise ValidationError("Use day codes M, T, W, R, F, S, U.")
 
 
 class ReviewFacts(models.Model):

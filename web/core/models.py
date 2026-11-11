@@ -12,7 +12,7 @@ from django.db import models
 from .import_history import ImportHistory  # noqa: F401
 from .reporting_models import ExportLog  # noqa: F401
 
-DAY_CODES = "MTWRFS"  # Monday..Saturday; R = Thursday (AUB convention)
+DAY_CODES = "MTWRFSU"  # Monday..Sunday; U = Sunday; R = Thursday (AUB convention)
 
 
 class Term(models.Model):

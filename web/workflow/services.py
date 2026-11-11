@@ -427,8 +427,10 @@ def _generate_locked(term, actor):
         for key, limit in resource_pools(section).items():
             room_limits[key] = min(room_limits.get(key, limit), limit)
     by_course = defaultdict(list)
+    offered_crns = {row["crn"] for row in latest_resis.courses} if latest_resis else None
     for section in sections:
-        by_course[section.course_id].append(section)
+        if offered_crns is None or section.crn in offered_crns:
+            by_course[section.course_id].append(section)
     facts = {
         f.request_id: f
         for f in ReviewFacts.objects.filter(request__term=term).select_related("drop_section")
@@ -610,6 +612,10 @@ def revalidate(plan):
         plan.items.select_related("request__student", "request__course", "section", "drop_section")
     )
     common = []
+    latest_resis = plan.term.resis_snapshots.first()
+    offered_crns = {row["crn"] for row in latest_resis.courses} if latest_resis else None
+    if latest_resis and not latest_resis.applied:
+        common.append("Review the latest RESIS snapshot before approving placements.")
     if not plan.active:
         common.append("This plan has been superseded.")
     if plan.input_digest != source_digest(plan.term):
@@ -638,6 +644,8 @@ def revalidate(plan):
                 errors[item.pk].append("Cannot Accommodate must not grant a section.")
             continue
         section = item.section
+        if section and offered_crns is not None and section.crn not in offered_crns:
+            errors[item.pk].append("This section is not in the latest RESIS catalog.")
         if fact and fact.eligible is False:
             errors[item.pk].append("Eligibility evidence does not permit this placement.")
         if (

@@ -5,6 +5,7 @@ import hashlib
 import io
 import re
 from types import SimpleNamespace
+from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
 
 from django.core.exceptions import ValidationError
@@ -12,6 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from openpyxl import load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 
 from core.models import Student, Term
 
@@ -69,7 +71,7 @@ def read_rows(raw, name):
                 raise ValidationError("Use one worksheet containing the registration table.")
             source = populated[0].iter_rows(values_only=True)
         elif name.lower().endswith(".csv"):
-            source = csv.reader(io.StringIO(raw.decode("utf-8-sig")))
+            source = csv.reader(io.StringIO(raw.decode("utf-8-sig")), strict=True)
         else:
             raise ValidationError("Choose .xlsx or UTF-8 .csv.")
         names = [header(v) for v in next(source)]
@@ -93,11 +95,25 @@ def read_rows(raw, name):
             if number > MAX_ROWS + 1:
                 raise ValidationError("Use no more than 100,000 registration rows.")
             if any(v is not None and scalar(v) for v in values):
+                if len(values) != len(names):
+                    raise ValidationError(
+                        f"Row {number}: keep every column, including blank cells."
+                    )
                 result.append((number, dict(zip(names, values, strict=False))))
         if not result:
             raise ValidationError("The file has no student registrations.")
         return result
-    except (BadZipFile, UnicodeError, StopIteration, OSError, ValueError) as exc:
+    except (
+        BadZipFile,
+        UnicodeError,
+        StopIteration,
+        OSError,
+        ValueError,
+        KeyError,
+        csv.Error,
+        ParseError,
+        InvalidFileException,
+    ) as exc:
         raise ValidationError("Could not read this registration file.") from exc
     finally:
         if book:
@@ -261,6 +277,11 @@ def apply(report, term, actor, captured_at, no_fixed_crns=None):
         },
     )
     if not created:
+        current_keys = set(batch.schedules.values_list("student_key", flat=True))
+        if any(row["key"] not in current_keys for row in report["records"]):
+            raise ValidationError(
+                "This earlier import has been replaced. Validate the latest department export."
+            )
         return batch, False
     links = {}
     for submission in StudentSubmission.objects.filter(request__term=term).select_related(

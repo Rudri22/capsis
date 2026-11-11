@@ -59,7 +59,7 @@ def person_key(name: str | None) -> str | None:
 class Meeting:
     """One weekly meeting of a section: lecture, recitation, lab or experiential learning."""
 
-    days: str  # MTWRFS, R = Thursday
+    days: str  # MTWRFSU, R = Thursday
     start: int | None  # minutes after midnight; None = time not parseable
     end: int | None
     component: str = "lecture"

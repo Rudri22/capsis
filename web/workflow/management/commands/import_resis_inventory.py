@@ -73,7 +73,9 @@ def read_bundle(folder):
         if key not in sections:
             raise CommandError("Meeting references an unknown section.")
         if row["days"]:
-            if set(row["days"]) - set("MTWRFS") or minute(row["start_24"]) >= minute(row["end_24"]):
+            if set(row["days"]) - set("MTWRFSU") or minute(row["start_24"]) >= minute(
+                row["end_24"]
+            ):
                 raise CommandError("Invalid meeting days or times.")
         elif row["start_24"] or row["end_24"]:
             raise CommandError("Meeting time lacks meeting days.")

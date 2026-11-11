@@ -228,9 +228,9 @@ def validate(source, kind, term, *, corrections=False):
             days = field("days", lambda v: re.sub(r"[\s,/-]", "", v.upper()))
             if days in ("TBA", ""):
                 days = ""
-            if days and any(day not in "MTWRFS" for day in days):
-                row["errors"].append("days: Use MTWRFS; R means Thursday.")
-            data["days"] = "".join(day for day in "MTWRFS" if day in (days or ""))
+            if days and any(day not in "MTWRFSU" for day in days):
+                row["errors"].append("days: Use MTWRFSU; R means Thursday.")
+            data["days"] = "".join(day for day in "MTWRFSU" if day in (days or ""))
             data["start_minute"] = field("start_time", minutes)
             data["end_minute"] = field("end_time", minutes)
             start, end = data["start_minute"], data["end_minute"]

@@ -41,7 +41,7 @@ GUIDANCE = {
     "sections": (
         "One row per CRN. public_limit is the registration limit; enrolled is the "
         "current total, not the requested extra seats. Import rooms first. Times: "
-        "HH:MM; days: MTWRFS (R = Thursday)."
+        "HH:MM; days: MTWRFSU (R = Thursday)."
     ),
     "meetings": (
         "Optional: all lecture, lab and tutorial meetings for each included CRN. "
@@ -98,9 +98,9 @@ def slot(row):
     if (
         not row["days"]
         or len(set(row["days"])) != len(row["days"])
-        or set(row["days"]) - set("MTWRFS")
+        or set(row["days"]) - set("MTWRFSU")
     ):
-        raise ValueError("Days must use M, T, W, R, F, S without repeats.")
+        raise ValueError("Days must use M, T, W, R, F, S, U without repeats.")
 
     def minute(value):
         if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value):
@@ -408,6 +408,17 @@ def refresh_resources(term):
     """
     rooms = {r.room: r for r in term.setup_rooms.all()}
     sections = list(term.sections.select_related("headroom").prefetch_related("meetings"))
+    latest = term.resis_snapshots.first()
+    if latest and latest.applied:
+        offered = {row["crn"] for row in latest.courses}
+        for section in sections:
+            if section.crn not in offered and hasattr(section, "headroom"):
+                source = section.headroom
+                source.resources = []
+                source.seats_left = None
+                source.note = "Absent from the latest RESIS snapshot; unavailable for allocation."
+                source.save(update_fields=["resources", "seats_left", "note"])
+        sections = [section for section in sections if section.crn in offered]
     groups = {}
     for s in sections:
         meetings = list(s.meetings.all()) or [s]
@@ -477,7 +488,7 @@ def section_ready(s, rooms=None):
             m.room not in rooms
             or rooms[m.room].status != "confirmed"
             or not m.days
-            or set(m.days) - set("MTWRFS")
+            or set(m.days) - set("MTWRFSU")
             or m.start_minute is None
             or m.end_minute is None
             or not 0 <= m.start_minute < m.end_minute <= 1440

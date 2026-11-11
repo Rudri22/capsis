@@ -91,7 +91,7 @@ def _overlap(a, b) -> int:
 def _idle(meets) -> float:
     """Idle minutes per week between a student's first and last class each day."""
     total = 0.0
-    for day in "MTWRFS":
+    for day in "MTWRFSU":
         spans = sorted((s, e) for d, s, e in meets if isinstance(d, str) and day in d)
         if len(spans) > 1:
             total += max(e for _, e in spans) - spans[0][0] - sum(e - s for s, e in spans)
