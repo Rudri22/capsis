@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+from ..allocation import major_matches
 from .types import OPTION_TYPES
 
 DEFAULT_PATH = Path(__file__).with_name("feasibility.yaml")
@@ -50,7 +51,9 @@ class Config:
     room_aliases: dict[str, str] = field(default_factory=dict)  # misspelling -> building
 
     def same_major(self, a: str | None, b: str | None) -> bool:
-        return _same(a, b, self.major_aliases)
+        return bool(major_matches(a, [b]) if b is not None else False) or _same(
+            a, b, self.major_aliases
+        )
 
     def same_class(self, a: str | None, b: str | None) -> bool:
         return _same(a, b, self.class_aliases)

@@ -106,7 +106,7 @@ def r2_not_registered(request: Request, option: Option, term: TermData, cfg: Con
 def r3_prerequisites(request: Request, option: Option, term: TermData, cfg: Config) -> Outcome:
     if code := _override(request, cfg, "R3"):
         return Outcome(True, f"{code} override held")
-    if request.has_petition and "R3" in cfg.petition_satisfies:
+    if request.petition_approved and "R3" in cfg.petition_satisfies:
         return Outcome(True, "Approved petition")
     if term.prereqs is None:
         return Outcome(None, "Prerequisite table not loaded", ("course_prereqs",))

@@ -1,12 +1,13 @@
 """Department decision policy on top of the learned scores (--policy).
 
-The department's rules are preferences the decision leans towards; the learned model still
-decides. Every option gets a value
+This module generates/scorers research options; allocation uses the shared engine.
+Known eligibility failures require an explicit approved exception, regardless of
+model confidence. Every eligible option gets a preference value
 
     value = assign_bonus + w_score * score - lean * (rule penalties)
 
-and a joint integer program picks at most one option per request (or none: reject) so that the
-total value is highest within seats, shared rooms and the new-section budget.
+and the shared allocator maximizes placements first, then preference value within
+seats, shared rooms and the authorized new-section budget.
 
 Rule penalties (lean = 1; 0 ignores the rules, 2 follows them twice as strongly):
   tier   0 requested section (free seat, or added seats within the room and the per-section cap)
@@ -14,9 +15,8 @@ Rule penalties (lean = 1; 0 ignores the rules, 2 follows them twice as strongly)
          2 requested course after moving one of the student's other courses to another section
          3 elective only: another course of the same focus area that fits and has seats
          4 a new section (also new_section_cost per course opened): avoided unless needed
-  eligibility: a request that breaks a rule in ELIGIBILITY_RULES is placed only when the model is
-         confident staff would grant it (score above about 0.5 for the requested section);
-         otherwise it is rejected, with the reason
+  eligibility: known failures are excluded unless an explicit approved_exception
+         is supplied. A learned score never authorizes an exception.
   schedule fit: extra idle hours in the student's day, and crowded sections
 
 Student schedules are the final schedule minus the requested course, the convention the option
@@ -31,13 +31,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import lil_matrix
 
 from .data import NEW
 from .features import _catalogue, _norm_course
+from .research_allocation import allocate_rows
 
-# Restrictions the decision leans against (penalised, not forbidden); remove a key to ignore it.
+# Known academic failures. solve_policy requires explicit approval to override them.
 ELIGIBILITY_RULES = {
     "below_senior_standing": "the course requires senior standing",
     "prerequisite_same_term": "a prerequisite is requested in the same term, so not completed",
@@ -257,6 +256,11 @@ def build_policy_rows(frame: pd.DataFrame, ts: TermSchedule, cfg: PolicyConfig) 
                 "move_from": None,
                 "move_to": None,
                 "move_course": None,
+                "approved_exception": req.get("approved_exception", False) in (True, 1),
+                "major": req.get("major"),
+                "priority": req.get("priority", 0),
+                "allowed_majors": o._asdict().get("allowed_majors", ()),
+                "major_exception_approved": req.get("major_exception_approved", False) in (True, 1),
             }
             if o.option_id == NEW:
                 rows.append(
@@ -428,88 +432,24 @@ def solve_policy(
         f["chosen"] = []
         f.attrs.update(added={}, new=[])
         return f
-    own = set(f.loc[f["tier"].isin([0, 1, 2]), "crn"].dropna().astype(int))
-    used = pd.concat([f["crn"], f["move_to"]]).dropna().astype(int)
-    crns = sorted(set(used))
-    courses = sorted(f.loc[f["option_id"] == NEW, "course"].unique())
-    reqs = list(dict.fromkeys(f["request_id"]))
-    groups = [(g, s) for g, s in (rooms or {}).items() if set(g) & set(crns)]
-    pairs = incompatible_pairs(f, ts)
-    nx, nd, ny = len(f), len(crns), len(courses)
-    c = np.concatenate(
-        [
-            -f["value"].to_numpy(),
-            np.full(nd, cfg.lean * cfg.seat_cost),
-            np.full(ny, cfg.lean * cfg.new_section_cost),
-        ]
+    allowed = f["value"].to_numpy() > 0
+    if "ineligible" in f:
+        approved = f.get("approved_exception", pd.Series(False, index=f.index)).eq(True)
+        allowed &= (~f["ineligible"].astype(bool) | approved).to_numpy()
+    return allocate_rows(
+        f,
+        ts.free,
+        max_added=max_added_seats,
+        seat_cost=cfg.lean * cfg.seat_cost,
+        new_cost=cfg.lean * cfg.new_section_cost,
+        new_capacity=20,
+        max_new_sections=max_new_sections,
+        rooms=rooms,
+        allowed=allowed,
+        conflicts=incompatible_pairs(f, ts),
+        moves=True,
+        sections=ts.sections.reset_index(names="crn"),
     )
-    ub = np.concatenate(
-        [np.ones(nx), [max_added_seats if k in own else 0 for k in crns], np.ones(ny)]
-    )
-    budget = int(max_new_sections is not None and ny > 0)
-    nrows = len(reqs) + nd + ny + len(groups) + budget + len(pairs)
-    A = lil_matrix((nrows, nx + nd + ny))
-    lo, hi = [], []
-    r_index = {r: i for i, r in enumerate(reqs)}
-    for j, rid in enumerate(f["request_id"]):
-        A[r_index[rid], j] = 1
-    lo += [0] * len(reqs)
-    hi += [1] * len(reqs)
-    base = len(reqs)
-    pos = {k: base + i for i, k in enumerate(crns)}
-    for col in ("crn", "move_to"):
-        for j, k in enumerate(f[col]):
-            if pd.notna(k):
-                A[pos[int(k)], j] += 1
-    for i, k in enumerate(crns):
-        A[base + i, nx + i] = -1
-        lo.append(-np.inf)
-        hi.append(ts.seats(k))
-    base += nd
-    cap_new = ts.sections.groupby("course")["capacity"].median().to_dict()
-    for i, course in enumerate(courses):
-        for j in np.where((f["option_id"] == NEW).to_numpy() & (f["course"] == course).to_numpy())[
-            0
-        ]:
-            A[base + i, j] = 1
-        cap = cap_new.get(course, np.nan)
-        A[base + i, nx + nd + i] = -(cap if pd.notna(cap) and cap > 0 else 20)
-        lo.append(-np.inf)
-        hi.append(0.0)
-    base += ny
-    for i, (group, seats) in enumerate(groups):
-        for col in ("crn", "move_to"):
-            for j in np.where(f[col].isin(group).to_numpy())[0]:
-                A[base + i, j] += 1
-        lo.append(-np.inf)
-        hi.append(float(seats))
-    base += len(groups)
-    if budget:
-        for i in range(ny):
-            A[base, nx + nd + i] = 1
-        lo.append(-np.inf)
-        hi.append(float(max_new_sections))
-    base += budget
-    # one student's chosen options must fit together in one week
-    for k, (a, b) in enumerate(pairs):
-        A[base + k, a] = 1
-        A[base + k, b] = 1
-        lo.append(-np.inf)
-        hi.append(1.0)
-    res = milp(
-        c,
-        integrality=np.ones(len(c)),
-        bounds=Bounds(np.zeros(len(c)), ub),
-        constraints=LinearConstraint(A.tocsr(), np.array(lo, float), np.array(hi, float)),
-        options={"time_limit": 60},
-    )
-    if res.x is None:
-        raise RuntimeError(f"policy optimizer failed: {res.message}")
-    x = np.round(res.x).astype(int)
-    f["chosen"] = x[:nx]
-    f.attrs["added"] = {k: int(v) for k, v in zip(crns, x[nx : nx + nd], strict=True) if v}
-    f.attrs["new"] = [k for k, v in zip(courses, x[nx + nd :], strict=True) if v]
-    return f
 
 
 def actions(frame: pd.DataFrame, sol: pd.DataFrame, ts: TermSchedule) -> pd.DataFrame:

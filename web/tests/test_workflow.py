@@ -28,6 +28,64 @@ from workflow.models import (
 pytestmark = pytest.mark.django_db
 
 
+def test_cse_restriction_is_checked_during_generation_and_approval(ready, admin_user):
+    from workflow.models import SectionRestriction
+
+    ready.student.major = "CSE"
+    ready.student.save(update_fields=["major"])
+    SectionRestriction.objects.create(
+        section=ready.requested_section, allowed_majors=["CCE", "ECE"]
+    )
+    plan = services.generate(ready.term, admin_user)
+    item = plan.items.get()
+    assert item.section_id != ready.requested_section_id
+    item.section = ready.requested_section
+    item.save(update_fields=["section"])
+    errors = services.revalidate(plan)[item.pk]
+    assert any("restricted to majors" in error for error in errors)
+    with pytest.raises(services.WorkflowError):
+        services.approve(plan, admin_user)
+
+
+def test_major_exception_needs_explicit_approval_not_petition_or_generic_eligibility(
+    ready, admin_user
+):
+    from workflow.models import SectionRestriction
+
+    ready.student.major = "CSE"
+    ready.student.save(update_fields=["major"])
+    ready.has_petition = True
+    ready.save(update_fields=["has_petition"])
+    for section in ready.term.sections.all():
+        SectionRestriction.objects.create(section=section, allowed_majors=["CCE"])
+    # ready already has a generic staff eligibility confirmation.
+    assert services.generate(ready.term, admin_user).items.get().section is None
+    facts = ready.facts
+    facts.major_exception_approved = True
+    facts.save(update_fields=["major_exception_approved"])
+    plan = services.generate(ready.term, admin_user)
+    assert plan.items.get().section_id == ready.requested_section_id
+    services.approve(plan, admin_user)
+
+
+def test_major_restriction_settings_preserve_codes_and_invalidate_plans(ready, admin_user, client):
+    plan = services.generate(ready.term, admin_user)
+    client.force_login(admin_user)
+    response = client.post(
+        reverse("workflow:section_data") + f"?term={ready.term_id}",
+        {
+            "action": "restriction",
+            "section": ready.requested_section_id,
+            "allowed_majors": "CSE, CCE",
+            "reason": "Synthetic department restriction",
+        },
+    )
+    assert response.status_code == 302
+    ready.requested_section.refresh_from_db()
+    assert ready.requested_section.workflow_restriction.allowed_majors == ["CSE", "CCE"]
+    assert services.source_digest(ready.term) != plan.input_digest
+
+
 @pytest.fixture
 def ready(a_request, admin_user, tmp_path, settings):
     settings.MEDIA_ROOT = tmp_path

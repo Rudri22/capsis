@@ -3,6 +3,8 @@ in SCRUM-13 (feasibility_rules.md, real CRNs from the Spring 2025-26 timetable, 
 students), plus the edge cases most likely to break: cross-listed sections and lab/recitation
 components."""
 
+from dataclasses import replace
+
 import pandas as pd
 import pytest
 
@@ -167,7 +169,9 @@ def test_r3_override_or_petition_satisfies():
                         overrides=frozenset({("EA_REQ", "EECE 430")}))
     assert run(with_override, E430, PREREQS, rule="R3").status == PASS
     petition = req("EECE 430", petition=True, passed_courses=frozenset())
-    assert run(petition, E430, PREREQS, rule="R3").status == PASS
+    assert run(petition, E430, PREREQS, rule="R3").status == FAIL
+    approved = replace(petition, petition_approved=True)
+    assert run(approved, E430, PREREQS, rule="R3").status == PASS
 
 
 def test_r3_missing_table_or_history_warns_and_names_the_data():
@@ -504,7 +508,8 @@ def _raw():
 
 def test_default_config_matches_the_ticket():
     warn = {r for r, m in CFG.modes.items() if m == "warn"}
-    assert {"R3", "R4", "R6", "R7", "R10", "R12"} <= warn  # missing data -> warn
+    assert {"R3", "R6", "R7", "R10", "R12"} <= warn
+    assert CFG.modes["R4"] == "hard"  # missing data still warns; known restrictions block
     assert CFG.mode("R1") == CFG.mode("R5") == "hard"
     assert CFG.params["R7"]["default_max_extra_seats"] == 0
 

@@ -1,6 +1,8 @@
 # Project guide
 
 - [Student Google Form and ML input handoff](ml-inputs.md)
+- [Shared allocation engine, constraints and objective order](shared-optimizer.md)
+- [Optimizer audit, fixes and verification](optimizer-audit.md)
 - [Department semester setup and editable templates](semester-setup.md)
 - [Student schedule matching and training Excel format](department-schedules.md)
 - [Google Forms connection and response copying](google-forms.md)

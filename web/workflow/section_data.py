@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 import secrets
 import time
 
@@ -111,9 +112,22 @@ def workspace(request):
                 ):
                     raise Http404
                 blocked = request.POST.get("closed") == "on"
+                existing = getattr(section, "workflow_restriction", None)
+                major_value = (
+                    request.POST.get(
+                        "allowed_majors", ",".join(existing.allowed_majors) if existing else ""
+                    )
+                    .upper()
+                    .strip()
+                )
+                majors = list(dict.fromkeys(v for v in re.split(r"[,\s]+", major_value) if v))
                 reason = request.POST.get("reason", "").strip()[:500]
                 room = request.POST.get("room_name", section.room).strip()
-                if len(room) > 40:
+                if len(major_value) > 200 or any(
+                    not re.fullmatch(r"[A-Z][A-Z0-9]{0,9}", v) for v in majors
+                ):
+                    error = "Enter comma-separated major codes, such as CCE, ECE, CSE."
+                elif len(room) > 40:
                     error = "Room name must be 40 characters or fewer."
                 elif blocked and not reason:
                     error = "Explain why the section cannot accept additional students."
@@ -123,6 +137,7 @@ def workspace(request):
                         defaults={
                             "no_additional_students": blocked,
                             "reason": reason,
+                            "allowed_majors": majors,
                         },
                     )
                     previous_room = section.room
@@ -138,6 +153,7 @@ def workspace(request):
                         section=section.pk,
                         closed=blocked,
                         reason=reason,
+                        allowed_majors=majors,
                     )
                     messages.success(
                         request, "Section details saved. Regenerate any existing plan."
