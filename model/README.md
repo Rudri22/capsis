@@ -55,6 +55,8 @@ Use the pipeline's `S-` pseudonyms unchanged; do not re-hash them or use a place
 
 What the data contains and what it shows (requests, options, decisions, data quality):
 [DATA_README.md](DATA_README.md). The audit of every input is in [DATA_SPEC.md](DATA_SPEC.md).
+Cleaning decisions so far: [DATA_CLEANING.md](DATA_CLEANING.md). The department's checklist
+labels for past requests: [labeling/README.md](labeling/README.md).
 
 - `options.csv` is the training table: one row per request x candidate section, with features and `label`.
 - `train_default == True` is the pipeline's default label set; `src/data.py` extends it (below).

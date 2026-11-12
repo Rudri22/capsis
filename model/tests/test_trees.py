@@ -168,6 +168,41 @@ def test_crossfit_never_puts_a_students_requests_on_both_sides():
         assert not set(t["student"].iloc[a]) & set(t["student"].iloc[b])
 
 
+def season_table(n=320, seed=1):
+    """The rule flips between seasons; 70 students request in both terms."""
+    t = synthetic_table(n, seed)
+    t["student"] = [f"S-{i % (n - 70)}" for i in range(n)]
+    t["term_type"] = np.where(t["term_code"] == DEV_TERMS[0], "spring", "fall")
+    flip = (t["term_code"] == DEV_TERMS[-1]) == (t["asked_n_clash_free_alternatives"] == 0)
+    t["decision"] = np.where(flip, "another section", "requested section")
+    return t
+
+
+def test_students_in_both_terms_stay_on_one_side_of_every_split():
+    t = season_table()
+    both = t.groupby("student")["term_code"].nunique()
+    assert (both == 2).sum() == 70
+    for a, b in _groups_folds(t, 5, seed=0):
+        assert not set(t["student"].iloc[a]) & set(t["student"].iloc[b])
+
+
+def test_season_models_are_compared_with_the_combined_model_on_the_same_requests(tmp_path):
+    from capsis_model.data import TERM_NAMES
+    from capsis_model.trees import season_comparison
+
+    t = season_table()
+    sc = season_comparison(t, depths=(1, 2, 3), leaf=5, weighting="none", seed=0)
+    spring, fall = TERM_NAMES[DEV_TERMS[0]], TERM_NAMES[DEV_TERMS[-1]]
+    s = sc["seasons"]
+    assert s[spring]["requests"] + s[fall]["requests"] == s["Both terms"]["requests"] == len(t)
+    for season in (spring, fall):  # each season's own model learns its rule exactly
+        assert s[season]["models"]["tree"]["per_season"]["accuracy"] == 100.0
+    assert set(s["Both terms"]["per_season_minus_combined"]) == {"tree", "forest"}
+    res = run(t, tmp_path, depths=(1, 2, 3), leaf=5)
+    assert "One model for both seasons" in (tmp_path / "report.md").read_text()
+    assert res["season_comparison"]["seasons"]["Both terms"]["requests"] == len(t)
+
+
 def test_harder_cases_need_a_known_schedule():
     t = pd.DataFrame({"student_registered_sections": [3.0, np.nan, 2.0],
                       "asked_n_clash_free_alternatives": [1.0, 2.0, 0.0],

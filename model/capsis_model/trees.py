@@ -12,6 +12,9 @@ Models, all on the same request table and inputs:
 - ``forest``: a random forest, as an accuracy reference and a ranking of the inputs;
 - ``boosting``: gradient-boosted trees on the same table, as a second reference.
 
+``season_comparison`` also trains one model per season (Spring, Fall) and compares it with the
+combined model on the same student-grouped random folds.
+
 Only the development terms are used: the locked test term's rows are dropped right after the
 tables are read and never reach the inputs, fitting or scoring.
 
@@ -290,6 +293,66 @@ def heldout_importance(model, enc: Encoder, test: pd.DataFrame, columns: list[st
     return pd.Series(drops)
 
 
+def season_comparison(table: pd.DataFrame, depths, leaf: int, weighting: str, seed: int) -> dict:
+    """One model for both seasons against one model per season, on the same test requests.
+
+    The folds are random but grouped by student (a student's requests, in either term, are all on
+    the same side), as in dev-crossfit. In each fold the combined model trains on every training
+    request; the Spring and Fall models train only on their season's training requests (without
+    term_type, which is constant there). Each test request is scored by the combined model and by
+    its own season's model, so the comparison is paired."""
+    columns = input_columns(table)
+    season_cols = [c for c in columns if c != "term_type"]
+    names = ("majority", "tree", "forest")
+    combined = {m: pd.Series(index=table.index, dtype=object) for m in names}
+    separate = {m: pd.Series(index=table.index, dtype=object) for m in names}
+    depth_combined, depth_season = [], {t: [] for t in DEV_TERMS}
+    for a, b in _groups_folds(table, 5, seed):
+        train, test = table.iloc[a], table.iloc[b]
+        depth = pick_depth(train, columns, list(depths), leaf, weighting, seed)
+        depth_combined.append(depth)
+        p, _ = fit_predict(train, test, columns, depth, leaf, weighting, seed)
+        for m in names:
+            combined[m].loc[test.index] = p[m]
+        for term in DEV_TERMS:
+            tr, te = train[train["term_code"] == term], test[test["term_code"] == term]
+            if te.empty or tr["student"].nunique() < 2:
+                continue
+            d = pick_depth(tr, season_cols, list(depths), leaf, weighting, seed)
+            depth_season[term].append(d)
+            ps, _ = fit_predict(tr, te, season_cols, d, leaf, weighting, seed)
+            for m in names:
+                separate[m].loc[te.index] = ps[m]
+    out = {"description": "5 random folds grouped by student; combined model vs one model per "
+                          "season, scored on the same test requests",
+           "depth_combined": depth_combined,
+           "depth_season": {TERM_NAMES.get(t, str(t)): v for t, v in depth_season.items()},
+           "seasons": {}}
+    flagged = table["label_flagged"]
+    groups = [(TERM_NAMES.get(t, str(t)), table["term_code"] == t) for t in DEV_TERMS]
+    for label, rows in [*groups, ("Both terms", pd.Series(True, index=table.index))]:
+        rows = rows & separate["tree"].notna()
+        y = table.loc[rows, "decision"]
+        none = pd.Series(False, index=y.index)
+        entry = {"requests": int(rows.sum()),
+                 "decisions": {c: int((y == c).sum()) for c in ORDER}, "models": {}}
+        for m in names:
+            entry["models"][m] = {
+                "combined": scores(y, combined[m][rows], none, flagged[rows]),
+                "per_season": scores(y, separate[m][rows], none, flagged[rows]),
+            }
+        studs = table.loc[rows, "student"].astype(str).to_numpy()
+        truth = y.to_numpy(dtype=object)
+        right = {k: {m: (p[m][rows].to_numpy(dtype=object) == truth).astype(int)
+                     for m in ("tree", "forest")}
+                 for k, p in (("combined", combined), ("separate", separate))}
+        entry["per_season_minus_combined"] = {
+            m: student_bootstrap(right["combined"][m], right["separate"][m], studs, seed=seed)
+            for m in ("tree", "forest")}
+        out["seasons"][label] = entry
+    return out
+
+
 FOLDS = {
     "dev-crossfit": "5-fold by student over both development terms",
     "dev-forward": f"train {TERM_NAMES.get(DEV_TERMS[0], DEV_TERMS[0])} -> test "
@@ -362,6 +425,7 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 1
             rows.append({"fold": name, "request_id": rid, "term_code": table.at[rid, "term_code"],
                          "decision": y[rid], **{m: preds[m][rid] for m in preds}})
     pd.DataFrame(rows).to_csv(out / "predictions.csv", index=False)
+    res["season_comparison"] = season_comparison(table, depths, leaf, weighting, seed)
 
     # the tree you would present: all development requests, depth picked the same way
     depth = pick_depth(table, columns, list(depths), leaf, weighting, seed)
@@ -431,6 +495,29 @@ def report(res: dict, rules: str) -> str:
                      f"[95% CI {d['lo']:+.1f}, {d['hi']:+.1f}, resampling students]")
         L += [f"- Depth chosen per training part: {f['depth_chosen']}; tree's first split: "
               f"{', '.join(f['tree_first_split'])}", ""]
+    sc = res.get("season_comparison")
+    if sc:
+        L += ["## One model for both seasons, or one per season", "",
+              f"{sc['description']}. Students who requested in both terms stay on one side. "
+              "Per-season models do not use term_type (it is constant within a season). Each "
+              "season has only one term of data, so a per-season model learns that term.", "",
+              "| Test requests | Requests | Model | Accuracy: combined | Accuracy: per season | "
+              "Balanced acc.: combined | Balanced acc.: per season |",
+              "|---|---|---|---|---|---|---|"]
+        for label, e in sc["seasons"].items():
+            for m in ("majority", "tree", "forest"):
+                c, s = e["models"][m]["combined"], e["models"][m]["per_season"]
+                L.append(f"| {label} | {e['requests']} | {LABEL[m]} | {c['accuracy']:.1f} | "
+                         f"{s['accuracy']:.1f} | {c['balanced_accuracy']:.1f} | "
+                         f"{s['balanced_accuracy']:.1f} |")
+        L.append("")
+        for label, e in sc["seasons"].items():
+            for m, d in e["per_season_minus_combined"].items():
+                L.append(f"- {label}, {LABEL[m].lower()}: per season minus combined "
+                         f"{d['diff']:+.1f} pts [95% CI {d['lo']:+.1f}, {d['hi']:+.1f}, "
+                         "resampling students]")
+        L += [f"- Depths chosen: combined {sc['depth_combined']}; per season "
+              + "; ".join(f"{k} {v}" for k, v in sc["depth_season"].items()), ""]
     leaf_text = ("the weighted share of training requests per decision (class weights applied)"
                  if weighted else "the number of training requests per decision")
     L += ["Harder cases: the student's schedule is known and at least one other listed section is "
