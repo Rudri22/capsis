@@ -1,14 +1,14 @@
 """An editable department questionnaire, separate from historical form definitions."""
 
 CHOICES = {
-    "major": [(v, v) for v in ("CCE", "ECE", "CSE", "Other")],
+    "major": [(v, v) for v in ("ECE", "CCE", "CSE", "Other")],
     "year_level": [
         ("SO", "Sophomore (SO)"),
         ("JR", "Junior (JR)"),
         ("SR", "Senior (SR)"),
         ("S4", "Fourth-Year Senior (S4)"),
         ("GR", "Graduate (GR)"),
-        ("PH", "PhD (PH)"),
+        ("PH", "PhD (PHD)"),
         ("Other", "Other"),
     ],
     "request_purpose": [
@@ -32,9 +32,10 @@ CHOICES = {
 }
 
 NEW_QUESTIONS = {
-    "student_id": ("Student ID", "Enter your 9-digit university student ID.", True),
+    "student_id": ("ID No.", "Enter your 9-digit university student ID.", True),
+    "mobile_number": ("Mobile No.", "Include your country code, for example +961 3 123 456.", True),
     "major": ("Major", "Choose your current major.", True),
-    "year_level": ("Class standing", "Choose the class standing shown in AUBsis.", True),
+    "year_level": ("Class", "Choose the class standing shown in AUBsis.", True),
     "request_purpose": ("What do you need?", "Choose the purpose of this request.", True),
     "current_section": (
         "Section you currently hold for this course",
@@ -75,7 +76,7 @@ NEW_QUESTIONS = {
 }
 
 GROUPS = [
-    ("Student details", ["student_id", "major", "year_level"]),
+    ("Student details", ["student_id", "mobile_number", "major", "year_level"]),
     (
         "Course request",
         [
@@ -107,14 +108,20 @@ def default_schema():
     return {
         "department_schedules": True,
         "class_standing_codes": True,
+        "student_id_range": [201400000, 202799999],
         "fields": {
             "has_petition": {"enabled": True, "required": False},
             "reason": {"enabled": False, "required": False},
             "error_type": {
-                "label": "Registration error, if shown",
+                "label": "Type of restriction error",
                 "help_text": "Choose the message shown by registration, or No registration error.",
                 "required": True,
                 "enabled": True,
+            },
+            "course": {"label": "Course no.", "help_text": "Search for the course you need."},
+            "requested_section": {
+                "label": "CRN / section",
+                "help_text": "Choose the requested section by its CRN, or any suitable section.",
             },
             **{
                 key: {

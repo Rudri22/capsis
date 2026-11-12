@@ -4,7 +4,7 @@ Create a semester from **Standard templates (editable)** or a saved usual setup.
 
 ## Before entering the Dashboard
 
-New semesters open a four-step initial setup page: **Sync semester courses → Prepare the student form → Set rooms and seat budgets → Finish setup**. The Dashboard redirects authorized setup staff back here until initial setup is finished. Staff without setup permission see a setup-in-progress message. Back/Next navigation never marks setup complete.
+New semesters open a focused five-step setup: **Sync semester courses → Prepare the student form → Confirm room limits → Set course seat allowances → Finish setup**. Only the active task is shown. Continue becomes available when that task is complete; Back allows corrections. Later tasks cannot be opened before earlier tasks are ready. The creation page asks only for semester and academic year; saved defaults remain available without an extra starting-choice selector. The Dashboard redirects authorized setup staff back here until setup is finished. Staff without setup permission see a setup-in-progress message. Navigation never marks setup complete.
 
 The Finish action checks the saved catalog, current external form definition, course budgets and confirmed limits for named rooms. It does not require student requests or schedules, and does not open collection or generate a solution. Meeting/feasibility checks still run before analysis. Existing semesters retain access; this entry requirement applies to newly created semesters. Completion is stored separately from whether student intake has been published or opened.
 

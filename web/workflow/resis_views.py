@@ -33,7 +33,7 @@ def workspace(request, pk):
     pairing = ""
     if request.method == "POST":
         action = request.POST.get("action")
-        if action == "pair":
+        if action in ("pair", "auto_pair"):
             pairing = secrets.token_urlsafe(32)
             connection, _ = ResisConnection.objects.update_or_create(
                 term=term,
@@ -45,6 +45,8 @@ def workspace(request, pk):
                     "pairing_expires": timezone.now() + timedelta(minutes=10),
                 },
             )
+            if action == "auto_pair":
+                return JsonResponse({"code": pairing})
         elif action == "disconnect" and connection:
             connection.enabled = False
             connection.token_hash = connection.pairing_hash = ""
@@ -70,6 +72,9 @@ def workspace(request, pk):
             "pairing": pairing,
             "snapshot": term.resis_snapshots.first(),
             "active_page": "settings",
+            "onboarding": bool(
+                getattr(term, "setup", None) and not term.setup.onboarding_complete
+            ),
         },
     )
 

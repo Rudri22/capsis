@@ -35,6 +35,7 @@ def answers(course):
         "course": course.pk,
         "error_type": "capacity",
         "student_id": "202500015",
+        "mobile_number": "+961 3 123 456",
         "major": "CCE",
         "year_level": "SR",
         "request_purpose": "capacity",
@@ -57,7 +58,7 @@ def test_petition_yes_no_preserves_false_answer(term, course, sections, answer, 
 def test_class_standing_codes_preserve_legacy_form_answers(term, course, sections):
     setup = setup_for(term)
     form = StudentRequestForm(term=term, setup=setup)
-    assert form.fields["year_level"].label == "Class standing"
+    assert form.fields["year_level"].label == "Class"
     assert dict(form.fields["year_level"].choices) == {
         "": "Choose…",
         "SO": "Sophomore (SO)",
@@ -65,7 +66,7 @@ def test_class_standing_codes_preserve_legacy_form_answers(term, course, section
         "SR": "Senior (SR)",
         "S4": "Fourth-Year Senior (S4)",
         "GR": "Graduate (GR)",
-        "PH": "PhD (PH)",
+        "PH": "PhD (PHD)",
         "Other": "Other",
     }
     assert serialize_schema({}, [], base_schema=setup.form_schema)["class_standing_codes"]
@@ -77,7 +78,16 @@ def test_class_standing_codes_preserve_legacy_form_answers(term, course, section
 
 
 @pytest.mark.parametrize(
-    "student_id, valid", [("12345678", False), ("1234567890", False), ("012345678", True)]
+    "student_id, valid",
+    [
+        ("12345678", False),
+        ("1234567890", False),
+        ("012345678", False),
+        ("201400000", True),
+        ("202799999", True),
+        ("201399999", False),
+        ("202800000", False),
+    ],
 )
 def test_student_id_requires_exactly_nine_digits(term, course, sections, student_id, valid):
     setup = setup_for(term)

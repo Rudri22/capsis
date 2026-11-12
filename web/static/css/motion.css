@@ -1,0 +1,81 @@
+/* Shared motion for the signed-in app. Short, purposeful, and fully disabled
+   under prefers-reduced-motion (capsis.css already zeroes animations there).
+   Nothing here blocks input: content is interactive from the first frame. */
+
+/* Cross-page transitions (browsers without the View Transitions API ignore this). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation-duration: 90ms; }
+  ::view-transition-new(root) { animation-duration: 140ms; }
+}
+
+/* Page content settles in once per load. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-main > :not(.alert) { animation: app-enter 180ms ease-out backwards; }
+  .alert { animation: app-enter 160ms ease-out backwards; }
+}
+@keyframes app-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The request drawer slides like the account and notification drawers. */
+.product-drawer {
+  transform: translateX(100%);
+  transition: transform .22s ease-out, display .22s allow-discrete, overlay .22s allow-discrete;
+}
+.product-drawer[open] { transform: translateX(0); }
+@starting-style { .product-drawer[open] { transform: translateX(100%); } }
+.product-drawer::backdrop { opacity: 0; transition: opacity .22s ease-out, display .22s allow-discrete, overlay .22s allow-discrete; }
+.product-drawer[open]::backdrop { opacity: 1; }
+@starting-style { .product-drawer[open]::backdrop { opacity: 0; } }
+
+/* Disclosure panels (dashboard checklist, filters, section settings) ease open. */
+@media (prefers-reduced-motion: no-preference) {
+  details.dashboard-disclosure, details.product-surface, details.course-seat-controls, details.course-request-filters,
+  details.product-more-filters, details.setup-secondary, details.resis-options {
+    interpolate-size: allow-keywords;
+  }
+  details.dashboard-disclosure::details-content, details.product-surface::details-content, details.course-seat-controls::details-content,
+  details.course-request-filters::details-content, details.product-more-filters::details-content,
+  details.setup-secondary::details-content, details.resis-options::details-content {
+    block-size: 0; overflow-y: clip;
+    transition: content-visibility .2s allow-discrete, block-size .2s ease-out;
+  }
+  details.dashboard-disclosure[open]::details-content, details.product-surface[open]::details-content, details.course-seat-controls[open]::details-content,
+  details.course-request-filters[open]::details-content, details.product-more-filters[open]::details-content,
+  details.setup-secondary[open]::details-content, details.resis-options[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* HTMX swaps settle instead of popping (course panel, request tables, drawer). */
+.htmx-swapping { opacity: 0; transition: opacity 120ms ease-in; }
+.htmx-added, .htmx-settling { animation: app-enter 160ms ease-out backwards; }
+
+/* Light interaction feedback. */
+.btn, .cl-university__control, .cl-header-panel__action {
+  transition: background-color .12s ease-out, border-color .12s ease-out, color .12s ease-out, transform .1s ease-out;
+}
+.btn:not(:disabled):active { transform: scale(.985); }
+.course-list-item { transition: border-color .12s ease-out, background-color .12s ease-out; }
+.app-nav .nav-link { transition: color .12s ease-out, border-color .12s ease-out; }
+.form-control, .form-select, .product-filters input, .product-filters select,
+.product-form input:not([type=checkbox]), .product-form select, .product-form textarea {
+  transition: border-color .12s ease-out, box-shadow .12s ease-out;
+}
+
+/* Readiness marks draw attention once, when the list is revealed. */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-disclosure[open] .product-readiness-icon { animation: app-pop 220ms ease-out backwards; }
+  .product-readiness-item:nth-child(2) .product-readiness-icon { animation-delay: 40ms; }
+  .product-readiness-item:nth-child(3) .product-readiness-icon { animation-delay: 80ms; }
+  .product-readiness-item:nth-child(4) .product-readiness-icon { animation-delay: 120ms; }
+  .product-readiness-item:nth-child(5) .product-readiness-icon { animation-delay: 160ms; }
+  .product-readiness-item:nth-child(6) .product-readiness-icon { animation-delay: 200ms; }
+}
+@keyframes app-pop {
+  from { opacity: 0; transform: scale(.6); }
+  60% { transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}

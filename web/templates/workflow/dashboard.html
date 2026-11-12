@@ -13,7 +13,7 @@
     </section>
 
   <div class="dashboard-support">
-    <details class="dashboard-disclosure">
+    <details class="dashboard-disclosure" {% if readiness_attention %}open{% endif %}>
       <summary><span>Data checklist</span><span class="dashboard-check-count {% if readiness_attention %}has-issues{% endif %}">{{ readiness_ready }} of {{ readiness_checks|length }} ready</span></summary>
       <div class="dashboard-disclosure-body">
     <ul class="product-readiness" aria-label="Data readiness checklist">
@@ -40,7 +40,7 @@
     <section class="product-phase dashboard-next" aria-labelledby="phase-title">
       <div><span class="product-phase-label">Next step</span>
         <h2 id="phase-title">{% if not count %}Start with your request data{% elif setup.forms_open %}Collecting requests{% elif not plan %}Find a solution for this semester{% elif phase == 'Coordinator review' %}Review the proposed placements{% else %}Follow up on approved offers{% endif %}</h2>
-        <p id="generation-help">{% if not plan and not can_generate %}Complete all data checklist items and close request forms to enable this button.{% elif not plan %}Find suitable placements across all student requests.{% elif phase == 'Coordinator review' %}Check the recommendations before approving them.{% else %}Check student responses and registration updates.{% endif %}</p>
+        <p id="generation-help">{% if not plan and not can_generate %}Still needed: {% if readiness_attention %}{% for check in readiness_attention %}{{ check.label|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if setup.forms_open %}, then close the request forms{% endif %}{% else %}close the request forms{% endif %}. The checklist above shows the fix for each item.{% elif not plan %}Find suitable placements across all student requests.{% elif phase == 'Coordinator review' %}Check the recommendations before approving them.{% else %}Check student responses and registration updates.{% endif %}</p>
         <div class="dashboard-next-action">
         {% if not plan and perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating coordinated plan…">{% csrf_token %}<input type="hidden" name="action" value="generate"><button class="btn btn-primary" {% if not can_generate %}disabled aria-describedby="generation-help"{% endif %}>Find a solution</button></form>
         {% elif setup.forms_open %}<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">View requests</a>
@@ -50,7 +50,7 @@
       </div>
     </section>
 
-  <details class="dashboard-disclosure dashboard-progress">
+  <details class="dashboard-disclosure dashboard-progress" {% if cards %}open{% endif %}>
     <summary><span>{% if plan and phase != 'Coordinator review' %}Registration progress{% else %}Request outcomes{% endif %}</span><span class="dashboard-summary-hint">{% if cards %}View breakdown{% else %}Not generated yet{% endif %}</span></summary>
     {% if cards %}<div class="product-outcomes">{% for card in cards %}<a href="{{ card.url }}"><span>{{ card.label }}</span><strong>{{ card.value }}</strong></a>{% endfor %}</div>
     {% else %}<p class="dashboard-empty-outcomes">Request outcomes will appear after you find a solution.</p>{% endif %}

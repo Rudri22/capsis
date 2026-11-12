@@ -87,9 +87,15 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
         {"action": "connect", "deployment_url": "https://script.google.com/macros/s/test/exec"},
     )
     term.refresh_from_db()
-    assert client.get(entry).context["step"]["key"] == "capacity"
+    room_page = client.get(entry)
+    assert room_page.context["step"]["key"] == "rooms"
+    assert b"Course seat allowances" not in room_page.content
+    assert client.get(entry, {"step": "capacity"}).context["step"]["key"] == "rooms"
     course = term.sections.get().course
     import_setup("rooms", [["IOEC 224B", 60, "confirmed"]])
+    budget_page = client.get(entry)
+    assert budget_page.context["step"]["key"] == "capacity"
+    assert b"<h3>Room limits</h3>" not in budget_page.content
     import_setup("budgets", [[course.code, 8, ""]])
     assert client.get(entry).context["initial_ready"]
     assert not term.requests.exists()
@@ -110,6 +116,7 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
             "request_types": term.setup.request_types,
             "answers": {
                 "student_id": "202500001",
+                "mobile_number": "+961 3 123 456",
                 "major": "CCE",
                 "year_level": "JR",
                 "course": str(course.pk),

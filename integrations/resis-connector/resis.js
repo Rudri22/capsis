@@ -3,9 +3,18 @@
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || message.action !== "readCourses") return;
   (async () => {
+    function fail(text, code) {
+      const error = new Error(text);
+      error.publicCode = code;
+      throw error;
+    }
     const selector = document.getElementById("semesterSelector");
-    if (!selector || !Array.from(selector.options).some(o => o.value === message.term)) {
-      throw new Error("Sign in to RESIS and check that the paired semester is available.");
+    if (!selector) {
+      fail("Sign in to RESIS and refresh that tab, then retry.", "SIGN_IN_REQUIRED");
+    }
+    if (!Array.from(selector.options).some(o => o.value === message.term)) {
+      const label = typeof message.termName === "string" ? message.termName : "The paired semester";
+      fail(label + " is not available in RESIS yet. Choose a semester listed in RESIS.", "TERM_UNAVAILABLE");
     }
     const response = await fetch("/server/process.php?process=download", {
       method: "POST", credentials: "same-origin",
@@ -13,10 +22,11 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       body: new URLSearchParams({type: "semester", semesterID: message.term}),
       signal: AbortSignal.timeout(30000)
     });
-    if (!response.ok) throw new Error("RESIS refused the refresh. Check your signed-in tab.");
+    if (!response.ok) fail("RESIS refused the refresh. Check your signed-in tab.", "SOURCE_REFUSED");
     const data = await response.json();
     const source = data.semester;
-    if (!source || typeof source.courses !== "object") throw new Error("RESIS returned an unexpected response.");
+    if (!source || !source.courses || typeof source.courses !== "object")
+      fail("RESIS returned an unexpected response. Refresh RESIS and retry.", "SOURCE_CHANGED");
     const courses = {};
     for (const [crn, row] of Object.entries(source.courses)) {
       // Explicit allowlist: personal fields cannot reach the extension worker.
@@ -26,8 +36,10 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         sessions: (row.sessions || []).map(m => ({days: m.days, start: m.start,
           end: m.end, instructor: m.instructor, type: m.type, location: m.location}))};
     }
-    if (!Object.keys(courses).length) throw new Error("No sections returned; existing data was kept.");
+    if (!Object.keys(courses).length)
+      fail("No sections returned; existing data was kept.", "NO_COURSES");
     reply({ok: true, payload: {time: source.time, semester: source.semester, courses}});
-  })().catch(() => reply({ok: false, error: "Cannot read RESIS courses. Sign in, refresh the RESIS tab, and retry."}));
+  })().catch(error => reply({ok:false, code:error.publicCode || "READ_FAILED",
+    error:error.publicCode ? error.message : "Cannot read RESIS courses. Refresh the RESIS tab and retry."}));
   return true;
 });

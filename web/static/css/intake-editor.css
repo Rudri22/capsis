@@ -17,6 +17,15 @@
 .extra-question.is-removed { opacity: .6; }
 .editor-actions { margin: 24px 0; }
 .intake-question { margin-bottom: 24px; }
+.student-intake { max-width: 760px; margin: 0 auto; }
+.student-intake .intake-question-group { counter-reset: question; }
+.student-intake .intake-question { margin-bottom: 28px; }
+.student-intake .intake-label > label::before { counter-increment: question; content: counter(question) '. '; color: #716a70; font-weight: 400; }
+.student-intake .intake-label { gap: 8px; margin-bottom: 8px; }
+.student-intake .intake-label > label { font-weight: 500; margin-bottom: 0; }
+.student-intake .intake-label small { color: #870037; }
+.student-intake .intake-question-group > h2 { font-size: 20px; font-weight: 500; margin-bottom: 26px; }
+.student-intake input[type="tel"] { width: 100%; padding: 12px 14px; border: 1px solid #d8cfd3; border-radius: 3px; background: #fff; }
 .intake-question-group + .intake-question-group { border-top: 1px solid #e9e4df; margin-top: 30px; padding-top: 26px; }
 .intake-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; }
 .intake-label small, .intake-question legend small { font-size: 12px; color: #716a70; font-weight: 400; }
@@ -89,3 +98,10 @@
 .schedule-warning { font-size: 13px; color: #885700; background: #fff5e3; padding: 12px; margin: 12px 0; }
 @media(max-width:760px) { .schedule-editor-body { display: block; overflow-y: auto; } .schedule-editor-sidebar { border-right: 0; border-bottom: 1px solid #e9e4df; } .schedule-timetable { overflow: auto; max-height: 500px; } .schedule-editor-header, .schedule-editor-footer { padding: 14px; gap: 10px; } .schedule-editor-footer p { font-size: 12px; } }
 @media(max-width:600px) { .question-editor small { display: none; } .form-preview-notice a { margin-left: 0; } }
+
+/* Step navigation settles the next page in; intake-steps.js adds the class. */
+@media (prefers-reduced-motion: no-preference) {
+  .intake-step-enter { animation: intake-step-enter 200ms ease-out backwards; }
+}
+@keyframes intake-step-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .intake-step-enter { animation: none; } }

@@ -233,6 +233,7 @@ def test_form_omits_schedule_and_google_copy_joins_department_id_without_an_acco
     )
     answers = {
         "student_id": "202500001",
+        "mobile_number": "+961 3 123 456",
         "major": "CCE",
         "year_level": "JR",
         "course": str(department.sections.get().course_id),
