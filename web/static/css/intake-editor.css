@@ -98,3 +98,10 @@
 .schedule-warning { font-size: 13px; color: #885700; background: #fff5e3; padding: 12px; margin: 12px 0; }
 @media(max-width:760px) { .schedule-editor-body { display: block; overflow-y: auto; } .schedule-editor-sidebar { border-right: 0; border-bottom: 1px solid #e9e4df; } .schedule-timetable { overflow: auto; max-height: 500px; } .schedule-editor-header, .schedule-editor-footer { padding: 14px; gap: 10px; } .schedule-editor-footer p { font-size: 12px; } }
 @media(max-width:600px) { .question-editor small { display: none; } .form-preview-notice a { margin-left: 0; } }
+
+/* Step navigation settles the next page in; intake-steps.js adds the class. */
+@media (prefers-reduced-motion: no-preference) {
+  .intake-step-enter { animation: intake-step-enter 200ms ease-out backwards; }
+}
+@keyframes intake-step-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .intake-step-enter { animation: none; } }

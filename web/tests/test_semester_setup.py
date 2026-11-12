@@ -459,7 +459,8 @@ def test_new_semester_entry_requires_setup_and_cannot_finish_with_missing_inputs
     assert len(page.context["steps"]) == 5 and not page.context["initial_ready"]
     assert page.context["step"]["key"] == "catalog"  # Cannot skip unfinished setup.
     assert b'aria-label="Initial semester setup"' not in page.content
-    assert b'type="button" disabled>Continue' in page.content
+    assert b'type="button" disabled aria-describedby="setup-continue-hint">Continue' in page.content
+    assert b"Finish this step to continue." in page.content
     assert b'aria-label="Main navigation"' not in page.content
     response = client.post(entry, {"action": "finish_setup"})
     assert b"Complete the setup checks" in response.content

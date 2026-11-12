@@ -8,7 +8,8 @@ async function page(serverPaired=false,extensionPaired=false) {
  const elements={},messages=[],requests=[];
  let receive,reloads=0,sequence=0;
  for(const name of ['resis-auto-connect','resis-auto-sync','resis-connector-status'])
-  elements[name]={hidden:false,disabled:false,textContent:'',addEventListener:(type,cb)=>elements[name][type]=cb};
+  elements[name]={hidden:false,disabled:false,textContent:'',addEventListener:(type,cb)=>elements[name][type]=cb,
+   replaceChildren(...nodes){this.textContent=nodes.map(n=>n.textContent??'').join('');}};
  elements['resis-connect-panel']={dataset:{term:'202820',connected:String(serverPaired)},
   setAttribute:()=>{},querySelector:()=>({value:'csrf-token'})};
  const origin='http://127.0.0.1:8000';
@@ -18,7 +19,9 @@ async function page(serverPaired=false,extensionPaired=false) {
    id:message.id,ok:true,paired:extensionPaired}}));
  }};
  vm.runInNewContext(source,{
-  document:{getElementById:id=>elements[id]},window,location:{origin,href:origin+'/workflow/semesters/24/resis/',reload:()=>reloads++},
+  document:{getElementById:id=>elements[id],
+   createElement:()=>({className:'',textContent:'',setAttribute:()=>{}}),
+   createTextNode:text=>({textContent:text})},window,location:{origin,href:origin+'/workflow/semesters/24/resis/',reload:()=>reloads++},
   crypto:{randomUUID:()=>String(++sequence)},URLSearchParams,setTimeout,clearTimeout,
   fetch:async(url,options)=>{requests.push({url,options});return {ok:true,
    headers:{get:()=> 'application/json'},json:async()=>({code:'A'.repeat(43)})};}

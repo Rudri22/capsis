@@ -61,6 +61,11 @@
     function show(index, focus = true) {
       current = index;
       steps.forEach((step, i) => { step.hidden = i !== index; });
+      if (focus) {
+        steps[index].classList.remove('intake-step-enter');
+        void steps[index].offsetWidth;
+        steps[index].classList.add('intake-step-enter');
+      }
       progress.textContent = `Step ${index + 1} of ${steps.length}`;
       back.hidden = index === 0;
       next.hidden = index === steps.length - 1;

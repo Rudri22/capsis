@@ -10,6 +10,13 @@
   const pending = new Map();
   let busy = false, detected = false;
 
+  function working(text) {
+    const spinner = document.createElement("span");
+    spinner.className = "app-loading-spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    status.replaceChildren(spinner, document.createTextNode(" " + text));
+  }
+
   function request(action, data = {}) {
     const id = crypto.randomUUID();
     return new Promise((resolve, reject) => {
@@ -35,7 +42,7 @@
       sync.hidden = !paired;
       sync.disabled = false;
       status.textContent = paired
-        ? "Extension connected."
+        ? "\u2713 Extension connected."
         : "Extension detected.";
     } catch (error) {
       if (!detected) status.textContent = error.message;
@@ -53,7 +60,7 @@
     if (busy) return;
     busy = true; connect.disabled = true;
     panel.setAttribute("aria-busy", "true");
-    status.textContent = "Connecting this semester…";
+    working("Connecting this semester…");
     try {
       const csrf = panel.querySelector("input[name=csrfmiddlewaretoken]").value;
       const response = await fetch(location.href, {
@@ -74,7 +81,7 @@
     if (busy) return;
     busy = true; sync.disabled = true;
     panel.setAttribute("aria-busy", "true");
-    status.textContent = "Syncing semester courses…";
+    working("Syncing semester courses…");
     try { await request("sync"); location.reload(); }
     catch (error) {
       status.textContent = error.message === "Open RESIS in Chrome, sign in, and refresh that tab."

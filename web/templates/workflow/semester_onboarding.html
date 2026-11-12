@@ -20,5 +20,5 @@
 {% if setup.onboarding_complete %}<a class="btn btn-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Open Dashboard</a>{% else %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="action" value="finish_setup" {% if not initial_ready %}disabled{% endif %}>Finish setup and open Dashboard</button></form>{% endif %}
 {% include 'workflow/setup_preset.html' %}
 {% endif %}</section>
-<div class="setup-step-actions">{% if previous_step %}<a class="btn btn-outline-secondary" href="?step={{ previous_step.key }}">Back</a>{% endif %}{% if next_step %}<span>{% if step.complete %}<a class="btn btn-primary" href="?step={{ next_step.key }}">Continue</a>{% else %}<button class="btn btn-primary" type="button" disabled>Continue</button>{% endif %}</span>{% endif %}</div>
+<div class="setup-step-actions">{% if previous_step %}<a class="btn btn-outline-secondary" href="?step={{ previous_step.key }}">Back</a>{% endif %}{% if next_step %}<span class="setup-continue">{% if step.complete %}<a class="btn btn-primary" href="?step={{ next_step.key }}">Continue</a>{% else %}<button class="btn btn-primary" type="button" disabled aria-describedby="setup-continue-hint">Continue</button><small id="setup-continue-hint" class="setup-note">Finish this step to continue.</small>{% endif %}</span>{% endif %}</div>
 </div></div></div>{% endblock %}
