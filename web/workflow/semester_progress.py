@@ -190,7 +190,7 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
         {
             "ready": room_ready,
             "title": "Room limits confirmed",
-            "step": "capacity",
+            "step": "rooms",
             "detail": f"{len(required_rooms - confirmed_rooms)} room limits need confirmation.",
         },
     ]
@@ -198,10 +198,22 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
     steps = [
         {**state["steps"][0], "number": 1},
         {**state["steps"][1], "number": 2},
-        {**state["steps"][4], "number": 3, "complete": room_ready and budget_ready},
+        {
+            "key": "rooms",
+            "number": 3,
+            "title": "Confirm room limits",
+            "complete": room_ready,
+            "detail": "Review the physical capacity of each room",
+        },
+        {
+            **state["steps"][4],
+            "number": 4,
+            "title": "Set course seat allowances",
+            "complete": budget_ready,
+        },
         {
             "key": "review",
-            "number": 4,
+            "number": 5,
             "title": "Finish setup",
             "complete": setup.onboarding_complete,
             "detail": "Check your settings and open the Dashboard",
@@ -209,6 +221,8 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
     ]
     current = next((s for s in steps if not s["complete"]), steps[-1])
     active = next((s for s in steps if s["key"] == selected), current)
+    if steps.index(active) > steps.index(current):
+        active = current
     index = steps.index(active)
     return {
         **state,

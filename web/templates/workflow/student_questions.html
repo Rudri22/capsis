@@ -9,7 +9,7 @@
   {% elif field.use_fieldset %}
     <fieldset><legend>{{ field.label }} {% if field.field.required %}<small>Required</small>{% endif %}</legend>{{ field }}</fieldset>
   {% else %}
-    <div class="intake-label">{{ field.label_tag }}{% if field.field.required %}<small>Required</small>{% endif %}</div>
+    <div class="intake-label">{{ field.label_tag }}{% if field.field.required %}<small aria-label="Required">*</small>{% endif %}</div>
     {{ field }}
   {% endif %}
   {% if field.help_text %}<p class="intake-help{% if field.name == 'student_id' or field.name == 'major' or field.name == 'year_level' %} visually-hidden{% endif %}" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}

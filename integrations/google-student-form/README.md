@@ -2,6 +2,10 @@
 
 This standalone Apps Script web app works while CAP-SIS is offline. Students verify their university email with a code, fill the four-step request form, and receive a receipt after their answers have been written to a private Google Sheet. Capacity requests list EECE courses only. The department supplies student schedules separately after requests close; CAP-SIS matches student IDs and resolves their CRNs against the same semester's RESIS catalog. Existing Google responses and decisions are preserved.
 
+The form uses the department reference's teal geometric backdrop, a single pale sheet and numbered questions, split into pages. Course search filters the semester catalog as the student types. The held-section question appears only for section changes. The standard questionnaire includes Mobile No. and accepts nine-digit IDs from 201400000 through 202799999, matching the supplied department form. The range is stored in `form_schema.student_id_range` and travels with the template/configuration; legacy schemas without a range retain their nine-digit validation.
+
+This is a custom Google-hosted form backed by a private Google Sheet, not a native Google Forms questionnaire. Native Google Forms remains available as an alternative, with its standard dropdowns. Switching a semester requires closing native intake and connecting its custom deployment explicitly; source responses are preserved.
+
 ## Deploy once
 
 1. Download the semester deployment ZIP from CAP-SIS's Google-hosted form controls. It contains a private pairing secret in `Bootstrap.gs`; do not commit or share it.

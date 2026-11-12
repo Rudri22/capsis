@@ -44,7 +44,20 @@ change fails validation instead of replacing data with an empty or mismatched sn
 
 ## Updating an installed connector
 
-Reload version 0.2.0 in Chrome’s Extensions page, refresh the signed-in RESIS tab,
+Version 0.3.0 adds **Connect extension** and **Sync semester courses** to the
+CAP-SIS RESIS connection page. Reload the updated extension once in Chrome,
+then refresh that page. No pairing-code copy/paste is needed for future semesters.
+Manual pairing remains available as a fallback.
+
+The new content relay runs only on the local CAP-SIS semester connection page.
+Its worker checks the extension ID, exact local origin/path, top-level frame,
+allowed actions and semester. Pairing is initiated by an explicit staff click,
+uses the existing CSRF-protected authenticated endpoint, and exchanges the
+single-use expiring code. The persistent token stays in extension storage and
+is never sent back to the webpage. No host permissions were added. RESIS sign-in
+and selection of an available semester remain normal user actions in RESIS.
+
+Reload version 0.3.0 in Chrome’s Extensions page, refresh the signed-in RESIS tab,
 and click Sync now. Pairing is retained. Older EECE-only snapshots cannot supply
 other departments until a full sync arrives. Non-EECE catalog entries remain
 schedule choices; they never create department seat budgets or allocation candidates.

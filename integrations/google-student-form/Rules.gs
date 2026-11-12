@@ -19,6 +19,9 @@ function validateStudentAnswers_(config, submitted) {
     answers[field.name] = value;
   }
   if (!/^[0-9]{9}$/.test(answers.student_id || '')) throw new Error('Student ID must contain exactly 9 digits.');
+  const range = config.schema && config.schema.student_id_range;
+  if (range && (Number(answers.student_id) < range[0] || Number(answers.student_id) > range[1])) throw new Error('ID must be between ' + range[0] + ' and ' + range[1] + '.');
+  if (answers.mobile_number && (!/^\+?[0-9 ()\-\.]+$/.test(answers.mobile_number) || !/^[0-9]{7,15}$/.test(answers.mobile_number.replace(/[^0-9]/g,'')))) throw new Error('Enter a valid mobile number, including country code.');
   const byId = new Map(config.sections.map(s => [String(s.id), s]));
   const requested = byId.get(answers.requested_section);
   const current = byId.get(answers.current_section);

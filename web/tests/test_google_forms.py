@@ -148,6 +148,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
     api.get.return_value["items"] = copy.deepcopy(definition["items"])
     values = {
         "student_id": "202500001",
+        "mobile_number": "+961 3 123 456",
         "course": "EECE 310",
         "error_type": "Capacity",
         "major": major,

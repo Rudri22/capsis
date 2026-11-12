@@ -7,7 +7,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Section
+from core.models import Section, Term
 from workflow import services
 from workflow.history_models import HistoricalBatch
 from workflow.models import CourseSeatBudget, Plan, SeatHeadroom
@@ -15,6 +15,34 @@ from workflow.resis import ResisError, receive
 from workflow.resis_models import ResisConnection, ResisSnapshot
 
 pytestmark = pytest.mark.django_db
+
+
+def test_automatic_pairing_is_staff_only_csrf_protected_and_single_use(
+    client, term, admin_user, staff_user
+):
+    from django.test import Client
+
+    url = reverse("workflow:resis", args=[term.pk])
+    client.force_login(staff_user)
+    assert client.post(url, {"action": "auto_pair"}).status_code == 403
+    strict = Client(enforce_csrf_checks=True)
+    strict.force_login(admin_user)
+    assert strict.post(url, {"action": "auto_pair"}).status_code == 403
+    strict.get(url)
+    csrf = strict.cookies["csrftoken"].value
+    response = strict.post(url, {"action": "auto_pair"}, HTTP_X_CSRFTOKEN=csrf)
+    assert response.status_code == 200
+    assert "no-store" in response["Cache-Control"]
+    code = response.json()["code"]
+    connection = ResisConnection.objects.get(term=term)
+    assert connection.pairing_hash == hashlib.sha256(code.encode()).hexdigest()
+    bridge = reverse("workflow:resis_bridge", args=["pair"])
+    paired = client.post(bridge, json.dumps({"code": code}), content_type="application/json")
+    assert paired.status_code == 200
+    assert (
+        client.post(bridge, json.dumps({"code": code}), content_type="application/json").status_code
+        == 403
+    )
 
 
 def payload():
@@ -68,6 +96,48 @@ def test_duplicate_delivery_is_idempotent_and_final_student_schedule_unchanged(
     b = receive(term, source)
     assert a.pk == b.pk and ResisSnapshot.objects.count() == 1
     assert list(student.current_sections.all()) == [sections[0]]
+
+
+def test_recreated_semester_reuses_orphan_headroom_without_restoring_old_room_allowances(
+    term, course, sections
+):
+    old = SeatHeadroom.objects.create(
+        term_name=term.name,
+        crn="21301",
+        course_label="EECE 490-1",
+        request_count=0,
+        source_digest="old",
+        captured_on=timezone.localdate(),
+        room_capacity=100,
+        seats_left=50,
+        resources=[{"left": 50}],
+    )
+    result = receive(term, payload())
+    assert result.applied
+    old.refresh_from_db()
+    assert old.section_id == sections[0].pk
+    assert old.enrolled == 34 and old.public_capacity == 35
+    assert old.resources == [] and old.seats_left is None
+    assert SeatHeadroom.objects.filter(term_name=term.name, crn="21301").count() == 1
+
+
+def test_matching_headroom_cannot_be_taken_from_another_live_semester(term, course):
+    other = Term.objects.create(code="202820", name="Other semester", term_type="spring")
+    section = Section.objects.create(term=other, course=course, crn="21301", number="1")
+    old = SeatHeadroom.objects.create(
+        section=section,
+        term_name=term.name,
+        crn="21301",
+        course_label="EECE 490-1",
+        request_count=0,
+        source_digest="old",
+        captured_on=timezone.localdate(),
+    )
+    with pytest.raises(ResisError, match="another section"):
+        receive(term, payload())
+    old.refresh_from_db()
+    assert old.section_id == section.pk
+    assert not term.sections.exists() and not term.resis_snapshots.exists()
 
 
 @pytest.mark.parametrize(
@@ -244,6 +314,7 @@ def test_all_departments_are_schedule_choices_only_and_upgrade_same_timestamp(te
         "course": sections[0].course_id,
         "error_type": "capacity",
         "student_id": "202500015",
+        "mobile_number": "+961 3 123 456",
         "major": "CCE",
         "year_level": "SR",
         "request_purpose": "capacity",

@@ -357,6 +357,11 @@ def workspace(request, pk, initial=False):
                 action,
                 "capacity" if preview and preview["kind"] in {"rooms", "budgets"} else "catalog",
             )
+            if initial:
+                if action == "room" or (preview and preview["kind"] == "rooms"):
+                    step = "rooms"
+                elif action == "preset":
+                    step = "review"
             return redirect(location(term, initial) + f"?step={step}")
         except (ValidationError, ValueError) as exc:
             messages.error(

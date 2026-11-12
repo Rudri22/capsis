@@ -156,6 +156,7 @@ def serialize_schema(core_forms, question_set, base_schema=None):
     return {
         "department_schedules": bool((base_schema or {}).get("department_schedules")),
         "class_standing_codes": bool((base_schema or {}).get("class_standing_codes")),
+        "student_id_range": (base_schema or {}).get("student_id_range"),
         "fields": {key: form.cleaned_data for key, form in core_forms.items()},
         "questions": [
             {

@@ -1,6 +1,6 @@
 (() => {
   const studentId = document.getElementById('id_student_id');
-  studentId?.addEventListener('input', () => {
+  function validateStudentId() {
     const position = studentId.selectionStart;
     const before = studentId.value.slice(0, position).replace(/[^0-9]/g, '').length;
     const digits = studentId.value.replace(/[^0-9]/g, '');
@@ -8,7 +8,12 @@
       studentId.value = digits;
       studentId.setSelectionRange(before, before);
     }
-  });
+    const lower = Number(studentId.dataset.idMin), upper = Number(studentId.dataset.idMax);
+    studentId.setCustomValidity(digits && lower && upper && (Number(digits) < lower || Number(digits) > upper)
+      ? `ID must be between ${lower} and ${upper}.` : '');
+  }
+  studentId?.addEventListener('input', validateStudentId);
+  if (studentId) validateStudentId();
   document.querySelectorAll('[data-form-preview]').forEach(form => {
     form.addEventListener('submit', event => event.preventDefault());
   });

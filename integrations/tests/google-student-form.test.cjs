@@ -101,3 +101,9 @@ test('closed or changed forms reject new saves',()=>{
  assert.throws(()=>s.submitStudentRequest('202720',answer,crypto.randomUUID(),token,'version1'));
  assert.equal(rows.length,0);
 });
+
+ test('department ID range accepts boundaries and rejects outside IDs',()=>{
+ const c={...config,schema:{student_id_range:[201400000,202799999]}};
+ for(const id of ['201400000','202799999'])assert.equal(sandbox.validateStudentAnswers_(c,{...answer,student_id:id}).answers.student_id,id);
+ for(const id of ['201399999','202800000','012345678'])assert.throws(()=>sandbox.validateStudentAnswers_(c,{...answer,student_id:id}),/between/);
+ });

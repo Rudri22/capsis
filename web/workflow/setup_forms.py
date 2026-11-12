@@ -41,7 +41,7 @@ class NewSemesterForm(forms.Form):
         label="Academic year starts in",
         help_text="For 2026–2027, enter 2026.",
     )
-    source = forms.ChoiceField(label="Start with", required=False)
+    source = forms.ChoiceField(required=False, widget=forms.HiddenInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -144,6 +144,15 @@ class StudentRequestForm(forms.Form):
                 field.label_from_instance = section_label
             elif key in choices:
                 field = forms.ChoiceField(choices=[("", "Choose…")] + choices[key])
+            elif key == "mobile_number":
+                field = forms.RegexField(
+                    regex=r"^\+?[0-9 ()\-\.]+$",
+                    max_length=32,
+                    widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
+                    error_messages={
+                        "invalid": "Enter a valid mobile number, including country code."
+                    },
+                )
             elif key == "other_courses":
                 field = forms.CharField(
                     max_length=2000, required=False, widget=forms.Textarea(attrs={"rows": 3})
@@ -173,6 +182,13 @@ class StudentRequestForm(forms.Form):
         from .intake_schema import apply_schema
 
         apply_schema(self, setup.form_schema)
+        self.student_id_range = setup.form_schema.get("student_id_range")
+        if self.student_id_range and "student_id" in self.fields:
+            lower, upper = self.student_id_range
+            self.fields["student_id"].widget.attrs.update(
+                {"data-id-min": lower, "data-id-max": upper}
+            )
+            self.fields["student_id"].help_text = f"Enter an ID between {lower} and {upper}."
         if "request_purpose" in self.fields and "capacity" in setup.request_types:
             self.fields["error_type"].choices.append(("no_error", "No registration error"))
         self.question_groups = [
@@ -184,6 +200,9 @@ class StudentRequestForm(forms.Form):
 
     def clean(self):
         data = super().clean()
+        mobile = data.get("mobile_number")
+        if mobile and not 7 <= sum(c in "0123456789" for c in mobile) <= 15:
+            self.add_error("mobile_number", "Enter a mobile number with 7–15 digits.")
         if (
             data.get("requested_section")
             and data.get("course")
@@ -238,4 +257,8 @@ class StudentRequestForm(forms.Form):
             not data["student_id"].isdigit() or len(data["student_id"]) != 9
         ):
             self.add_error("student_id", "Enter a valid university student ID (exactly 9 digits).")
+        elif data.get("student_id") and self.student_id_range:
+            lower, upper = self.student_id_range
+            if not lower <= int(data["student_id"]) <= upper:
+                self.add_error("student_id", f"ID must be between {lower} and {upper}.")
         return data

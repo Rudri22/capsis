@@ -210,9 +210,23 @@ def receive(term, payload):
                 for m in row["meetings"]
             ]
         )
+        # Removing/recreating a semester preserves imported headroom as unlinked
+        # source records (SET_NULL). Reattach the same term/CRN identity instead
+        # of inserting a second record against its unique source key.
+        prior = (
+            SeatHeadroom.objects.select_for_update()
+            .filter(term_name=term.name, crn=section.crn)
+            .first()
+        )
+        if prior and prior.section_id not in (None, section.pk):
+            raise ResisError(
+                "Seat data is linked to another section. Review its semester identity."
+            )
+        lookup = {"pk": prior.pk} if prior else {"section": section}
         SeatHeadroom.objects.update_or_create(
-            section=section,
+            **lookup,
             defaults={
+                "section": section,
                 "term_name": term.name,
                 "crn": section.crn,
                 "course_label": f"{code}-{section.number}",

@@ -27,3 +27,11 @@ test('only course allowlist leaves signed-in page',async()=>{
 test('foreign sender cannot trigger source read',()=>{
  assert.equal(listener({action:'readCourses',term:'202720'},{id:'foreign'},()=>assert.fail()),undefined);
 });
+test('unavailable semester reports the mismatch without fetching another semesters courses',async()=>{
+ observed=null;
+ const result=await new Promise(resolve=>listener({action:'readCourses',term:'202820',termName:'Spring 2027-2028'},{id:'test'},resolve));
+ assert.equal(result.ok,false);
+ assert.equal(result.code,'TERM_UNAVAILABLE');
+ assert.match(result.error,/Spring 2027-2028 is not available/);
+ assert.equal(observed,null);
+});
