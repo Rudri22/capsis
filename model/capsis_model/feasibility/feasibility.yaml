@@ -10,7 +10,7 @@ rules:
   R1_course_match:     {mode: hard}
   R2_not_registered:   {mode: hard}
   R3_prerequisites:    {mode: warn}   # prerequisite table + transcripts missing (Q1)
-  R4_restrictions:     {mode: warn}   # section restriction table missing (Q2)
+  R4_restrictions:     {mode: hard}   # known restrictions block; missing tables still report WARN
   R5_time_conflict:    {mode: hard, allow_back_to_back: true}
   R6_free_seat:        {mode: warn}   # capacity/enrolment AT REQUEST TIME missing (Q3); never the post-decision export
   R7_seat_limit:       {mode: warn, default_max_extra_seats: 0}  # approved limits missing (Q3)

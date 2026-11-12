@@ -252,8 +252,8 @@ def test_policy_rejects_ineligible():
     assert "senior standing" in bad["C"]
 
 
-def test_policy_eligibility_leans_but_model_decides():
-    # an ineligible request is placed only when the model is confident; lean 0 ignores the rule
+def test_policy_penalty_is_a_score_not_permission_to_override():
+    # Preference values alone are not permission: solve_policy separately blocks ineligibility.
     p = pd.DataFrame(
         {"tier": [0, 0], "score": [0.9, 0.2], "ineligible": [True, True], "idle": 0.0, "fill": 0.0}
     )

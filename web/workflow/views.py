@@ -512,6 +512,7 @@ def request_detail(request, pk):
                 if facts and facts.eligible is not None
                 else "",
                 "graduation_checked": facts.graduation_checked if facts else False,
+                "major_exception_approved": facts.major_exception_approved if facts else False,
                 "reason": facts.evidence if facts else "",
             },
         )
@@ -751,6 +752,7 @@ def decision(request, pk):
                 data["eligibility_verified"],
                 data["graduation_checked"],
                 data["eligible"],
+                data["major_exception_approved"],
             )
         elif kind == "approve":
             services.approve(item.plan, request.user, [item.pk])

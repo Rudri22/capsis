@@ -59,6 +59,10 @@ class RevisionForm(forms.Form):
         required=False,
         label="Conditional drop is authorized: course importance and graduation impact reviewed",
     )
+    major_exception_approved = forms.BooleanField(
+        required=False,
+        label="An official major-restriction exception is approved (cite evidence below)",
+    )
     reason = forms.CharField(
         max_length=2000,
         widget=forms.Textarea(attrs={"rows": 3}),
@@ -78,6 +82,12 @@ class RevisionForm(forms.Form):
 
     def clean(self):
         data = super().clean()
+        if data.get("major_exception_approved") and (
+            not data.get("eligibility_verified") or data.get("eligible") is not True
+        ):
+            self.add_error(
+                "major_exception_approved", "Verify eligibility before recording an exception."
+            )
         if data.get("outcome") == Item.Outcome.CANNOT and data.get("section"):
             self.add_error("section", "Cannot Accommodate must not grant a section.")
         elif data.get("outcome") != Item.Outcome.CANNOT and not data.get("section"):

@@ -4,12 +4,11 @@ import hashlib
 import json
 from collections import defaultdict
 
-import numpy as np
 from django.db import transaction
 from django.utils import timezone
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import lil_matrix
 
+from capsis_allocation import AllocationError, Candidate, Resource, allocate
+from capsis_allocation.eligibility import major_restriction_reason
 from core.models import Section, Student, Term
 
 from .models import (
@@ -55,6 +54,26 @@ def known_time(section):
         and x.start_minute < x.end_minute
         for x in meetings(section)
     )
+
+
+def academic_issue(request, section, facts=None):
+    """A recorded major restriction is mandatory; a student petition is not an override."""
+    approved = bool(
+        facts
+        and facts.major_exception_approved
+        and facts.eligibility_verified
+        and facts.eligible is True
+        and facts.evidence.strip()
+    )
+    restriction = getattr(section, "workflow_restriction", None)
+    issue = major_restriction_reason(
+        request.student.major,
+        restriction.allowed_majors if restriction else [],
+        approved_exception=approved,
+    )
+    if not issue and request.error_type == "major" and not approved:
+        issue = "Resolve the reported major restriction with documented official approval."
+    return issue
 
 
 def section_limit(section):
@@ -248,7 +267,7 @@ def seat_balances(term):
 def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
-        "allocation_policy": "inventory-resources-v3",
+        "allocation_policy": "shared-lexicographic-v2",
         "department_schedules": list(term.department_schedules.order_by("pk").values()),
         "custom_google_copies": list(
             term.google_intake.copies.order_by("pk").values("pk", "digest", "state", "request_id")
@@ -276,6 +295,7 @@ def source_digest(term):
                 "pk",
                 "workflow_restriction__no_additional_students",
                 "workflow_restriction__reason",
+                "workflow_restriction__allowed_majors",
             )
         ),
         "students": list(
@@ -302,20 +322,20 @@ def assignable_capacity(term, sections, balances, budget_left):
         for key, limit in resource_pools(section).items():
             limits[key] = min(limits.get(key, limit), limit)
             used[key] += balances[section.pk]["approved"]
-    rows, maxima = [[1] * len(sections)], [budget_left]
+    resources = {("course", term.pk): Resource(budget_left)}
     for key, limit in limits.items():
-        entries = [int(key in resource_pools(section)) for section in sections]
-        if any(entries):
-            rows.append(entries)
-            maxima.append(max(0, limit - used[key]))
-    result = milp(
-        -np.ones(len(sections)),
-        integrality=np.ones(len(sections)),
-        bounds=Bounds(0, [balances[s.pk]["available"] or 0 for s in sections]),
-        constraints=LinearConstraint(np.array(rows, dtype=float), 0, np.array(maxima)),
-        options={"time_limit": 3},
-    )
-    return int(round(sum(result.x))) if result.success else 0
+        resources[("room", key)] = Resource(max(0, limit - used[key]))
+    candidates = []
+    for section in sections:
+        for seat in range(min(budget_left, balances[section.pk]["available"] or 0)):
+            consumption = {("course", term.pk): 1}
+            consumption.update({("room", key): 1 for key in resource_pools(section)})
+            candidates.append(Candidate((section.pk, seat), consumption))
+    try:
+        result = allocate(candidates, resources, time_limit=3, stable_order=False)
+    except AllocationError:
+        return 0
+    return len(result.chosen) if result.optimal else 0
 
 
 def latest_plan(term):
@@ -435,7 +455,7 @@ def _generate_locked(term, actor):
         f.request_id: f
         for f in ReviewFacts.objects.filter(request__term=term).select_related("drop_section")
     }
-    options, constraints = [], []
+    options = []
     for request in requests:
         fact = facts.get(request.pk)
         if fact and fact.eligibility_verified and fact.eligible is False:
@@ -451,6 +471,8 @@ def _generate_locked(term, actor):
             for s in by_course[cid]
         ]
         for section in candidates:
+            if academic_issue(request, section, fact):
+                continue
             clashes = [s for s in current if overlaps(section, s)]
             drop = None
             if clashes:
@@ -477,31 +499,59 @@ def _generate_locked(term, actor):
                 continue
             options.append((request, section, drop))
     if options:
-        indices = defaultdict(list)
-        for index, (request, section, _) in enumerate(options):
-            indices[("request", request.pk)].append((index, 1))
-            if not any(s.pk == request.student_id for s in section.enrolled_students.all()):
-                indices[("section", section.pk)].append((index, 1))
-                indices[("course", owners.get(section.course_id, section.course_id))].append(
-                    (index, 1)
-                )
-                for key in resource_pools(section):
-                    indices[("room", key)].append((index, 1))
-        for (kind, key), entries in indices.items():
-            if kind == "request":
-                maximum = 1
-            elif kind == "course":
-                maximum = course_limits.get(key, 0)
-            elif kind == "room":
-                maximum = min(resource_pools(s)[key] for s in sections if key in resource_pools(s))
-            else:
-                section = next(s for s in sections if s.pk == key)
-                maximum = reserve_budget(section)
-            constraints.append((entries, maximum))
-        # Shared student timetable constraints span all of their requests, not each in isolation.
+        resources = {}
+        for section in sections:
+            remaining = reserve_budget(section)
+            source = snapshot(section)
+            capacity = section_limit(section)
+            resources[("section", section.pk)] = Resource(
+                remaining or 0,
+                balance_group=owners.get(section.course_id, section.course_id)
+                if capacity and remaining is not None
+                else None,
+                capacity=capacity if capacity else None,
+                occupied=source.enrolled
+                if source and source.enrolled is not None
+                else section.enrolled_students.count(),
+            )
+        for course, limit in course_limits.items():
+            resources[("course", course)] = Resource(limit)
+        for key in room_limits:
+            resources[("room", key)] = Resource(room_limits[key])
+        candidates = []
         students = defaultdict(list)
-        for i, (request, _, _) in enumerate(options):
-            students[request.student_id].append(i)
+        conflicts = []
+        for index, (request, section, drop) in enumerate(options):
+            consumption = {}
+            if not any(s.pk == request.student_id for s in section.enrolled_students.all()):
+                owner = owners.get(section.course_id, section.course_id)
+                consumption[("section", section.pk)] = 1
+                consumption[("course", owner)] = 1
+                consumption.update({("room", key): 1 for key in resource_pools(section)})
+            priority = min(facts[request.pk].priority, 100) if request.pk in facts else 0
+            candidates.append(
+                Candidate(
+                    request.pk,
+                    consumption,
+                    priority=priority,
+                    value=(5 if section.pk == request.requested_section_id else 0)
+                    - (2 if drop else 0),
+                    major=request.student.major,
+                    allowed_majors=tuple(
+                        getattr(
+                            getattr(section, "workflow_restriction", None), "allowed_majors", []
+                        )
+                    ),
+                    major_exception_approved=bool(
+                        facts.get(request.pk)
+                        and facts[request.pk].major_exception_approved
+                        and facts[request.pk].eligibility_verified
+                        and facts[request.pk].eligible is True
+                        and facts[request.pk].evidence.strip()
+                    ),
+                )
+            )
+            students[request.student_id].append(index)
         for entries in students.values():
             for offset, i in enumerate(entries):
                 a, sa, da = options[i]
@@ -510,42 +560,17 @@ def _generate_locked(term, actor):
                     if a.pk != b.pk and (
                         overlaps(sa, sb) or (da and da.pk == sb.pk) or (db and db.pk == sa.pk)
                     ):
-                        constraints.append(([(i, 1), (j, 1)], 1))
-        # Lexicographic objective: maximize resolved requests, then recorded priority,
-        # then requested sections; stable submission order resolves remaining ties.
-        size = len(requests)
-        order = {r.pk: i for i, r in enumerate(requests)}
-        quality = []
-        for request, section, drop in options:
-            priority = min(facts[request.pk].priority, 100) if request.pk in facts else 0
-            quality.append(
-                priority * 10
-                + (5 if section.pk == request.requested_section_id else 0)
-                - (2 if drop else 0)
-                + (size - order[request.pk]) / (size + 1)
-            )
-        bonus = (max(abs(q) for q in quality) + 1) * (size + 1)
-        matrix = lil_matrix((len(constraints), len(options)))
-        for row, (entries, _) in enumerate(constraints):
-            for col, coefficient in entries:
-                matrix[row, col] = coefficient
-        result = milp(
-            -np.array([bonus + q for q in quality]),
-            integrality=np.ones(len(options)),
-            bounds=Bounds(0, 1),
-            constraints=LinearConstraint(
-                matrix.tocsr(), 0, np.array([limit for _, limit in constraints])
-            ),
-            options={"time_limit": 15},
-        )
-        if result.x is None:
-            raise WorkflowError("The coordinated solver did not find a valid plan. Try again.")
-        chosen = {
-            r.pk: (s, d) for (r, s, d), value in zip(options, result.x, strict=True) if value > 0.5
-        }
-        solver_status = "Optimal" if result.success else "Feasible (time limit reached)"
+                        conflicts.append((i, j))
+        try:
+            result = allocate(candidates, resources, conflicts=conflicts, time_limit=15)
+        except AllocationError as exc:
+            raise WorkflowError(str(exc)) from exc
+        chosen = {options[i][0].pk: (options[i][1], options[i][2]) for i in result.chosen}
+        solver_status = result.status
+        solver_diagnostics = result.diagnostics
     else:
         chosen, solver_status = {}, "No feasible assignments from loaded data"
+        solver_diagnostics = {"status": solver_status, "placements": 0}
     if source_digest(term) != digest:
         raise WorkflowError("Input data changed during generation. Generate the plan again.")
     previous = term.plans.first()
@@ -580,6 +605,10 @@ def _generate_locked(term, actor):
         if drop:
             reason += f" Conditional on dropping {drop.course.code} section {drop.number}."
         original = {
+            "allocation_engine": "shared-lexicographic-v2",
+            "allocation_diagnostics": solver_diagnostics,
+            "solver_status": solver_status,
+            "recorded_priority": fact.priority if fact else 0,
             "baseline_sections": [
                 s.pk for s in student_sections(request.student, term, schedule_cache)
             ],
@@ -598,7 +627,7 @@ def _generate_locked(term, actor):
             reason=reason,
         )
     revalidate(plan)
-    record(actor, term, "generate_plan", version=plan.version)
+    record(actor, term, "generate_plan", version=plan.version, allocation=solver_diagnostics)
     return plan
 
 
@@ -644,6 +673,10 @@ def revalidate(plan):
                 errors[item.pk].append("Cannot Accommodate must not grant a section.")
             continue
         section = item.section
+        if section:
+            issue = academic_issue(item.request, section, fact)
+            if issue:
+                errors[item.pk].append(issue)
         if section and offered_crns is not None and section.crn not in offered_crns:
             errors[item.pk].append("This section is not in the latest RESIS catalog.")
         if fact and fact.eligible is False:
@@ -751,6 +784,7 @@ def revise(
     eligible,
     graduation,
     eligibility_result=None,
+    major_exception_approved=False,
 ):
     Term.objects.select_for_update().get(pk=item.plan.term_id)
     item.refresh_from_db()
@@ -758,6 +792,10 @@ def revise(
         raise WorkflowError("This plan has been superseded.")
     if not reason.strip():
         raise WorkflowError("Explain the change and the supporting eligibility/priority evidence.")
+    if major_exception_approved and (not eligible or eligibility_result is not True):
+        raise WorkflowError(
+            "A major exception requires verified eligibility and approval evidence."
+        )
     previous = {
         "outcome": item.outcome,
         "section": item.section_id,
@@ -772,6 +810,7 @@ def revise(
             "eligibility_verified": eligible,
             "eligible": eligibility_result,
             "graduation_checked": graduation,
+            "major_exception_approved": major_exception_approved,
             "drop_section": drop,
             "evidence": reason,
         },
@@ -803,6 +842,7 @@ def revise(
         eligibility_verified=eligible,
         eligible=eligibility_result,
         graduation_checked=graduation,
+        major_exception_approved=major_exception_approved,
         outcome=outcome,
         section=section.pk if section else None,
         drop=drop.pk if drop else None,

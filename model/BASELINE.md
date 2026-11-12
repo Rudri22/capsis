@@ -4,6 +4,11 @@ The results below are historical measurements using the scikit-learn backend. En
 setup installs CatBoost and runs synthetic tests; it does not recompute these results or
 evaluate the locked final term.
 
+The current website and research adapters use the [shared allocation engine](../docs/shared-optimizer.md).
+It locks placement count, priority, preferences and balancing in separate objective stages.
+The optimizer descriptions and measurements below document the older experiment,
+not fresh measurements or the current allocation implementation.
+
 The modelling half of CAP-SIS, built on the clean tables from `../pipeline` (`capsis_data`). For each
 term it:
 1. scores every request × candidate section,

@@ -218,6 +218,7 @@ class Checker:
             course=course,
             requested_crn=_str(row.get("requested_crn")),
             has_petition=bool(row.get("has_petition")) if pd.notna(row.get("has_petition")) else False,
+            petition_approved=row.get("petition_approved", False) in (True, 1),
         )
         return req, term
 

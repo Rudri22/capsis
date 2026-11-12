@@ -137,6 +137,10 @@ augmentation is measurable rather than hidden.
 
 ## Existing baseline and pipeline
 
+Website and research now call the [same allocation engine](../docs/shared-optimizer.md).
+The research optimizer modules adapt tables and generate options; they no longer
+implement independent solvers. Historical baseline metrics predate this change.
+
 `capsis_model/` contains the existing rule/CatBoost scoring, evaluation and SciPy optimizer.
 It sits alongside the GNN scaffold in `src/`; a trained GNN is not implemented yet.
 See [BASELINE.md](BASELINE.md) for the baseline's design and historical results.

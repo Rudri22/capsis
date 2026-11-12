@@ -89,6 +89,7 @@ class ReviewFacts(models.Model):
     eligibility_verified = models.BooleanField(default=False)
     eligible = models.BooleanField(null=True, default=None)
     graduation_checked = models.BooleanField(default=False)
+    major_exception_approved = models.BooleanField(default=False)
     drop_section = models.ForeignKey(
         "core.Section", null=True, blank=True, on_delete=models.SET_NULL
     )
@@ -272,6 +273,7 @@ class SectionRestriction(models.Model):
     # Historical field; reserve is now room capacity minus the registration limit.
     additional_seats = models.PositiveSmallIntegerField(default=0)
     no_additional_students = models.BooleanField(default=False)
+    allowed_majors = models.JSONField(default=list, blank=True)
     reason = models.CharField(max_length=500, blank=True)
 
     def __str__(self):

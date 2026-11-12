@@ -47,7 +47,7 @@ def room_key(room: str | None, aliases: dict[str, str] | None = None) -> str | N
     key = " ".join(str(room).upper().split())
     for wrong, right in (aliases or {}).items():
         if key == wrong or key.startswith(wrong + " "):
-            key = right + key[len(wrong):]
+            key = right + key[len(wrong) :]
     return key
 
 
@@ -135,6 +135,7 @@ class Request:
     course: str
     requested_crn: str | None = None
     has_petition: bool = False
+    petition_approved: bool = False  # official evidence, distinct from student submission
 
     @property
     def codes(self) -> frozenset[str]:
