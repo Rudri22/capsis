@@ -32,17 +32,17 @@
 
 /* Disclosure panels (dashboard checklist, filters, section settings) ease open. */
 @media (prefers-reduced-motion: no-preference) {
-  details.dashboard-disclosure, details.course-seat-controls, details.course-request-filters,
+  details.dashboard-disclosure, details.product-surface, details.course-seat-controls, details.course-request-filters,
   details.product-more-filters, details.setup-secondary, details.resis-options {
     interpolate-size: allow-keywords;
   }
-  details.dashboard-disclosure::details-content, details.course-seat-controls::details-content,
+  details.dashboard-disclosure::details-content, details.product-surface::details-content, details.course-seat-controls::details-content,
   details.course-request-filters::details-content, details.product-more-filters::details-content,
   details.setup-secondary::details-content, details.resis-options::details-content {
     block-size: 0; overflow-y: clip;
     transition: content-visibility .2s allow-discrete, block-size .2s ease-out;
   }
-  details.dashboard-disclosure[open]::details-content, details.course-seat-controls[open]::details-content,
+  details.dashboard-disclosure[open]::details-content, details.product-surface[open]::details-content, details.course-seat-controls[open]::details-content,
   details.course-request-filters[open]::details-content, details.product-more-filters[open]::details-content,
   details.setup-secondary[open]::details-content, details.resis-options[open]::details-content {
     block-size: auto;

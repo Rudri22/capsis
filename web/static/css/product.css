@@ -41,3 +41,25 @@ body{background:#f6f3ed;color:#302a2d;font-family:"Segoe UI",Arial,sans-serif}.a
 .section-check-page{max-width:1080px;margin:0 auto}.section-check-summary{display:flex;align-items:center;gap:16px;margin:8px 0 28px;padding:22px 0}.section-check-summary h2{font-size:20px;margin:0 0 5px}.section-check-summary p{font-size:14px;color:#70666c;margin:0}.section-check-count{margin-left:auto;color:#70666c;font-size:13px;white-space:nowrap}.section-fix-card header{display:flex;align-items:baseline;justify-content:space-between;gap:16px}.section-fix-card header h2{margin-bottom:12px}.section-fix-issues{padding:14px 18px 14px 36px;background:#fff8ed;color:#785019;font-size:14px;border-radius:3px;margin:8px 0 24px}.section-fix-fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px;margin:0 0 24px}.section-fix-fields>label{grid-column:span 3}.section-fix-fields>label:nth-child(n+3){grid-column:span 2}.section-secondary>summary{cursor:pointer;font-size:15px}.section-secondary[open]>summary{margin-bottom:22px}.section-secondary>summary .product-muted{margin-left:10px}@media(max-width:650px){.section-check-summary{flex-wrap:wrap}.section-check-count{margin-left:44px}.section-fix-fields{grid-template-columns:1fr}.section-fix-fields>label,.section-fix-fields>label:nth-child(n+3){grid-column:auto}.section-fix-card header{flex-wrap:wrap}}
 
 .dashboard-decisions{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 0 20px;margin-bottom:8px;border-bottom:1px solid #ded6da}.dashboard-decisions h2{font-size:18px;font-weight:600;margin:0}.dashboard-decisions .btn{white-space:nowrap}
+
+/* University voice: page titles use the login page's Crimson Pro and its short
+   gold rule, so the app inside matches the door people come through. One
+   signature device; data, controls and body text stay Segoe. */
+@font-face{font-family:"CL Crimson Pro";src:url("../login_page/layout/fonts/crimson-pro-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"CL Crimson Pro";src:url("../login_page/layout/fonts/crimson-pro-600.woff") format("woff");font-weight:600;font-display:swap}
+.product-heading h1,.semester-create h1,.intake-editor h1,.section-check-page h1{font:400 36px/1.12 "CL Crimson Pro",Georgia,serif;letter-spacing:-.01em;color:#2e2227}
+.product-heading h1{margin:0}
+.product-heading h1::after{content:"";display:block;width:38px;height:2px;margin:13px 0 11px;background:#e0b453}
+.product-heading p,.dashboard-semester{margin-top:0}
+.dashboard-next h2{font:600 24px/1.3 "CL Crimson Pro",Georgia,serif;letter-spacing:0}
+.product-empty h2{font:400 25px/1.3 "CL Crimson Pro",Georgia,serif}
+.btn-outline-primary{--bs-btn-border-color:#bb93a4}
+@media(max-width:600px){.product-heading h1,.semester-create h1,.intake-editor h1{font-size:31px}.product-heading h1::after{margin:11px 0 9px}}
+
+/* Disclosure summaries share one convention everywhere (the dashboard's +/-). */
+details.product-surface>summary{display:flex;align-items:center;gap:10px;list-style:none;color:#840034}
+details.product-surface>summary::-webkit-details-marker{display:none}
+details.product-surface>summary::after{content:'+';font-size:18px;font-weight:400;color:#82767d;margin-left:auto}
+details.product-surface[open]>summary::after{content:'\2212'}
+details.product-surface[open]>summary{margin-bottom:14px}
+.course-value-unset{color:#82767d}
