@@ -52,6 +52,8 @@ DROPPED_INPUTS = {
     "note_focus_area": "decoded from free-text notes the new form does not have (decision 12)",
     "note_required_course": "decoded from free-text notes the new form does not have "
                             "(decision 12)",
+    "term_type": "Spring or Fall: training has two Springs and one Fall, so 'Fall' names Fall "
+                 "2025-26, a term label (decision 66)",
 }
 
 

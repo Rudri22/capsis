@@ -337,6 +337,7 @@ def test_asked_clash_free_flags_are_dropped_but_minutes_and_alternatives_stay():
              "has_student_note", "note_time_conflict", "note_graduating", "note_focus_area",
              "note_required_course"]
     assert not set(early) & set(input_columns(t.assign(**{c: 0 for c in early})))
+    assert "term_type" not in input_columns(t.assign(term_type="fall"))
 
 
 def test_electives_use_a_years_3_to_4_window_and_are_never_late():
