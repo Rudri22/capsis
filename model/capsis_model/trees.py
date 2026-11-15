@@ -641,7 +641,7 @@ def final_test(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: 
     (out / "final_tree_rules.txt").write_text(rules, encoding="utf-8")
     (out / "final_results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     t = res["models"]["tree"]
-    L = [f"# Final test: {TERM_NAMES.get(TEST_TERM, TEST_TERM)} (locked term, tested once)", "",
+    L = [f"# Final test: {TERM_NAMES.get(TEST_TERM, TEST_TERM)} (locked term)", "",
          "Trained on " + " + ".join(TERM_NAMES.get(x, str(x)) for x in DEV_TERMS)
          + f" ({len(train)} requests); tested on {len(test)} labelled requests of "
          f"{TERM_NAMES.get(TEST_TERM, TEST_TERM)}. Tree depth {depth} (picked on the training "
