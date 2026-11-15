@@ -294,6 +294,24 @@ def fill_capacity(options: pd.DataFrame, resis_sections: pd.DataFrame | None) ->
     return o
 
 
+# Room sizes the department's room list corrects (RESIS rooms.csv notes): ARCH 101 is "35 on the
+# system, but it's 45; schedule files also list 45".
+ROOM_SIZE_FIXES = {"ARCH 101": 45}
+
+
+def fix_room_sizes(meetings: pd.DataFrame) -> pd.DataFrame:
+    """RESIS meetings with ROOM_SIZE_FIXES applied (and seats_left_in_room recomputed)."""
+    m = meetings.copy()
+    if "room" not in m or "room_capacity" not in m:
+        return m
+    fix = m["room"].astype(str).str.strip().map(ROOM_SIZE_FIXES)
+    m["room_capacity"] = fix.where(fix.notna(), m["room_capacity"])
+    if {"seats_left_in_room", "group_enrolled"} <= set(m.columns):
+        m["seats_left_in_room"] = pd.to_numeric(m["room_capacity"], errors="coerce") - pd.to_numeric(
+            m["group_enrolled"], errors="coerce")
+    return m
+
+
 def room_space(options: pd.DataFrame, resis_sections: pd.DataFrame | None,
                resis_meetings: pd.DataFrame | None) -> pd.DataFrame:
     """room_slack = seats the section's rooms hold beyond the published capacities of every section
@@ -325,6 +343,7 @@ def room_space(options: pd.DataFrame, resis_sections: pd.DataFrame | None,
             "capacity", pd.Series(np.nan, index=o.index)), errors="coerce"), strict=True):
         if key in KEEP_SCHEDULE_CAPACITY and pd.notna(value):
             cap[key] = value
+    resis_meetings = fix_room_sizes(resis_meetings)
     rm = resis_meetings.assign(crn=_c(resis_meetings["crn"]),
                                term_code=resis_meetings["term_code"].astype(int),
                                room_capacity=pd.to_numeric(resis_meetings["room_capacity"],
@@ -339,6 +358,48 @@ def room_space(options: pd.DataFrame, resis_sections: pd.DataFrame | None,
         space[(t, c)] = min(left)
     o["room_slack"] = [space.get(k, np.nan) for k in zip(term, crn, strict=True)]
     return o
+
+
+def opened_after_form(decisions: pd.DataFrame, requests: pd.DataFrame,
+                      resis_sections: pd.DataFrame | None,
+                      overrides: pd.DataFrame | None) -> pd.DataFrame:
+    """A placement in a section staff opened after the form is a new section: the section was
+    published with 0 seats (RESIS / Banner), no student asked for it on the form, and every
+    override into it is dated after the term's last form submission. In Spring 2024-25 and Fall
+    2025-26 this finds exactly the four sections staff notes call new (EECE 290-5, 321L-13, 455-4,
+    482-2); in Fall 2026-27 it finds EECE 435L-5, whose 7 placements came from overrides labelled
+    "another section" (Karen, 15 Nov 2026). EECE 380-4 (also 0 seats) had overrides before the
+    form opened: it existed already."""
+    d = decisions.copy()
+    if resis_sections is None or overrides is None or not len(d):
+        return d
+
+    def _c(s):
+        return s.astype(str).str.replace(r"\.0$", "", regex=True)
+
+    when = pd.to_datetime(requests["start_time"], errors="coerce")
+    closed = when.groupby(requests["term_code"].astype(int)).max()
+    asked = set(zip(requests["term_code"].astype(int), _c(requests["requested_crn"]), strict=True))
+    rs = resis_sections.assign(crn=_c(resis_sections["crn"]),
+                               term_code=resis_sections["term_code"].astype(int))
+    zero = rs[pd.to_numeric(rs["public_limit"], errors="coerce").eq(0)
+              & pd.to_numeric(rs["enrolled"], errors="coerce").gt(0)]
+    ov = overrides.assign(crn=_c(overrides["crn"]), term_code=overrides["term_code"].astype(int),
+                          date=pd.to_datetime(overrides["activity_date"], errors="coerce"))
+    first = ov.groupby(["term_code", "crn"])["date"].min()
+    opened = set()
+    for t, c in zip(zero["term_code"], zero["crn"], strict=True):
+        if t not in closed.index or (t, c) in asked or (t, c) not in first.index:
+            continue
+        if first[(t, c)] > closed[t]:
+            opened.add((t, c))
+    placed = d["outcome"].isin(["placed_requested", "placed_alternative"])
+    key = list(zip(d["term_code"].astype(int), _c(d["placed_crn"]), strict=True))
+    hit = placed & pd.Series([k in opened for k in key], index=d.index)
+    d.loc[hit, "outcome"] = "placed_new_section"
+    if "placed_in_new_section" in d:
+        d.loc[hit, "placed_in_new_section"] = True
+    return d
 
 
 def mark_hand_entered(requests: pd.DataFrame) -> pd.DataFrame:

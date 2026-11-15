@@ -44,13 +44,19 @@ def _crn(s: pd.Series) -> pd.Series:
     return pd.to_numeric(s, errors="coerce").astype("Int64")
 
 
+def _fixed_rooms(meetings: pd.DataFrame) -> pd.DataFrame:
+    from .cleaning import fix_room_sizes
+
+    return fix_room_sizes(meetings)
+
+
 def load_department(clean_dir: str | Path, resis_dir: str | Path) -> dict[str, pd.DataFrame]:
     c, r = Path(clean_dir), Path(resis_dir)
     return {
         "enrollments": pd.read_csv(c / "enrollments.csv", low_memory=False),
         "overrides": pd.read_csv(c / "overrides.csv", low_memory=False),
         "resis_sections": pd.read_csv(r / "sections.csv", low_memory=False),
-        "resis_meetings": pd.read_csv(r / "meetings.csv", low_memory=False),
+        "resis_meetings": _fixed_rooms(pd.read_csv(r / "meetings.csv", low_memory=False)),
         "resis_courses": pd.read_csv(r / "course_sections_by_semester.csv", low_memory=False),
     }
 

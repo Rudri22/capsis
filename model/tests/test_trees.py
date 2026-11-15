@@ -295,13 +295,13 @@ def test_season_models_are_compared_with_the_combined_model_on_the_same_requests
     sc = season_comparison(t, depths=(1, 2, 3), leaf=5, weighting="none", seed=0)
     spring, fall = TERM_NAMES[DEV_TERMS[0]], TERM_NAMES[DEV_TERMS[-1]]
     s = sc["seasons"]
-    assert s[spring]["requests"] + s[fall]["requests"] == s["Both terms"]["requests"] == len(t)
+    assert s[spring]["requests"] + s[fall]["requests"] == s["All terms"]["requests"] == len(t)
     for season in (spring, fall):  # each season's own model learns its rule exactly
         assert s[season]["models"]["tree"]["per_season"]["accuracy"] == 100.0
-    assert set(s["Both terms"]["per_season_minus_combined"]) == {"tree", "forest"}
+    assert set(s["All terms"]["per_season_minus_combined"]) == {"tree", "forest"}
     res = run(t, tmp_path, depths=(1, 2, 3), leaf=5)
     assert "One model for both seasons" in (tmp_path / "report.md").read_text()
-    assert res["season_comparison"]["seasons"]["Both terms"]["requests"] == len(t)
+    assert res["season_comparison"]["seasons"]["All terms"]["requests"] == len(t)
 
 
 def test_inputs_dropped_in_cleaning_are_not_model_inputs(tmp_path):
@@ -599,3 +599,115 @@ def test_a_vague_answer_fills_only_inputs_that_agree_across_the_sections_it_can_
     assert r.at["r2", "asked_room_slack"] == 5.0
     monkeypatch.setattr(trees_module, "ASKED_AMONG", {"r2": ("crns", ["101", "102"])})
     assert np.isnan(request_table(o, t.decisions).at["r2", "asked_room_slack"])
+
+
+def test_quick_course_grouped_run_without_flagged_labels(tmp_path):
+    from capsis_model.trees import summary
+
+    t = synthetic_table()
+    t["course"] = [f"EECE {300 + i % 8}" for i in range(len(t))]
+    t["label_flagged"] = [i % 7 == 0 for i in range(len(t))]
+    res = run(t, tmp_path, depths=(1, 2), leaf=5, group_by="course", quick=True,
+              train_without_flagged=True)
+    assert set(res["folds"]["dev-crossfit"]["models"]) == {"majority", "tree"}  # tree only
+    assert "season_comparison" not in res and "forest_importance_top" not in res
+    assert "course" not in res["config"]["inputs"]  # an identifier, never an input
+    assert 0 <= res["folds"]["dev-crossfit"]["tree_train_accuracy"] <= 100
+    line = summary(res)
+    assert line.startswith("TREE  k-fold test") and "train" in line
+    text = (tmp_path / "report.md").read_text()
+    assert "left out of training" in text and "no course is in both" in text
+    for a, b in _groups_folds(t, 5, 0, "course"):
+        assert not set(t.iloc[a]["course"]) & set(t.iloc[b]["course"])
+
+
+def test_a_section_opened_after_the_form_is_a_new_section():
+    from capsis_model.cleaning import opened_after_form
+
+    T = 202710
+    dec = pd.DataFrame({"term_code": T, "request_id": ["r1", "r2", "r3"], "placed_crn": [506.0, 462.0, 419.0],
+                        "outcome": ["placed_alternative", "placed_alternative", "placed_requested"]})
+    req = pd.DataFrame({"term_code": T, "requested_crn": [419, 419, 419],
+                        "start_time": ["2026-04-29 08:00", "2026-05-02 09:00", "2026-05-06 12:00"]})
+    resis = pd.DataFrame({"term_code": T, "crn": [506, 462, 419], "public_limit": [0, 0, 18],
+                          "enrolled": [20, 25, 18]})
+    ov = pd.DataFrame({"term_code": T, "crn": [506, 506, 462, 419],
+                       "activity_date": ["2026-05-26", "2026-09-04", "2026-04-27", "2026-05-30"]})
+    out = opened_after_form(dec, req, resis, ov)["outcome"].tolist()
+    # 506: 0 seats, nobody asked, first override after the form closed -> new section;
+    # 462: 0 seats but an override before the form opened -> it existed; 419: published seats
+    assert out == ["placed_new_section", "placed_alternative", "placed_requested"]
+
+
+def test_any_section_rules_cover_named_sections_and_blank_staff_rows(monkeypatch):
+    from capsis_model import evaluate as evaluate_module
+
+    t = option_tables()  # r2 is placed in 102
+    o = t.options.copy()
+    o.loc[o["request_id"] == "r2", "is_requested_section"] = False
+    dec = t.decisions.copy()
+    dec.loc[dec["request_id"] == "r2", "outcome"] = "placed_alternative"
+
+    def outcome(rules, req=t.requests):
+        monkeypatch.setattr(evaluate_module, "ANY_SECTION_REQUESTS", rules)
+        f = make_frame(Tables(o, dec, req, t.sections), drop_opened=True)
+        return f[f["request_id"] == "r2"]["outcome"].iloc[0]
+
+    assert outcome({"r2": ["101", "102"]}) == "placed_requested"  # placed in a named section
+    assert outcome({"r2": ["101"]}) == "placed_alternative"  # named 101 only
+    typed = t.requests.assign(staff_added=[False, True, False, False],
+                              requested_crn_raw=["101", None, "101", "101"])
+    assert outcome({}, typed) == "placed_requested"  # staff typed it, no section named
+
+
+def test_room_size_fixes():
+    from capsis_model.cleaning import fix_room_sizes
+
+    m = pd.DataFrame({"room": ["ARCH 101", "BECHTA 212"], "room_capacity": [35, 60],
+                      "group_enrolled": [44, 48], "seats_left_in_room": [-9, 12]})
+    out = fix_room_sizes(m)
+    assert out["room_capacity"].tolist() == [45, 60] and out["seats_left_in_room"].tolist() == [1, 12]
+
+
+def test_course_unmet_room_is_requests_minus_room_seats_left():
+    t = option_tables()
+    o = t.options.copy()
+    o["outcome"] = o["request_id"].map(t.decisions.set_index("request_id")["outcome"])
+    # 101 has 3 seats left in its rooms, 102 has 5, 103 (opened later) is dropped before this;
+    # the course had 12 form requests for 40 published seats
+    o["room_seats_left_at_open"] = o["option_id"].map({"101": 3.0, "102": 5.0, "103": -2.0})
+    o["course_seats_published"] = 40.0
+    o["course_total_requests_per_seat"] = 12 / 40
+    r = request_table(o, t.decisions)
+    # 12 requests - (3 + 5 + 0) seats left (a negative room count takes none)
+    assert r["course_unmet_room"].tolist() == [4.0, 4.0, 4.0]
+
+
+def test_mild_weights_sit_between_none_and_balanced():
+    from capsis_model.trees import _weights
+
+    y = pd.Series(["requested section"] * 8 + ["rejected"] * 2)
+    bal, mild = _weights(y, "balanced"), _weights(y, "mild")
+    assert _weights(y, "none") is None
+    # rejected weight / requested weight, for shares 0.2 vs 0.8
+    assert abs(bal[-1] / bal[0] - 4.0) < 1e-9 and abs(mild[-1] / mild[0] - 2.0) < 1e-9
+    assert abs(mild.mean() - 1.0) < 1e-9
+
+
+def test_final_test_trains_on_development_terms_and_scores_the_locked_term_once(tmp_path):
+    import pytest
+
+    from capsis_model.trees import final_test
+
+    t = synthetic_table()
+    t.loc[t.index[: len(t) // 4], "term_code"] = TEST_TERM  # a quarter plays the locked term
+    res = final_test(t, tmp_path, depths=(1, 2), leaf=5, quick=True)
+    assert res["config"]["test_term"] == TEST_TERM
+    assert sum(res["test_decisions"].values()) == len(t) // 4
+    assert sum(res["train_decisions"].values()) == len(t) - len(t) // 4
+    tree = res["models"]["tree"]
+    assert {"accuracy", "balanced_accuracy", "macro_f1", "weighted_f1", "kappa", "mcc", "precision",
+            "confusion"} <= set(tree)
+    assert (tmp_path / "final_report.md").exists() and (tmp_path / "final_predictions.csv").exists()
+    with pytest.raises(SystemExit, match="tested once"):
+        final_test(t, tmp_path, depths=(1, 2), leaf=5, quick=True)

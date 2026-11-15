@@ -32,12 +32,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
-from sklearn.metrics import balanced_accuracy_score, f1_score
+from sklearn.metrics import (
+    balanced_accuracy_score,
+    cohen_kappa_score,
+    confusion_matrix,
+    f1_score,
+    matthews_corrcoef,
+    precision_recall_fscore_support,
+)
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.tree import DecisionTreeClassifier, export_text
 
 from . import cleaning
-from .data import ASKED_AMONG, DEV_TERMS, TERM_NAMES
+from .data import ASKED_AMONG, DEV_TERMS, TERM_NAMES, TEST_TERM
 
 DECISIONS = {
     "placed_requested": "requested section",
@@ -74,8 +81,8 @@ BLANK_TEXT = ["", "nan", "None", "NA", "<NA>", "NaN", UNKNOWN]
 
 
 def load_frame(clean_dir: str, resis_dir: str | None = None, schedules_dir: str | None = None,
-               department: bool = False, not_placed_as_rejected: bool = False
-               ) -> tuple[pd.DataFrame, pd.DataFrame]:
+               department: bool = False, not_placed_as_rejected: bool = False,
+               terms: list[int] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The option-level frame and decisions for the development terms only, built the same way as
     ``evaluate --schedules/--department`` (request-time clashes replace the final-schedule ones).
 
@@ -97,8 +104,17 @@ def load_frame(clean_dir: str, resis_dir: str | None = None, schedules_dir: str 
     if department and not resis_dir:
         raise ValueError("department data needs the Resis inventory (resis_dir)")
     full = load(clean_dir)
-    keep = {name: getattr(full, name)[getattr(full, name)["term_code"].isin(DEV_TERMS)]
+    terms = list(DEV_TERMS) if terms is None else list(terms)  # the locked term only for --final
+    keep = {name: getattr(full, name)[getattr(full, name)["term_code"].isin(terms)]
             for name in ("options", "decisions", "requests")}
+    # a section staff opened after the form (published with 0 seats, asked for by nobody, every
+    # override after the form closed) is a new section, whatever the note says (Karen, 15 Nov 2026)
+    if resis_dir and (Path(resis_dir) / "sections.csv").exists():
+        ovr_all = Path(clean_dir) / "overrides.csv"
+        keep["decisions"] = cleaning.opened_after_form(
+            keep["decisions"], keep["requests"],
+            pd.read_csv(Path(resis_dir) / "sections.csv", low_memory=False),
+            pd.read_csv(ovr_all, low_memory=False) if ovr_all.exists() else None)
     if not_placed_as_rejected:
         d = keep["decisions"].copy()
         gone = d["outcome"].eq("not_placed")
@@ -144,15 +160,18 @@ def load_frame(clean_dir: str, resis_dir: str | None = None, schedules_dir: str 
     return cleaning.apply(frame), t.decisions
 
 
-def request_table(frame: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
+def request_table(frame: pd.DataFrame, decisions: pd.DataFrame,
+                  terms: list[int] | None = None) -> pd.DataFrame:
     """One row per labelled development request: inputs known at form close, the decision type,
     and the label flags. ``frame`` is the option-level model frame (evaluate.make_frame, plus
     any --schedules / --department columns)."""
-    f = frame[frame["term_code"].isin(DEV_TERMS)]
+    f = frame[frame["term_code"].isin(list(DEV_TERMS) if terms is None else list(terms))]
     f = f[f["outcome"].isin(DECISIONS)]
     first = f.drop_duplicates("request_id").set_index("request_id")
     keep = ["term_code", "student"] + [c for c in REQUEST_INPUTS if c in first]
     r = first[keep].copy()
+    if "course" in first:  # an identifier for course-grouped folds, never an input
+        r["course"] = first["course"].astype(str)
     asked = f[f["is_requested_section"].astype(bool)].drop_duplicates("request_id")
     asked = asked.set_index("request_id")
     for c in ASKED_INPUTS:
@@ -176,6 +195,18 @@ def request_table(frame: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
             v = pd.to_numeric(cand[c], errors="coerce")
             if v.notna().all() and v.nunique() == 1:
                 r.at[rid, f"asked_{c}"] = float(v.iloc[0])
+    # course_unmet_room: the course's form requests (all of the term's, known at form close) minus
+    # the seats left at form opening in the rooms of its listed sections. More students asking
+    # than the rooms can still hold -> staff open a new section, in every term (Karen, 15 Nov 2026)
+    if {"room_seats_left_at_open", "course_total_requests_per_seat",
+            "course_seats_published"} <= set(f.columns):
+        listed = f[~f["is_new_section_option"].astype(bool)]
+        left = pd.to_numeric(listed["room_seats_left_at_open"], errors="coerce").clip(lower=0)
+        rooms = left.groupby(listed["request_id"]).sum(min_count=1)
+        seats = pd.to_numeric(first["course_seats_published"], errors="coerce").clip(lower=1)
+        asked_n = (pd.to_numeric(first["course_total_requests_per_seat"], errors="coerce")
+                   * seats).round()
+        r["course_unmet_room"] = asked_n - rooms.reindex(r.index)
     r["decision"] = first["outcome"].map(DECISIONS)
     d = decisions.set_index("request_id")
     assumed = d.get("section_from", pd.Series(dtype=object)).eq("assumed_requested")
@@ -187,7 +218,8 @@ def request_table(frame: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
 def input_columns(table: pd.DataFrame) -> list[str]:
     """Every column of the request table except identifiers, the answer, the label flag and the
     inputs dropped in cleaning (cleaning.DROPPED_INPUTS)."""
-    skip = {"term_code", "student", "decision", "label_flagged", *cleaning.DROPPED_INPUTS}
+    skip = {"term_code", "student", "course", "decision", "label_flagged",
+            *cleaning.DROPPED_INPUTS}
     return [c for c in table.columns if c not in skip]
 
 
@@ -235,26 +267,33 @@ class Encoder:
 
 
 def _weights(y: pd.Series, weighting: str):
+    """Training weights per request: none; balanced (every decision counts the same in total);
+    mild (halfway on a log scale: weight 1 / sqrt(share), so a decision 4 times rarer counts 2
+    times more). Applied to the training part only, like oversampling without copies."""
     if weighting == "none":
         return None
     share = y.value_counts(normalize=True)
-    return y.map(lambda v: 1.0 / (len(share) * share[v])).to_numpy()
+    power = 0.5 if weighting == "mild" else 1.0
+    w = y.map(lambda v: (1.0 / share[v]) ** power).to_numpy(dtype=float)
+    return w / w.mean()
 
 
-def _groups_folds(table: pd.DataFrame, k: int, seed: int):
-    n = max(2, min(k, int(table["student"].nunique())))
+def _groups_folds(table: pd.DataFrame, k: int, seed: int, by: str = "student"):
+    """k folds, stratified by decision, with every student's (or every course's) requests on one
+    side. By course, the tree cannot score by recognizing a course seen in training."""
+    n = max(2, min(k, int(table[by].nunique())))
     cv = StratifiedGroupKFold(n_splits=n, shuffle=True, random_state=seed)
     with warnings.catch_warnings():  # "rejected" has fewer requests than folds: expected
         warnings.filterwarnings("ignore", message="The least populated class")
-        return list(cv.split(table, table["decision"], groups=table["student"]))
+        return list(cv.split(table, table["decision"], groups=table[by]))
 
 
 def pick_depth(train: pd.DataFrame, columns: list[str], depths, leaf: int, weighting: str,
-               seed: int) -> int:
+               seed: int, by: str = "student") -> int:
     """The depth with the best grouped cross-validated score on the training part only (accuracy;
     balanced accuracy when the training is weighted); ties go to the smaller tree."""
     best, best_acc = depths[0], -1.0
-    splits = _groups_folds(train, 5, seed)
+    splits = _groups_folds(train, 5, seed, by)
     for depth in depths:
         truth, guess = [], []
         for a, b in splits:
@@ -271,7 +310,10 @@ def pick_depth(train: pd.DataFrame, columns: list[str], depths, leaf: int, weigh
     return best
 
 
-def models(depth: int, leaf: int, seed: int) -> dict:
+def models(depth: int, leaf: int, seed: int, quick: bool = False) -> dict:
+    if quick:  # the tree only, for fast iterations
+        return {"tree": DecisionTreeClassifier(max_depth=depth, min_samples_leaf=leaf,
+                                               random_state=seed)}
     return {
         "tree": DecisionTreeClassifier(max_depth=depth, min_samples_leaf=leaf, random_state=seed),
         "forest": RandomForestClassifier(n_estimators=500, min_samples_leaf=5, random_state=seed,
@@ -282,13 +324,13 @@ def models(depth: int, leaf: int, seed: int) -> dict:
 
 
 def fit_predict(train: pd.DataFrame, test: pd.DataFrame, columns: list[str], depth: int,
-                leaf: int, weighting: str, seed: int) -> tuple[dict, dict]:
+                leaf: int, weighting: str, seed: int, quick: bool = False) -> tuple[dict, dict]:
     """Predictions of every model for ``test`` (dict name -> array) and the fitted models."""
     enc = Encoder().fit(train, columns)
     xa, xb, ya = enc.transform(train), enc.transform(test), train["decision"]
     preds = {"majority": np.full(len(test), ya.value_counts().idxmax(), dtype=object)}
     fitted = {"encoder": enc}
-    for name, m in models(depth, leaf, seed).items():
+    for name, m in models(depth, leaf, seed, quick).items():
         m.fit(xa, ya, sample_weight=_weights(ya, weighting))
         preds[name] = m.predict(xb)
         fitted[name] = m
@@ -302,11 +344,21 @@ def scores(y: pd.Series, pred: np.ndarray, harder: pd.Series, flagged: pd.Series
         "requests": int(len(y)),
         "accuracy": float(ok.mean() * 100),
         "balanced_accuracy": float(balanced_accuracy_score(y, pred) * 100),
-        "macro_f1": float(f1_score(y, pred, labels=ORDER, average="macro", zero_division=0) * 100),
+        "macro_f1": float(f1_score(y, pred, labels=[c for c in ORDER if c in set(y) | set(pred)],
+                                   average="macro", zero_division=0) * 100),
         "recall": {c: (float(ok[y == c].mean() * 100) if (y == c).any() else None) for c in ORDER},
         "accuracy_harder": float(ok[np.asarray(harder)].mean() * 100) if np.asarray(harder).any() else None,
         "accuracy_unflagged": float(ok[~np.asarray(flagged)].mean() * 100),
     }
+    present = [c for c in ORDER if c in set(y) | set(pred)]
+    out["weighted_f1"] = float(f1_score(y, pred, labels=present, average="weighted",
+                                        zero_division=0) * 100)
+    out["kappa"] = float(cohen_kappa_score(y, pred)) if len(set(y) | set(pred)) > 1 else 0.0
+    out["mcc"] = float(matthews_corrcoef(y, pred)) if len(set(y) | set(pred)) > 1 else 0.0
+    prec, _, f1s, _ = precision_recall_fscore_support(y, pred, labels=ORDER, zero_division=0)
+    out["precision"] = {c: float(v * 100) for c, v in zip(ORDER, prec, strict=True)}
+    out["f1"] = {c: float(v * 100) for c, v in zip(ORDER, f1s, strict=True)}
+    out["confusion"] = confusion_matrix(y, pred, labels=ORDER).tolist()
     return out
 
 
@@ -396,7 +448,7 @@ def season_comparison(table: pd.DataFrame, depths, leaf: int, weighting: str, se
            "seasons": {}}
     flagged = table["label_flagged"]
     groups = [(TERM_NAMES.get(t, str(t)), table["term_code"] == t) for t in DEV_TERMS]
-    for label, rows in [*groups, ("Both terms", pd.Series(True, index=table.index))]:
+    for label, rows in [*groups, ("All terms", pd.Series(True, index=table.index))]:
         rows = rows & separate["tree"].notna()
         y = table.loc[rows, "decision"]
         none = pd.Series(False, index=y.index)
@@ -420,57 +472,75 @@ def season_comparison(table: pd.DataFrame, depths, leaf: int, weighting: str, se
 
 
 FOLDS = {
-    "dev-crossfit": "5-fold by student over both development terms",
-    "dev-forward": f"train {TERM_NAMES.get(DEV_TERMS[0], DEV_TERMS[0])} -> test "
-                   f"{TERM_NAMES.get(DEV_TERMS[-1], DEV_TERMS[-1])}",
-    "dev-backward": f"train {TERM_NAMES.get(DEV_TERMS[-1], DEV_TERMS[-1])} -> test "
-                    f"{TERM_NAMES.get(DEV_TERMS[0], DEV_TERMS[0])}",
+    "dev-crossfit": "5-fold over every development term",
+    "dev-forward": "train " + " + ".join(TERM_NAMES.get(t, str(t)) for t in DEV_TERMS[:-1])
+                   + f" -> test {TERM_NAMES.get(DEV_TERMS[-1], DEV_TERMS[-1])}",
+    "dev-backward": "train " + " + ".join(TERM_NAMES.get(t, str(t)) for t in DEV_TERMS[1:])
+                    + f" -> test {TERM_NAMES.get(DEV_TERMS[0], DEV_TERMS[0])}",
 }
 
 
-def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 15,
-        weighting: str = "none", seed: int = 0, config: dict | None = None) -> dict:
+def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 5,
+        weighting: str = "none", seed: int = 0, config: dict | None = None,
+        group_by: str = "student", quick: bool = False,
+        train_without_flagged: bool = False) -> dict:
     """Evaluate every model on the three development folds; write results.json, predictions.csv,
-    report.md and the final tree's rules (trained on all development requests)."""
+    report.md and the final tree's rules (trained on all development requests).
+
+    group_by: the 5 folds keep each student's ("student") or each course's ("course") requests
+    on one side. quick: the tree only, without the season comparison and input importance.
+    train_without_flagged: the doubtful labels are left out of every training part (they are
+    still scored)."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     columns = input_columns(table)
     harder = harder_cases(table)
     res = {"config": {**(config or {}), "depths": list(depths), "min_samples_leaf": leaf,
                       "weighting": weighting, "seed": seed, "inputs": columns,
+                      "group_by": group_by, "quick": quick,
+                      "train_without_flagged": train_without_flagged,
                       "dropped_inputs": sorted(set(table.columns) - set(columns)
-                                               - {"term_code", "student", "decision",
+                                               - {"term_code", "student", "course", "decision",
                                                   "label_flagged"})},
            "folds": {}}
     rows = []
     fold_parts = {
-        "dev-forward": [(table["term_code"] == DEV_TERMS[0], table["term_code"] == DEV_TERMS[-1])],
-        "dev-backward": [(table["term_code"] == DEV_TERMS[-1], table["term_code"] == DEV_TERMS[0])],
+        # the latest development term from every earlier one, and the first from every later one
+        "dev-forward": [(table["term_code"].isin(DEV_TERMS[:-1]),
+                         table["term_code"] == DEV_TERMS[-1])],
+        "dev-backward": [(table["term_code"].isin(DEV_TERMS[1:]),
+                          table["term_code"] == DEV_TERMS[0])],
     }
     cross = []
-    for a, b in _groups_folds(table, 5, seed):
+    for a, b in _groups_folds(table, 5, seed, group_by):
         tr = pd.Series(False, index=table.index)
         te = tr.copy()
         tr.iloc[a], te.iloc[b] = True, True
         cross.append((tr, te))
     fold_parts["dev-crossfit"] = cross
     for name in ("dev-crossfit", "dev-forward", "dev-backward"):
-        preds = {m: pd.Series(index=table.index, dtype=object)
-                 for m in ("majority", "tree", "forest", "boosting")}
+        names_run = ("majority", "tree") if quick else ("majority", "tree", "forest", "boosting")
+        preds = {m: pd.Series(index=table.index, dtype=object) for m in names_run}
         tested = pd.Series(False, index=table.index)
-        chosen, first_splits, importance = [], [], []
+        chosen, first_splits, importance, train_acc = [], [], [], []
         for tr, te in fold_parts[name]:
             train, test = table[tr], table[te]
-            depth = pick_depth(train, columns, list(depths), leaf, weighting, seed)
-            p, fitted = fit_predict(train, test, columns, depth, leaf, weighting, seed)
+            if train_without_flagged:
+                train = train[~train["label_flagged"].astype(bool)]
+            by = group_by if name == "dev-crossfit" else "student"
+            depth = pick_depth(train, columns, list(depths), leaf, weighting, seed, by)
+            p, fitted = fit_predict(train, test, columns, depth, leaf, weighting, seed, quick)
             for m, v in p.items():
                 preds[m].loc[test.index] = v
+            on_train = fitted["tree"].predict(fitted["encoder"].transform(train))
+            truth = train["decision"].to_numpy(dtype=object)
+            train_acc.append(float((on_train == truth).mean() * 100))
             tested |= te
             chosen.append(depth)
             t = fitted["tree"].tree_
             names = list(fitted["encoder"].transform(train.head(1)).columns)
             first_splits.append(names[t.feature[0]] if t.node_count > 1 else "(no split)")
-            if name == "dev-crossfit":
+            if name == "dev-crossfit" and not quick:
                 importance.append(heldout_importance(fitted["forest"], fitted["encoder"], test,
                                                      columns, seed))
         y = table.loc[tested, "decision"]
@@ -480,12 +550,13 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 1
                 "test_decisions": {c: int((y == c).sum()) for c in ORDER},
                 "train_decisions": ({c: int((train_y == c).sum()) for c in ORDER}
                                     if name != "dev-crossfit" else None),
-                "models": {m: scores(y, preds[m][tested], h, fl) for m in preds}}
+                "models": {m: scores(y, preds[m][tested], h, fl) for m in preds},
+                "tree_train_accuracy": float(np.mean(train_acc))}
         ok = {m: (preds[m][tested].to_numpy(dtype=object) == y.to_numpy(dtype=object)).astype(int)
               for m in preds}
         studs = table.loc[tested, "student"].astype(str).to_numpy()
         fold["tree_vs"] = {m: student_bootstrap(ok[m], ok["tree"], studs, seed=seed)
-                           for m in ("majority", "forest", "boosting")}
+                           for m in preds if m != "tree"}
         if importance:
             imp = pd.concat(importance, axis=1).mean(axis=1).sort_values(ascending=False)
             res["forest_importance_top"] = {k: float(v) for k, v in imp.head(15).items()}
@@ -494,11 +565,13 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 1
             rows.append({"fold": name, "request_id": rid, "term_code": table.at[rid, "term_code"],
                          "decision": y[rid], **{m: preds[m][rid] for m in preds}})
     pd.DataFrame(rows).to_csv(out / "predictions.csv", index=False)
-    res["season_comparison"] = season_comparison(table, depths, leaf, weighting, seed)
+    if not quick:
+        res["season_comparison"] = season_comparison(table, depths, leaf, weighting, seed)
 
     # the tree you would present: all development requests, depth picked the same way
-    depth = pick_depth(table, columns, list(depths), leaf, weighting, seed)
-    _, fitted = fit_predict(table, table.head(1), columns, depth, leaf, weighting, seed)
+    final = table[~table["label_flagged"].astype(bool)] if train_without_flagged else table
+    depth = pick_depth(final, columns, list(depths), leaf, weighting, seed, group_by)
+    _, fitted = fit_predict(final, table.head(1), columns, depth, leaf, weighting, seed, quick)
     names = list(fitted["encoder"].transform(table.head(1)).columns)
     rules = export_text(fitted["tree"], feature_names=names, show_weights=True)
     (out / "tree_rules.txt").write_text(rules, encoding="utf-8")
@@ -507,6 +580,86 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 1
     (out / "results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     (out / "report.md").write_text(report(res, rules), encoding="utf-8")
     return res
+
+
+def final_test(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 5,
+               seed: int = 0, quick: bool = False, config: dict | None = None) -> dict:
+    """The one-time test: train every model on all development terms (depth picked on them, as in
+    run), predict the locked TEST_TERM once, and write final_results.json, final_predictions.csv
+    and final_report.md. Refuses to overwrite an earlier final result in the same folder."""
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    if (out / "final_results.json").exists():
+        raise SystemExit(f"{out}/final_results.json exists: the locked term is tested once")
+    columns = input_columns(table)
+    train = table[table["term_code"].isin(DEV_TERMS)]
+    test = table[table["term_code"] == TEST_TERM]
+    if test.empty:
+        raise SystemExit(f"no labelled requests for the test term {TEST_TERM}")
+    depth = pick_depth(train, columns, list(depths), leaf, "none", seed)
+    preds, fitted = fit_predict(train, test, columns, depth, leaf, "none", seed, quick)
+    y = test["decision"]
+    harder, flagged = harder_cases(test), test["label_flagged"]
+    res = {"config": {**(config or {}), "train_terms": list(DEV_TERMS), "test_term": TEST_TERM,
+                      "depth": depth, "min_samples_leaf": leaf, "seed": seed, "inputs": columns},
+           "train_decisions": {c: int((train["decision"] == c).sum()) for c in ORDER},
+           "test_decisions": {c: int((y == c).sum()) for c in ORDER},
+           "models": {m: scores(y, p, harder, flagged) for m, p in preds.items()}}
+    ok = {m: (np.asarray(p, dtype=object) == y.to_numpy(dtype=object)).astype(int)
+          for m, p in preds.items()}
+    studs = test["student"].astype(str).to_numpy()
+    res["tree_vs"] = {m: student_bootstrap(ok[m], ok["tree"], studs, seed=seed)
+                      for m in preds if m != "tree"}
+    pd.DataFrame({"request_id": test.index, "decision": y.to_numpy(),
+                  **{m: np.asarray(p, dtype=object) for m, p in preds.items()}}).to_csv(
+        out / "final_predictions.csv", index=False)
+    names = list(fitted["encoder"].transform(train.head(1)).columns)
+    rules = export_text(fitted["tree"], feature_names=names, show_weights=True)
+    (out / "final_tree_rules.txt").write_text(rules, encoding="utf-8")
+    (out / "final_results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    t = res["models"]["tree"]
+    L = [f"# Final test: {TERM_NAMES.get(TEST_TERM, TEST_TERM)} (locked term, tested once)", "",
+         "Trained on " + " + ".join(TERM_NAMES.get(x, str(x)) for x in DEV_TERMS)
+         + f" ({len(train)} requests); tested on {len(test)} labelled requests of "
+         f"{TERM_NAMES.get(TEST_TERM, TEST_TERM)}. Tree depth {depth} (picked on the training "
+         f"terms), at least {leaf} requests per leaf, {len(columns)} inputs.", "",
+         "Test decisions: " + ", ".join(f"{k} {v}" for k, v in res["test_decisions"].items()) + ".",
+         "", "| Model | Accuracy | Balanced acc. | Macro F1 | Weighted F1 | Kappa | MCC |",
+         "|---|---|---|---|---|---|---|"]
+    for m, sc in res["models"].items():
+        L.append(f"| {LABEL[m]} | {sc['accuracy']:.1f} | {sc['balanced_accuracy']:.1f} | "
+                 f"{sc['macro_f1']:.1f} | {sc['weighted_f1']:.1f} | {sc['kappa']:.2f} | "
+                 f"{sc['mcc']:.2f} |")
+    L += ["", "Decision tree, per decision:", "", "| Decision | Requests | Precision | Recall | F1 |",
+          "|---|---|---|---|---|"]
+    for c in ORDER:
+        rec = t["recall"][c]
+        L.append(f"| {c} | {res['test_decisions'][c]} | {t['precision'][c]:.0f}% | "
+                 + ("–" if rec is None else f"{rec:.0f}%") + f" | {t['f1'][c]:.0f}% |")
+    L += ["", "Decision tree, confusion matrix (rows = staff decision, columns = tree):", "",
+          "| | " + " | ".join(ORDER) + " |", "|---|" + "---|" * len(ORDER)]
+    L += [f"| **{c}** | " + " | ".join(str(v) for v in row) + " |"
+          for c, row in zip(ORDER, t["confusion"], strict=True)]
+    L += [""] + [f"- Tree vs {LABEL[m].lower()}: {d['diff']:+.1f} pts [95% CI {d['lo']:+.1f}, "
+                 f"{d['hi']:+.1f}, resampling students]" for m, d in res["tree_vs"].items()]
+    L += ["", "## The tree (trained on every development term)", "", "```", rules.rstrip(), "```"]
+    (out / "final_report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    return res
+
+
+def summary(res: dict) -> str:
+    """One line to compare runs: the tree's k-fold test and train accuracy, balanced accuracy,
+    the guess and the two term tests."""
+    f = res["folds"]
+    cv, fw, bw = f["dev-crossfit"], f["dev-forward"], f["dev-backward"]
+    t = cv["models"]["tree"]
+    guess = cv["models"]["majority"]["accuracy"]
+    return (f"TREE  k-fold test {t['accuracy']:.1f}%  train {cv['tree_train_accuracy']:.1f}%  "
+            f"balanced {t['balanced_accuracy']:.1f}%  | guess {guess:.1f}%  | "
+            f"earlier->latest term {fw['models']['tree']['accuracy']:.1f}% "
+            f"(guess {fw['models']['majority']['accuracy']:.1f}%)  "
+            f"later->first term {bw['models']['tree']['accuracy']:.1f}% "
+            f"(guess {bw['models']['majority']['accuracy']:.1f}%)  | depth {cv['depth_chosen']}")
 
 
 LABEL = {"majority": "Always the most common decision", "tree": "Decision tree",
@@ -536,13 +689,16 @@ def report(res: dict, rules: str) -> str:
                      f"most common decision ({d['diff']:+.1f} pts, 95% CI {d['lo']:+.1f} to "
                      f"{d['hi']:+.1f}).")
     rej = res["folds"]["dev-crossfit"]["test_decisions"]["rejected"]
-    L += [f"- Rejected has only {rej} requests in total, too few to learn; requests labelled "
-          "\"not placed\" (possible silent rejections) are not in the training set "
-          "(train_default).",
-          "- \"Without flagged labels\" leaves the flagged requests out of scoring only; the models "
-          "are still trained on them.",
-          "- Free seats use the Resis public limit, which may already include seats staff added; "
-          "this is still to be confirmed with the department.",
+    L += [f"- Rejected: {rej} requests in total"
+          + (", too few to learn" if rej < 20 else "") + "; requests labelled \"not placed\" "
+          "(possible silent rejections) are not in the training set (train_default, decision 54).",
+          ("- Doubtful (flagged) labels are left out of training; every request is still scored."
+           if c.get("train_without_flagged") else
+           "- \"Without flagged labels\" leaves the flagged requests out of scoring only; the "
+           "models are still trained on them."),
+          "- The 5 folds keep each " + str(c.get("group_by", "student")) + "'s requests on one side"
+          + (" (no course is in both training and test)." if c.get("group_by") == "course"
+             else "."),
           "- When the tree predicts \"another section\", which section is not chosen yet (the "
           "DATA_SPEC rule is not implemented).", ""]
     for name, f in res["folds"].items():
@@ -562,6 +718,9 @@ def report(res: dict, rules: str) -> str:
         for m, d in f["tree_vs"].items():
             L.append(f"- Tree vs {LABEL[m].lower()}: {d['diff']:+.1f} pts "
                      f"[95% CI {d['lo']:+.1f}, {d['hi']:+.1f}, resampling students]")
+        if "tree_train_accuracy" in f:
+            L.append(f"- Tree accuracy on its own training requests: {f['tree_train_accuracy']:.1f} "
+                     f"(test: {f['models']['tree']['accuracy']:.1f}; a large gap = memorizing)")
         L += [f"- Depth chosen per training part: {f['depth_chosen']}; tree's first split: "
               f"{', '.join(f['tree_first_split'])}", ""]
     sc = res.get("season_comparison")
@@ -596,10 +755,11 @@ def report(res: dict, rules: str) -> str:
           f"Each leaf shows {leaf_text}, in the order "
           f"{', '.join(res['final_tree']['classes'])}. A split \"<= inf\" separates known from "
           "missing values: requests with the value missing go to the \"> inf\" side.", "",
-          "```", rules.rstrip(), "```", "",
-          "## Inputs that matter most to the random forest", "",
-          "Accuracy drop on held-out requests (cross-fit test parts, averaged) when one input is "
-          "shuffled.", "", "| Input | Accuracy drop |", "|---|---|"]
-    L += [f"| {k} | {v:.1f} pts |" for k, v in res.get("forest_importance_top", {}).items()]
-    L += ["", "These show which inputs the models use, not what causes staff decisions."]
+          "```", rules.rstrip(), "```", ""]
+    if res.get("forest_importance_top"):
+        L += ["## Inputs that matter most to the random forest", "",
+              "Accuracy drop on held-out requests (cross-fit test parts, averaged) when one input "
+              "is shuffled.", "", "| Input | Accuracy drop |", "|---|---|"]
+        L += [f"| {k} | {v:.1f} pts |" for k, v in res["forest_importance_top"].items()]
+        L += ["", "These show which inputs the models use, not what causes staff decisions."]
     return "\n".join(L) + "\n"

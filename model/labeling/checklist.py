@@ -95,9 +95,12 @@ def build_labels(clean: str | Path = "data/clean", resis: str | Path = "data/res
     if repeat_notes and Path(repeat_notes).exists():  # hand-checked notes, kept local
         noted = set(pd.read_csv(repeat_notes)["request_id"])
     enr = pd.read_csv(clean / "enrollments.csv", low_memory=False)
-    first = enr[enr["term_code"].eq(DEV_TERMS[0])]
-    took = set(zip(first["student"], first["course"], strict=True))
-    earlier = [(tc == DEV_TERMS[-1]) and ((s, c) in took)
+    # took the course in an earlier development term (final schedules of past terms)
+    past = enr[enr["term_code"].isin(DEV_TERMS)]
+    took = {}
+    for t, s, c in zip(past["term_code"].astype(int), past["student"], past["course"], strict=True):
+        took.setdefault((s, c), set()).add(t)
+    earlier = [any(t < int(tc) for t in took.get((s, c), ()))
                for (tc, s), c in zip(pairs, f["course"], strict=True)]
     L["repeating_course"] = np.where(f["request_id"].isin(noted) | pd.Series(earlier), 1.0, B)
     L["repeat_required_for_progression"] = B

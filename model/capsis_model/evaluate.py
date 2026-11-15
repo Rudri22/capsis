@@ -115,10 +115,19 @@ def make_frame(t: Tables, clash_minutes: pd.Series | None = None,
             requests["requested_crn"])
         # "Any section" (or any section that day): placed in a matching listed section = granted
         # as asked. Only the label changes; no section becomes the asked one.
-        for rid, day in ANY_SECTION_REQUESTS.items():
+        rules = dict(ANY_SECTION_REQUESTS)
+        if {"staff_added", "requested_crn_raw"} <= set(requests.columns):
+            typed = requests["staff_added"].astype(str).str.lower().eq("true")
+            blank = requests["requested_crn_raw"].isna() | requests["requested_crn_raw"].astype(
+                str).str.strip().isin(["", "nan", "None"])
+            for rid in requests.loc[typed & blank, "request_id"]:
+                rules.setdefault(rid, None)  # staff typed the row and named no section
+        for rid, want in rules.items():
             got = o["request_id"].eq(rid) & listed & o["label"].eq(1)
-            if day is not None:
-                got &= o["days"].astype(str).str.contains(day, regex=False)
+            if isinstance(want, list):  # several sections named
+                got &= o["option_id"].astype(str).isin([str(c) for c in want])
+            elif want is not None:  # a day
+                got &= o["days"].astype(str).str.contains(want, regex=False)
             if got.any():
                 o.loc[o["request_id"].eq(rid) & o["outcome"].eq("placed_alternative"),
                       "outcome"] = "placed_requested"

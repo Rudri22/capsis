@@ -105,24 +105,68 @@ def main():
                     help="with --resis: seats at form opening, earlier overrides, form fields, "
                     "last term's totals")
     tr.add_argument("--depths", default="2,3,4,5", help="tree depths to choose from, e.g. 2,3,4,5")
-    tr.add_argument("--min-leaf", type=int, default=15, help="fewest requests in a leaf")
-    tr.add_argument("--weighting", default="none", choices=["none", "balanced"])
+    tr.add_argument("--min-leaf", type=int, default=5,
+                    help="fewest requests in a leaf (5, decision 63)")
+    tr.add_argument("--weighting", default="none", choices=["none", "mild", "balanced"],
+                    help="training weights for the rarer decisions: mild = halfway to balanced")
     tr.add_argument("--seed", type=int, default=0)
     tr.add_argument("--not-placed-as-rejected", action="store_true",
                     help="trial: count the 'not placed' requests (no decision, course not in the "
                     "final schedule) as rejected")
+    tr.add_argument("--quick", action="store_true",
+                    help="the decision tree only (no forest, boosting, season comparison or input "
+                    "importance): about a minute, for trying changes")
+    tr.add_argument("--group-by", default="student", choices=["student", "course"],
+                    help="k-fold groups: each student's (default) or each course's requests stay "
+                    "on one side; by course, the tree cannot score by recognizing a course")
+    tr.add_argument("--drop", default="",
+                    help="extra inputs to leave out for this run, comma-separated, e.g. "
+                    "course_level,is_lab")
+    tr.add_argument("--train-without-flagged", action="store_true",
+                    help="leave the doubtful (flagged) labels out of training; still scored")
+    tr.add_argument("--final", action="store_true",
+                    help="the ONE-TIME test: train on every development term, test once on the "
+                    "locked term; writes final_report.md (refuses an existing final result)")
+    tr.add_argument("--three-decisions", action="store_true",
+                    help="leave out the few rejected requests: predict requested / another / new "
+                    "section only")
     a = p.parse_args()
     if a.cmd == "trees":
-        from .trees import load_frame, request_table
+        from .data import DEV_TERMS, TEST_TERM
+        from .trees import final_test, load_frame, request_table, summary
         from .trees import run as run_trees
 
+        terms = list(DEV_TERMS) + ([TEST_TERM] if a.final else [])
         frame, decisions = load_frame(a.clean, a.resis, a.schedules, a.department,
-                                      not_placed_as_rejected=a.not_placed_as_rejected)
-        table = request_table(frame, decisions)
-        run_trees(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
-                  leaf=a.min_leaf, weighting=a.weighting, seed=a.seed,
-                  config={"schedules": a.schedules is not None, "department": a.department,
-                          "not_placed_as_rejected": a.not_placed_as_rejected})
+                                      not_placed_as_rejected=a.not_placed_as_rejected, terms=terms)
+        table = request_table(frame, decisions, terms)
+        drop = [c.strip() for c in a.drop.split(",") if c.strip()]
+        unknown = [c for c in drop if c not in table.columns]
+        if unknown:
+            raise SystemExit(f"--drop: no such input {unknown}")
+        table = table.drop(columns=drop)
+        if a.three_decisions:
+            table = table[table["decision"] != "rejected"]
+        if a.final:
+            res = final_test(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
+                             leaf=a.min_leaf, seed=a.seed, quick=a.quick,
+                             config={"schedules": a.schedules is not None,
+                                     "department": a.department, "extra_dropped": drop})
+            t = res["models"]["tree"]
+            g = res["models"]["majority"]
+            print(f"FINAL TREE  accuracy {t['accuracy']:.1f}%  balanced {t['balanced_accuracy']:.1f}%  "
+                  f"kappa {t['kappa']:.2f}  | guess {g['accuracy']:.1f}%  | "
+                  f"{t['requests']} test requests")
+            print(f"report: {a.out}/final_report.md")
+            return
+        res = run_trees(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
+                        leaf=a.min_leaf, weighting=a.weighting, seed=a.seed,
+                        config={"schedules": a.schedules is not None, "department": a.department,
+                                "not_placed_as_rejected": a.not_placed_as_rejected,
+                                "extra_dropped": drop, "three_decisions": a.three_decisions},
+                        group_by=a.group_by, quick=a.quick,
+                        train_without_flagged=a.train_without_flagged)
+        print(summary(res))
         print(f"report: {a.out}/report.md")
         return
     if a.cmd == "evaluate":

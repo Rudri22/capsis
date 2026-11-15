@@ -15,10 +15,13 @@ TERM_NAMES = {
     202620: "Spring 2025-26",
     202710: "Fall 2026-27",
 }
-# Locked test term (SCRUM-10): used once, at the end, with --final.
-TEST_TERM = 202620
+# Locked test term (SCRUM-10): used once, at the end, with --final. Fall 2026-27, the newest term,
+# since 15 Nov 2026 (Karen): Spring 2025-26 had never been read and joins training, so the model
+# trains on every term before the one it is tested on.
+TEST_TERM = 202710
 # Terms whose registration was still in progress when exported: scored, never used to claim results.
-PROVISIONAL_TERMS = {202710}
+# Fall 2026-27 was one until its overrides were final (they run to 8 Sep 2026; Rudy).
+PROVISIONAL_TERMS: set[int] = set()
 DEV_TERMS = [t for t in TERMS_ORDER if t < TEST_TERM and t not in PROVISIONAL_TERMS]
 
 NEW = "NEW"  # option id of "open a new section of this course"
@@ -103,14 +106,15 @@ def folds(include_final: bool = False):
                 "final",
             )
         )
-        f.append(
-            (
-                f"provisional: train {'+'.join(map(str, DEV_TERMS + [TEST_TERM]))} -> 202710",
-                DEV_TERMS + [TEST_TERM],
-                [202710],
-                "provisional",
+        for term in sorted(PROVISIONAL_TERMS):
+            f.append(
+                (
+                    f"provisional: train {'+'.join(map(str, DEV_TERMS + [TEST_TERM]))} -> {term}",
+                    DEV_TERMS + [TEST_TERM],
+                    [term],
+                    "provisional",
+                )
             )
-        )
     return f
 
 
@@ -138,7 +142,15 @@ TYPED_CRN_FIXES = {
 # listed section that matches (any, or one meeting that day) is the request granted as asked.
 # request_id: day letter, or None for any section. The asked-section inputs stay blank: no single
 # section was asked for. ("TR" rows were not placed in an existing TR section; 0264 named three.)
-ANY_SECTION_REQUESTS = {"202520-0261": None, "202520-0266": None, "202520-0263": "F"}
+ANY_SECTION_REQUESTS = {
+    "202520-0261": None, "202520-0266": None, "202520-0263": "F",
+    # several sections named: a placement in one of them is the request granted as asked
+    "202520-0264": ["21140", "21142", "21146"],  # placed in none of them: stays another section
+    "202620-0329": ["21224", "21225"],  # "3 or 4" (EECE 321 sections 3 and 4)
+    "202620-0330": ["21212", "21214"],  # two EECE 290 CRNs
+}
+# Besides this list, every row staff typed in (staff_added) that names no section is "any section"
+# (evaluate.make_frame), the rule behind 0261 and 0266, so it holds for every term (15 Nov 2026).
 
 # Requests whose answer points to several sections instead of one (Karen, 15 Nov 2026): an asked-
 # section input is filled when it is the same for every section the answer can mean, else it stays
@@ -151,6 +163,8 @@ ASKED_AMONG = {
     "202520-0264": ("crns", ["21140", "21142", "21146"]),
     "202520-0261": ("any", None),
     "202520-0266": ("any", None),
+    "202620-0329": ("crns", ["21224", "21225"]),
+    "202620-0330": ("crns", ["21212", "21214"]),
 }
 
 
