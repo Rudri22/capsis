@@ -723,3 +723,16 @@ def test_a_new_section_outcome_puts_the_positive_label_on_new():
     f = make_frame(Tables(o, dec, t.requests, t.sections), drop_opened=True)
     r2 = f[f["request_id"] == "r2"].set_index("option_id")["label"]
     assert r2["NEW"] == 1 and r2.drop("NEW").eq(0).all()
+
+
+def test_new_section_is_recommended_only_above_the_bar():
+    from sklearn.tree import DecisionTreeClassifier
+
+    from capsis_model.trees import recommend
+
+    x = pd.DataFrame({"v": [0, 0, 0, 0, 1, 1, 1, 1, 1, 1]})
+    y = ["new section"] * 3 + ["another section"] + ["new section"] * 6  # leaf v=0: 75%, v=1: 100%
+    m = DecisionTreeClassifier(max_depth=1, min_samples_leaf=1).fit(x, y)
+    probe = pd.DataFrame({"v": [0, 1]})
+    assert list(recommend(m, probe, bar=0.7)) == ["new section", "new section"]
+    assert list(recommend(m, probe, bar=0.8)) == ["another section", "new section"]

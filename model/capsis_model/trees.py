@@ -323,6 +323,28 @@ def models(depth: int, leaf: int, seed: int, quick: bool = False) -> dict:
     }
 
 
+# The model is a recommendation tool: opening a section is the costly answer, so the tree only
+# recommends "new section" when at least this share of the training requests in its leaf got one;
+# otherwise it gives the most common of the other decisions there (Karen, 15 Nov 2026, decision 67).
+# None = the plain most common decision. Chosen on the training terms (k-fold): at 0.7 the tree is
+# right 92% of the times it recommends a new section and finds 63% of them.
+NEW_SECTION_BAR: float | None = 0.7
+
+
+def recommend(model, x: pd.DataFrame, bar: float | None = None) -> np.ndarray:
+    """The tree's answer with the new-section bar applied (decision 67)."""
+    bar = NEW_SECTION_BAR if bar is None else bar
+    classes = list(model.classes_)
+    if bar is None or "new section" not in classes:
+        return model.predict(x)
+    p = model.predict_proba(x)
+    j = classes.index("new section")
+    others = p.copy()
+    others[:, j] = -1.0
+    alt = np.asarray(classes, dtype=object)[others.argmax(axis=1)]
+    return np.where(p[:, j] >= bar, "new section", alt).astype(object)
+
+
 def fit_predict(train: pd.DataFrame, test: pd.DataFrame, columns: list[str], depth: int,
                 leaf: int, weighting: str, seed: int, quick: bool = False) -> tuple[dict, dict]:
     """Predictions of every model for ``test`` (dict name -> array) and the fitted models."""
@@ -332,7 +354,7 @@ def fit_predict(train: pd.DataFrame, test: pd.DataFrame, columns: list[str], dep
     fitted = {"encoder": enc}
     for name, m in models(depth, leaf, seed, quick).items():
         m.fit(xa, ya, sample_weight=_weights(ya, weighting))
-        preds[name] = m.predict(xb)
+        preds[name] = recommend(m, xb) if name == "tree" else m.predict(xb)
         fitted[name] = m
     return preds, fitted
 
@@ -497,7 +519,7 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 5
     harder = harder_cases(table)
     res = {"config": {**(config or {}), "depths": list(depths), "min_samples_leaf": leaf,
                       "weighting": weighting, "seed": seed, "inputs": columns,
-                      "group_by": group_by, "quick": quick,
+                      "group_by": group_by, "quick": quick, "new_section_bar": NEW_SECTION_BAR,
                       "train_without_flagged": train_without_flagged,
                       "dropped_inputs": sorted(set(table.columns) - set(columns)
                                                - {"term_code", "student", "course", "decision",
@@ -532,7 +554,7 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 5
             p, fitted = fit_predict(train, test, columns, depth, leaf, weighting, seed, quick)
             for m, v in p.items():
                 preds[m].loc[test.index] = v
-            on_train = fitted["tree"].predict(fitted["encoder"].transform(train))
+            on_train = recommend(fitted["tree"], fitted["encoder"].transform(train))
             truth = train["decision"].to_numpy(dtype=object)
             train_acc.append(float((on_train == truth).mean() * 100))
             tested |= te
@@ -601,7 +623,8 @@ def final_test(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: 
     y = test["decision"]
     harder, flagged = harder_cases(test), test["label_flagged"]
     res = {"config": {**(config or {}), "train_terms": list(DEV_TERMS), "test_term": TEST_TERM,
-                      "depth": depth, "min_samples_leaf": leaf, "seed": seed, "inputs": columns},
+                      "depth": depth, "min_samples_leaf": leaf, "seed": seed, "inputs": columns,
+                      "new_section_bar": NEW_SECTION_BAR},
            "train_decisions": {c: int((train["decision"] == c).sum()) for c in ORDER},
            "test_decisions": {c: int((y == c).sum()) for c in ORDER},
            "models": {m: scores(y, p, harder, flagged) for m, p in preds.items()}}
@@ -754,7 +777,11 @@ def report(res: dict, rules: str) -> str:
           f"{res['final_tree']['leaves']} leaves)", "",
           f"Each leaf shows {leaf_text}, in the order "
           f"{', '.join(res['final_tree']['classes'])}. A split \"<= inf\" separates known from "
-          "missing values: requests with the value missing go to the \"> inf\" side.", "",
+          "missing values: requests with the value missing go to the \"> inf\" side."
+          + (f" The tree recommends \"new section\" only where at least {c['new_section_bar']:.0%} "
+             "of a leaf's requests got one; elsewhere it gives the leaf's most common other "
+             "decision (the printed class is the plain most common one)."
+             if c.get("new_section_bar") else ""), "",
           "```", rules.rstrip(), "```", ""]
     if res.get("forest_importance_top"):
         L += ["## Inputs that matter most to the random forest", "",

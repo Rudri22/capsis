@@ -124,6 +124,9 @@ def main():
                     "course_level,is_lab")
     tr.add_argument("--train-without-flagged", action="store_true",
                     help="leave the doubtful (flagged) labels out of training; still scored")
+    tr.add_argument("--new-section-bar", type=float, default=0.7,
+                    help="recommend 'new section' only when at least this share of the leaf got one "
+                    "(0.7, decision 67); 0 = the plain most common decision")
     tr.add_argument("--final", action="store_true",
                     help="the ONE-TIME test: train on every development term, test once on the "
                     "locked term; writes final_report.md (refuses an existing final result)")
@@ -132,10 +135,12 @@ def main():
                     "section only")
     a = p.parse_args()
     if a.cmd == "trees":
+        from . import trees as trees_module
         from .data import DEV_TERMS, TEST_TERM
         from .trees import final_test, load_frame, request_table, summary
         from .trees import run as run_trees
 
+        trees_module.NEW_SECTION_BAR = a.new_section_bar if a.new_section_bar > 0 else None
         terms = list(DEV_TERMS) + ([TEST_TERM] if a.final else [])
         frame, decisions = load_frame(a.clean, a.resis, a.schedules, a.department,
                                       not_placed_as_rejected=a.not_placed_as_rejected, terms=terms)
