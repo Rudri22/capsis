@@ -66,7 +66,9 @@ def build_labels(clean: str | Path = "data/clean", resis: str | Path = "data/res
     L["graduating_this_term"] = np.where(_true(f["note_graduating"]), 1.0, B)
     L["course_required_for_graduation"] = B
     L["missing_course_delays_graduation"] = B
-    major = f["request_id"].map(req["major"])
+    # major and year from the frame: staff-typed blanks are already filled from the student's
+    # own records (cleaning.fill_staff_typed)
+    major = f["major"].where(~f["major"].astype(str).str.strip().isin(["", "nan", "NA", "None"]))
     in_program = major.isin(["CCE", "ECE", "CSE"])
     required = pd.to_numeric(f["rule_required_for_major"], errors="coerce").where(in_program)
     L["course_required_for_major"] = required
@@ -124,7 +126,8 @@ def build_labels(clean: str | Path = "data/clean", resis: str | Path = "data/res
          counts.eq(0) | (required.eq(1) & gap.lt(0))], [1.0, 0.0], B)
 
     # 2. Class/year and major: one-hot, the whole group blank when unknown
-    cls = f["request_id"].map(req["class_code"])
+    codes_of = {1: "E1", 2: "E2", 3: "E3", 4: "E4", 5: "GR", 6: "PhD"}
+    cls = pd.to_numeric(f["class_level"], errors="coerce").map(codes_of)
     years = {"year_e1": ["E1"], "year_e2": ["E2"], "year_e3": ["E3"], "year_e4": ["E4"],
              "year_graduate": ["GR", "PhD"]}
     known_year = cls.isin(sum(years.values(), []))

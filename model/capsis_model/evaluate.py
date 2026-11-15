@@ -10,7 +10,19 @@ import numpy as np
 import pandas as pd
 
 from . import metrics as M
-from .data import REJECT, Tables, folds, load, staff_opened_sections, true_choice
+from .data import (
+    ANY_SECTION_REQUESTS,
+    REJECT,
+    TYPED_CRN_FIXES,
+    Tables,
+    _crn,
+    folds,
+    form_only_sections,
+    load,
+    staff_opened_sections,
+    true_choice,
+    typo_corrections,
+)
 from .department import DEPARTMENT_FEATURES, department_features, load_department
 from .features import build_features
 from .features import feature_set as features_for
@@ -25,6 +37,7 @@ from .policy import (
 )
 from .schedules import (
     SCHEDULE_FEATURES,
+    load_known_students,
     load_schedule_meetings,
     load_schedules,
     load_section_meetings,
@@ -53,12 +66,62 @@ def make_frame(t: Tables, clash_minutes: pd.Series | None = None,
     train_ids = dec.index[dec["train_default"]]
     o = t.options[t.options["request_id"].isin(train_ids)].copy()
     o["outcome"] = o["request_id"].map(dec["outcome"])
+    requests = t.requests
     if drop_opened:
         opened = staff_opened_sections(t.decisions, t.requests)
+        # Form-only CRNs (typos): a single-section course's typo becomes its real section; the
+        # rest are not sections and leave the option lists, like the sections opened later.
+        ghosts = form_only_sections(t.sections)
+        fixes = typo_corrections(t.sections, ghosts)
+        requests = t.requests.copy()
+        typed = list(zip(requests["term_code"].astype(int), _crn(requests["requested_crn"]),
+                         strict=True))
+        requests["requested_crn"] = [fixes.get(k, k[1]) for k in typed]
+        oid = o["option_id"].astype(str)
+        for (term, ghost), real in fixes.items():
+            hit = o[(o["term_code"].astype(int) == term) & (oid == ghost)]
+            for rid, rows in hit.groupby("request_id"):
+                target = o.index[(o["request_id"] == rid) & (oid == real)]
+                if len(target):
+                    o.loc[target, "is_requested_section"] = o.loc[
+                        target, "is_requested_section"].astype(bool) | bool(
+                        rows["is_requested_section"].astype(bool).any())
+                    o.loc[target, "label"] = max(o.loc[target, "label"].max(), rows["label"].max())
+        gone = opened | ghosts
         key = zip(o["term_code"].astype(int), o["option_id"].astype(str), strict=True)
-        o = o[[k not in opened for k in key]].copy()
+        o = o[[k not in gone for k in key]].copy()
         listed = ~o["is_new_section_option"].astype(bool)
         o["sections_of_course"] = listed.groupby(o["request_id"]).transform("sum")
+        # The asked section is unknown (wrong CRN, another course's or the cross-listed twin's,
+        # or none) but the course had a single section: that is the section the student meant.
+        # A placement there is then the requested section, not another one.
+        asked = o["is_requested_section"].astype(bool).groupby(o["request_id"]).transform("any")
+        only = listed & ~asked & o["sections_of_course"].eq(1)
+        o.loc[only, "is_requested_section"] = True
+        moved = o["request_id"].isin(o.loc[only & o["label"].eq(1), "request_id"])
+        o.loc[moved & o["outcome"].eq("placed_alternative"), "outcome"] = "placed_requested"
+        fixed = o.loc[only].set_index("request_id")["option_id"].astype(str)
+        # A typed CRN traced to the section meant (TYPED_CRN_FIXES): that section is the asked one.
+        for rid, (_, meant) in TYPED_CRN_FIXES.items():
+            mine = o["request_id"].eq(rid) & listed
+            if not (mine & o["option_id"].astype(str).eq(meant)).any():
+                continue
+            o.loc[mine, "is_requested_section"] = o.loc[mine, "option_id"].astype(str).eq(meant)
+            fixed[rid] = meant
+            if o.loc[mine & o["option_id"].astype(str).eq(meant), "label"].eq(1).any():
+                o.loc[o["request_id"].eq(rid) & o["outcome"].eq("placed_alternative"),
+                      "outcome"] = "placed_requested"
+        requests["requested_crn"] = requests["request_id"].map(fixed).fillna(
+            requests["requested_crn"])
+        # "Any section" (or any section that day): placed in a matching listed section = granted
+        # as asked. Only the label changes; no section becomes the asked one.
+        for rid, day in ANY_SECTION_REQUESTS.items():
+            got = o["request_id"].eq(rid) & listed & o["label"].eq(1)
+            if day is not None:
+                got &= o["days"].astype(str).str.contains(day, regex=False)
+            if got.any():
+                o.loc[o["request_id"].eq(rid) & o["outcome"].eq("placed_alternative"),
+                      "outcome"] = "placed_requested"
 
     has_positive = o["label"].eq(1).groupby(o["request_id"]).any()
     rejected = dec["outcome"].eq("rejected")
@@ -67,7 +130,7 @@ def make_frame(t: Tables, clash_minutes: pd.Series | None = None,
     o["label"] = o["label"].fillna(0).astype(int)
     if clash_minutes is not None:
         o["clash_minutes"] = clash_minutes.reindex(o.index)
-    return build_features(o, t.requests)
+    return build_features(o, requests)
 
 
 def scorers(
@@ -158,12 +221,13 @@ def run(
     sched = load_schedules(schedules_dir) if schedules_dir else None
     clash = None
     if sched is not None:  # request-time clashes replace the final-schedule ones before features
+        known = load_known_students(schedules_dir)
         clash = request_time_clashes(t.options, t.requests, sched,
                                      load_schedule_meetings(schedules_dir),
-                                     load_section_meetings(clean_dir))
+                                     load_section_meetings(clean_dir), known)
     frame = make_frame(t, clash_minutes=clash, drop_opened=not keep_opened_sections)
     if sched is not None:
-        frame = schedule_features(frame, sched)
+        frame = schedule_features(frame, sched, t.requests, known)
     if department:
         frame = department_features(frame, load_department(clean_dir, resis_dir), t.requests,
                                     t.decisions)

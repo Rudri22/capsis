@@ -6,9 +6,10 @@ course totals), the registrar's override log (timestamped grants), the clean req
 and students' final schedules (only to take the student's own seat out).
 
 Seats at form opening use the department's rule (2 November 2026: final minus granted = request
-time) on the section totals: final enrolled minus the students staff placed there. The student's
-own seat is removed using their final schedule, so the count is the same whatever staff decided
-for them; students without a schedule file are unknown (NaN). The override log only counts grants
+time) on the section totals: final enrolled minus everyone granted a seat there after the form
+opened (form placements and capacity overrides). The student's own seat is removed using their
+final schedule, so the count is the same whatever staff decided for them; a student missing from
+the final schedules holds no seat. The override log only counts grants
 dated before the request was submitted, never the student's own grant for the requested course.
 
 Not added: the request form's type (courses or labs) is the same as is_lab, and credits are
@@ -24,7 +25,7 @@ import pandas as pd
 
 from .data import TERMS_ORDER
 
-SEAT_FEATURES = ["free_seats_at_open", "room_seats_left_at_open"]
+SEAT_FEATURES = ["free_seats_at_open", "room_seats_left_at_open", "fill_at_open"]
 OVERRIDE_FEATURES = ["cap_overrides_before", "student_overrides_before"]
 FORM_FEATURES = ["note_required_course", "n_submissions", "instructor"]
 HISTORY_FEATURES = ["course_extra_seats_prev_term", "course_capacity_requests_prev_term"]
@@ -54,18 +55,52 @@ def load_department(clean_dir: str | Path, resis_dir: str | Path) -> dict[str, p
     }
 
 
-def _seats(f, dept, decisions) -> pd.DataFrame:
-    """free_seats_at_open and room_seats_left_at_open for each option row."""
+def _submitted(requests: pd.DataFrame) -> pd.Series:
+    """When each request was submitted (completion time, else start time), by request_id."""
+    req = requests.set_index("request_id")
+    return pd.to_datetime(req["completion_time"], errors="coerce").fillna(
+        pd.to_datetime(req["start_time"], errors="coerce"))
+
+
+def form_opened(f: pd.DataFrame, requests: pd.DataFrame) -> pd.Series:
+    """{term_code: when the request form opened} = the term's first submission."""
+    submitted = _submitted(requests)
+    term_of = f.drop_duplicates("request_id").set_index("request_id")["term_code"].astype(int)
+    return submitted.groupby(submitted.index.map(term_of)).min()
+
+
+def _seats(f, dept, decisions, requests) -> pd.DataFrame:
+    """free_seats_at_open, room_seats_left_at_open and fill_at_open for each option row.
+
+    Seats taken at form opening = final enrolled minus everyone who got into the section after the
+    form opened (placed through the form, a section staff opened included, or given a capacity
+    override (EA_CAP) dated after the form opened and used) and minus the student's own final seat, so the count does not depend on what
+    staff decided for this student. Registration blocks a full section without an override, and no
+    section with a negative count had a capacity override before the form opened: removing only
+    the form's placements left 149 requests "over capacity at form open" (Karen, 15 Nov 2026). A
+    student missing from the final schedules holds no seat there (own seat 0). Free seats use the
+    published capacity (the option's capacity: the RESIS limit, decision 46)."""
     enr = dept["enrollments"]
     final = set(zip(enr["term_code"].astype(int), enr["student"].astype(str), _crn(enr["crn"]),
                     strict=True))
-    has_schedule = set(zip(enr["term_code"].astype(int), enr["student"].astype(str), strict=True))
-    p = decisions[decisions["outcome"].isin(PLACED)].assign(
+    # every placement staff made, a section they opened included (it did not exist at form open)
+    p = decisions[decisions["outcome"].isin([*PLACED, "placed_new_section"])].assign(
         crn=lambda d: _crn(d["placed_crn"]), student=lambda d: d["student"].astype(str),
         term_code=lambda d: d["term_code"].astype(int))
     p = p.dropna(subset=["crn"])
-    placed = p.groupby(["term_code", "crn"]).size()
-    placed_by = p.groupby(["term_code", "crn", "student"]).size()
+    ov = dept["overrides"]
+    if "used" in ov:  # an override the student never used took no seat
+        ov = ov[ov["used"].astype(str).str.lower().eq("true")]
+    ov = ov[ov["override_code"].eq("EA_CAP")].assign(
+        crn=lambda d: _crn(d["crn"]), student=lambda d: d["student"].astype(str),
+        term_code=lambda d: d["term_code"].astype(int),
+        date=lambda d: pd.to_datetime(d["activity_date"], errors="coerce"))
+    opened = form_opened(f, requests)
+    ov = ov[ov["date"] >= ov["term_code"].map(opened)].dropna(subset=["crn"])
+    added = {}  # (term, crn) -> students who got in after the form opened
+    for t, c, s in [*zip(p["term_code"], p["crn"], p["student"], strict=True),
+                    *zip(ov["term_code"], ov["crn"], ov["student"], strict=True)]:
+        added.setdefault((t, int(c)), set()).add(s)
 
     rs = dept["resis_sections"].assign(crn=lambda d: _crn(d["crn"])).drop_duplicates(
         ["term_code", "crn"]).set_index(["term_code", "crn"])
@@ -73,32 +108,39 @@ def _seats(f, dept, decisions) -> pd.DataFrame:
     rm = rm[rm["room_capacity"].notna() & rm["group_enrolled"].notna()]
     rooms = {k: g for k, g in rm.groupby(["term_code", "crn"])}
 
-    def taken(term, student, crns):
-        """Seats in crns held at form opening by everyone except this student."""
+    def later(term, student, crns):
+        """Seats in crns that were not taken at form opening: the student's own final seat and
+        everyone else who got in after the form opened."""
         mine = sum((term, student, c) in final for c in crns)
-        others = sum(placed.get((term, c), 0) - placed_by.get((term, c, student), 0) for c in crns)
-        return mine + others
+        return mine + sum(len(added.get((term, c), set()) - {student}) for c in crns)
 
-    free, room = [], []
-    for term, student, oid in zip(f["term_code"].astype(int), f["student"].astype(str),
-                                  f["option_id"].astype(str), strict=True):
-        if not oid.isdigit() or (term, student) not in has_schedule:
+    cap = pd.to_numeric(f.get("capacity", pd.Series(np.nan, index=f.index)), errors="coerce")
+    free, room, fill = [], [], []
+    for term, student, oid, capacity in zip(f["term_code"].astype(int), f["student"].astype(str),
+                                            f["option_id"].astype(str), cap, strict=True):
+        if not oid.isdigit():
             free.append(np.nan)
             room.append(np.nan)
+            fill.append(np.nan)
             continue
         crn = int(oid)
-        if (term, crn) in rs.index:
-            s = rs.loc[(term, crn)]
-            free.append(float(s["public_limit"] - (s["enrolled"] - taken(term, student, [crn]))))
+        if pd.isna(capacity) and (term, crn) in rs.index:  # no option capacity: the RESIS limit
+            capacity = float(rs.loc[(term, crn), "public_limit"])
+        if (term, crn) in rs.index and pd.notna(capacity):
+            # more students got in later than are enrolled at the end (some dropped): none at open
+            at_open = max(float(rs.loc[(term, crn), "enrolled"]) - later(term, student, [crn]), 0.0)
+            free.append(capacity - at_open)
+            fill.append(at_open / max(capacity, 1.0))
         else:
             free.append(np.nan)
+            fill.append(np.nan)
         left = []
         for m in rooms.get((term, crn), pd.DataFrame()).itertuples():
             group = [int(g) for g in str(m.group_crns).split()] if pd.notna(m.group_crns) else [crn]
-            left.append(m.room_capacity - (m.group_enrolled - taken(term, student, group)))
+            left.append(m.room_capacity - max(m.group_enrolled - later(term, student, group), 0))
         room.append(float(min(left)) if left else np.nan)
-    return pd.DataFrame({"free_seats_at_open": free, "room_seats_left_at_open": room},
-                        index=f.index)
+    return pd.DataFrame({"free_seats_at_open": free, "room_seats_left_at_open": room,
+                         "fill_at_open": fill}, index=f.index)
 
 
 def _overrides(f, dept, requests) -> pd.DataFrame:
@@ -110,29 +152,30 @@ def _overrides(f, dept, requests) -> pd.DataFrame:
         date=lambda d: pd.to_datetime(d["activity_date"], errors="coerce"))
     ov = ov.dropna(subset=["date"])
     req = requests.set_index("request_id")
-    submitted = pd.to_datetime(req["completion_time"], errors="coerce").fillna(
-        pd.to_datetime(req["start_time"], errors="coerce"))
+    submitted = _submitted(requests)
     same = pd.concat([_course(req["course"]), _course(req["cross_listed_as"])], axis=1)
     cap = ov[ov["override_code"].eq("EA_CAP")]
     cap = {k: g for k, g in cap.groupby(["term_code", "crn"])}
     own = {k: g for k, g in ov.groupby(["term_code", "student"])}
+    # The student's own overrides count only before the form opened (the term's first
+    # submission): overrides entered while the form is open are staff deciding this same round
+    # of requests, which the model would not have at form close (DATA_CLEANING.md #27).
+    opened = form_opened(f, requests)
 
     n_cap, n_own = [], []
     for term, student, oid, rid in zip(f["term_code"].astype(int), f["student"].astype(str),
                                        f["option_id"].astype(str), f["request_id"], strict=True):
-        at = submitted.get(rid, pd.NaT)
-        if pd.isna(at):
-            n_cap.append(np.nan)
-            n_own.append(np.nan)
-            continue
-        if oid.isdigit():
-            g = cap.get((term, int(oid)))
-            n_cap.append(0.0 if g is None else float(((g["date"] < at) & g["student"].ne(student)).sum()))
-        else:
-            n_cap.append(np.nan)
         h = own.get((term, student))
         mine = set(same.loc[rid]) if rid in same.index else set()
-        n_own.append(0.0 if h is None else float(((h["date"] < at) & ~h["course"].isin(mine)).sum()))
+        start = opened.get(term, pd.NaT)
+        n_own.append(np.nan if pd.isna(start) else 0.0 if h is None else
+                     float(((h["date"] < start) & ~h["course"].isin(mine)).sum()))
+        at = submitted.get(rid, pd.NaT)
+        if pd.isna(at) or not oid.isdigit():
+            n_cap.append(np.nan)
+            continue
+        g = cap.get((term, int(oid)))
+        n_cap.append(0.0 if g is None else float(((g["date"] < at) & g["student"].ne(student)).sum()))
     return pd.DataFrame({"cap_overrides_before": n_cap, "student_overrides_before": n_own},
                         index=f.index)
 
@@ -160,7 +203,7 @@ def department_features(frame: pd.DataFrame, dept: dict[str, pd.DataFrame],
                         requests: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
     """Add DEPARTMENT_FEATURES to the model frame."""
     f = frame.copy()
-    f = f.join(_seats(f, dept, decisions)).join(_overrides(f, dept, requests)).join(_history(f, dept))
+    f = f.join(_seats(f, dept, decisions, requests)).join(_overrides(f, dept, requests)).join(_history(f, dept))
     req = requests.set_index("request_id")
     f["note_required_course"] = f["request_id"].map(
         req["note_required_course"].astype(str).str.lower().map({"true": 1.0, "false": 0.0}))

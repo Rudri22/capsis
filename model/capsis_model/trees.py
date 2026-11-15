@@ -36,7 +36,8 @@ from sklearn.metrics import balanced_accuracy_score, f1_score
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-from .data import DEV_TERMS, TERM_NAMES
+from . import cleaning
+from .data import ASKED_AMONG, DEV_TERMS, TERM_NAMES
 
 DECISIONS = {
     "placed_requested": "requested section",
@@ -63,21 +64,29 @@ REQUEST_INPUTS = [
 ASKED_INPUTS = [
     "clash_minutes", "opt_clash_free", "n_clash_free_alternatives", "is_only_clash_free",
     "capacity_rel", "time_rank", "fill_rank", "section_requests_per_seat", "room_slack",
-    "free_seats_at_open", "room_seats_left_at_open", "cap_overrides_before",
+    "free_seats_at_open", "room_seats_left_at_open", "fill_at_open", "cap_overrides_before",
     "section_registered_requesters",
 ]
 CATEGORICAL = ["term_type", "major", "error_type"]
 MIN_CATEGORY = 10  # a category seen in fewer training requests becomes "other"
+UNKNOWN = "unknown"  # a blank categorical answer; kept apart from "other"
+BLANK_TEXT = ["", "nan", "None", "NA", "<NA>", "NaN", UNKNOWN]
 
 
 def load_frame(clean_dir: str, resis_dir: str | None = None, schedules_dir: str | None = None,
-               department: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+               department: bool = False, not_placed_as_rejected: bool = False
+               ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The option-level frame and decisions for the development terms only, built the same way as
-    ``evaluate --schedules/--department`` (request-time clashes replace the final-schedule ones)."""
+    ``evaluate --schedules/--department`` (request-time clashes replace the final-schedule ones).
+
+    not_placed_as_rejected: the "not placed" requests (no staff decision, no override, course not in
+    the student's final schedule; 62 in the two terms) join training as rejected, still flagged as
+    doubtful labels (a trial, Karen 15 Nov 2026; off by default)."""
     from .data import Tables, load
     from .department import department_features, load_department
     from .evaluate import make_frame
     from .schedules import (
+        load_known_students,
         load_schedule_meetings,
         load_schedules,
         load_section_meetings,
@@ -90,20 +99,49 @@ def load_frame(clean_dir: str, resis_dir: str | None = None, schedules_dir: str 
     full = load(clean_dir)
     keep = {name: getattr(full, name)[getattr(full, name)["term_code"].isin(DEV_TERMS)]
             for name in ("options", "decisions", "requests")}
+    if not_placed_as_rejected:
+        d = keep["decisions"].copy()
+        gone = d["outcome"].eq("not_placed")
+        d.loc[gone, "outcome"] = "rejected"
+        d.loc[gone, "train_default"] = True
+        keep["decisions"] = d
+    # blank major / year of staff-typed requests, filled from the same student's own records
+    enrolled = Path(clean_dir) / "enrollments.csv"
+    enr = pd.read_csv(enrolled, low_memory=False) if enrolled.exists() else None
+    if enr is not None:
+        enr = enr[enr["term_code"].isin(DEV_TERMS)]
+    programs = (pd.read_csv(cleaning.PROGRAMS_FILE) if cleaning.PROGRAMS_FILE.exists()
+                else None)
+    ov_path = Path(clean_dir) / "overrides.csv"
+    ovr = pd.read_csv(ov_path, low_memory=False) if ov_path.exists() else None
+    if ovr is not None:
+        ovr = ovr[ovr["term_code"].isin(DEV_TERMS)]
+    keep["requests"] = cleaning.staff_typed_submissions(cleaning.fill_staff_typed(
+        cleaning.mark_hand_entered(keep["requests"]), enr, programs, ovr))
+    keep["options"] = cleaning.fill_options(keep["options"], keep["requests"])
+    # section capacities = the published RESIS (Banner) limits; room space from RESIS rooms
+    if resis_dir and (Path(resis_dir) / "sections.csv").exists():
+        resis_sections = pd.read_csv(Path(resis_dir) / "sections.csv", low_memory=False)
+        keep["options"] = cleaning.fill_capacity(keep["options"], resis_sections)
+        if (Path(resis_dir) / "meetings.csv").exists():  # room space, every section in the room
+            keep["options"] = cleaning.room_space(
+                keep["options"], resis_sections,
+                pd.read_csv(Path(resis_dir) / "meetings.csv", low_memory=False))
     t = Tables(keep["options"], keep["decisions"], keep["requests"], full.sections)
     sched = load_schedules(schedules_dir) if schedules_dir else None
     clash = None
     if sched is not None:
+        known = load_known_students(schedules_dir)
         clash = request_time_clashes(t.options, t.requests, sched,
                                      load_schedule_meetings(schedules_dir),
-                                     load_section_meetings(clean_dir))
+                                     load_section_meetings(clean_dir), known)
     frame = make_frame(t, clash_minutes=clash, drop_opened=True)
     if sched is not None:
-        frame = schedule_features(frame, sched)
+        frame = schedule_features(frame, sched, t.requests, known)
     if department:
         frame = department_features(frame, load_department(clean_dir, resis_dir), t.requests,
                                     t.decisions)
-    return frame, t.decisions
+    return cleaning.apply(frame), t.decisions
 
 
 def request_table(frame: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
@@ -121,6 +159,23 @@ def request_table(frame: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
         if c in asked:
             r[f"asked_{c}"] = asked[c].reindex(r.index)
     r["asked_section_listed"] = r.index.isin(asked.index).astype(float)
+    # a vague answer ("TR", "Friday", three CRNs, any section): an input that is the same for
+    # every section it can mean is known (data.ASKED_AMONG)
+    for rid, (kind, what) in ASKED_AMONG.items():
+        if rid not in r.index or rid in asked.index:
+            continue
+        o = f[(f["request_id"] == rid) & ~f["is_new_section_option"].astype(bool)]
+        days, oid = o["days"].astype(str), o["option_id"].astype(str)
+        pick = {"days": days.eq(str(what)), "days_has": days.str.contains(str(what), regex=False),
+                "crns": oid.isin([str(c) for c in (what or [])]),
+                "any": pd.Series(True, index=o.index)}[kind]
+        cand = o[pick]
+        for c in ASKED_INPUTS:
+            if c not in cand or not len(cand):
+                continue
+            v = pd.to_numeric(cand[c], errors="coerce")
+            if v.notna().all() and v.nunique() == 1:
+                r.at[rid, f"asked_{c}"] = float(v.iloc[0])
     r["decision"] = first["outcome"].map(DECISIONS)
     d = decisions.set_index("request_id")
     assumed = d.get("section_from", pd.Series(dtype=object)).eq("assumed_requested")
@@ -130,26 +185,35 @@ def request_table(frame: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
 
 
 def input_columns(table: pd.DataFrame) -> list[str]:
-    return [c for c in table.columns
-            if c not in ("term_code", "student", "decision", "label_flagged")]
+    """Every column of the request table except identifiers, the answer, the label flag and the
+    inputs dropped in cleaning (cleaning.DROPPED_INPUTS)."""
+    skip = {"term_code", "student", "decision", "label_flagged", *cleaning.DROPPED_INPUTS}
+    return [c for c in table.columns if c not in skip]
 
 
 class Encoder:
     """Numbers stay numbers (missing stays missing: the trees split on it); booleans become 0/1;
     each categorical becomes one 0/1 column per value seen at least MIN_CATEGORY times in
-    training, the rest "other". Column names stay readable for the printed rules."""
+    training, the rest "other". A blank answer is "unknown", its own column however rare, never
+    merged into "other": "other" means a known but rare answer (major restriction, MECH), unknown
+    means nobody recorded one (Karen, 14 Nov 2026). Column names stay readable for the printed
+    rules."""
 
     def fit(self, table: pd.DataFrame, columns: list[str]):
         self.columns = columns
         self.levels = {}
+        self.has_unknown = {}
         for c in [c for c in CATEGORICAL if c in columns]:
-            counts = self._text(table[c]).value_counts()
+            v = self._text(table[c])
+            counts = v[v != UNKNOWN].value_counts()
             self.levels[c] = sorted(counts[counts >= MIN_CATEGORY].index)
+            self.has_unknown[c] = bool((v == UNKNOWN).any())
         return self
 
     @staticmethod
     def _text(s: pd.Series) -> pd.Series:
-        return s.astype(object).where(s.notna(), "unknown").astype(str).str.strip()
+        v = s.astype(object).where(s.notna(), UNKNOWN).astype(str).str.strip()
+        return v.where(~v.isin(BLANK_TEXT), UNKNOWN)
 
     def transform(self, table: pd.DataFrame) -> pd.DataFrame:
         out = {}
@@ -158,7 +222,9 @@ class Encoder:
                 v = self._text(table[c])
                 for level in self.levels[c]:
                     out[f"{c}={level}"] = (v == level).astype(float)
-                out[f"{c}=other"] = (~v.isin(self.levels[c])).astype(float)
+                out[f"{c}=other"] = (~v.isin(self.levels[c]) & (v != UNKNOWN)).astype(float)
+                if self.has_unknown[c]:
+                    out[f"{c}={UNKNOWN}"] = (v == UNKNOWN).astype(float)
             else:
                 v = table[c]
                 if v.dtype == object:  # booleans read from CSV as text
@@ -371,7 +437,10 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 1
     columns = input_columns(table)
     harder = harder_cases(table)
     res = {"config": {**(config or {}), "depths": list(depths), "min_samples_leaf": leaf,
-                      "weighting": weighting, "seed": seed, "inputs": columns},
+                      "weighting": weighting, "seed": seed, "inputs": columns,
+                      "dropped_inputs": sorted(set(table.columns) - set(columns)
+                                               - {"term_code", "student", "decision",
+                                                  "label_flagged"})},
            "folds": {}}
     rows = []
     fold_parts = {

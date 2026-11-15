@@ -33,7 +33,20 @@ def load_schedules(path: str | Path) -> pd.DataFrame:
                     keep_default_na=False)
     if "schedule_provenance" not in s or not s["schedule_provenance"].eq(PROVENANCE).all():
         raise ValueError("expected the request-time schedule copies from capsis_data.request_time")
-    return s[["term_code", "student", "crn", "schedule_provenance"]].drop_duplicates()
+    cols = ["term_code", "student", "crn", "schedule_provenance"] + (["course"] if "course" in s else [])
+    return s[cols].drop_duplicates()
+
+
+def load_known_students(path: str | Path) -> set[tuple[str, str]] | None:
+    """(term_code, student) pairs whose final schedule was in the department's file, from the
+    request-time coverage report. A student here with no copied rows had every section granted by
+    staff: their schedule at request time was empty (0), not unknown."""
+    p = Path(path) / "request_schedule_coverage.csv"
+    if not p.exists():
+        return None
+    c = pd.read_csv(p, dtype=str, keep_default_na=False)
+    rows = pd.to_numeric(c["final_enrollment_rows"], errors="coerce").fillna(0)
+    return set(zip(c.loc[rows > 0, "term_code"], c.loc[rows > 0, "student"], strict=True))
 
 
 def load_schedule_meetings(path: str | Path) -> pd.DataFrame:
@@ -66,7 +79,8 @@ def _overlap(da, sa, ea, db, sb, eb) -> float:
 
 
 def request_time_clashes(options: pd.DataFrame, requests: pd.DataFrame, schedules: pd.DataFrame,
-                         schedule_meetings: pd.DataFrame, section_meetings: pd.DataFrame) -> pd.Series:
+                         schedule_meetings: pd.DataFrame, section_meetings: pd.DataFrame,
+                         known_students: set | None = None) -> pd.Series:
     """clash_minutes for every option row (same index as `options`), from the request-time copies.
 
     Weekly minutes the option's meetings overlap the student's other courses at request time,
@@ -80,6 +94,7 @@ def request_time_clashes(options: pd.DataFrame, requests: pd.DataFrame, schedule
     twin = req["cross_listed_as"] if "cross_listed_as" in req else pd.Series(dtype=str)
     o["twin"] = o["request_id"].map(twin)
     known = set(zip(schedules["term_code"].astype(str), schedules["student"].astype(str), strict=True))
+    known |= set(known_students or ())  # an empty request-time schedule clashes with nothing
     is_new = ~o["option_id"].str.fullmatch(r"\d+")
     has_schedule = pd.Series([(t, s) in known for t, s in zip(o["term_code"], o["student"], strict=True)],
                              index=o.index)
@@ -102,17 +117,51 @@ def request_time_clashes(options: pd.DataFrame, requests: pd.DataFrame, schedule
     return out
 
 
-def schedule_features(frame: pd.DataFrame, schedules: pd.DataFrame) -> pd.DataFrame:
-    """Add SCHEDULE_FEATURES: requesting students registered in the option's section at request
-    time (NaN for a new section), and sections in the student's own schedule (NaN if unknown)."""
+def schedule_features(frame: pd.DataFrame, schedules: pd.DataFrame,
+                      requests: pd.DataFrame | None = None,
+                      known_students: set | None = None) -> pd.DataFrame:
+    """Add SCHEDULE_FEATURES: other requesting students registered in the option's section at
+    request time, per 100 requesting students with a known schedule that term (NaN for a new
+    section), and sections in the student's own schedule (NaN if unknown).
+
+    The student's count leaves out the requested course and its cross-listed twin (as the clash
+    inputs do): a section of the course they are asking for was usually registered later, after
+    the request, and for a section change it does not change their workload."""
     f = frame.copy()
     term = f["term_code"].astype(str)
     per_section = schedules.groupby(["term_code", "crn"]).size()
-    per_student = schedules.groupby(["term_code", "student"]).size()
     sec = pd.MultiIndex.from_arrays([term, f["option_id"].astype(str)])
-    stu = pd.MultiIndex.from_arrays([term, f["student"].astype(str)])
     n_sec = per_section.reindex(sec).fillna(0).to_numpy(dtype=float)
+    # the student is not one of the others already in the section
+    own = set(zip(schedules["term_code"].astype(str), schedules["student"].astype(str),
+                  schedules["crn"].astype(str), strict=True))
+    n_sec = n_sec - np.array([(t, s, c) in own for t, s, c in zip(
+        term, f["student"].astype(str), f["option_id"].astype(str), strict=True)], dtype=float)
+    # per 100 requesting students whose request-time schedule is known that term: the export
+    # covers 59% of Spring 2024-25 requesters and 97% of Fall 2025-26, so a raw count tracks the
+    # term (Karen, 15 Nov 2026)
+    known = set(zip(schedules["term_code"].astype(str), schedules["student"].astype(str),
+                    strict=True)) | set(known_students or ())
+    n_known = pd.Series([k[0] for k in known], dtype=object).value_counts()
+    per100 = 100 * n_sec / term.map(n_known).astype(float).clip(lower=1).to_numpy()
     is_new = ~f["option_id"].astype(str).str.fullmatch(r"\d+")
-    f["section_registered_requesters"] = np.where(is_new, np.nan, n_sec)
-    f["student_registered_sections"] = per_student.reindex(stu).to_numpy(dtype=float)
+    f["section_registered_requesters"] = np.where(is_new, np.nan, per100)
+    per_student = schedules.groupby(["term_code", "student"]).size()
+    stu = pd.MultiIndex.from_arrays([term, f["student"].astype(str)])
+    total = per_student.reindex(stu).to_numpy(dtype=float)
+    if "course" in schedules and "course" in f:
+        held = schedules.groupby(["term_code", "student", "course"]).size()
+        twin = pd.Series("", index=f.index)
+        if requests is not None and "cross_listed_as" in requests:
+            twin = f["request_id"].map(requests.set_index("request_id")["cross_listed_as"])
+            twin = twin.fillna("").astype(str)
+        same = [held.get((t, s, c), 0) + (held.get((t, s, w), 0) if w else 0)
+                for t, s, c, w in zip(term, f["student"].astype(str), f["course"].astype(str),
+                                      twin, strict=True)]
+        total = total - np.asarray(same, dtype=float)
+    if known_students:
+        empty = np.isnan(total) & np.array([(t, s) in known_students for t, s in
+                                            zip(term, f["student"].astype(str), strict=True)])
+        total = np.where(empty, 0.0, total)
+    f["student_registered_sections"] = total
     return f

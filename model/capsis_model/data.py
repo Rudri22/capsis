@@ -118,6 +118,72 @@ def _crn(s: pd.Series) -> pd.Series:
     return s.astype(str).str.replace(r"\.0$", "", regex=True).str.strip()
 
 
+# Treated as real although only students typed them (Karen, 14 Nov 2026): EECE 451L section 4 in
+# Spring 2024-25 sits between sections 3 and 5 and a student was placed there.
+ASSUMED_SECTIONS = {(202520, "21189")}
+
+# Typed CRNs traced to the section the student meant (Karen, 15 Nov 2026), each from evidence other
+# than where staff placed the student. request_id: (typed, meant).
+TYPED_CRN_FIXES = {
+    # this student starts CRNs with "11": EECE 421 21172 typed 11272, so 350 21157 typed 11257
+    "202520-0002": ("11257", "21157"),
+    # last year's EECE 380 section 1 (Fall 2024-25 CRN on Banner, MWF 10:00) = this year's section 1
+    "202610-0132": ("11294", "11370"),
+    # the EECE 321L lab's CRN; one digit off the only lecture CRN that close (section 1)
+    "202520-0174": ("21140", "21130"),
+}
+
+# Rows added at the end of the Spring 2024-25 list (no submission time) that name no section, or
+# only a day: the student asked for the course, any section (Karen, 15 Nov 2026). A placement in a
+# listed section that matches (any, or one meeting that day) is the request granted as asked.
+# request_id: day letter, or None for any section. The asked-section inputs stay blank: no single
+# section was asked for. ("TR" rows were not placed in an existing TR section; 0264 named three.)
+ANY_SECTION_REQUESTS = {"202520-0261": None, "202520-0266": None, "202520-0263": "F"}
+
+# Requests whose answer points to several sections instead of one (Karen, 15 Nov 2026): an asked-
+# section input is filled when it is the same for every section the answer can mean, else it stays
+# blank. request_id: ("days", letters) = the listed sections meeting on exactly those days,
+# ("days_has", letter) = the listed sections meeting that day, ("crns", [...]), ("any", None).
+ASKED_AMONG = {
+    **{rid: ("days", "TR") for rid in ("202520-0265", "202520-0267", "202520-0268", "202520-0269",
+                                        "202520-0271", "202520-0275")},
+    "202520-0263": ("days_has", "F"),
+    "202520-0264": ("crns", ["21140", "21142", "21146"]),
+    "202520-0261": ("any", None),
+    "202520-0266": ("any", None),
+}
+
+
+def form_only_sections(sections: pd.DataFrame) -> set[tuple[int, str]]:
+    """(term_code, crn) of 'sections' that exist only because a student typed the CRN on the form:
+    not in the department's schedule and no other source (none of them is in RESIS either). Most
+    are typos (a Fall-style 11xxx number in Spring). ASSUMED_SECTIONS are kept."""
+    if not {"listed_in_schedule", "unlisted_sources"} <= set(sections.columns):
+        return set()
+    listed = sections["listed_in_schedule"].astype(str).str.lower().eq("true")
+    only_form = sections["unlisted_sources"].astype(str).str.strip().eq("request")
+    s = sections[~listed & only_form]
+    return {(int(t), c) for t, c in zip(s["term_code"], _crn(s["crn"]), strict=True)} - ASSUMED_SECTIONS
+
+
+def typo_corrections(sections: pd.DataFrame, ghosts: set[tuple[int, str]]) -> dict:
+    """{(term_code, typed crn): real crn} for form-only CRNs of a course that had exactly one real
+    section that term: the student can only have meant that section (EECE 481 11203 -> 21203)."""
+    if not ghosts:
+        return {}
+    listed = sections["listed_in_schedule"].astype(str).str.lower().eq("true")
+    real = sections[listed].assign(crn=lambda d: _crn(d["crn"]))
+    real = real.groupby(["term_code", "course"])["crn"].apply(lambda s: sorted(set(s)))
+    course = sections.assign(crn=_crn(sections["crn"])).drop_duplicates(["term_code", "crn"])
+    course = course.set_index(["term_code", "crn"])["course"]
+    out = {}
+    for term, crn in ghosts:
+        options = real.get((term, course.get((term, crn))), [])
+        if len(options) == 1:
+            out[(term, crn)] = options[0]
+    return out
+
+
 def staff_opened_sections(decisions: pd.DataFrame, requests: pd.DataFrame) -> set[tuple[int, str]]:
     """(term_code, crn) of sections that did not exist at form close: the section a new-section
     decision placed students in, unless some student asked for that CRN on the form that term

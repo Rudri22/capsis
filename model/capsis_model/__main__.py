@@ -108,16 +108,21 @@ def main():
     tr.add_argument("--min-leaf", type=int, default=15, help="fewest requests in a leaf")
     tr.add_argument("--weighting", default="none", choices=["none", "balanced"])
     tr.add_argument("--seed", type=int, default=0)
+    tr.add_argument("--not-placed-as-rejected", action="store_true",
+                    help="trial: count the 'not placed' requests (no decision, course not in the "
+                    "final schedule) as rejected")
     a = p.parse_args()
     if a.cmd == "trees":
         from .trees import load_frame, request_table
         from .trees import run as run_trees
 
-        frame, decisions = load_frame(a.clean, a.resis, a.schedules, a.department)
+        frame, decisions = load_frame(a.clean, a.resis, a.schedules, a.department,
+                                      not_placed_as_rejected=a.not_placed_as_rejected)
         table = request_table(frame, decisions)
         run_trees(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
                   leaf=a.min_leaf, weighting=a.weighting, seed=a.seed,
-                  config={"schedules": a.schedules is not None, "department": a.department})
+                  config={"schedules": a.schedules is not None, "department": a.department,
+                          "not_placed_as_rejected": a.not_placed_as_rejected})
         print(f"report: {a.out}/report.md")
         return
     if a.cmd == "evaluate":

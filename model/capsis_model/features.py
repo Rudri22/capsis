@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -115,8 +116,10 @@ def feature_set(name: str = "full", catalogue: bool = False) -> tuple[list[str],
 
 
 RELATIVE_DEFINITIONS = {
-    "time_rank": "start time rank among the request's listed sections (0 earliest, 1 latest)",
-    "fill_rank": "earlier requests per seat, ranked among the request's listed sections (1 most contested)",
+    "time_rank": "start time rank among the request's listed sections (0 earliest, 1 latest; "
+                 "ties share the middle; blank for a single section)",
+    "fill_rank": "earlier requests per seat, ranked among the request's listed sections (0 least, "
+                 "1 most contested; ties share the middle; blank for a single section)",
     "capacity_rel": "section capacity / mean capacity of the request's listed sections",
     "submit_rank": "submission time rank within the term (0 first, 1 last)",
     "course_total_requests_per_seat": "all requests for the course this term / its published seats",
@@ -132,7 +135,7 @@ GRAPH_DEFINITIONS = {
     "course_seats_published": "sum of published capacities over the course's sections",
     "course_requests_per_seat": "course_requests_before / course_seats_published",
     "section_requests_per_seat": "earlier_requests_for_section / capacity of this section",
-    "coreq_pair_requested": "1 if the student also requested the paired course this term (lecture <-> its lab, EECE 230 <-> EECE 290)",
+    "coreq_pair_requested": "1 if the student also requested, this term, a course linked to this one by a pre/corequisite (catalogue, confirmed on Banner: rules/corequisite_pairs_banner.csv)",
 }
 
 # From the AUB catalogue 2025-26 (rules/): public, known before any request, so no leakage.
@@ -152,38 +155,59 @@ RULE_DEFINITIONS = {
     "rule_focus_area": "1 if the course is a focus-area elective of the student's major",
 }
 
-_PAIRS = {("EECE 230", "EECE 290")}
+# Courses that may be taken in the same term as the course they depend on: every EECE-to-EECE
+# "Pre/corequisite" of the 2025-26 catalogue, each confirmed on AUB Banner for the term (Karen,
+# 14 Nov 2026). Replaces the old guess "every lecture <-> its lab, plus EECE 230 <-> EECE 290":
+# 430L and 655L are separate courses, and 230 / 290 are only in the same study-plan semester.
+COREQ_FILE = Path(__file__).resolve().parents[1] / "rules" / "corequisite_pairs_banner.csv"
+
+
+@lru_cache(maxsize=1)
+def _coreq_pairs() -> dict:
+    """{term_code: {course: partners}} in both directions; key None = every term together, used
+    for a term not in the file."""
+    if not COREQ_FILE.exists():
+        return {None: {}}
+    out: dict = {None: {}}
+    for r in pd.read_csv(COREQ_FILE).itertuples():
+        for term in (int(r.term_code), None):
+            d = out.setdefault(term, {})
+            d.setdefault(r.course, set()).add(r.partner)
+            d.setdefault(r.partner, set()).add(r.course)
+    return out
 
 
 def _norm_course(c: str) -> str:
     return re.sub(r"\s+", " ", str(c).upper().split("/")[0]).strip()
 
 
-def _paired(c: str) -> set[str]:
-    c = _norm_course(c)
-    out = {c[:-1]} if c.endswith("L") else {c + "L"}
-    for a, b in _PAIRS:
-        if c == a:
-            out.add(b)
-        if c == b:
-            out.add(a)
-    return out
+def _paired(c: str, term: int | None = None) -> set[str]:
+    """The courses linked to c by a Banner-confirmed pre/corequisite (COREQ_FILE)."""
+    pairs = _coreq_pairs()
+    try:
+        key = int(term) if term is not None else None
+    except (TypeError, ValueError):  # synthetic terms ("SYN-EVAL-01"): every term's links
+        key = None
+    return set(pairs.get(key, pairs[None]).get(_norm_course(c), set()))
 
 
 def graph_features(opts: pd.DataFrame, requests: pd.DataFrame) -> pd.DataFrame:
     o = opts.copy()
     is_new = o["is_new_section_option"].astype(bool)
     clash = pd.to_numeric(o["clash_minutes"], errors="coerce")
-    o["opt_clash_free"] = np.where(is_new, np.nan, (clash.fillna(0) == 0).astype(float))
+    # An unknown clash (no schedule for the student) stays unknown: it is not "clash-free".
+    o["opt_clash_free"] = np.where(is_new | clash.isna(), np.nan, (clash == 0).astype(float))
     g = o.groupby("request_id")
     o["n_existing_options"] = g["is_new_section_option"].transform(
         lambda s: (~s.astype(bool)).sum()
     )
+    unknown = (~is_new & clash.isna()).groupby(o["request_id"]).transform("any")
     o["n_clash_free_options"] = g["opt_clash_free"].transform(lambda s: np.nansum(s))
+    o.loc[unknown, "n_clash_free_options"] = np.nan
     o["n_clash_free_alternatives"] = o["n_clash_free_options"] - o["opt_clash_free"].fillna(0)
     o["is_only_clash_free"] = (
         (o["opt_clash_free"] == 1) & (o["n_clash_free_options"] == 1)
-    ).astype(float)
+    ).astype(float).where(o["n_clash_free_options"].notna() & (is_new | clash.notna()))
 
     # competing requesters for the course, counted only among requests submitted earlier
     r = requests[["term_code", "request_id", "student", "course", "hours_since_form_open"]].copy()
@@ -210,7 +234,7 @@ def graph_features(opts: pd.DataFrame, requests: pd.DataFrame) -> pd.DataFrame:
     req_course = r.set_index("request_id")[["term_code", "student", "c"]]
     pair = {}
     for rid, (t, s, c) in req_course.iterrows():
-        pair[rid] = float(bool(_paired(c) & taken.get((t, s), set())))
+        pair[rid] = float(bool(_paired(c, t) & taken.get((t, s), set())))
     o["coreq_pair_requested"] = o["request_id"].map(pair)
     return o
 
@@ -284,9 +308,17 @@ def relative_features(opts: pd.DataFrame, requests: pd.DataFrame) -> pd.DataFram
     def num(col):
         return pd.to_numeric(o.loc[listed, col], errors="coerce")
 
-    o["time_rank"] = num("start_minute").groupby(o.loc[listed, "request_id"]).rank(pct=True)
+    def scaled_rank(values):
+        """0 = lowest .. 1 = highest among the request's listed sections, the same scale whatever
+        the number of sections; tied sections share the middle of their ranks (all tied = 0.5);
+        blank for a single section (nothing to compare) or an unknown value."""
+        grp = values.groupby(o.loc[listed, "request_id"])
+        n = grp.transform("count")
+        return (grp.rank(method="average") - 1) / (n - 1).where(n > 1)
+
+    o["time_rank"] = scaled_rank(num("start_minute"))
     per_seat = num("earlier_requests_for_section") / num("capacity").clip(lower=1)
-    o["fill_rank"] = per_seat.groupby(o.loc[listed, "request_id"]).rank(pct=True)
+    o["fill_rank"] = scaled_rank(per_seat)
     cap = num("capacity")
     o["capacity_rel"] = cap / g["capacity"].transform(
         lambda s: pd.to_numeric(s, errors="coerce").mean()

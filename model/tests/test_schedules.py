@@ -30,10 +30,29 @@ def copies(provenance=PROVENANCE):
 
 def test_schedule_columns_count_registered_requesters_and_keep_unknown_students_unknown():
     f = schedule_features(options(), copies())
-    assert f["section_registered_requesters"].tolist()[0] == 2  # a and c sit in section 10
+    # a and c sit in section 10, the two students with a known schedule: for a, the other one
+    # (c) is 50 per 100; for b, both are 100 per 100
+    assert f["section_registered_requesters"].tolist()[0] == 50
+    assert f["section_registered_requesters"].tolist()[2] == 100
     assert np.isnan(f["section_registered_requesters"].iloc[1])  # a new section has no one yet
     assert f["student_registered_sections"].tolist()[:2] == [2, 2]
     assert f["student_registered_sections"].iloc[2:].isna().all()  # b has no known schedule
+
+
+def test_the_students_count_leaves_out_the_requested_course_and_its_twin():
+    sched = pd.DataFrame(dict(term_code="1", student="a", crn=["10", "11", "77", "88"],
+                              course=["EECE 310", "EECE 610", "PHYS 210", "MATH 201"],
+                              schedule_provenance=PROVENANCE))
+    req = pd.DataFrame(dict(request_id=["r1", "r2"], cross_listed_as=["EECE 610", None]))
+    f = schedule_features(options(), sched, req)
+    assert f["student_registered_sections"].tolist()[:2] == [2, 2]  # EECE 310 and its twin left out
+    assert f["student_registered_sections"].iloc[2:].isna().all()  # b: no schedule, still unknown
+
+
+def test_a_known_but_empty_request_time_schedule_counts_zero_not_unknown():
+    f = schedule_features(options(), copies(), known_students={("1", "a"), ("1", "b")})
+    assert f["student_registered_sections"].iloc[2:].tolist() == [0.0, 0.0]  # b: all granted
+    assert schedule_features(options(), copies())["student_registered_sections"].iloc[2:].isna().all()
 
 
 def test_only_the_request_time_copies_are_loaded(tmp_path):

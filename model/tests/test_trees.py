@@ -54,9 +54,24 @@ def test_encoder_keeps_missing_values_and_folds_rare_categories_into_other():
     t = pd.DataFrame({"major": ["CCE"] * 12 + ["MECH", None], "has_petition": ["True"] * 13 + ["False"],
                       "class_level": [3.0] * 13 + [np.nan]})
     x = Encoder().fit(t, ["major", "has_petition", "class_level"]).transform(t)
-    assert list(x.columns) == ["major=CCE", "major=other", "has_petition", "class_level"]
-    assert x["major=other"].tolist()[-2:] == [1.0, 1.0]  # rare value and missing value
+    assert list(x.columns) == ["major=CCE", "major=other", "major=unknown", "has_petition",
+                               "class_level"]
+    assert x["major=other"].tolist()[-2:] == [1.0, 0.0]  # rare known value only
+    assert x["major=unknown"].tolist()[-2:] == [0.0, 1.0]  # the blank, not merged into other
     assert x["has_petition"].tolist()[-1] == 0.0 and np.isnan(x["class_level"].iloc[-1])
+
+
+def test_encoder_keeps_unknown_apart_from_other_however_rare():
+    t = pd.DataFrame({"error_type": ["capacity"] * 12 + ["major"] * 3 + [None, "", "nan"]})
+    enc = Encoder().fit(t, ["error_type"])
+    x = enc.transform(t)
+    assert x["error_type=other"].sum() == 3  # the three major restrictions
+    assert x["error_type=unknown"].sum() == 3  # NaN, empty and "nan" text are all blank
+    assert (x[["error_type=capacity", "error_type=other", "error_type=unknown"]].sum(axis=1) == 1).all()
+    # no blanks in training: no unknown column; a blank at prediction time is neither level
+    enc = Encoder().fit(t.iloc[:15], ["error_type"])
+    y = enc.transform(pd.DataFrame({"error_type": [None]}))
+    assert "error_type=unknown" not in y and y.sum(axis=1).iloc[0] == 0
 
 
 def synthetic_table(n=240, seed=0):
@@ -139,6 +154,92 @@ def test_sections_opened_after_the_form_are_not_options():
     assert leaky.loc[("r1", "101"), "capacity_rel"] > 1 and clean.loc[("r1", "101"), "capacity_rel"] == 1
 
 
+def test_form_only_crns_are_fixed_or_removed_before_any_input():
+    t = option_tables()
+    # EECE 300 really has 101 and 102; a student typed 991 (not a section). EECE 500 has one real
+    # section, 501; r9 typed 591 for it.
+    extra = []
+    for rid in ("r1", "r2", "r3"):
+        extra.append(dict(t.options[t.options["request_id"] == rid].iloc[0], candidate_crn=991,
+                          option_id="991", is_requested_section=False, label=0, capacity=np.nan))
+    opts = pd.concat([t.options, pd.DataFrame(extra)], ignore_index=True)
+    sections = pd.DataFrame({
+        "term_code": DEV_TERMS[0], "crn": [101, 102, 103, 991],
+        "course": "EECE 300", "listed_in_schedule": [True, True, True, False],
+        "unlisted_sources": ["", "", "", "request"]})
+    kept = make_frame(Tables(opts, t.decisions, t.requests, sections), drop_opened=True)
+    assert "991" not in set(kept["option_id"]) and kept["sections_of_course"].eq(2).all()
+
+    from capsis_model.data import typo_corrections
+    one = pd.DataFrame({"term_code": DEV_TERMS[0], "crn": [501, 591], "course": "EECE 500",
+                        "listed_in_schedule": [True, False], "unlisted_sources": ["", "request"]})
+    assert typo_corrections(one, {(DEV_TERMS[0], "591")}) == {(DEV_TERMS[0], "591"): "501"}
+    assert typo_corrections(sections, {(DEV_TERMS[0], "991")}) == {}  # two real sections: no guess
+
+
+def test_an_unknown_asked_section_in_a_single_section_course_is_that_section():
+    t = option_tables()
+    o = t.options[t.options["option_id"].isin(["101", "NEW"])].copy()  # one real section
+    o.loc[o["request_id"] == "r2", "is_requested_section"] = False  # r2 typed a wrong CRN
+    o.loc[o["request_id"] == "r2", "label"] = (o.loc[o["request_id"] == "r2", "option_id"] == "101").astype(int)
+    dec = t.decisions.copy()
+    dec.loc[dec["request_id"] == "r2", ["outcome", "placed_crn"]] = ["placed_alternative", 101]
+    f = make_frame(Tables(o, dec, t.requests, t.sections), drop_opened=True)
+    r2 = f[f["request_id"] == "r2"].set_index("option_id")
+    assert bool(r2.at["101", "is_requested_section"]) and r2["outcome"].eq("placed_requested").all()
+
+
+def test_a_traced_typed_crn_makes_that_section_the_asked_one(monkeypatch):
+    from capsis_model import evaluate as evaluate_module
+
+    t = option_tables()
+    o = t.options.copy()
+    o.loc[o["request_id"].isin(["r1", "r2"]), "is_requested_section"] = False  # both typed a typo
+    dec = t.decisions.copy()
+    dec.loc[dec["request_id"] == "r2", "outcome"] = "placed_alternative"
+    monkeypatch.setattr(evaluate_module, "TYPED_CRN_FIXES",
+                        {"r1": ("901", "102"), "r2": ("902", "102"), "r3": ("903", "555")})
+    f = make_frame(Tables(o, dec, t.requests, t.sections), drop_opened=True)
+    asked = f[f["is_requested_section"].astype(bool)].set_index("request_id")["option_id"]
+    assert asked["r1"] == "102" and asked["r2"] == "102"
+    assert asked["r3"] == "101"  # "555" is not one of r3's sections: left as it was
+    out = f.drop_duplicates("request_id").set_index("request_id")["outcome"]
+    assert out["r2"] == "placed_requested"  # placed in the section meant
+    assert out["r1"] == "placed_new_section"  # a new section stays a new section
+
+
+def test_any_section_request_placed_in_a_matching_section_is_granted_as_asked(monkeypatch):
+    from capsis_model import evaluate as evaluate_module
+
+    t = option_tables()  # every section meets MW; r2 is placed in 102
+    o = t.options.copy()
+    o.loc[o["request_id"] == "r2", "is_requested_section"] = False  # r2 named no section
+    dec = t.decisions.copy()
+    dec.loc[dec["request_id"] == "r2", "outcome"] = "placed_alternative"
+
+    def outcome(rules):
+        monkeypatch.setattr(evaluate_module, "ANY_SECTION_REQUESTS", rules)
+        f = make_frame(Tables(o, dec, t.requests, t.sections), drop_opened=True)
+        r2 = f[f["request_id"] == "r2"]
+        assert not r2["is_requested_section"].astype(bool).any()  # no section becomes the asked one
+        return r2["outcome"].iloc[0]
+
+    assert outcome({"r2": None}) == "placed_requested"
+    assert outcome({"r2": "W"}) == "placed_requested"  # asked for "Wednesday", got an MW section
+    assert outcome({"r2": "F"}) == "placed_alternative"  # asked for "Friday", got MW
+    assert outcome({}) == "placed_alternative"
+
+
+def test_unknown_clashes_are_not_counted_as_clash_free():
+    t = option_tables()
+    t.options.loc[t.options["request_id"] == "r2", "clash_minutes"] = np.nan  # r2: schedule unknown
+    f = make_frame(t, drop_opened=True).set_index(["request_id", "option_id"])
+    cols = ["opt_clash_free", "n_clash_free_options", "n_clash_free_alternatives",
+            "is_only_clash_free"]
+    assert f.loc[("r2", "102"), cols].isna().all()
+    assert f.loc[("r1", "101"), "opt_clash_free"] == 1 and f.loc[("r1", "101"), "n_clash_free_options"] == 2
+
+
 def test_submit_rank_counts_every_form_request_not_only_labelled_ones():
     f = make_frame(option_tables(), drop_opened=True).drop_duplicates("request_id")
     # r9 (unlabelled) submitted first, so r1 is second of four, not first of three
@@ -203,6 +304,164 @@ def test_season_models_are_compared_with_the_combined_model_on_the_same_requests
     assert res["season_comparison"]["seasons"]["Both terms"]["requests"] == len(t)
 
 
+def test_inputs_dropped_in_cleaning_are_not_model_inputs(tmp_path):
+    from capsis_model.cleaning import DROPPED_INPUTS
+
+    t = synthetic_table().assign(**{c: 0 for c in DROPPED_INPUTS}, rule_below_standing=0)
+    cols = input_columns(t)
+    assert not set(DROPPED_INPUTS) & set(cols) and "rule_below_standing" in cols
+    res = run(t, tmp_path, depths=(1, 2), leaf=5)
+    assert res["config"]["dropped_inputs"] == sorted(DROPPED_INPUTS)
+
+
+def test_asked_clash_free_flags_are_dropped_but_minutes_and_alternatives_stay():
+    t = synthetic_table()
+    t["asked_clash_minutes"] = np.where(np.arange(len(t)) % 2, 150.0, 0.0)
+    t["asked_opt_clash_free"] = (t["asked_clash_minutes"] == 0).astype(float)
+    t["asked_n_clash_free_alternatives"] = 0.0
+    t["asked_is_only_clash_free"] = t["asked_opt_clash_free"]
+    cols = input_columns(t)
+    assert "asked_clash_minutes" in cols and "asked_opt_clash_free" not in cols
+    assert "asked_n_clash_free_alternatives" in cols and "asked_is_only_clash_free" not in cols
+    t["asked_capacity_rel"] = 1.0
+    t["asked_time_rank"] = 0.5
+    cols = input_columns(t)
+    assert "asked_capacity_rel" not in cols and "asked_time_rank" in cols
+    t["asked_cap_overrides_before"] = 0.0
+    t["asked_fill_at_open"] = 0.5
+    cols = input_columns(t)
+    assert "asked_cap_overrides_before" not in cols and "asked_fill_at_open" in cols
+    t["asked_section_listed"] = 1.0
+    assert "asked_section_listed" not in input_columns(t)
+    early = ["course_extra_seats_prev_term", "course_capacity_requests_prev_term", "is_cross_listed",
+             "has_student_note", "note_time_conflict", "note_graduating", "note_focus_area",
+             "note_required_course"]
+    assert not set(early) & set(input_columns(t.assign(**{c: 0 for c in early})))
+
+
+def test_electives_use_a_years_3_to_4_window_and_are_never_late():
+    from capsis_model.cleaning import elective_year_gap
+
+    f = pd.DataFrame({
+        # required behind plan; electives in E2, E3, E4, GR; graduate courses outside the
+        # program in E2 and E4; another major's 400-level course; elective with no year;
+        # unknown major
+        "rule_plan_year_gap": [1.0] + [np.nan] * 9,
+        "class_level": [4, 2, 3, 4, 5, 2, 4, 3, np.nan, 4],
+        "course_level": [400, 400, 400, 400, 600, 600, 700, 400, 400, 600],
+        "rule_counts_for_major": [1, 1, 1, 1, 1, 0, 0, 0, 1, np.nan],
+        "rule_required_for_major": [1, 0, 0, 0, 0, 0, 0, 0, 0, np.nan],
+    })
+    f["major"] = ["CCE"] * 9 + [None]
+    gap = elective_year_gap(f)["rule_plan_year_gap"].tolist()
+    assert gap[:8] == [1.0, -1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0]  # another major's course: elective
+    assert np.isnan(gap[8]) and np.isnan(gap[9])  # no year; blank major
+    mech = pd.DataFrame({"rule_plan_year_gap": [np.nan, np.nan], "class_level": [1, np.nan],
+                         "course_level": [200, 300], "rule_counts_for_major": [np.nan, np.nan],
+                         "rule_required_for_major": [np.nan, np.nan], "major": ["MECH", "MECH"]})
+    gap = elective_year_gap(mech)["rule_plan_year_gap"].tolist()
+    assert gap[0] == -2.0 and np.isnan(gap[1])  # a MECH E1 takes it as an elective, early
+
+
+def test_special_topics_take_their_rules_from_banner_per_term(tmp_path):
+    from capsis_model.cleaning import DROPPED_INPUTS, special_topics_rules
+
+    banner = tmp_path / "special_topics_banner.csv"
+    pd.DataFrame({
+        "term_code": [DEV_TERMS[-1], DEV_TERMS[0]], "course": ["EECE 503G", "EECE 798K"],
+        "title": ["a", "b"], "n_prerequisite_groups": [1, 3], "prerequisites": ["x", "y"],
+        "restrictions": ["May not be enrolled as the following Classifications: Freshman",
+                         "Must be enrolled in one of the following Classifications: Graduate"],
+        "source": ["u", "v"]}).to_csv(banner, index=False)
+    nan = np.nan
+    f = pd.DataFrame({
+        "term_code": [DEV_TERMS[-1], DEV_TERMS[0], DEV_TERMS[0], DEV_TERMS[-1]],
+        "course": ["EECE 503G", "EECE 798K", "EECE 503G", "EECE 430"],
+        "class_level": [3, 4, 3, 3], "rule_in_catalogue": [0.0, 0.0, 0.0, 1.0],
+        "rule_n_prerequisites": [nan, nan, nan, 1.0], "rule_has_corequisite": [nan, nan, nan, 0.0],
+        "rule_needs_senior": [nan, nan, nan, 0.0], "rule_below_standing": [nan, nan, nan, 0.0]})
+    out = special_topics_rules(f, banner)
+    cols = ["rule_n_prerequisites", "rule_has_corequisite", "rule_needs_senior",
+            "rule_below_standing"]
+    assert out.loc[0, cols].tolist() == [1.0, 0.0, 0.0, 0.0]  # only freshmen excluded
+    assert out.loc[1, cols].tolist() == [3.0, 0.0, 1.0, 0.0]  # graduate only: senior; E4 is not below
+    assert out.loc[2, cols].isna().all()  # 503G in a term missing from the file: blank, not 0
+    assert out.loc[3, "rule_n_prerequisites"] == 1.0  # regular courses untouched
+    assert "rule_in_catalogue" in DROPPED_INPUTS
+
+
+def test_banner_classifications_map_to_years():
+    from capsis_model.cleaning import lowest_allowed_level
+
+    must = "Must be enrolled in one of the following Classifications: "
+    assert lowest_allowed_level(must + "Engineering 9,10,11 Engineering 6,7,8") == 3
+    assert lowest_allowed_level(must + "Graduate Engineering 9,10,11") == 4
+    assert lowest_allowed_level(must + "Ph.D Graduate Engineering 6,7,8 Engineering 9,10,11") == 3
+    assert lowest_allowed_level("May not be enrolled as the following Classifications: Freshman") == 0
+    assert lowest_allowed_level("") == 0
+    assert lowest_allowed_level(must + "Engineering 3,4,5") is None  # not mapped: stays blank
+
+
+def test_other_major_students_take_eece_courses_outside_their_program():
+    from capsis_model.cleaning import PROGRAM_INPUTS, other_major_program
+
+    f = pd.DataFrame({"major": ["MECH", None, "NA", "CCE"],
+                      **{c: [np.nan, np.nan, np.nan, 1.0] for c in PROGRAM_INPUTS}})
+    out = other_major_program(f)
+    assert out.loc[0, PROGRAM_INPUTS].tolist() == [0.0, 0.0, 0.0]  # MECH: outside their program
+    assert out.loc[1:2, PROGRAM_INPUTS].isna().all().all()  # blank majors stay blank
+    assert out.loc[3, PROGRAM_INPUTS].tolist() == [1.0, 1.0, 1.0]  # known values untouched
+
+
+def test_staff_typed_requests_count_as_one_submission():
+    from capsis_model.cleaning import staff_typed_submissions
+
+    r = pd.DataFrame({"staff_added": [True, False, True], "n_submissions": [0, 2, 1]})
+    assert staff_typed_submissions(r)["n_submissions"].tolist() == [1, 2, 1]
+
+
+def test_staff_typed_blanks_are_filled_only_from_the_students_own_records():
+    from capsis_model.cleaning import fill_staff_typed
+
+    r = pd.DataFrame({
+        "request_id": ["a", "b", "c", "d", "e", "a2"],
+        "term_code": [DEV_TERMS[0]] * 5 + [DEV_TERMS[-1]],
+        "academic_year": ["2024-25"] * 5 + ["2025-26"],
+        "student": ["S-a", "S-b", "S-c", "S-d", "S-e", "S-a"],
+        "staff_added": [True] * 5 + [False],
+        "major": [None] * 5 + ["CSE"], "class_code": [None] * 5 + ["E4"],
+        "class_level": [np.nan] * 5 + [4.0],
+    })
+    e = pd.DataFrame({"term_code": DEV_TERMS[0], "student": ["S-a", "S-b", "S-c", "S-d"],
+                      "class_code_registrar": ["E3", "E3", "E3", "E2"],
+                      "major_registrar": ["ECMP", "EECE", "ECMP", "ECMP"]})
+    e.loc[3, "student"] = "S-e"  # S-e: registrar only; S-d: no record at all
+    r.loc[4, "student"] = "S-e"
+    out = fill_staff_typed(r, e).set_index("request_id")
+    programs = pd.DataFrame({"major": ["CCE", "ECE", "CSE"],
+                             "course": ["EECE 340", "EECE 340", "EECE 490"]})
+    r2 = r.assign(course=["EECE 340"] * 6)
+    resolved = fill_staff_typed(r2, e, programs).set_index("request_id")
+    assert resolved.at["c", "major"] == "CCE"  # ECMP + a course only in the CCE plan
+    assert pd.isna(fill_staff_typed(r.assign(course="EECE 999"), e, programs)
+                   .set_index("request_id").at["c", "major"])  # in neither plan: stays blank
+    assert (out.at["a", "major"], out.at["a", "class_code"]) == ("CSE", "E3")  # later form - 1 year
+    assert (out.at["b", "major"], out.at["b", "class_code"]) == ("ECE", "E3")  # registrar EECE
+    assert pd.isna(out.at["c", "major"]) and out.at["c", "class_code"] == "E3"  # ECMP stays blank
+    assert pd.isna(out.at["d", "class_code"])  # nothing known about S-d
+    assert out.at["e", "class_code"] == "E2" and out.at["e", "class_level"] == 2
+
+
+def test_load_frame_applies_the_cleaning_rules(monkeypatch):
+    from capsis_model import cleaning
+
+    seen = []
+    monkeypatch.setattr(data_module, "load", lambda _: option_tables())
+    monkeypatch.setattr(cleaning, "apply", lambda frame: seen.append(len(frame)) or frame)
+    load_frame("unused")
+    assert seen  # every tree table goes through the cleaning step
+
+
 def test_harder_cases_need_a_known_schedule():
     t = pd.DataFrame({"student_registered_sections": [3.0, np.nan, 2.0],
                       "asked_n_clash_free_alternatives": [1.0, 2.0, 0.0],
@@ -233,3 +492,110 @@ def test_gb_evaluation_also_removes_opened_sections_unless_asked(monkeypatch, tm
         with pytest.raises(RuntimeError, match="stop"):
             ev.run("unused", str(tmp_path), keep_opened_sections=keep)
     assert seen == [True, False]
+
+
+def test_capacity_is_the_resis_public_limit_except_eece_442_sections_5_to_8():
+    from capsis_model.cleaning import fill_capacity
+    # 13172 / 13173: missing from the schedule; 11424: schedule 30, RESIS 25; 99999: not in RESIS;
+    # 13150: published with 0 seats; 13651: EECE 442 section 5 (RESIS 0, schedule 26); last: NEW
+    opts = pd.DataFrame({"term_code": [202610] * 7,
+                         "candidate_crn": [13172.0, 13173.0, 11424.0, 99999.0, 13150.0, 13651.0, np.nan],
+                         "capacity": [np.nan, np.nan, 30.0, 40.0, 18.0, 26.0, np.nan]})
+    resis = pd.DataFrame({"term_code": [202610] * 5, "crn": [13172, 13173, 11424, 13150, 13651],
+                          "public_limit": [19, 10, 25, 0, 0]})
+    out = fill_capacity(opts, resis)["capacity"].tolist()
+    assert out[:6] == [19.0, 10.0, 25.0, 40.0, 0.0, 26.0]
+    assert np.isnan(out[6])  # the new-section option has no CRN
+    assert fill_capacity(opts, None)["capacity"].isna().sum() == 3
+
+
+def test_coreq_pairs_are_the_banner_confirmed_links_only():
+    from capsis_model.features import _paired
+    assert _paired("EECE 310L", 202610) == {"EECE 310"} and "EECE 310L" in _paired("EECE 310", 202610)
+    assert _paired("EECE 321", 202520) == {"EECE 321L", "EECE 330"}
+    assert _paired("EECE 410L", 202520) == {"EECE 321L", "EECE 311"}
+    # no requisite link on Banner: not pairs any more
+    assert not _paired("EECE 230", 202520) and not _paired("EECE 290", 202520)
+    assert "EECE 430L" not in _paired("EECE 430", 202520) and not _paired("EECE 655", 202610)
+    assert _paired("EECE 310L", 202710) == {"EECE 310"}  # a term not in the file: all terms' links
+
+
+def test_section_ranks_run_0_to_1_whatever_the_section_count():
+    from capsis_model.features import relative_features
+
+    # r1: three sections, two tied earliest; r2: two sections at the same time; r3: one section
+    opts = pd.DataFrame({
+        "request_id": ["r1", "r1", "r1", "r1", "r2", "r2", "r3"],
+        "term_code": 202610, "course": "EECE 330",
+        "is_new_section_option": [False, False, False, True, False, False, False],
+        "start_minute": [480, 480, 660, np.nan, 570, 570, 600],
+        "earlier_requests_for_section": [2, 6, 0, np.nan, 3, 1, 4],
+        "capacity": [20, 20, 20, np.nan, 30, 30, 25],
+        "course_seats_published": [60, 60, 60, 60, 60, 60, 25],
+    })
+    requests = pd.DataFrame({"request_id": ["r1", "r2", "r3"], "term_code": 202610,
+                             "course": "EECE 330", "hours_since_form_open": [1.0, 2.0, 3.0]})
+    o = relative_features(opts, requests)
+    assert o["time_rank"].tolist()[:3] == [0.25, 0.25, 1.0] and np.isnan(o["time_rank"].iloc[3])
+    assert o["time_rank"].tolist()[4:6] == [0.5, 0.5] and np.isnan(o["time_rank"].iloc[6])
+    assert o["fill_rank"].tolist()[:3] == [0.5, 1.0, 0.0] and o["fill_rank"].tolist()[4:6] == [1.0, 0.0]
+    assert np.isnan(o["fill_rank"].iloc[6])
+
+
+def test_room_space_counts_every_section_in_the_room_tightest_meeting():
+    from capsis_model.cleaning import room_space
+
+    # 11416 (EECE 490-1, 30 seats) shares its 60-seat lecture room with 11445 (EECE 690-1, 5 seats)
+    # and has a 40-seat lab alone; 13651 (EECE 442-5: RESIS 0, schedule 26) shares an 80-seat room
+    # with 13652 (RESIS 0, not an option); 11999 has no room in RESIS; the last row is NEW
+    opts = pd.DataFrame({"term_code": [202610] * 4, "candidate_crn": [11416.0, 13651.0, 11999.0, np.nan],
+                         "capacity": [30.0, 26.0, 20.0, np.nan], "room_slack": [30.0, 54.0, 5.0, np.nan]})
+    resis = pd.DataFrame({"term_code": 202610, "crn": [11416, 11445, 13651, 13652, 11999],
+                          "public_limit": [30, 5, 0, 0, 20]})
+    meetings = pd.DataFrame({"term_code": 202610, "crn": [11416, 11416, 13651],
+                             "room_capacity": [60, 40, 80],
+                             "group_crns": ["11416 11445", np.nan, "13651 13652"]})
+    out = room_space(opts, resis, meetings)["room_slack"].tolist()
+    assert out[0] == 10.0  # lecture 60 - (30 + 5) = 25, lab 40 - 30 = 10: the lab is tighter
+    assert out[1] == 54.0  # EECE 442-5 keeps its schedule capacity (26); the other 0 takes no seat
+    assert np.isnan(out[2]) and np.isnan(out[3])  # no room size in RESIS; the new-section option
+    assert room_space(opts, None, meetings)["room_slack"].tolist()[:3] == [30.0, 54.0, 5.0]
+
+
+def test_hand_entered_rows_are_staff_added_and_ranked_in_the_middle():
+    from capsis_model.cleaning import hand_entered_rank, mark_hand_entered
+
+    req = pd.DataFrame({"start_time": ["2024-11-20 09:00", np.nan], "completion_time": [np.nan, np.nan],
+                        "staff_added": [False, False]})
+    assert mark_hand_entered(req)["staff_added"].tolist() == [False, True]
+    f = pd.DataFrame({"submit_rank": [0.2, np.nan]})
+    assert hand_entered_rank(f)["submit_rank"].tolist() == [0.2, 0.5]
+
+
+def test_year_of_a_staff_typed_request_from_the_override_logs_registrar_code():
+    from capsis_model.cleaning import fill_staff_typed
+
+    req = pd.DataFrame({"request_id": ["r1"], "term_code": [202520], "student": ["S-1"], "course": ["EECE 230"],
+                        "staff_added": [True], "major": ["MECH"], "class_code": [np.nan],
+                        "class_level": [np.nan], "academic_year": ["2024-25"]})
+    ov = pd.DataFrame({"term_code": [202520, 202520, 202610], "student": "S-1",
+                       "class_code_registrar": ["E1", "E1", "E2"]})
+    out = fill_staff_typed(req, None, None, ov)
+    assert out.at[0, "class_code"] == "E1" and out.at[0, "class_level"] == 1
+    mixed = ov.assign(class_code_registrar=["E1", "E2", "E2"])  # two codes that term: no guess
+    assert pd.isna(fill_staff_typed(req, None, None, mixed).at[0, "class_level"])
+
+
+def test_a_vague_answer_fills_only_inputs_that_agree_across_the_sections_it_can_mean(monkeypatch):
+    from capsis_model import trees as trees_module
+
+    t = option_tables()
+    o = t.options.copy()
+    o.loc[o["request_id"] == "r2", "is_requested_section"] = False  # r2 wrote "MW", no CRN
+    o["room_slack"] = [5.0, 9.0, 5.0, np.nan] * 3  # 101 and 103 agree, 102 does not
+    o["outcome"] = o["request_id"].map(t.decisions.set_index("request_id")["outcome"])
+    monkeypatch.setattr(trees_module, "ASKED_AMONG", {"r2": ("crns", ["101", "103"])})
+    r = request_table(o, t.decisions)
+    assert r.at["r2", "asked_room_slack"] == 5.0
+    monkeypatch.setattr(trees_module, "ASKED_AMONG", {"r2": ("crns", ["101", "102"])})
+    assert np.isnan(request_table(o, t.decisions).at["r2", "asked_room_slack"])
