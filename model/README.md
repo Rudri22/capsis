@@ -64,7 +64,9 @@ labels for past requests: [labeling/README.md](labeling/README.md).
   default feature set. Opt-in only: `--schedules` (request-time schedule copies) and `--department` (seats at
   form opening and earlier overrides, via the department's final-minus-granted rule of 2 November 2026),
   pending the professor's confirmation. Do not report a `--department` result as a headline number until then.
-- `202620` is the locked final test term. Never use it for setup evaluation, fitting or tuning.
+- Locked test terms (since 15 Nov 2026, `DATA_CLEANING.md` decisions 58, 65-68):
+  - Decision trees (`capsis_model`): `202710` (Fall 2026-27) is the locked test term; development uses 202520, 202610 and 202620. Fall 2026-27 has been inspected: one blind result (`outputs/final_v2`, after a labelling fix to the first run `outputs/final`) and one non-blind re-run (`outputs/final_v3_retest`). Any further run on it is retrospective validation, not a blind test; the next blind test is the next term. The `--final` overwrite guard only protects one output folder, not the term.
+  - The GNN loader (`src/config.py`) still lists `202620` as its locked term, but 202620 is now development data for the trees, so it is no longer an untouched holdout for any model.
 
 ## Labelled data (`src/data.py`)
 
@@ -73,7 +75,7 @@ One loader for the GNN (and any scorer that wants the same rows):
 ```python
 from src import config, data
 lab = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
-dev = lab.subset(config.DEV_TERMS)           # 202520 + 202610; leave 202620 locked
+dev = lab.subset(config.DEV_TERMS)           # src/config.py: 202520 + 202610 (202620 is tree development data)
 X, y = dev.options[data.FEATURES], dev.options.label
 ```
 
@@ -114,7 +116,7 @@ each), run `python -m src.synthetic_terms --out data/synthetic/terms`. It includ
 weekly schedules, dated registration events, seat snapshots and all 43 transfer/catalogue
 features. See [GNN data readiness](GNN_DATA_READINESS.md) for usage and the remaining AUB inputs.
 - Synthetic augmentation is off by default.
-- Synthetic data is forbidden from the locked real test term `202620`.
+- Synthetic data is forbidden from the locked real test terms (`202710` for the trees; see above).
 
 Example:
 

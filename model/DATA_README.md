@@ -1,7 +1,7 @@
 # CAP-SIS data: what it contains and what it shows
 
 Written 7 November 2026, before the decision-tree work. It covers the two development terms only:
-202520 (Spring 2024-25) and 202610 (Fall 2025-26). The locked test term 202620 is not read.
+202520 (Spring 2024-25) and 202610 (Fall 2025-26). At that time the locked test term was 202620; since 15 Nov 2026 it is development data and the locked term is 202710 (DATA_CLEANING.md decision 58).
 Every number here is an aggregate count or share; no student data is in this file.
 
 - The full audit of every input, its cut-off and its coverage is in [DATA_SPEC.md](DATA_SPEC.md).

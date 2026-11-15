@@ -198,15 +198,23 @@ def request_table(frame: pd.DataFrame, decisions: pd.DataFrame,
     # course_unmet_room: the course's form requests (all of the term's, known at form close) minus
     # the seats left at form opening in the rooms of its listed sections. More students asking
     # than the rooms can still hold -> staff open a new section, in every term (Karen, 15 Nov 2026)
-    if {"room_seats_left_at_open", "course_total_requests_per_seat",
-            "course_seats_published"} <= set(f.columns):
-        listed = f[~f["is_new_section_option"].astype(bool)]
-        left = pd.to_numeric(listed["room_seats_left_at_open"], errors="coerce").clip(lower=0)
-        rooms = left.groupby(listed["request_id"]).sum(min_count=1)
+    # Each shared room counts once (decision 73): with the department's room data the joint limit
+    # over every room and time of the course (department.joint_room_left); without it, the
+    # sections' room counts cannot tell a shared room from separate ones, so the largest single
+    # section's room left is used (the cautious bound: it never invents seats). Was: the sum over
+    # sections, which counted a shared room once per section (review of PR #49).
+    if {"course_total_requests_per_seat", "course_seats_published"} <= set(f.columns):
         seats = pd.to_numeric(first["course_seats_published"], errors="coerce").clip(lower=1)
         asked_n = (pd.to_numeric(first["course_total_requests_per_seat"], errors="coerce")
                    * seats).round()
-        r["course_unmet_room"] = asked_n - rooms.reindex(r.index)
+        if "course_room_left" in f.columns:
+            rooms = pd.to_numeric(first["course_room_left"], errors="coerce")
+            r["course_unmet_room"] = (asked_n - rooms).reindex(r.index)
+        elif "room_seats_left_at_open" in f.columns:
+            listed = f[~f["is_new_section_option"].astype(bool)]
+            left = pd.to_numeric(listed["room_seats_left_at_open"], errors="coerce").clip(lower=0)
+            rooms = left.groupby(listed["request_id"]).max()
+            r["course_unmet_room"] = asked_n - rooms.reindex(r.index)
     r["decision"] = first["outcome"].map(DECISIONS)
     d = decisions.set_index("request_id")
     assumed = d.get("section_from", pd.Series(dtype=object)).eq("assumed_requested")
@@ -605,7 +613,9 @@ def run(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 5
 
 
 def final_test(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: int = 5,
-               seed: int = 0, quick: bool = False, config: dict | None = None) -> dict:
+               seed: int = 0, quick: bool = False, config: dict | None = None,
+               weighting: str = "none", train_without_flagged: bool = False,
+               group_by: str = "student") -> dict:
     """The one-time test: train every model on all development terms (depth picked on them, as in
     run), predict the locked TEST_TERM once, and write final_results.json, final_predictions.csv
     and final_report.md. Refuses to overwrite an earlier final result in the same folder."""
@@ -615,16 +625,19 @@ def final_test(table: pd.DataFrame, out: str | Path, depths=(2, 3, 4, 5), leaf: 
         raise SystemExit(f"{out}/final_results.json exists: the locked term is tested once")
     columns = input_columns(table)
     train = table[table["term_code"].isin(DEV_TERMS)]
+    if train_without_flagged:  # the same training settings as run() (decision 70)
+        train = train[~train["label_flagged"].astype(bool)]
     test = table[table["term_code"] == TEST_TERM]
     if test.empty:
         raise SystemExit(f"no labelled requests for the test term {TEST_TERM}")
-    depth = pick_depth(train, columns, list(depths), leaf, "none", seed)
-    preds, fitted = fit_predict(train, test, columns, depth, leaf, "none", seed, quick)
+    depth = pick_depth(train, columns, list(depths), leaf, weighting, seed, group_by)
+    preds, fitted = fit_predict(train, test, columns, depth, leaf, weighting, seed, quick)
     y = test["decision"]
     harder, flagged = harder_cases(test), test["label_flagged"]
     res = {"config": {**(config or {}), "train_terms": list(DEV_TERMS), "test_term": TEST_TERM,
                       "depth": depth, "min_samples_leaf": leaf, "seed": seed, "inputs": columns,
-                      "new_section_bar": NEW_SECTION_BAR},
+                      "new_section_bar": NEW_SECTION_BAR, "weighting": weighting,
+                      "train_without_flagged": train_without_flagged, "group_by": group_by},
            "train_decisions": {c: int((train["decision"] == c).sum()) for c in ORDER},
            "test_decisions": {c: int((y == c).sum()) for c in ORDER},
            "models": {m: scores(y, p, harder, flagged) for m, p in preds.items()}}
@@ -730,14 +743,28 @@ def report(res: dict, rules: str) -> str:
         if f.get("train_decisions"):
             L += ["Training requests by decision: "
                   + ", ".join(f"{k} {v}" for k, v in f["train_decisions"].items()) + ".", ""]
-        L += ["| Model | Requests | Accuracy | Balanced acc. | Macro F1 | Harder cases | "
-              "Without flagged labels |", "|---|---|---|---|---|---|---|"]
+        L += ["| Model | Requests | Accuracy | Balanced acc. | Macro F1 | Kappa | MCC | Harder cases | "
+              "Without flagged labels |", "|---|---|---|---|---|---|---|---|---|"]
         for m, sc in f["models"].items():
             hard = "–" if sc["accuracy_harder"] is None else f"{sc['accuracy_harder']:.1f}"
             L.append(f"| {LABEL[m]} | {sc['requests']} | {sc['accuracy']:.1f} | "
-                     f"{sc['balanced_accuracy']:.1f} | {sc['macro_f1']:.1f} | {hard} | "
-                     f"{sc['accuracy_unflagged']:.1f} |")
+                     f"{sc['balanced_accuracy']:.1f} | {sc['macro_f1']:.1f} | "
+                     f"{sc.get('kappa', float('nan')):.2f} | {sc.get('mcc', float('nan')):.2f} | "
+                     f"{hard} | {sc['accuracy_unflagged']:.1f} |")
         L.append("")
+        t = f["models"].get("tree", {})
+        if "confusion" in t:  # per decision and the confusion matrix (review of PR #49)
+            L += ["Decision tree, per decision:", "", "| Decision | Requests | Precision | Recall | F1 |",
+                  "|---|---|---|---|---|"]
+            for d in ORDER:
+                rec = t["recall"][d]
+                L.append(f"| {d} | {f['test_decisions'][d]} | {t['precision'][d]:.0f}% | "
+                         + ("–" if rec is None else f"{rec:.0f}%") + f" | {t['f1'][d]:.0f}% |")
+            L += ["", "Decision tree, confusion matrix (rows = staff decision, columns = tree):", "",
+                  "| | " + " | ".join(ORDER) + " |", "|---|" + "---|" * len(ORDER)]
+            L += [f"| **{d}** | " + " | ".join(str(v) for v in row) + " |"
+                  for d, row in zip(ORDER, t["confusion"], strict=True)]
+            L.append("")
         for m, d in f["tree_vs"].items():
             L.append(f"- Tree vs {LABEL[m].lower()}: {d['diff']:+.1f} pts "
                      f"[95% CI {d['lo']:+.1f}, {d['hi']:+.1f}, resampling students]")

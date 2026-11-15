@@ -193,10 +193,12 @@ def fill_staff_typed(requests: pd.DataFrame, enrollments: pd.DataFrame | None,
                      programs: pd.DataFrame | None = None,
                      overrides: pd.DataFrame | None = None) -> pd.DataFrame:
     """Fill the blank major and year of requests staff typed in themselves (staff_added), only
-    from records of the same student, never by guessing:
+    from records of the same student in the same term, never by guessing and never from a later
+    term (that was not known at the request's cutoff, and majors and years cannot be assumed
+    backwards: review of PR #49, decision 71; was: a later term's form answer minus the years
+    between):
 
-    - the student's own form answer in a later term: same major, year minus the academic years
-      between the two terms (E4 in Fall 2025-26 = E3 in Spring 2024-25);
+    - the student's own form answer for another course in the same term;
     - the registrar's class code and major in the same term's schedule, else the class code in
       the term's override log (``overrides``). EECE = ECE; ECMP covers
       CCE and CSE, so it is resolved only when exactly one of their study plans has the requested
@@ -212,8 +214,7 @@ def fill_staff_typed(requests: pd.DataFrame, enrollments: pd.DataFrame | None,
     todo = typed & (_blank(r["major"]) | _blank(r["class_code"]))
     if not todo.any():
         return r
-    start = r["academic_year"].astype(str).str[:4].astype(int)
-    form = r[~typed & ~_blank(r["class_code"])].assign(start=start)
+    form = r[~typed & ~_blank(r["class_code"])]
     reg = {}
     if enrollments is not None and len(enrollments):
         e = enrollments.dropna(subset=["class_code_registrar"])
@@ -228,14 +229,12 @@ def fill_staff_typed(requests: pd.DataFrame, enrollments: pd.DataFrame | None,
         for (t, st), code in one.items():
             reg.setdefault((t, st), (code, None))
     for i in r.index[todo]:
-        later = form[(form["student"] == r.at[i, "student"]) & (form["start"] > start[i])]
-        later = later.sort_values("start").head(1)
+        same = form[(form["student"] == r.at[i, "student"])
+                    & (form["term_code"] == r.at[i, "term_code"])].head(1)
         year_form = major_form = None
-        if len(later) and later["class_code"].iloc[0] in ("E1", "E2", "E3", "E4"):
-            years = int(later["start"].iloc[0] - start[i])
-            n = LEVEL_OF[later["class_code"].iloc[0]] - years
-            year_form = f"E{n}" if 1 <= n <= 4 else None
-            major_form = later["major"].iloc[0] if not _blank(later["major"]).iloc[0] else None
+        if len(same) and same["class_code"].iloc[0] in LEVEL_OF:
+            year_form = same["class_code"].iloc[0]
+            major_form = same["major"].iloc[0] if not _blank(same["major"]).iloc[0] else None
         code, maj = reg.get((r.at[i, "term_code"], r.at[i, "student"]), (None, None))
         year_reg = code if code in LEVEL_OF else None
         if _blank(r.loc[[i], "class_code"]).iloc[0]:

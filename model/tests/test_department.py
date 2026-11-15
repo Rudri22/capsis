@@ -67,9 +67,16 @@ def test_seats_at_form_opening_leave_out_every_later_capacity_grant():
     late = pd.DataFrame(dict(term_code=T, student=["y"], course=["EECE 310"], crn=[10],
                              override_code=["EA_CAP"], activity_date=["2025-05-06 10:00"]))
     d["overrides"] = pd.concat([d["overrides"], late], ignore_index=True)  # y: outside the form
+    # y is still in section 10 at the end: part of the final 42, so taken out (decision 72)
+    d["enrollments"] = pd.concat([d["enrollments"], pd.DataFrame([(T, "y", 10)], columns=[
+        "term_code", "student", "crn"])], ignore_index=True)
     f = department_features(frame().assign(capacity=40.0), d, requests(), decisions())
     # 40 - (42 - a's placement - y's later override); x's grant came before the form opened
     assert f["free_seats_at_open"].tolist()[2] == 0 and f["fill_at_open"].tolist()[2] == 1.0
+    # a grantee with no final schedule at all cannot be checked: kept in, counted as unverified
+    d_unknown = dict(d, enrollments=d["enrollments"][d["enrollments"]["student"] != "y"])
+    g = department_features(frame().assign(capacity=40.0), d_unknown, requests(), decisions())
+    assert g["free_seats_at_open"].tolist()[2] == -1 and g["seats_at_open_unverified"].tolist()[2] == 1
     # an override granted after the form opened but never used took no seat
     unused = pd.DataFrame(dict(term_code=T, student=["z"], course=["EECE 310"], crn=[10],
                                override_code=["EA_CAP"], activity_date=["2025-05-06 11:00"],
@@ -80,7 +87,9 @@ def test_seats_at_form_opening_leave_out_every_later_capacity_grant():
     # students staff put in a section they opened are not in the shared room at form opening
     opened = pd.concat([decisions(), pd.DataFrame(dict(term_code=[T], student=["e"],
                        outcome=["placed_new_section"], placed_crn=[11]))], ignore_index=True)
-    k = department_features(frame().assign(capacity=40.0), d, requests(), opened)
+    d_e = dict(d, enrollments=pd.concat([d["enrollments"], pd.DataFrame([(T, "e", 11)], columns=[
+        "term_code", "student", "crn"])], ignore_index=True))  # e is in the opened section at the end
+    k = department_features(frame().assign(capacity=40.0), d_e, requests(), opened)
     assert k["room_seats_left_at_open"].tolist()[2] == f["room_seats_left_at_open"].tolist()[2] + 1
     # the option's published capacity is used when known (decision 46), else the RESIS limit
     g = department_features(frame().assign(capacity=[30.0, np.nan, 30.0, np.nan, 30.0]), d,

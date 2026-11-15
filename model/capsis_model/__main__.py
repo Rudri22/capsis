@@ -156,7 +156,10 @@ def main():
             res = final_test(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
                              leaf=a.min_leaf, seed=a.seed, quick=a.quick,
                              config={"schedules": a.schedules is not None,
-                                     "department": a.department, "extra_dropped": drop})
+                                     "department": a.department, "extra_dropped": drop,
+                                     "three_decisions": a.three_decisions},
+                             weighting=a.weighting, train_without_flagged=a.train_without_flagged,
+                             group_by=a.group_by)
             t = res["models"]["tree"]
             g = res["models"]["majority"]
             print(f"FINAL TREE  accuracy {t['accuracy']:.1f}%  balanced {t['balanced_accuracy']:.1f}%  "

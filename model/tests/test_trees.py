@@ -446,11 +446,30 @@ def test_staff_typed_blanks_are_filled_only_from_the_students_own_records():
     assert resolved.at["c", "major"] == "CCE"  # ECMP + a course only in the CCE plan
     assert pd.isna(fill_staff_typed(r.assign(course="EECE 999"), e, programs)
                    .set_index("request_id").at["c", "major"])  # in neither plan: stays blank
-    assert (out.at["a", "major"], out.at["a", "class_code"]) == ("CSE", "E3")  # later form - 1 year
+    # S-a's later-term form (CSE, E4) is never used: the registrar's same-term code gives E3 and
+    # ECMP leaves the major blank (decision 71)
+    assert pd.isna(out.at["a", "major"]) and out.at["a", "class_code"] == "E3"
     assert (out.at["b", "major"], out.at["b", "class_code"]) == ("ECE", "E3")  # registrar EECE
     assert pd.isna(out.at["c", "major"]) and out.at["c", "class_code"] == "E3"  # ECMP stays blank
     assert pd.isna(out.at["d", "class_code"])  # nothing known about S-d
     assert out.at["e", "class_code"] == "E2" and out.at["e", "class_level"] == 2
+
+
+def test_staff_typed_fill_uses_the_same_terms_form_and_never_a_later_term():
+    from capsis_model.cleaning import fill_staff_typed
+
+    r = pd.DataFrame({
+        "request_id": ["typed", "own", "later"],
+        "term_code": [DEV_TERMS[0], DEV_TERMS[0], DEV_TERMS[-1]],
+        "academic_year": ["2024-25", "2024-25", "2025-26"],
+        "student": "S-a", "staff_added": [True, False, False],
+        "major": [None, "CCE", "CSE"], "class_code": [None, "E2", "E4"],
+        "class_level": [np.nan, 2.0, 4.0]})
+    out = fill_staff_typed(r, None).set_index("request_id")
+    assert (out.at["typed", "major"], out.at["typed", "class_code"]) == ("CCE", "E2")
+    # prefix invariance: removing every later term leaves the earlier rows unchanged
+    earlier = fill_staff_typed(r[r["term_code"] == DEV_TERMS[0]], None).set_index("request_id")
+    assert earlier.loc["typed"].equals(out.loc["typed"])
 
 
 def test_load_frame_applies_the_cleaning_rules(monkeypatch):
@@ -670,18 +689,25 @@ def test_room_size_fixes():
     assert out["room_capacity"].tolist() == [45, 60] and out["seats_left_in_room"].tolist() == [1, 12]
 
 
-def test_course_unmet_room_is_requests_minus_room_seats_left():
+def test_course_unmet_room_counts_each_shared_room_once():
+    from capsis_model.department import joint_room_left
+
+    # two sections in one shared room with 10 seats left: 10 extra students, not 20
+    assert joint_room_left({1: ["lec"], 2: ["lec"]}, {"lec": 10}) == 10
+    # separate rooms: their seats add up
+    assert joint_room_left({1: ["a"], 2: ["b"]}, {"a": 10, "b": 6}) == 16
+    # a shared lecture with 30 left, but each section's own lab has 4 and 3 left: the labs limit
+    assert joint_room_left({1: ["lec", "lab1"], 2: ["lec", "lab2"]},
+                           {"lec": 30, "lab1": 4, "lab2": 3}) == 7
+    assert np.isnan(joint_room_left({1: []}, {}))  # no known room
+    # without room identities the largest single section's room left is used: never invents seats
     t = option_tables()
     o = t.options.copy()
     o["outcome"] = o["request_id"].map(t.decisions.set_index("request_id")["outcome"])
-    # 101 has 3 seats left in its rooms, 102 has 5, 103 (opened later) is dropped before this;
-    # the course had 12 form requests for 40 published seats
     o["room_seats_left_at_open"] = o["option_id"].map({"101": 3.0, "102": 5.0, "103": -2.0})
     o["course_seats_published"] = 40.0
     o["course_total_requests_per_seat"] = 12 / 40
-    r = request_table(o, t.decisions)
-    # 12 requests - (3 + 5 + 0) seats left (a negative room count takes none)
-    assert r["course_unmet_room"].tolist() == [4.0, 4.0, 4.0]
+    assert request_table(o, t.decisions)["course_unmet_room"].tolist() == [7.0, 7.0, 7.0]
 
 
 def test_mild_weights_sit_between_none_and_balanced():
