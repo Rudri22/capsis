@@ -90,12 +90,20 @@ later. Also in the code: the season comparison (below) and the checklist labelli
 | 75 | Complete meeting constraints | A section's room headroom is known only if every recorded mandatory meeting has finite room capacity and group enrollment. Check completeness on the original meetings before filtering. If any listed section has an unknown meeting or no meetings, the course total and hence `course_unmet_room` stay unknown; the known sections are not presented as the full course capacity. **In the code**: `department._seats`, `department.joint_room_left` | Follow-up review of PR #49 (Rudy, P1): a known 60-seat lecture plus an unknown mandatory lab previously returned 60. The same completeness rule applies to the per-section room feature. Tests include the reviewer's example, missing enrollment, reversed meeting order, and mixed complete/incomplete sections. Supersedes decision 73's omission of unknown sections |
 | 76 | Whole-student joint room allocation | Maximize an integer number of additional students per section with `scipy.optimize.milp`, subject to every shared room/time limit and every meeting a section requires. Unknown resource limits or solver failure return unknown. A successful integer allocation is checked against all resource limits. **In the code**: `department.joint_room_left` | Follow-up review (P2): the continuous relaxation returned 1.5 students for three pairwise-shared one-seat resources; only 1 fits. Tests include that example, two disconnected odd cycles (rounding the combined LP bound would still be wrong), shared pools, tighter labs, and separate meeting times. Supersedes decision 73's continuous linear program. No model settings or outcome labels change |
 
-**Evaluation after decisions 75-76:** the development and test-term numbers above predate these
-corrections. The private cleaned requests, schedules and RESIS inputs are not available in this
-checkout, so a new development evaluation has not been run. Rerun development with the existing
-settings and record per-class recall, confusion matrices and student-grouped uncertainty before
-using new performance claims. The already-inspected Fall 2026-27 term remains retrospective;
-these fixes do not create a new blind test.
+**Evaluation after decisions 75-76:** completed locally on 15 November 2026 using source commit
+`6cd696155310e17ac9f688928d0a4b4939f72cb0`. The [refreshed report](reports/post_review_75_76/report.md),
+[aggregate results](reports/post_review_75_76/results.json) and
+[run provenance](reports/post_review_75_76/provenance.json) are tracked with a
+[summary and limitations](reports/post_review_75_76/README.md). The full run uses the same
+tree settings: student grouping, depths 2-5, leaf 5, no weights, flagged training labels kept,
+new-section threshold 70%, seed 0, request-time schedules and department inputs. Tree accuracy
+is 68.3% / 68.4% / 58.2% on cross-fit / forward / backward; balanced accuracy is
+55.5% / 51.4% / 35.2%; kappa is 0.40 / 0.42 / 0.26, unchanged at the previously reported
+precision. Forward evaluation contains 285 requests (not the 274 in the earlier PR comment).
+Per-class recall, confusion matrices, reference model comparisons and student-resampled
+uncertainty are in the report. Whole-term rejection recall remains zero; the model stays
+experimental. Fall 2026-27 was not rerun; its previously disclosed results remain separate
+and any further run on that inspected term is retrospective validation.
 
 ## The season comparison (in the code)
 
