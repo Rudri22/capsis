@@ -711,3 +711,14 @@ def test_final_test_trains_on_development_terms_and_scores_the_locked_term_once(
     assert (tmp_path / "final_report.md").exists() and (tmp_path / "final_predictions.csv").exists()
     with pytest.raises(SystemExit, match="tested once"):
         final_test(t, tmp_path, depths=(1, 2), leaf=5, quick=True)
+
+
+def test_a_new_section_outcome_puts_the_positive_label_on_new():
+    t = option_tables()
+    o = t.options.copy()
+    o["label"] = (o["option_id"] == "102").astype(int)  # positive on a section, as the pipeline left it
+    dec = t.decisions.copy()
+    dec.loc[dec["request_id"] == "r2", "outcome"] = "placed_new_section"
+    f = make_frame(Tables(o, dec, t.requests, t.sections), drop_opened=True)
+    r2 = f[f["request_id"] == "r2"].set_index("option_id")["label"]
+    assert r2["NEW"] == 1 and r2.drop("NEW").eq(0).all()

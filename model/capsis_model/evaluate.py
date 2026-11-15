@@ -66,6 +66,13 @@ def make_frame(t: Tables, clash_minutes: pd.Series | None = None,
     train_ids = dec.index[dec["train_default"]]
     o = t.options[t.options["request_id"].isin(train_ids)].copy()
     o["outcome"] = o["request_id"].map(dec["outcome"])
+    # a request relabelled as a new section (cleaning.opened_after_form) still has its positive
+    # label on the section staff opened, which drop_opened removes: the positive moves to NEW, as
+    # the pipeline does for new sections staff notes record (found in the final test, 15 Nov 2026)
+    new_sec = o["outcome"].eq("placed_new_section")
+    is_new = o["is_new_section_option"].astype(bool)
+    o.loc[new_sec & is_new, "label"] = 1
+    o.loc[new_sec & ~is_new, "label"] = 0
     requests = t.requests
     if drop_opened:
         opened = staff_opened_sections(t.decisions, t.requests)
