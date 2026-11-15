@@ -58,7 +58,47 @@ def test_seats_at_form_opening_leave_out_the_students_own_seat():
     assert f["room_seats_left_at_open"].tolist()[0] == f["room_seats_left_at_open"].tolist()[2] == 5
     seats = ["free_seats_at_open", "room_seats_left_at_open"]
     assert f.loc[[1, 3], seats].isna().all().all()  # a new section
-    assert f.loc[4, seats].isna().all()  # d has no schedule file: unknown
+    # d has no final schedule: holds no seat there, the section count is still known
+    assert f.loc[4, seats].tolist() == [0, 5]
+
+
+def test_seats_at_form_opening_leave_out_every_later_capacity_grant():
+    d = dept(enrolled=42)
+    late = pd.DataFrame(dict(term_code=T, student=["y"], course=["EECE 310"], crn=[10],
+                             override_code=["EA_CAP"], activity_date=["2025-05-06 10:00"]))
+    d["overrides"] = pd.concat([d["overrides"], late], ignore_index=True)  # y: outside the form
+    # y is still in section 10 at the end: part of the final 42, so taken out (decision 72)
+    d["enrollments"] = pd.concat([d["enrollments"], pd.DataFrame([(T, "y", 10)], columns=[
+        "term_code", "student", "crn"])], ignore_index=True)
+    f = department_features(frame().assign(capacity=40.0), d, requests(), decisions())
+    # 40 - (42 - a's placement - y's later override); x's grant came before the form opened
+    assert f["free_seats_at_open"].tolist()[2] == 0 and f["fill_at_open"].tolist()[2] == 1.0
+    # a grantee with no final schedule at all cannot be checked: kept in, counted as unverified
+    d_unknown = dict(d, enrollments=d["enrollments"][d["enrollments"]["student"] != "y"])
+    g = department_features(frame().assign(capacity=40.0), d_unknown, requests(), decisions())
+    assert g["free_seats_at_open"].tolist()[2] == -1 and g["seats_at_open_unverified"].tolist()[2] == 1
+    # an override granted after the form opened but never used took no seat
+    unused = pd.DataFrame(dict(term_code=T, student=["z"], course=["EECE 310"], crn=[10],
+                               override_code=["EA_CAP"], activity_date=["2025-05-06 11:00"],
+                               used=[False]))
+    d2 = dict(d, overrides=pd.concat([d["overrides"].assign(used=True), unused], ignore_index=True))
+    h = department_features(frame().assign(capacity=40.0), d2, requests(), decisions())
+    assert h["free_seats_at_open"].tolist()[2] == 0
+    # students staff put in a section they opened are not in the shared room at form opening
+    opened = pd.concat([decisions(), pd.DataFrame(dict(term_code=[T], student=["e"],
+                       outcome=["placed_new_section"], placed_crn=[11]))], ignore_index=True)
+    d_e = dict(d, enrollments=pd.concat([d["enrollments"], pd.DataFrame([(T, "e", 11)], columns=[
+        "term_code", "student", "crn"])], ignore_index=True))  # e is in the opened section at the end
+    k = department_features(frame().assign(capacity=40.0), d_e, requests(), opened)
+    assert k["room_seats_left_at_open"].tolist()[2] == f["room_seats_left_at_open"].tolist()[2] + 1
+    # the option's published capacity is used when known (decision 46), else the RESIS limit
+    g = department_features(frame().assign(capacity=[30.0, np.nan, 30.0, np.nan, 30.0]), d,
+                            requests(), decisions())
+    assert g["free_seats_at_open"].tolist()[2] == -10
+    # more later grants than final students (some dropped): nobody was there at form opening
+    few = department_features(frame().assign(capacity=40.0), dict(d, resis_sections=d["resis_sections"].assign(
+        enrolled=1)), requests(), decisions())
+    assert few["free_seats_at_open"].tolist()[2] == 40 and few["fill_at_open"].tolist()[2] == 0
 
 
 def test_seats_do_not_reveal_the_students_own_decision():
@@ -76,9 +116,24 @@ def test_overrides_count_only_earlier_grants_and_never_the_students_own_for_this
     assert cap[0] == 1  # x's grant before a submitted; a's own later grant is not counted
     assert cap[2] == 2  # x's and a's grants, both before b submitted
     assert np.isnan(cap[1])  # a new section has no earlier grants
-    assert own[2] == 1  # b's MATH 201 grant, not its EECE 310 one
+    assert own[2] == 0  # b's MATH 201 grant came while the form was open: not counted
     assert own[0] == 0
     assert cap[4] == 2 and own[4] == 0  # r3 never finished the form: its start time is used
+
+
+def test_own_overrides_count_only_before_the_form_opened():
+    d = dept()
+    early = pd.DataFrame(dict(term_code=T, student=["b", "b"], course=["MATH 201", "EECE 310"],
+                              crn=[5, 10], override_code="EA_CLS",
+                              activity_date=["2025-04-20 10:00", "2025-04-21 10:00"]))
+    d["overrides"] = pd.concat([d["overrides"], early], ignore_index=True)
+    req = requests()
+    req.loc[2, ["start_time", "completion_time"]] = [np.nan, np.nan]  # r3: no submission time
+    f = department_features(frame(), d, req, decisions())
+    own = f["student_overrides_before"]
+    assert own[2] == 1  # only b's MATH 201 grant from before the form opened (not EECE 310)
+    assert own[4] == 0  # known even without a submission time: the cutoff is the form opening
+    assert np.isnan(f["cap_overrides_before"][4])  # the section count still needs the time
 
 
 def test_form_fields_and_last_term_totals():

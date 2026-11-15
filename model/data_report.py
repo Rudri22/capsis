@@ -41,7 +41,8 @@ def tables():
     clash = request_time_clashes(dev, t.requests, sched,
                                  load_schedule_meetings("data/request_time"),
                                  load_section_meetings("data/clean"))
-    f = make_frame(t, clash_minutes=clash)  # clashes with the request-time schedule
+    # clashes with the request-time schedule; options = the sections listed at form close
+    f = make_frame(t, clash_minutes=clash, drop_opened=True)
     f = f[f["term_code"].isin(TERMS)]
     f = schedule_features(f, sched)
     f = department_features(f, load_department("data/clean", "data/resis"), t.requests, t.decisions)

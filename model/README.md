@@ -55,6 +55,8 @@ Use the pipeline's `S-` pseudonyms unchanged; do not re-hash them or use a place
 
 What the data contains and what it shows (requests, options, decisions, data quality):
 [DATA_README.md](DATA_README.md). The audit of every input is in [DATA_SPEC.md](DATA_SPEC.md).
+Cleaning decisions so far: [DATA_CLEANING.md](DATA_CLEANING.md). The department's checklist
+labels for past requests: [labeling/README.md](labeling/README.md).
 
 - `options.csv` is the training table: one row per request x candidate section, with features and `label`.
 - `train_default == True` is the pipeline's default label set; `src/data.py` extends it (below).
@@ -62,7 +64,9 @@ What the data contains and what it shows (requests, options, decisions, data qua
   default feature set. Opt-in only: `--schedules` (request-time schedule copies) and `--department` (seats at
   form opening and earlier overrides, via the department's final-minus-granted rule of 2 November 2026),
   pending the professor's confirmation. Do not report a `--department` result as a headline number until then.
-- `202620` is the locked final test term. Never use it for setup evaluation, fitting or tuning.
+- Locked test terms (since 15 Nov 2026, `DATA_CLEANING.md` decisions 58, 65-68):
+  - Decision trees (`capsis_model`): `202710` (Fall 2026-27) is the locked test term; development uses 202520, 202610 and 202620. Fall 2026-27 has been inspected: one blind result (`outputs/final_v2`, after a labelling fix to the first run `outputs/final`) and one non-blind re-run (`outputs/final_v3_retest`). Any further run on it is retrospective validation, not a blind test; the next blind test is the next term. The `--final` overwrite guard only protects one output folder, not the term.
+  - The GNN loader (`src/config.py`) still lists `202620` as its locked term, but 202620 is now development data for the trees, so it is no longer an untouched holdout for any model.
 
 ## Labelled data (`src/data.py`)
 
@@ -71,7 +75,7 @@ One loader for the GNN (and any scorer that wants the same rows):
 ```python
 from src import config, data
 lab = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
-dev = lab.subset(config.DEV_TERMS)           # 202520 + 202610; leave 202620 locked
+dev = lab.subset(config.DEV_TERMS)           # src/config.py: 202520 + 202610 (202620 is tree development data)
 X, y = dev.options[data.FEATURES], dev.options.label
 ```
 
@@ -112,7 +116,7 @@ each), run `python -m src.synthetic_terms --out data/synthetic/terms`. It includ
 weekly schedules, dated registration events, seat snapshots and all 43 transfer/catalogue
 features. See [GNN data readiness](GNN_DATA_READINESS.md) for usage and the remaining AUB inputs.
 - Synthetic augmentation is off by default.
-- Synthetic data is forbidden from the locked real test term `202620`.
+- Synthetic data is forbidden from the locked real test terms (`202710` for the trees; see above).
 
 Example:
 
@@ -158,6 +162,30 @@ python -m capsis_model evaluate --clean "$env:CAPSIS_CLEAN_DIR" --out outputs/de
 ```
 
 Do not add `--final` until all modelling choices are frozen and the team authorizes the final run.
+
+## Decision trees (one decision per request)
+
+The interpretable model, following the decisions in [DATA_SPEC.md](DATA_SPEC.md) section 5:
+prediction at form close, one row per request, output = requested section / another section /
+new section / rejected. `capsis_model/trees.py` builds the request table (the form, the course and
+the requested section's inputs) and compares four models on the same inputs: always the most
+common decision, one small CART tree (depth picked by grouped cross-validation on the training
+part, at least 15 requests per leaf), and a random forest and gradient boosting as accuracy
+references. Development terms only: the locked test term's rows are dropped right after reading
+and never used. The options are the sections listed at form close: sections staff opened after
+the form (`data.staff_opened_sections`: the section of a new-section decision that no student
+asked for) are removed before any input is computed.
+
+```powershell
+python -m capsis_model trees --clean data/clean --resis data/resis --schedules data/request_time --department --out outputs/trees/run1
+```
+
+It writes `report.md` (accuracy, balanced accuracy, macro F1, harder cases where the student had
+another clash-free section, and results without the flagged labels, on the cross-fit, forward and
+backward folds, with a "Read this first" section on what the numbers do not show),
+`tree_rules.txt` (the tree trained on all development requests, as rules), `results.json` and
+`predictions.csv`. Intervals resample students; input importance is measured on held-out
+requests. Inputs will be revised once the new request form is final.
 
 ## Layout
 

@@ -1,0 +1,163 @@
+major,course,role,curriculum_term,curriculum_year,area
+CCE,EECE 210,required,I,1,
+CCE,EECE 230,required,II,1,
+CCE,EECE 290,required,II,1,
+CCE,EECE 310,required,IV,2,
+CCE,EECE 310L,required,IV,2,
+CCE,EECE 320,required,IV,2,
+CCE,EECE 330,required,IV,2,
+CCE,EECE 380,required,IV,2,
+CCE,EECE 311,required,V,2,
+CCE,EECE 321,required,V,2,
+CCE,EECE 321L,required,V,2,
+CCE,EECE 340,required,V,2,
+CCE,EECE 350,required,V,2,
+CCE,EECE 442,required,VII,3,
+CCE,EECE 410L,required,VIII,3,
+CCE,EECE 500,required,IX,3,
+CCE,EECE 501,required,X,4,
+CCE,EECE 502,required,XI,4,
+CSE,EECE 230,required,I,1,
+CSE,EECE 330,required,II,1,
+CSE,EECE 331,required,IV,2,
+CSE,EECE 332,required,IV,2,
+CSE,EECE 320,required,IV,2,
+CSE,EECE 351,required,IV,2,
+CSE,EECE 338,required,V,2,
+CSE,EECE 334,required,V,2,
+CSE,EECE 321,required,V,2,
+CSE,EECE 321L,required,V,2,
+CSE,EECE 455,required,VII,3,
+CSE,EECE 490,required,VII,3,
+CSE,EECE 432,required,VII,3,
+CSE,EECE 430,required,VIII,3,
+CSE,EECE 430L,required,VIII,3,
+CSE,EECE 500,required,IX,3,
+CSE,EECE 501,required,X,4,
+CSE,EECE 435L,required,X,4,
+CSE,EECE 502,required,XI,4,
+ECE,EECE 210,required,I,1,
+ECE,EECE 230,required,II,1,
+ECE,EECE 290,required,II,1,
+ECE,EECE 310,required,IV,2,
+ECE,EECE 310L,required,IV,2,
+ECE,EECE 320,required,IV,2,
+ECE,EECE 330,required,IV,2,
+ECE,EECE 370,required,IV,2,
+ECE,EECE 311,required,V,2,
+ECE,EECE 321,required,V,2,
+ECE,EECE 321L,required,V,2,
+ECE,EECE 340,required,V,2,
+ECE,EECE 380,required,V,2,
+ECE,EECE 410L,required,VIII,3,
+ECE,EECE 500,required,IX,3,
+ECE,EECE 501,required,X,4,
+ECE,EECE 502,required,XI,4,
+CCE,EECE 480,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 481,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 482,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 484,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 485,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 486,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 487,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 488,focus_area,,,Applied Electromagnetics and RF Systems
+CCE,EECE 412,focus_area,,,Computer Hardware Systems
+CCE,EECE 420,focus_area,,,Computer Hardware Systems
+CCE,EECE 421,focus_area,,,Computer Hardware Systems
+CCE,EECE 422,focus_area,,,Computer Hardware Systems
+CCE,EECE 423,focus_area,,,Computer Hardware Systems
+CCE,EECE 425,focus_area,,,Computer Hardware Systems
+CCE,EECE 440,focus_area,,,Communications and Networking
+CCE,EECE 444,focus_area,,,Communications and Networking
+CCE,EECE 446,focus_area,,,Communications and Networking
+CCE,EECE 451,focus_area,,,Communications and Networking
+CCE,EECE 454,focus_area,,,Communications and Networking
+CCE,EECE 455,focus_area,,,Communications and Networking
+CCE,EECE 491,focus_area,,,Communications and Networking
+CCE,EECE 331,focus_area,,,Software Systems
+CCE,EECE 332,focus_area,,,Software Systems
+CCE,EECE 334,focus_area,,,Software Systems
+CCE,EECE 338,focus_area,,,Software Systems
+CCE,EECE 430,focus_area,,,Software Systems
+CCE,EECE 432,focus_area,,,Software Systems
+CCE,EECE 433,focus_area,,,Software Systems
+CCE,EECE 437,focus_area,,,Software Systems
+CCE,EECE 438,focus_area,,,Software Systems
+CCE,EECE 439,focus_area,,,Software Systems
+CCE,EECE 490,focus_area,,,Software Systems
+ECE,EECE 480,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 481,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 482,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 484,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 485,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 486,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 487,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 488,focus_area,,,Electromagnetics and RF Systems
+ECE,EECE 412,focus_area,,,Computer Hardware Systems
+ECE,EECE 420,focus_area,,,Computer Hardware Systems
+ECE,EECE 421,focus_area,,,Computer Hardware Systems
+ECE,EECE 422,focus_area,,,Computer Hardware Systems
+ECE,EECE 423,focus_area,,,Computer Hardware Systems
+ECE,EECE 425,focus_area,,,Computer Hardware Systems
+ECE,EECE 471,focus_area,,,Power and Energy Systems
+ECE,EECE 473,focus_area,,,Power and Energy Systems
+ECE,EECE 474,focus_area,,,Power and Energy Systems
+ECE,EECE 476,focus_area,,,Power and Energy Systems
+ECE,EECE 460,focus_area,,,Control and Intelligence Systems
+ECE,EECE 461,focus_area,,,Control and Intelligence Systems
+ECE,EECE 463,focus_area,,,Control and Intelligence Systems
+CSE,EECE 433,focus_area,,,Software Engineering
+CSE,EECE 437,focus_area,,,Software Engineering
+CSE,EECE 438,focus_area,,,Software Engineering
+CSE,EECE 636,focus_area,,,Software Engineering
+CSE,EECE 499,focus_area,,,Software Engineering
+CSE,EECE 420,focus_area,,,Systems and Networks
+CSE,EECE 421,focus_area,,,Systems and Networks
+CSE,EECE 422,focus_area,,,Systems and Networks
+CSE,EECE 425,focus_area,,,Systems and Networks
+CSE,EECE 439,focus_area,,,Systems and Networks
+CSE,EECE 451,focus_area,,,Systems and Networks
+CSE,EECE 454,focus_area,,,Systems and Networks
+CSE,EECE 503E,focus_area,,,Systems and Networks
+CSE,EECE 503F,focus_area,,,Systems and Networks
+CSE,EECE 651,focus_area,,,Systems and Networks
+CSE,EECE 499,focus_area,,,Systems and Networks
+CSE,EECE 503G,focus_area,,,Cybersecurity
+CSE,EECE 503J,focus_area,,,Cybersecurity
+CSE,EECE 635,focus_area,,,Cybersecurity
+CSE,EECE 641,focus_area,,,Cybersecurity
+CSE,EECE 655,focus_area,,,Cybersecurity
+CSE,EECE 657,focus_area,,,Cybersecurity
+CSE,EECE 798I,focus_area,,,Cybersecurity
+CSE,EECE 798J,focus_area,,,Cybersecurity
+CSE,EECE 499,focus_area,,,Cybersecurity
+CSE,EECE 635,focus_area,,,Theory and Algorithms
+CSE,EECE 636,focus_area,,,Theory and Algorithms
+CSE,EECE 641,focus_area,,,Theory and Algorithms
+CSE,EECE 642,focus_area,,,Theory and Algorithms
+CSE,EECE 499,focus_area,,,Theory and Algorithms
+CSE,EECE 433,focus_area,,,Artificial Intelligence and Data Science
+CSE,EECE 634,focus_area,,,Artificial Intelligence and Data Science
+CSE,EECE 636,focus_area,,,Artificial Intelligence and Data Science
+CSE,EECE 668,focus_area,,,Artificial Intelligence and Data Science
+CSE,EECE 693,focus_area,,,Artificial Intelligence and Data Science
+CSE,EECE 699,focus_area,,,Artificial Intelligence and Data Science
+CSE,EECE 499,focus_area,,,Artificial Intelligence and Data Science
+CCE,EECE 412L,restricted_lab,,,
+CCE,EECE 430L,restricted_lab,,,
+CCE,EECE 431L,restricted_lab,,,
+CCE,EECE 434L,restricted_lab,,,
+CCE,EECE 435L,restricted_lab,,,
+CCE,EECE 442L,restricted_lab,,,
+CCE,EECE 451L,restricted_lab,,,
+CCE,EECE 480L,restricted_lab,,,
+CCE,EECE 655L,restricted_lab,,,
+CSE,EECE 451L,restricted_lab,,,
+CSE,EECE 655L,restricted_lab,,,
+ECE,EECE 412L,restricted_lab,,,
+ECE,EECE 460L,restricted_lab,,,
+ECE,EECE 462L,restricted_lab,,,
+ECE,EECE 470L,restricted_lab,,,
+ECE,EECE 471L,restricted_lab,,,
+ECE,EECE 473L,restricted_lab,,,
+ECE,EECE 480L,restricted_lab,,,
