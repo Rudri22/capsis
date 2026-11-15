@@ -30,23 +30,36 @@ SEAT_FEATURES = ["free_seats_at_open", "room_seats_left_at_open", "fill_at_open"
 
 
 def joint_room_left(sections: dict[int, list[tuple]], left: dict[tuple, float]) -> float:
-    """The most extra students the course's sections can take together at form opening: each
-    shared room and time (a meeting group) has `left` seats, shared by every section meeting in
-    it, and a student needs a seat in every meeting of their section (lecture, lab, recitation).
-    Maximize the sum of extra students per section subject to every group's limit (a small linear
-    program). sections: crn -> its meeting-group keys; sections without a known room are left
-    out. NaN when no section has one (review of PR #49, decision 73)."""
-    from scipy.optimize import linprog
+    """Maximum whole students fitting every meeting of all listed sections.
 
-    crns = [c for c, keys in sections.items() if keys]
-    if not crns:
+    A shared room/time is one resource, and each student consumes one seat in every
+    meeting of their section. Every listed section must have complete, verified
+    meeting constraints; otherwise the course total is unknown (NaN), not a total
+    of only the meetings or sections we happen to know.
+    """
+    from scipy.optimize import Bounds, LinearConstraint, milp
+
+    if not sections or any(not keys for keys in sections.values()):
         return float("nan")
-    groups = sorted({k for c in crns for k in sections[c]})
+    crns = list(sections)
+    groups = sorted({k for keys in sections.values() for k in keys})
+    if any(g not in left or not np.isfinite(left[g]) for g in groups):
+        return float("nan")
     a = np.array([[1.0 if g in sections[c] else 0.0 for c in crns] for g in groups])
-    b = np.array([max(float(left[g]), 0.0) for g in groups])
-    res = linprog(-np.ones(len(crns)), A_ub=a, b_ub=b, bounds=[(0, None)] * len(crns),
-                  method="highs")
-    return float(-res.fun) if res.success else float("nan")
+    b = np.floor([max(float(left[g]), 0.0) for g in groups])
+    res = milp(-np.ones(len(crns)), integrality=np.ones(len(crns)),
+               bounds=Bounds(0, np.inf), constraints=LinearConstraint(a, -np.inf, b),
+               options={"mip_rel_gap": 0.0})
+    if not res.success:
+        return float("nan")
+    # The integer solver may return values a numerical tolerance away from an integer.
+    # Check its integer allocation against every resource; never round an LP bound.
+    allocation = np.rint(res.x)
+    if np.any(allocation < 0) or np.any(a @ allocation > b):
+        return float("nan")
+    return float(allocation.sum())
+
+
 OVERRIDE_FEATURES = ["cap_overrides_before", "student_overrides_before"]
 FORM_FEATURES = ["note_required_course", "n_submissions", "instructor"]
 HISTORY_FEATURES = ["course_extra_seats_prev_term", "course_capacity_requests_prev_term"]
@@ -146,9 +159,15 @@ def _seats(f, dept, decisions, requests) -> pd.DataFrame:
 
     rs = dept["resis_sections"].assign(crn=lambda d: _crn(d["crn"])).drop_duplicates(
         ["term_code", "crn"]).set_index(["term_code", "crn"])
-    rm = dept["resis_meetings"].assign(crn=lambda d: _crn(d["crn"]))
-    rm = rm[rm["room_capacity"].notna() & rm["group_enrolled"].notna()]
-    rooms = {k: g for k, g in rm.groupby(["term_code", "crn"])}
+    rm = dept["resis_meetings"].assign(
+        crn=lambda d: _crn(d["crn"]),
+        room_capacity=lambda d: pd.to_numeric(d["room_capacity"], errors="coerce"),
+        group_enrolled=lambda d: pd.to_numeric(d["group_enrolled"], errors="coerce"))
+    # Assess completeness before dropping anything: an unknown mandatory lab must
+    # not leave just its lecture as an apparently verified section constraint.
+    known = np.isfinite(rm[["room_capacity", "group_enrolled"]]).all(axis=1)
+    complete = known.groupby([rm["term_code"], rm["crn"]]).all()
+    rooms = {k: g for k, g in rm.groupby(["term_code", "crn"]) if complete.loc[k]}
 
     def later(term, student, crns):
         """Seats in crns that were not taken at form opening: the student's own final seat and
