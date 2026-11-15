@@ -85,3 +85,33 @@ def test_final_evaluation_honors_explicit_training_settings(monkeypatch, tmp_pat
                                       '--train-without-flagged', '--group-by', 'course', '--quick'])
     main()
     assert final.call_args.kwargs.get('weighting') == 'balanced', final.call_args.kwargs
+
+
+
+def test_joint_room_limit_is_a_whole_number_of_students():
+    value = department.joint_room_left(
+        {1: ['a', 'c'], 2: ['a', 'b'], 3: ['b', 'c']}, {'a': 1, 'b': 1, 'c': 1})
+    assert value == 1, f'Only one whole student fits the shared constraints, got {value}'
+
+
+def test_missing_lab_limit_does_not_become_known_course_headroom():
+    t = 202610
+    f = pd.DataFrame([dict(request_id='r', term_code=t, student='demo', option_id='101',
+                           capacity=40)])
+    requests = pd.DataFrame([dict(request_id='r', term_code=t, start_time='2025-05-01 09:00',
+                                  completion_time='2025-05-01 09:05')])
+    dept = {
+        'enrollments': pd.DataFrame(columns=['term_code', 'student', 'crn']),
+        'overrides': pd.DataFrame(columns=['term_code', 'student', 'crn', 'override_code',
+                                            'activity_date']),
+        'resis_sections': pd.DataFrame([dict(term_code=t, crn=101, enrolled=0, public_limit=40)]),
+        'resis_meetings': pd.DataFrame([
+            dict(term_code=t, crn=101, group_crns='101', room='LEC 1', room_capacity=60,
+                 group_enrolled=0, days='M', start_24='09:00', end_24='10:00'),
+            dict(term_code=t, crn=101, group_crns='101', room='LAB 1', room_capacity=float('nan'),
+                 group_enrolled=0, days='T', start_24='11:00', end_24='12:00'),
+        ]),
+    }
+    decisions = pd.DataFrame(columns=['term_code', 'student', 'outcome', 'placed_crn'])
+    value = department._seats(f, dept, decisions, requests).loc[0, 'course_room_left']
+    assert pd.isna(value), f'The mandatory lab limit is unknown, but course_room_left={value}'
