@@ -9,6 +9,33 @@ Older reconstruction examples below require `--input-policy historical` for
 `trees`, or `--allow-reconstructed-inputs` for `evaluate`; they are historical
 experiments and do not establish leakage-free prediction-time inputs.
 
+## Development improvement study
+
+See [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) for the fixed four-profile experiment
+and [the measured report](reports/improvement_20261119/report.md) for the completed
+19 November study. Course identity improves student-grouped historical action
+recognition; forward-semester and unseen-course results do not support promotion.
+The legacy website default is unchanged. Real allocation-plan selection remains
+pending verified request-time evidence.
+
+From `model/`, with private inputs and a completed default guarded training run:
+
+```powershell
+python scripts/improve_model.py --clean data/clean --baseline outputs/guarded/BASELINE/training --out outputs/improvement/NEW_RUN
+python scripts/analyse_improvement.py --clean data/clean --study outputs/improvement/NEW_RUN --public-out reports/NEW_REPORT
+python scripts/build_meeting_brief.py --results reports/NEW_REPORT/results.json --out outputs/improvement/NEW_RUN/meeting/brief.pdf
+```
+
+The two reporting scripts describe the frozen 19 November cohort and findings;
+revise their narrative for a different study rather than reusing those claims.
+Use fresh output paths. `--reuse-ablation PATH` on `improve_model.py` accepts only
+completed profiles after checking checksums, inputs, settings and fold membership.
+The default three-field guarded runner remains unchanged. The new study adds
+form-derived profiles only by explicit opt-in, with inner student-grouped profile
+and parameter selection, seeds 0/7/42, flagged-training sensitivity and separate
+course-transfer evaluation. All request-level outputs and review templates are
+private and ignored; only aggregate reports and hashes belong in Git.
+
 
 For the current Google student form, department inputs and preserved 53-column
 schedule Excel format, see the [student form and ML handoff](../docs/ml-inputs.md).
