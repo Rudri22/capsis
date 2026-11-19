@@ -187,7 +187,7 @@ def timed_meetings(rows: pd.DataFrame):
             or not 0 <= start < end <= 1440
         ):
             return None
-        times.append((days, float(start), float(end)))
+        times.extend((day, float(start), float(end)) for day in sorted(set(days)))
     return list(dict.fromkeys(times))
 
 

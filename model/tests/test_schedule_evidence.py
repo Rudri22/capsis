@@ -195,6 +195,18 @@ def test_disagreeing_timetable_exports_are_not_resolved_by_picking_one():
     assert timed_meetings(merged) is None
 
 
+def test_combined_and_separate_weekday_rows_are_equivalent():
+    clean = pd.DataFrame(
+        [dict(term_code="1", crn="10", days="MWF", start_minute=600, end_minute=650)]
+    )
+    resis = pd.DataFrame(
+        [dict(term_code="1", crn="10", days=day, start_24="10:00", end_24="10:50") for day in "MWF"]
+    )
+    merged = merge_section_meetings(clean, resis)
+    assert merged.meeting_evidence_issue.eq("").all()
+    assert timed_meetings(merged) == [(day, 600, 650) for day in "FMW"]
+
+
 def test_a_held_courses_missing_lab_is_checked_from_the_section_inventory():
     opts, _, req, sched, held, sections = clash_tables()
     sections = pd.concat(
