@@ -1,0 +1,50 @@
+{
+  "source_sha256_before": {
+    "requests": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050",
+    "options": "25e2337c698bade2caec0d1766160bf7407a7270f7b984971102dff75ced46e4",
+    "sections": "df63d3ee02e5813824d93f0901a0acd37333938eabdb9f87f44e57699ca57524",
+    "meetings": "552c6af618644a6c5da956fa5cc9ad6853118061658aac43718cdf7f31759372",
+    "schedules": "c10bdff085cf503a484ec0fbf6cb2063698c87365b96bb0df87220b654cbc73c",
+    "schedule_meetings": "df477f2c7cf62f8459a9a946f010aba4e6c427bdb1a82410acd7590efdb65bda",
+    "coverage": "8624fec4b715abcf9faa45eb503ecef89d640549cfae2b438293db7da6d065e3",
+    "resis_sections": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "resis_meetings": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa"
+  },
+  "source_sha256_after": {
+    "requests": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050",
+    "options": "25e2337c698bade2caec0d1766160bf7407a7270f7b984971102dff75ced46e4",
+    "sections": "df63d3ee02e5813824d93f0901a0acd37333938eabdb9f87f44e57699ca57524",
+    "meetings": "552c6af618644a6c5da956fa5cc9ad6853118061658aac43718cdf7f31759372",
+    "schedules": "c10bdff085cf503a484ec0fbf6cb2063698c87365b96bb0df87220b654cbc73c",
+    "schedule_meetings": "df477f2c7cf62f8459a9a946f010aba4e6c427bdb1a82410acd7590efdb65bda",
+    "coverage": "8624fec4b715abcf9faa45eb503ecef89d640549cfae2b438293db7da6d065e3",
+    "resis_sections": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "resis_meetings": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa"
+  },
+  "audit_manifest_sha256": "4775a2cfa1213f29b23ef9694fa6af05188c48b6dc352dfb3e2b1e97b275c7a8",
+  "prediction_manifest_sha256": "60a4c0b901f1048a3ad247179f0c0013622e021c01b788f9a0d8da0042a26f62",
+  "prediction_code_sha256": {
+    "model_experiment.py": "55766806edd89bfd96126df68fcc2d7b37656abfd2cb16f2a3518cd050fa35a2",
+    "trees.py": "e9eaec5f93c369e865846233a948497ce558d55636429fa54d521709653bfaa8",
+    "safe_training.py": "a7aa064d001723591c4a73ed66b048e0c335522861590561eaa435e1e5fce927",
+    "form_features.py": "723ea640711ab639879a5d4ea4d11e288c084d3a79a1d232c6191307a826ad15",
+    "data.py": "2b2864debae917572f4e68134b14288214a5a4c48e425b10bc9999beca651607"
+  },
+  "review_code_sha256": "96e2ca9af9bf90667cecc6b00c98c1b282760c3dc85ae3833e406ef46bf9e26a",
+  "outputs_sha256": {
+    "Candidate_evidence.csv": "f4fbfdb5d83f0539b537f3b12ca0ac461d7eee48b665e565b390ca95b259acc6",
+    "CAPSIS_Staff_Audit_202620.xlsx": "a7884b2f0fd6e0775ce413ec6c6bdd9aaf562efa7f2d9a5d46c69b3864f46382",
+    "Course_comparison.csv": "4c8d360ea6e57886b546c4e45f30abd8699e082f8986a497b9e0ea8750a41e7e",
+    "First_pass.csv": "2d1557ae769d6a4d2126d07df8059ce1877199ea6ce11d7b507baf24f6344559",
+    "Follow_up.csv": "a1e3de8d1d7de56e8a9c6b2a21fa5422d9f166a2873580f7ecf5e04052df9843",
+    "Full_comparison.csv": "9a5c0b122fd037c78120a9dc7fda1d7da6bd56a52d8939e829edfcaa1e686504",
+    "Outside_cohort.csv": "c21adad48a37950194d69a0b3a64efc9ba9bd32d5cc5b77d5d474b97dfd3abd4",
+    "Section_review.csv": "1a735ff64e0e0d69c4b76644a48164fe28a187a00e501aed73a80ce5c5f799dc",
+    "Source_mapping.csv": "9e265fd4c4e573f3ff2650dd53d91db691f63fcb60eb9ee6cd12998cf62fe16d",
+    "summary.json": "7afd1024552c9b95e4f72a5b2e1a3238e8c4dff8380633789b6dffca8d3a2309"
+  },
+  "scope": "Staff review preparation only; no fitting, relabelling, certified CRNs or staff adjudication performed",
+  "reviewed_prediction_head": "bf399b17b809af178998011798a1ba9cf4dde282"
+}

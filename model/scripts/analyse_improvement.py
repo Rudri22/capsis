@@ -422,7 +422,7 @@ def main():
             ],
         ),
         "",
-        "The first forward split leaves only 111 training requests after purging 57 repeated-student requests. Of 460 validation requests, 270 courses are unseen and 442 map to the encoder's rare/unseen course category. In the second forward split, 193 of 253 map to that category. Those counts refer to the form-course diagnostic even where nested selection chooses form-context.",
+        "The first forward split leaves only 111 training requests after purging 57 repeated-student requests. Of 460 validation requests, 270 requests involve unseen courses and 442 map to the encoder's rare/unseen course category. In the second forward split, 193 of 253 map to that category. These are request counts, not distinct course counts. Those counts refer to the form-course diagnostic even where nested selection chooses form-context.",
         "",
         "In the first forward split, the seed-0 nested tree predicts 'another section' for 451 of 460 requests and rejects 9. Its inner-selected balanced weights and two-split tree are unstable outside the earlier semester. Seeds 7 and 42 do not rescue a consistent forward advantage. This is a reason to keep the classifier experimental, not to search for a more flattering seed.",
         "",

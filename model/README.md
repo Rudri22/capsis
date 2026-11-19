@@ -18,6 +18,11 @@ recognition; forward-semester and unseen-course results do not support promotion
 The legacy website default is unchanged. Real allocation-plan selection remains
 pending verified request-time evidence.
 
+The next step is the [one-semester staff review](STAFF_REVIEW.md). Its preparation
+tool creates a private Excel packet from the frozen predictions and evidence
+audit, with prioritized disagreements, agreement controls and the full comparison
+scope. It performs no fitting, relabelling or automatic staff adjudication.
+
 From `model/`, with private inputs and a completed default guarded training run:
 
 ```powershell
