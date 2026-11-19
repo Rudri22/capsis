@@ -25,8 +25,8 @@ Every row is tagged `data_source=synthetic` and carries a `synthetic_split`.
 Synthetic IDs start with `SYN-GNN-`, and synthetic terms start with `SYN-`.
 
 The synthetic validation split is only for debugging, graph checks, and stress testing.
-It is not the real test set. Final model performance must still be measured only on the
-locked real term `202620`.
+It is not the real test set. Final model performance must still be measured only on a
+locked real term (`202710` for the decision trees since 15 Nov 2026; see model/README.md).
 
 Synthetic augmentation is opt-in. Compare real-only and real+synthetic training on the
 same real validation/test data before claiming that the augmentation improves performance.

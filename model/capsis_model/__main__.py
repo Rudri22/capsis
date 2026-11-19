@@ -74,8 +74,109 @@ def main():
         help="how strongly --policy follows the department's rules: 0 ignores them, 1 default, "
         "2 twice as strongly; the learned model decides the rest",
     )
-    e.add_argument("--seed", type=int, default=0)
+    e.add_argument("--seed", type=int, default=0, help="random seed for the models and the bootstrap")
+    e.add_argument(
+        "--schedules",
+        help="folder with the request-time schedule copies (python -m capsis_data.request_time): "
+        "adds two schedule columns to the GB + graph features and recomputes clashes from them",
+    )
+    e.add_argument(
+        "--department",
+        action="store_true",
+        help="with --resis: the rest of the department's request-time data for every learned model "
+        "(seats at form opening, earlier overrides, form fields, last term's course totals)",
+    )
+    e.add_argument(
+        "--keep-opened-sections",
+        action="store_true",
+        help="keep sections staff opened after the form as listed options (leaks the new-section "
+        "decision; only to reproduce runs before 8 November 2026)",
+    )
+    tr = sub.add_parser(
+        "trees",
+        help="decision tree, random forest and gradient boosting on one row per request "
+        "(development terms only)",
+    )
+    tr.add_argument("--clean", required=True, help="folder with the capsis_data clean/*.csv tables")
+    tr.add_argument("--out", required=True, help="results folder (report.md, tree_rules.txt, ...)")
+    tr.add_argument("--resis", help="Resis exports folder (needed for --department)")
+    tr.add_argument("--schedules", help="request-time schedule copies (python -m capsis_data.request_time)")
+    tr.add_argument("--department", action="store_true",
+                    help="with --resis: seats at form opening, earlier overrides, form fields, "
+                    "last term's totals")
+    tr.add_argument("--depths", default="2,3,4,5", help="tree depths to choose from, e.g. 2,3,4,5")
+    tr.add_argument("--min-leaf", type=int, default=5,
+                    help="fewest requests in a leaf (5, decision 63)")
+    tr.add_argument("--weighting", default="none", choices=["none", "mild", "balanced"],
+                    help="training weights for the rarer decisions: mild = halfway to balanced")
+    tr.add_argument("--seed", type=int, default=0)
+    tr.add_argument("--not-placed-as-rejected", action="store_true",
+                    help="trial: count the 'not placed' requests (no decision, course not in the "
+                    "final schedule) as rejected")
+    tr.add_argument("--quick", action="store_true",
+                    help="the decision tree only (no forest, boosting, season comparison or input "
+                    "importance): about a minute, for trying changes")
+    tr.add_argument("--group-by", default="student", choices=["student", "course"],
+                    help="k-fold groups: each student's (default) or each course's requests stay "
+                    "on one side; by course, the tree cannot score by recognizing a course")
+    tr.add_argument("--drop", default="",
+                    help="extra inputs to leave out for this run, comma-separated, e.g. "
+                    "course_level,is_lab")
+    tr.add_argument("--train-without-flagged", action="store_true",
+                    help="leave the doubtful (flagged) labels out of training; still scored")
+    tr.add_argument("--new-section-bar", type=float, default=0.7,
+                    help="recommend 'new section' only when at least this share of the leaf got one "
+                    "(0.7, decision 67); 0 = the plain most common decision")
+    tr.add_argument("--final", action="store_true",
+                    help="the ONE-TIME test: train on every development term, test once on the "
+                    "locked term; writes final_report.md (refuses an existing final result)")
+    tr.add_argument("--three-decisions", action="store_true",
+                    help="leave out the few rejected requests: predict requested / another / new "
+                    "section only")
     a = p.parse_args()
+    if a.cmd == "trees":
+        from . import trees as trees_module
+        from .data import DEV_TERMS, TEST_TERM
+        from .trees import final_test, load_frame, request_table, summary
+        from .trees import run as run_trees
+
+        trees_module.NEW_SECTION_BAR = a.new_section_bar if a.new_section_bar > 0 else None
+        terms = list(DEV_TERMS) + ([TEST_TERM] if a.final else [])
+        frame, decisions = load_frame(a.clean, a.resis, a.schedules, a.department,
+                                      not_placed_as_rejected=a.not_placed_as_rejected, terms=terms)
+        table = request_table(frame, decisions, terms)
+        drop = [c.strip() for c in a.drop.split(",") if c.strip()]
+        unknown = [c for c in drop if c not in table.columns]
+        if unknown:
+            raise SystemExit(f"--drop: no such input {unknown}")
+        table = table.drop(columns=drop)
+        if a.three_decisions:
+            table = table[table["decision"] != "rejected"]
+        if a.final:
+            res = final_test(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
+                             leaf=a.min_leaf, seed=a.seed, quick=a.quick,
+                             config={"schedules": a.schedules is not None,
+                                     "department": a.department, "extra_dropped": drop,
+                                     "three_decisions": a.three_decisions},
+                             weighting=a.weighting, train_without_flagged=a.train_without_flagged,
+                             group_by=a.group_by)
+            t = res["models"]["tree"]
+            g = res["models"]["majority"]
+            print(f"FINAL TREE  accuracy {t['accuracy']:.1f}%  balanced {t['balanced_accuracy']:.1f}%  "
+                  f"kappa {t['kappa']:.2f}  | guess {g['accuracy']:.1f}%  | "
+                  f"{t['requests']} test requests")
+            print(f"report: {a.out}/final_report.md")
+            return
+        res = run_trees(table, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
+                        leaf=a.min_leaf, weighting=a.weighting, seed=a.seed,
+                        config={"schedules": a.schedules is not None, "department": a.department,
+                                "not_placed_as_rejected": a.not_placed_as_rejected,
+                                "extra_dropped": drop, "three_decisions": a.three_decisions},
+                        group_by=a.group_by, quick=a.quick,
+                        train_without_flagged=a.train_without_flagged)
+        print(summary(res))
+        print(f"report: {a.out}/report.md")
+        return
     if a.cmd == "evaluate":
         cap = a.max_added_seats
         if cap is None:
@@ -94,6 +195,9 @@ def main():
             new_sections=a.new_sections,
             policy=a.policy,
             policy_lean=a.policy_lean,
+            schedules_dir=a.schedules,
+            department=a.department,
+            keep_opened_sections=a.keep_opened_sections,
         )
         print(f"report: {write_report(a.out)}")
 
