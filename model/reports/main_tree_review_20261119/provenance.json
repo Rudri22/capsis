@@ -1,0 +1,61 @@
+{
+  "source_sha256_before": {
+    "requests": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050",
+    "options": "25e2337c698bade2caec0d1766160bf7407a7270f7b984971102dff75ced46e4",
+    "sections": "df63d3ee02e5813824d93f0901a0acd37333938eabdb9f87f44e57699ca57524",
+    "meetings": "552c6af618644a6c5da956fa5cc9ad6853118061658aac43718cdf7f31759372",
+    "schedules": "c10bdff085cf503a484ec0fbf6cb2063698c87365b96bb0df87220b654cbc73c",
+    "schedule_meetings": "df477f2c7cf62f8459a9a946f010aba4e6c427bdb1a82410acd7590efdb65bda",
+    "coverage": "8624fec4b715abcf9faa45eb503ecef89d640549cfae2b438293db7da6d065e3",
+    "resis_sections": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "resis_meetings": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa"
+  },
+  "source_sha256_after": {
+    "requests": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050",
+    "options": "25e2337c698bade2caec0d1766160bf7407a7270f7b984971102dff75ced46e4",
+    "sections": "df63d3ee02e5813824d93f0901a0acd37333938eabdb9f87f44e57699ca57524",
+    "meetings": "552c6af618644a6c5da956fa5cc9ad6853118061658aac43718cdf7f31759372",
+    "schedules": "c10bdff085cf503a484ec0fbf6cb2063698c87365b96bb0df87220b654cbc73c",
+    "schedule_meetings": "df477f2c7cf62f8459a9a946f010aba4e6c427bdb1a82410acd7590efdb65bda",
+    "coverage": "8624fec4b715abcf9faa45eb503ecef89d640549cfae2b438293db7da6d065e3",
+    "resis_sections": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "resis_meetings": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa"
+  },
+  "saved_original_sha256_before": {
+    "predictions.csv": "81013c157b7342ef395d5b7110cb2541fd4492818503af068e01e80fe22ae5ae",
+    "results.json": "316307a73e95617ef1834f31b36fd3abc402d07567b0e5a57031ef0f5d23ca8b",
+    "report.md": "4fe480e4d302acb720f0430ea10ddf8d497415a36ccbe6777165a1f4fa4bc6a7",
+    "tree_rules.txt": "ed5bd6bf80143137fba65aae1e5f26f4867b0ff3535f5662e3bbcbeeb4846c90"
+  },
+  "saved_original_sha256_after": {
+    "predictions.csv": "81013c157b7342ef395d5b7110cb2541fd4492818503af068e01e80fe22ae5ae",
+    "results.json": "316307a73e95617ef1834f31b36fd3abc402d07567b0e5a57031ef0f5d23ca8b",
+    "report.md": "4fe480e4d302acb720f0430ea10ddf8d497415a36ccbe6777165a1f4fa4bc6a7",
+    "tree_rules.txt": "ed5bd6bf80143137fba65aae1e5f26f4867b0ff3535f5662e3bbcbeeb4846c90"
+  },
+  "original_training_input_manifest": "not_available_not_reconstructed",
+  "preparation_code_sha256": {
+    "historical_review.py": "bb7b23c0206102193d9629eed4b65cda9dfcab87b572405eeea9cfea50a3886f",
+    "staff_review.py": "074827a6ef8646f8c048bc42448ee728554278b93a97fc0f3cb3fd06e66ad229"
+  },
+  "outputs_sha256": {
+    "Candidate_evidence.csv": "493eeb88a2daf6bc52a296470321b62b7e79766d36ecc103c97def40775f1e87",
+    "CAPSIS_Main_Tree_Staff_Audit_202620.xlsx": "954a06ea66bb2bb4d6cd47025b2c4cc045899adaaf638ccf0141d92d3d41102f",
+    "Course_comparison.csv": "91e9ef68563921f6b6df8621bfe9ec2a1c4920da2c1b400b507c1c46879fee16",
+    "First_pass.csv": "dfbe2a76c92aece518de834a9e559b583f10150207a8a8e5265bd5dbc5556d52",
+    "Follow_up.csv": "5b7d208db5c07d9af6044ed360c29b2ef1e655963c4ec4059778404713c95cc5",
+    "Full_comparison.csv": "1f0ee4f132ab61ebe5960c0be0811be849f4e26acdd2081738f2783ac0e1c5ee",
+    "Outside_cohort.csv": "fa218f52d848bcc41614eece2d96006c6d07ed36e75aa3eece3517a3d81d211f",
+    "Section_review.csv": "1a735ff64e0e0d69c4b76644a48164fe28a187a00e501aed73a80ce5c5f799dc",
+    "Source_mapping.csv": "e75570385cf2b8ba07b62f92068de3d5f9c7a9bbce8deda47650d9843d023f72",
+    "summary.json": "60977041313f912b488f51adb2d83f68abed23d13ec829001c5af18e677c21bd",
+    "Target_versions.csv": "b5e672d5ee754a41490b6b512122c7a078c439cb679eb913e4b62addf9827a23",
+    "saved_original/predictions.csv": "81013c157b7342ef395d5b7110cb2541fd4492818503af068e01e80fe22ae5ae",
+    "saved_original/report.md": "4fe480e4d302acb720f0430ea10ddf8d497415a36ccbe6777165a1f4fa4bc6a7",
+    "saved_original/results.json": "316307a73e95617ef1834f31b36fd3abc402d07567b0e5a57031ef0f5d23ca8b",
+    "saved_original/tree_rules.txt": "ed5bd6bf80143137fba65aae1e5f26f4867b0ff3535f5662e3bbcbeeb4846c90"
+  },
+  "status": "retrospective primary-model audit prepared; staff adjudication and feasibility pending"
+}

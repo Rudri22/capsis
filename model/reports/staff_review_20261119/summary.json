@@ -1,0 +1,38 @@
+{
+  "term": 202620,
+  "audit_status": "prepared_not_staff_adjudicated",
+  "evaluated_requests": 253,
+  "students": 186,
+  "courses": 39,
+  "source_term_requests": 360,
+  "outside_frozen_classifier_cohort": 107,
+  "tree_grant_reject_disagreements": 18,
+  "forest_grant_reject_disagreements": 18,
+  "grant_reject_union": 21,
+  "other_action_disagreements": 84,
+  "agreement_controls": 20,
+  "first_pass_cases": 41,
+  "follow_up_cases": 84,
+  "all_selected_review_cases": 125,
+  "unselected_joint_agreements": 128,
+  "label_flagged": 117,
+  "candidate_observations": 1088,
+  "observed_section_inventory_rows": 185,
+  "public_limit_conflicts": 17,
+  "request_schedule_evidence": {
+    "partial_reconstruction_from_final": 253
+  },
+  "completed_staff_reviews": 0,
+  "certified_allocations": 0,
+  "seed": 0,
+  "control_sampling": "seeded joint-agreement sample; one per available historical action then random fill",
+  "selection_reason": "Latest development semester; selection is for evidence audit, not favorable performance",
+  "limitations": [
+    "The scope is the frozen labelled form cohort, not every original semester request",
+    "Triage uses retrospective crossfit intentions; separate forward intentions are included where available",
+    "Selected review cases are enriched for disagreement and are not an unbiased performance sample",
+    "The first-pass worksheet hides action comparisons; staff may recognize cases, so this is not a certified blinded study",
+    "All observed source facts remain uncertified at the request-time cutoff until staff supply evidence",
+    "Historical labels stay unchanged; adjudication must be a separate versioned record"
+  ]
+}

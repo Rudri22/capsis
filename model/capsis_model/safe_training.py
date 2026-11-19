@@ -20,6 +20,7 @@ from sklearn.tree import export_text
 
 from . import trees
 from .data import DEV_TERMS, TEST_TERM
+from .form_features import PROFILES, add_context
 
 FEATURES = ("major", "class_raw", "error_type")
 REQUEST_COLUMNS = (
@@ -202,6 +203,7 @@ def run_form_only(
     train_without_flagged=False,
     preflight_only=False,
     expected_source_hashes=None,
+    feature_profile="form-only",
 ):
     """Validate before fitting; save fold provenance and refuse to overwrite runs."""
     if (
@@ -213,6 +215,8 @@ def run_form_only(
         raise ValueError("Depths and minimum leaf size must be positive integers")
     if weighting not in ("none", "mild", "balanced"):
         raise ValueError("Unknown class weighting")
+    if feature_profile not in PROFILES:
+        raise ValueError("Unknown form feature profile")
     if (
         isinstance(new_section_bar, bool)
         or not np.isfinite(new_section_bar)
@@ -228,7 +232,8 @@ def run_form_only(
     if destination.resolve() == source or source in destination.resolve().parents:
         raise ValueError("Output must be outside the source data directory")
     files = {name: source / name for name in ("requests.csv", "decisions.csv")}
-    code_files = (__file__, trees.__file__, Path(__file__).with_name("data.py"))
+    code_files = (__file__, trees.__file__, Path(__file__).with_name("data.py"),
+                  Path(__file__).with_name("form_features.py"))
 
     def code_hashes():
         return {Path(p).name: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in code_files}
@@ -241,6 +246,10 @@ def run_form_only(
     if expected_source_hashes is not None and before != expected_source_hashes:
         raise ValueError("Inputs changed since the approved preflight")
     table, audit = load_form_table(source)
+    table = add_context(table)
+    columns = list(PROFILES[feature_profile])
+    audit["feature_columns"] = columns
+    audit["feature_profile"] = feature_profile
     plan = fold_plan(table, seed)
     # Validate every effective training cohort before any estimator is fitted.
     for _, _, train, test, _ in plan:
@@ -261,7 +270,8 @@ def run_form_only(
         "quick": quick,
         "train_without_flagged": train_without_flagged,
         "preflight_only": preflight_only,
-        "features": list(FEATURES),
+        "features": columns,
+        "feature_profile": feature_profile,
         "development_terms": list(DEV_TERMS),
         "protected_term": TEST_TERM,
         "class_order": list(trees.ORDER),
@@ -288,9 +298,9 @@ def run_form_only(
             for name, number, train, test, purged in plan:
                 if train_without_flagged:
                     train = train[~train.label_flagged]
-                depth, method = _depth(train, list(FEATURES), depths, leaf, weighting, seed)
+                depth, method = _depth(train, columns, depths, leaf, weighting, seed)
                 predicted, _ = trees.fit_predict(
-                    train, test, list(FEATURES), depth, leaf, weighting, seed, quick
+                    train, test, columns, depth, leaf, weighting, seed, quick
                 )
                 key = f"{name}:{number}"
                 result["evaluations"][key] = {
@@ -317,9 +327,9 @@ def run_form_only(
                         }
                     )
             final = table[~table.label_flagged] if train_without_flagged else table
-            depth, method = _depth(final, list(FEATURES), depths, leaf, weighting, seed)
+            depth, method = _depth(final, columns, depths, leaf, weighting, seed)
             _, fitted = trees.fit_predict(
-                final, final.head(1), list(FEATURES), depth, leaf, weighting, seed, quick
+                final, final.head(1), columns, depth, leaf, weighting, seed, quick
             )
             result["refit"] = {"depth": depth, "selection": method, "requests": len(final)}
     finally:
@@ -348,7 +358,7 @@ def run_form_only(
         audit["source_contract"],
         "",
         "Reconstructed schedules, occupancy, post-decision inventories and staff-added answers were excluded.",
-        "This profile uses only major, class_raw and error_type. It is a reduced-feature baseline, not the prior full model.",
+        f"Form-derived profile {feature_profile}: {', '.join(columns)}. This is not the prior reconstructed full model.",
         "No real allocation feasibility or model superiority is established by this run.",
         "Student-crossfit pools development terms and is retrospective; only forward-term rows preserve chronological training/evaluation order.",
         "",

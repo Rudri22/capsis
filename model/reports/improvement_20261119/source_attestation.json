@@ -1,0 +1,40 @@
+{
+  "published_source_commit": "0098d031c73d9302ec439d3a04a97652fc0e3f12",
+  "published_source_tree": "7832e9e12fda56b6a67e877ce41b92f51651a7b7",
+  "protocol_commit": "96b9ffa9144a8bc0b50bb625e7d186852db7d035",
+  "line_endings": "Published text uses LF; fitting manifests retain SHA256 of exact executed local bytes. Git blob hashes verify the normalized published source.",
+  "code": {
+    "model_experiment.py": {
+      "path": "model/capsis_model/model_experiment.py",
+      "local_sha256": "55766806edd89bfd96126df68fcc2d7b37656abfd2cb16f2a3518cd050fa35a2",
+      "published_lf_blob_sha1": "6ab0e278457ed95b21f4ae225f846b8c51206736"
+    },
+    "trees.py": {
+      "path": "model/capsis_model/trees.py",
+      "local_sha256": "e9eaec5f93c369e865846233a948497ce558d55636429fa54d521709653bfaa8",
+      "published_lf_blob_sha1": "725f390dd953c8d00dbd401ef080140390505b47"
+    },
+    "safe_training.py": {
+      "path": "model/capsis_model/safe_training.py",
+      "local_sha256": "a7aa064d001723591c4a73ed66b048e0c335522861590561eaa435e1e5fce927",
+      "published_lf_blob_sha1": "5acaaf6aaa4d212ca38e91c5ffebd8e8e3576538"
+    },
+    "form_features.py": {
+      "path": "model/capsis_model/form_features.py",
+      "local_sha256": "723ea640711ab639879a5d4ea4d11e288c084d3a79a1d232c6191307a826ad15",
+      "published_lf_blob_sha1": "939022bc5320618e41fbb3b8c6d2bf04f9ec7650"
+    },
+    "data.py": {
+      "path": "model/capsis_model/data.py",
+      "local_sha256": "2b2864debae917572f4e68134b14288214a5a4c48e425b10bc9999beca651607",
+      "published_lf_blob_sha1": "0b3be67bfa176cac77bd974e7d3e969990d1fd29"
+    }
+  },
+  "local_validation": {
+    "model_pipeline_tests": 373,
+    "standalone_allocator_tests": 22,
+    "distinct_tests_passed": 395,
+    "ruff_pipeline_model": "passed"
+  },
+  "plan_level_status": "pending verified request-time evidence"
+}
