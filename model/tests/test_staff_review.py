@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from capsis_model.data import TEST_TERM
+from capsis_model.historical_review import historical_cohort
 from capsis_model.staff_review import REVIEW_FIELDS, prepare_review, write_workbook
 from capsis_model.trees import DECISIONS
 
@@ -139,3 +140,44 @@ def test_spreadsheet_treats_untrusted_strings_as_text(inputs, tmp_path):
     ]
     assert not formulas
     assert workbook["First_pass"].data_validations.count == 1
+
+
+def test_saved_target_mode_preserves_both_label_versions_without_relabelling(inputs):
+    source = inputs[3].copy(deep=True)
+    inputs[0].loc["r0", "decision"] = "new section"
+    inputs[1].loc[0, ["decision", "tree"]] = "new section"
+    with pytest.raises(ValueError, match="source outcomes changed"):
+        prepare_review(*inputs)
+    tables, summary = prepare_review(
+        *inputs,
+        primary_models=("tree",),
+        target_policy="saved_snapshot",
+        controls=4,
+        case_prefix="F",
+    )
+    row = tables["Full_comparison"].query("saved_target_differs_from_current_source").iloc[0]
+    assert row.saved_evaluation_target == "new section"
+    assert row.current_source_department_action == "requested section"
+    assert row.sampling_reason == "saved_target_vs_current_source_difference"
+    assert row.case_id in set(tables["First_pass"].case_id)
+    assert "historical_department_action" not in tables["Full_comparison"]
+    assert summary["saved_target_current_source_differences"] == 1
+    assert summary["grant_reject_union"] == 0  # Forest-only disagreement does not set tree triage.
+    assert summary["forest_grant_reject_disagreements"] > 0
+    pd.testing.assert_frame_equal(source, inputs[3])
+
+
+def test_historical_snapshot_does_not_invent_original_fit_inputs_or_paths(inputs):
+    saved = inputs[1].copy()
+    saved["fold"] = "dev-crossfit"
+    inputs[3]["section_from"] = "note_crn"
+    saved.loc[0, "decision"] = "new section"
+    cohort, normalized = historical_cohort(saved, inputs[2], inputs[3])
+    assert cohort.loc["r0", "decision"] == "new section"
+    assert inputs[3].loc[0, "outcome"] == "placed_requested"
+    assert normalized.training_leaf_support.isna().all()
+    assert normalized.tree_rule.str.contains("unavailable").all()
+    assert normalized.fold.eq("individual_fold_not_retained_in_saved_csv").all()
+    saved.loc[0, "term_code"] = TEST_TERM
+    with pytest.raises(ValueError, match="development"):
+        historical_cohort(saved, inputs[2], inputs[3])

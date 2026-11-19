@@ -4,7 +4,44 @@ This is preparation for the next step recommended on PR 57. It fits no model,
 changes no historical label and certifies no allocation. Completed staff review
 and exact-CRN comparison remain pending evidence.
 
-## Current scope
+## Primary model: original full-feature decision tree
+
+The primary audit is now the original **68.3% decision tree**, using its saved
+`post_review_75_76` development crossfit predictions: 930 requests and 34 inputs.
+The restricted models are diagnostic baselines and retain a separate reference
+packet below. The original forest/boosting references do not determine which
+cases enter the primary tree audit.
+
+```powershell
+python scripts/prepare_main_tree_review.py --clean data/clean --schedules data/request_time --resis data/resis --evidence outputs/request_evidence/AUDIT --saved-run outputs/trees/post_review_75_76 --out outputs/staff_audit/NEW_MAIN_TREE_PACKET --term 202620 --controls 20 --seed 0
+```
+
+This freezes existing artifacts rather than fitting a replacement tree. Spring
+2025-26 has 285 requests in the saved cohort. Its first pass has **62 cases**:
+16 tree grant/reject disagreements, 26 saved-target/current-source label-version
+differences, and 20 agreement controls. Controls agree with the primary tree and
+both label versions. Another 60 cases are for follow-up; 163 other requests remain
+in the complete comparison scope. Thus 62 + 60 + 163 = 285. The original source
+has another 75 semester requests outside this saved cohort, listed separately.
+
+Across the old 930-request study, 33 saved evaluation targets differ from today's
+source actions; 26 are in this semester. These are observations about label
+versions, not proof that either version is wrong. `Full_comparison` and
+`Target_versions` retain both. Never rewrite one to match the other or report a
+new accuracy against a silently substituted target.
+
+The old folder has no training-input hash manifest, individual fold membership,
+or fitted per-fold trees. Current request records are identity/evidence lookups,
+not certified copies of the old model's inputs. The final all-development tree
+rules are not substituted for missing out-of-fold case explanations. The tool
+marks those explanations unavailable. Existing source-data and artifact hashes
+are captured before/after; original predictions, labels and files are unchanged.
+
+The original schedule/capacity assumptions still require staff evidence. Auditing
+the primary model does not certify leakage-free training, future performance or
+real allocation superiority. No retraining or 202710 evaluation occurs here.
+
+## Restricted-study reference packet
 
 The first packet uses development term **202620 (Spring 2025-26)**, selected as the
 latest development semester rather than for favorable performance. It keeps all

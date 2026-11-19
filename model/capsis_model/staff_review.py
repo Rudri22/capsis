@@ -89,10 +89,17 @@ def prepare_review(
     term=202620,
     controls=20,
     seed=0,
+    primary_models=("tree", "forest"),
+    target_policy="current_source",
+    case_prefix="A",
 ):
     """Keep the full frozen cohort; select review cases without changing any label."""
     if term not in DEV_TERMS:
         raise ValueError("Staff audit is restricted to a declared development term")
+    if not primary_models or not set(primary_models) <= {"tree", "forest"}:
+        raise ValueError("Choose recorded tree/forest predictions for audit triage")
+    if target_policy not in {"current_source", "saved_snapshot"}:
+        raise ValueError("Unknown audit target policy")
     cross = predictions.loc[predictions.evaluation.eq("student-crossfit")].copy()
     cross = _indexed(cross, "Crossfit")
     cohort = form.loc[form.term_code.eq(term)].copy()
@@ -118,7 +125,9 @@ def prepare_review(
                 raise ValueError(f"{name}: {column} disagrees with the frozen request")
     if not cross.decision.equals(cohort.decision):
         raise ValueError("Historical prediction targets changed")
-    if not dec.loc[cohort.index, "outcome"].map(DECISIONS).equals(cohort.decision):
+    current_action = dec.loc[cohort.index, "outcome"].map(DECISIONS)
+    target_difference = current_action.ne(cohort.decision)
+    if target_policy == "current_source" and target_difference.any():
         raise ValueError("Historical source outcomes changed")
     if not ev.loc[cohort.index, "department_outcome"].equals(dec.loc[cohort.index, "outcome"]):
         raise ValueError("Audit outcome does not match the recorded source")
@@ -127,24 +136,31 @@ def prepare_review(
             raise ValueError("Unknown classifier action")
 
     ids = np.random.default_rng(seed).permutation(sorted(cohort.index))
-    case = pd.Series({rid: f"A{term}-{number:03d}" for number, rid in enumerate(ids, 1)})
+    case = pd.Series(
+        {rid: f"{case_prefix}{term}-{number:03d}" for number, rid in enumerate(ids, 1)}
+    )
     cross["case_id"] = case.reindex(cross.index)
     binary_tree = cross.decision.eq("rejected") != cross.tree.eq("rejected")
     binary_forest = cross.decision.eq("rejected") != cross.forest.eq("rejected")
-    action_difference = cross.tree.ne(cross.decision) | cross.forest.ne(cross.decision)
-    agreement = ~action_difference
+    binary_primary = pd.Series(False, index=cross.index)
+    action_difference = pd.Series(False, index=cross.index)
+    for model in primary_models:
+        binary_primary |= cross.decision.eq("rejected") != cross[model].eq("rejected")
+        action_difference |= cross[model].ne(cross.decision)
+    agreement = ~action_difference & ~target_difference
     control_ids = _control_sample(cross.loc[agreement], controls, seed).index
     cross["sampling_reason"] = np.select(
-        [binary_tree | binary_forest, action_difference, cross.index.isin(control_ids)],
+        [binary_primary, target_difference, action_difference, cross.index.isin(control_ids)],
         [
-            "grant_reject_disagreement_either_model",
+            "grant_reject_disagreement_primary_model",
+            "saved_target_vs_current_source_difference",
             "other_action_disagreement",
             "agreement_control",
         ],
         default="full_cohort_not_selected_for_initial_review",
     )
     cross["review_batch"] = np.select(
-        [binary_tree | binary_forest | cross.index.isin(control_ids), action_difference],
+        [binary_primary | target_difference | cross.index.isin(control_ids), action_difference],
         ["first_pass", "follow_up"],
         default="cohort_reference",
     )
@@ -174,7 +190,14 @@ def prepare_review(
         frac=1, random_state=seed
     )
     full = factual.copy()
-    full["historical_department_action"] = cross.decision
+    full[
+        "saved_evaluation_target"
+        if target_policy == "saved_snapshot"
+        else "historical_department_action"
+    ] = cross.decision
+    full["current_source_department_action"] = current_action.fillna("unresolved_in_current_source")
+    full["current_source_outcome_raw"] = dec.loc[cohort.index, "outcome"]
+    full["saved_target_differs_from_current_source"] = target_difference
     full["historical_crn_recorded_unverified"] = dec.loc[cohort.index, "placed_crn"]
     full["historical_label_source"] = dec.loc[cohort.index, "label_source"]
     full["label_flagged"] = cohort.label_flagged
@@ -287,6 +310,9 @@ def prepare_review(
     summary = {
         "term": term,
         "audit_status": "prepared_not_staff_adjudicated",
+        "primary_models": list(primary_models),
+        "target_policy": target_policy,
+        "saved_target_current_source_differences": int(target_difference.sum()),
         "evaluated_requests": len(cohort),
         "students": int(cohort.student.nunique()),
         "courses": int(cohort.course.nunique()),
@@ -295,10 +321,8 @@ def prepare_review(
         - len(cohort),
         "tree_grant_reject_disagreements": int(binary_tree.sum()),
         "forest_grant_reject_disagreements": int(binary_forest.sum()),
-        "grant_reject_union": int((binary_tree | binary_forest).sum()),
-        "other_action_disagreements": int(
-            (action_difference & ~(binary_tree | binary_forest)).sum()
-        ),
+        "grant_reject_union": int(binary_primary.sum()),
+        "other_action_disagreements": int((action_difference & ~binary_primary).sum()),
         "agreement_controls": len(control_ids),
         "first_pass_cases": len(first_pass),
         "follow_up_cases": len(follow_up),
@@ -314,12 +338,12 @@ def prepare_review(
         "completed_staff_reviews": 0,
         "certified_allocations": 0,
         "seed": seed,
-        "control_sampling": "seeded joint-agreement sample; one per available historical action then random fill",
+        "control_sampling": "seeded agreement sample for primary model(s) and both label versions; one per available action then random fill",
         "selection_reason": "Latest development semester; selection is for evidence audit, not favorable performance"
         if term == max(DEV_TERMS)
         else "Explicit development semester; selection is for evidence audit, not favorable performance",
         "limitations": [
-            "The scope is the frozen labelled form cohort, not every original semester request",
+            "The scope is the frozen prediction cohort, not every original semester request",
             "Triage uses retrospective crossfit intentions; separate forward intentions are included where available",
             "Selected review cases are enriched for disagreement and are not an unbiased performance sample",
             "The first-pass worksheet hides action comparisons; staff may recognize cases, so this is not a certified blinded study",
@@ -362,7 +386,7 @@ def write_workbook(tables, summary, path):
         ("3. Follow_up", "Review remaining action disagreements after the first-pass batch"),
         (
             "4. Full_comparison",
-            "Compare historical action and both model intentions only after your first assessment",
+            "Compare the saved target, current source action and model intentions after your first assessment; keep target versions separate",
         ),
         (
             "5. Sections/candidates",

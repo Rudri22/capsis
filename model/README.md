@@ -22,6 +22,11 @@ The next step is the [one-semester staff review](STAFF_REVIEW.md). Its preparati
 tool creates a private Excel packet from the frozen predictions and evidence
 audit, with prioritized disagreements, agreement controls and the full comparison
 scope. It performs no fitting, relabelling or automatic staff adjudication.
+The primary audit uses `scripts/prepare_main_tree_review.py` on the original
+68.3% full-feature tree's saved predictions. The restricted-model packet remains
+a separate diagnostic reference. Saved historical targets and current source
+labels are preserved separately where they differ; old input lineage and missing
+per-fold explanations are not reconstructed or certified by this audit.
 
 From `model/`, with private inputs and a completed default guarded training run:
 
