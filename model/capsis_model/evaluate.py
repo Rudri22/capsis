@@ -240,7 +240,7 @@ def run(
         known = load_known_students(schedules_dir)
         clash = request_time_clashes(t.options, t.requests, sched,
                                      load_schedule_meetings(schedules_dir),
-                                     load_section_meetings(clean_dir), known)
+                                      load_section_meetings(clean_dir, resis_dir), known)
     frame = make_frame(t, clash_minutes=clash, drop_opened=not keep_opened_sections)
     if sched is not None:
         frame = schedule_features(frame, sched, t.requests, known)

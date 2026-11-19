@@ -140,7 +140,22 @@ def main():
     ap.add_argument("--balance-tolerance-pp", type=float, default=0,
                     help="department policy in percentage points; keep zero for the initial experiment")
     ap.add_argument("--time-limit", type=float, default=60, help="shared solver time limit in seconds")
+    audit = sub.add_parser("audit-data", help="audit private historical evidence without rewriting source data")
+    audit.add_argument("--clean", required=True)
+    audit.add_argument("--schedules", required=True)
+    audit.add_argument("--resis", required=True)
+    audit.add_argument("--out", required=True, help="fresh private output directory")
     a = p.parse_args()
+    if a.cmd == "audit-data":
+        from .data_audit import run_audit
+
+        try:
+            summary = run_audit(a.clean, a.schedules, a.resis, a.out)
+        except (OSError, ValueError, KeyError) as exc:
+            p.error(str(exc))
+        print(f"Audited {summary['requests']} requests and {summary['section_inventory_union']} sections")
+        print(f"report: {a.out}/report.md")
+        return
     if a.cmd == "allocation-plan":
         from .allocation import AllocationError
         from .allocation_plan import AllocationConfig, run_snapshot

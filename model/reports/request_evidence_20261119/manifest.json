@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "source_sha256_before": {
+    "requests": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050",
+    "options": "25e2337c698bade2caec0d1766160bf7407a7270f7b984971102dff75ced46e4",
+    "sections": "df63d3ee02e5813824d93f0901a0acd37333938eabdb9f87f44e57699ca57524",
+    "meetings": "552c6af618644a6c5da956fa5cc9ad6853118061658aac43718cdf7f31759372",
+    "schedules": "c10bdff085cf503a484ec0fbf6cb2063698c87365b96bb0df87220b654cbc73c",
+    "schedule_meetings": "df477f2c7cf62f8459a9a946f010aba4e6c427bdb1a82410acd7590efdb65bda",
+    "coverage": "8624fec4b715abcf9faa45eb503ecef89d640549cfae2b438293db7da6d065e3",
+    "resis_sections": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "resis_meetings": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa"
+  },
+  "source_sha256_after": {
+    "requests": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050",
+    "options": "25e2337c698bade2caec0d1766160bf7407a7270f7b984971102dff75ced46e4",
+    "sections": "df63d3ee02e5813824d93f0901a0acd37333938eabdb9f87f44e57699ca57524",
+    "meetings": "552c6af618644a6c5da956fa5cc9ad6853118061658aac43718cdf7f31759372",
+    "schedules": "c10bdff085cf503a484ec0fbf6cb2063698c87365b96bb0df87220b654cbc73c",
+    "schedule_meetings": "df477f2c7cf62f8459a9a946f010aba4e6c427bdb1a82410acd7590efdb65bda",
+    "coverage": "8624fec4b715abcf9faa45eb503ecef89d640549cfae2b438293db7da6d065e3",
+    "resis_sections": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "resis_meetings": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa"
+  },
+  "source_rows": {
+    "requests": 1418,
+    "decisions": 1418,
+    "options": 6872,
+    "sections": 669,
+    "meetings": 877,
+    "schedules": 4330,
+    "schedule_meetings": 4749,
+    "coverage": 1418,
+    "resis_sections": 804,
+    "resis_meetings": 1034
+  },
+  "output_sha256": {
+    "evidence_summary.json": "27eb9624632010ea0e4663e7b0bfd225a10d13c819a13d81f7d744f1fa1f8621",
+    "option_evidence.csv": "a80aaadbb127d2d500759e0906b061ae237efdc680ff89ff0e5742451236346d",
+    "report.md": "be21310ea8b2d2cd6b42c6cc93a5f561a972bdb078ee05a626ef408055a50b0c",
+    "request_evidence.csv": "0b0aa4539882a9f5c9515d4935d41c4268b86409d544c382d9d60b7e5934993a",
+    "section_inventory.csv": "aca18dd616c110cd8499739b42cd9486e5b9ad79896f89d47eac1fc54e1e222e"
+  },
+  "python": "3.11.18",
+  "pandas": "2.2.3",
+  "code_sha256": {
+    "data_audit.py": "c0aae1b10bcce90f6c857ca85c3f6585664c5ee7b20633a09117d99ea01a30fa",
+    "schedules.py": "dc8463b4e73ed9dd584795b53bfd97e6d483c38ebb5921a3d73ff12a26527a7e"
+  }
+}
