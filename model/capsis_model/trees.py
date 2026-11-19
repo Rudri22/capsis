@@ -74,7 +74,7 @@ ASKED_INPUTS = [
     "free_seats_at_open", "room_seats_left_at_open", "fill_at_open", "cap_overrides_before",
     "section_registered_requesters",
 ]
-CATEGORICAL = ["term_type", "major", "error_type", "class_raw"]
+CATEGORICAL = ["term_type", "major", "error_type", "class_raw", "requested_course_form"]
 MIN_CATEGORY = 10  # a category seen in fewer training requests becomes "other"
 UNKNOWN = "unknown"  # a blank categorical answer; kept apart from "other"
 BLANK_TEXT = ["", "nan", "None", "NA", "<NA>", "NaN", UNKNOWN]
