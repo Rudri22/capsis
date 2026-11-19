@@ -60,10 +60,11 @@ def top_k(scores: pd.DataFrame, true: pd.Series, k: int = 3) -> float:
     return float(np.mean(hits) * 100) if hits else float("nan")
 
 
-def resolution_rate(pred: pd.Series, violations: pd.Series) -> np.ndarray:
+def resolution_rate(pred: pd.Series, violations: pd.Series, unchecked=None) -> np.ndarray:
     """1 per request if it got a non-reject option that caused no violation."""
-    v = violations.reindex(pred.index).fillna(0)
-    return ((pred != "REJECT") & (v == 0)).astype(int).to_numpy()
+    v = violations.reindex(pred.index)
+    known = True if unchecked is None else unchecked.reindex(pred.index).eq(0)
+    return ((pred != "REJECT") & v.eq(0) & known).astype(int).to_numpy()
 
 
 def violations(
@@ -79,10 +80,14 @@ def violations(
     rooms: optional {(crn, ...): free seats}; students over a shared room's seats count in V_cap.
     """
     ch = chosen[chosen["chosen"] == 1]
-    clash = pd.to_numeric(ch["clash_minutes"], errors="coerce").fillna(0) > 0
+    timing = pd.to_numeric(ch["clash_minutes"], errors="coerce")
+    unknown_time = ~np.isfinite(timing) | timing.lt(0) | ch.option_id.eq("NEW")
+    clash = timing.gt(0) & ~unknown_time
     v_time = int(clash.sum())
     v_cap = 0
     per_req = pd.Series(0, index=chosen["request_id"].unique())
+    per_req_unchecked = per_req.copy()
+    per_req_unchecked.loc[ch.loc[unknown_time, "request_id"]] += 1
     per_req.loc[ch.loc[clash, "request_id"]] += 1
     if free is not None:
         crn = pd.to_numeric(ch["option_id"], errors="coerce")
@@ -116,8 +121,10 @@ def violations(
         "V_acad": v_acad,
         "V_acad_unchecked": unchecked,
         "V_time": v_time,
+        "V_time_unchecked": int(unknown_time.sum()),
         "V_cap": v_cap,
         "per_request": per_req,
+        "per_request_unchecked": per_req_unchecked,
     }
 
 

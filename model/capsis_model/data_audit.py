@@ -18,6 +18,7 @@ from .schedules import (
     merge_section_meetings,
     request_time_clashes,
     timed_meetings,
+    validate_copy_provenance,
 )
 
 SOURCES = {
@@ -63,6 +64,8 @@ def _values(rows, column):
 
 def build_audit(tables):
     t = {name: _normalize(frame) for name, frame in tables.items()}
+    validate_copy_provenance(t["schedules"])
+    validate_copy_provenance(t["schedule_meetings"], "meeting")
     req, dec, coverage = t["requests"], t["decisions"], t["coverage"]
     for name, frame in (("requests", req), ("decisions", dec), ("coverage", coverage)):
         if frame.request_id.eq("").any() or not frame.request_id.is_unique:

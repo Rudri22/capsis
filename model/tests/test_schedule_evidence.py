@@ -18,6 +18,7 @@ def test_an_emptied_reconstruction_is_not_a_verified_empty_schedule(tmp_path):
     pd.DataFrame(
         [
             dict(
+                request_id="r2",
                 term_code=1,
                 student="b",
                 final_enrollment_rows=1,
@@ -49,6 +50,7 @@ def test_only_complete_verified_empty_snapshots_before_each_request_count_as_emp
     ]:
         rows.append(
             dict(
+                request_id=student,
                 term_code=1,
                 student=student,
                 retained_candidate_rows=0,
@@ -60,11 +62,11 @@ def test_only_complete_verified_empty_snapshots_before_each_request_count_as_emp
         )
     # Different requests by one student must not share unsupported empty-state evidence.
     rows += [
-        dict(rows[0], student="mixed"),
-        dict(rows[0], student="mixed", schedule_complete=False),
+        dict(rows[0], request_id="mixed-a", student="mixed"),
+        dict(rows[0], request_id="mixed-b", student="mixed", schedule_complete=False),
     ]
     pd.DataFrame(rows).to_csv(tmp_path / "request_schedule_coverage.csv", index=False)
-    assert load_known_students(tmp_path) == {("1", "valid")}
+    assert load_known_students(tmp_path) == {("valid", "1", "valid"), ("mixed-a", "1", "mixed")}
 
 
 @pytest.mark.parametrize(

@@ -40,7 +40,7 @@ from sklearn.metrics import (
     matthews_corrcoef,
     precision_recall_fscore_support,
 )
-from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.tree import DecisionTreeClassifier, export_text
 
 from . import cleaning
@@ -74,7 +74,7 @@ ASKED_INPUTS = [
     "free_seats_at_open", "room_seats_left_at_open", "fill_at_open", "cap_overrides_before",
     "section_registered_requesters",
 ]
-CATEGORICAL = ["term_type", "major", "error_type"]
+CATEGORICAL = ["term_type", "major", "error_type", "class_raw"]
 MIN_CATEGORY = 10  # a category seen in fewer training requests becomes "other"
 UNKNOWN = "unknown"  # a blank categorical answer; kept apart from "other"
 BLANK_TEXT = ["", "nan", "None", "NA", "<NA>", "NaN", UNKNOWN]
@@ -147,7 +147,7 @@ def load_frame(clean_dir: str, resis_dir: str | None = None, schedules_dir: str 
     sched = load_schedules(schedules_dir) if schedules_dir else None
     clash = None
     if sched is not None:
-        known = load_known_students(schedules_dir)
+        known = load_known_students(schedules_dir, t.requests)
         clash = request_time_clashes(t.options, t.requests, sched,
                                      load_schedule_meetings(schedules_dir),
                                      load_section_meetings(clean_dir, resis_dir), known)
@@ -289,11 +289,27 @@ def _weights(y: pd.Series, weighting: str):
 def _groups_folds(table: pd.DataFrame, k: int, seed: int, by: str = "student"):
     """k folds, stratified by decision, with every student's (or every course's) requests on one
     side. By course, the tree cannot score by recognizing a course seen in training."""
-    n = max(2, min(k, int(table[by].nunique())))
+    if table.empty or not table.index.is_unique or by not in table:
+        raise ValueError("Grouped validation needs nonempty, uniquely identified requests")
+    groups = table[by].astype(str).str.strip()
+    if table[by].isna().any() or groups.eq("").any():
+        raise ValueError("Grouped validation needs recorded group identifiers")
+    n = min(k, int(groups.nunique()))
+    if n < 2:
+        raise ValueError("Grouped validation needs at least two independent groups")
     cv = StratifiedGroupKFold(n_splits=n, shuffle=True, random_state=seed)
     with warnings.catch_warnings():  # "rejected" has fewer requests than folds: expected
         warnings.filterwarnings("ignore", message="The least populated class")
-        return list(cv.split(table, table["decision"], groups=table[by]))
+        try:
+            splits = list(cv.split(table, table["decision"], groups=groups))
+        except ValueError:
+            splits = []
+        if not splits or any(not len(a) or not len(b) for a, b in splits):
+            splits = list(GroupKFold(n_splits=n).split(table, groups=groups))
+        for a, b in splits:
+            if set(groups.iloc[a]) & set(groups.iloc[b]):
+                raise ValueError("Grouped validation produced overlapping groups")
+        return splits
 
 
 def pick_depth(train: pd.DataFrame, columns: list[str], depths, leaf: int, weighting: str,
@@ -309,7 +325,7 @@ def pick_depth(train: pd.DataFrame, columns: list[str], depths, leaf: int, weigh
             m = DecisionTreeClassifier(max_depth=depth, min_samples_leaf=leaf, random_state=seed)
             ya = train["decision"].iloc[a]
             m.fit(enc.transform(train.iloc[a]), ya, sample_weight=_weights(ya, weighting))
-            guess.append(m.predict(enc.transform(train.iloc[b])))
+            guess.append(recommend(m, enc.transform(train.iloc[b])))
             truth.append(train["decision"].iloc[b].to_numpy(dtype=object))
         y, g = np.concatenate(truth), np.concatenate(guess)
         acc = float(balanced_accuracy_score(y, g) if weighting != "none" else (y == g).mean())
@@ -327,7 +343,8 @@ def models(depth: int, leaf: int, seed: int, quick: bool = False) -> dict:
         "forest": RandomForestClassifier(n_estimators=500, min_samples_leaf=5, random_state=seed,
                                          n_jobs=-1),
         "boosting": HistGradientBoostingClassifier(max_depth=4, learning_rate=0.05,
-                                                   max_iter=300, random_state=seed),
+                                                   max_iter=300, random_state=seed,
+                                                   early_stopping=False),
     }
 
 

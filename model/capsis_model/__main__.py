@@ -27,6 +27,10 @@ def main():
         help="also evaluate the LOCKED test term (Spring 2025-26). Run once, after all choices are frozen.",
     )
     e.add_argument("--weighting", default="none", choices=["none", "sqrt-class", "class"])
+    e.add_argument("--allow-reconstructed-inputs", action="store_true",
+                   help="explicit historical experiment; does not certify leakage-free inputs")
+    e.add_argument("--allow-unknown-timing", action="store_true",
+                   help="permissive historical simulation only; unknown placements remain pending")
     e.add_argument(
         "--resis",
         help="folder with the Resis section inventory (sections.csv, meetings.csv): adds shared-room "
@@ -99,6 +103,10 @@ def main():
     )
     tr.add_argument("--clean", required=True, help="folder with the capsis_data clean/*.csv tables")
     tr.add_argument("--out", required=True, help="results folder (report.md, tree_rules.txt, ...)")
+    tr.add_argument("--input-policy", choices=["form-only", "historical"], default="form-only",
+                    help="default: master-form answers only; historical explicitly permits reconstructed inputs")
+    tr.add_argument("--preflight-only", action="store_true",
+                    help="form-only: validate inputs and folds without fitting any model")
     tr.add_argument("--resis", help="Resis exports folder (needed for --department)")
     tr.add_argument("--schedules", help="request-time schedule copies (python -m capsis_data.request_time)")
     tr.add_argument("--department", action="store_true",
@@ -171,6 +179,29 @@ def main():
         print(f"results: {a.out}/results.json")
         return
     if a.cmd == "trees":
+        if a.input_policy == "form-only":
+            from .safe_training import run_form_only
+
+            if (a.department or a.resis or a.schedules or a.final or a.not_placed_as_rejected
+                    or a.three_decisions or a.drop or a.group_by != "student"):
+                p.error("Form-only training refuses reconstructed/department inputs, final evaluation, "
+                        "label rewriting and feature/group overrides. Remove those flags. "
+                        "--input-policy historical is a separate unverified reconstruction experiment.")
+            try:
+                result = run_form_only(
+                    a.clean, a.out, depths=tuple(int(d) for d in a.depths.split(",")),
+                    leaf=a.min_leaf, weighting=a.weighting, seed=a.seed,
+                    new_section_bar=a.new_section_bar, quick=a.quick,
+                    train_without_flagged=a.train_without_flagged,
+                    preflight_only=a.preflight_only,
+                )
+            except (ValueError, KeyError, OSError) as exc:
+                p.error(str(exc))
+            print(f"Form-only: {result['preflight']['labelled_requests']} labelled development requests")
+            print(f"report: {a.out}/report.md")
+            return
+        if a.preflight_only:
+            p.error("--preflight-only requires the form-only input policy")
         from . import trees as trees_module
         from .data import DEV_TERMS, TEST_TERM
         from .trees import final_test, load_frame, request_table, summary
@@ -214,6 +245,10 @@ def main():
         print(f"report: {a.out}/report.md")
         return
     if a.cmd == "evaluate":
+        if not a.allow_reconstructed_inputs:
+            p.error("This historical evaluation uses unverified reconstructed/post-decision inputs. "
+                    "Use trees --input-policy form-only for the guarded rerun, or explicitly "
+                    "acknowledge a historical experiment with --allow-reconstructed-inputs.")
         cap = a.max_added_seats
         if cap is None:
             cap = dev_seat_cap(load_resis(a.resis)[0]) if a.resis else 8
@@ -221,7 +256,7 @@ def main():
             a.clean,
             a.out,
             include_final=a.final,
-            cfg=OptimizerConfig(max_added_seats=cap),
+            cfg=OptimizerConfig(max_added_seats=cap, allow_unknown_timing=a.allow_unknown_timing),
             seed=a.seed,
             weighting=a.weighting,
             resis_dir=a.resis,

@@ -29,13 +29,17 @@ PROVENANCE = "partial_reconstruction_from_final"  # tag written by capsis_data.r
 SCHEDULE_FEATURES = ["section_registered_requesters", "student_registered_sections"]
 
 
+def validate_copy_provenance(frame, kind="schedule"):
+    if "schedule_provenance" not in frame or not frame.schedule_provenance.eq(PROVENANCE).all():
+        raise ValueError(f"expected the request-time {kind} copies from capsis_data.request_time")
+
+
 def load_schedules(path: str | Path) -> pd.DataFrame:
     """The copied schedules (term_code, student, crn); refuses any other schedule table."""
     s = pd.read_csv(
         Path(path) / "schedules_without_granted_sections.csv", dtype=str, keep_default_na=False
     )
-    if "schedule_provenance" not in s or not s["schedule_provenance"].eq(PROVENANCE).all():
-        raise ValueError("expected the request-time schedule copies from capsis_data.request_time")
+    validate_copy_provenance(s)
     cols = ["term_code", "student", "crn", "schedule_provenance"] + (
         ["course"] if "course" in s else []
     )
@@ -48,7 +52,7 @@ def _true(value):
     )
 
 
-def load_known_students(path: str | Path) -> set[tuple[str, str]] | None:
+def load_known_students(path: str | Path, requests=None) -> set[tuple[str, str, str]] | None:
     """Only explicitly verified, complete empty snapshots dated before the requests.
 
     Final rows minus grants can become empty without establishing a truly empty
@@ -67,11 +71,26 @@ def load_known_students(path: str | Path) -> set[tuple[str, str]] | None:
         "retained_candidate_rows",
         "term_code",
         "student",
+        "request_id",
     }
     if not required <= set(c):
         return set()
+    if not c.request_id.is_unique:
+        raise ValueError("Duplicate request IDs in schedule coverage")
+    if requests is not None:
+        active = requests.set_index("request_id")
+        if not active.index.is_unique:
+            raise ValueError("Active request IDs must be unique")
+        c = c[c.request_id.isin(active.index)].copy()
+        for column in ("term_code", "student"):
+            if c[column].ne(c.request_id.map(active[column].astype(str))).any():
+                raise ValueError("Coverage identity disagrees with its active request")
     asof = pd.to_datetime(c.as_of, errors="coerce", utc=True, format="mixed")
     submitted = pd.to_datetime(c.request_submitted_at, errors="coerce", utc=True, format="mixed")
+    if requests is not None:
+        actual = active.get("start_time", pd.Series("", index=active.index))
+        actual = pd.to_datetime(c.request_id.map(actual), errors="coerce", utc=True, format="mixed")
+        submitted = submitted.where(submitted.eq(actual))
     c["known_empty"] = (
         c.request_time_verified.map(_true)
         & c.schedule_complete.map(_true)
@@ -80,7 +99,11 @@ def load_known_students(path: str | Path) -> set[tuple[str, str]] | None:
         & submitted.notna()
         & asof.le(submitted)
     )
-    return {key for key, group in c.groupby(["term_code", "student"]) if group.known_empty.all()}
+    return set(
+        c.loc[c.known_empty, ["request_id", "term_code", "student"]].itertuples(
+            index=False, name=None
+        )
+    )
 
 
 def load_schedule_meetings(path: str | Path) -> pd.DataFrame:
@@ -89,8 +112,7 @@ def load_schedule_meetings(path: str | Path) -> pd.DataFrame:
     m = pd.read_csv(
         Path(path) / "meetings_without_granted_sections.csv", dtype=str, keep_default_na=False
     )
-    if "schedule_provenance" not in m or not m["schedule_provenance"].eq(PROVENANCE).all():
-        raise ValueError("expected the request-time meeting copies from capsis_data.request_time")
+    validate_copy_provenance(m, "meeting")
     cols = ["term_code", "student", "crn", "course", "days", "start_minute", "end_minute"]
     m = m[cols + [c for c in ("meeting_mode", "meeting_mode_verified") if c in m]].copy()
     for c in ("start_minute", "end_minute"):
@@ -232,7 +254,13 @@ def request_time_clashes(
         if candidate is None:
             continue
         registrations = by_student.get((term, student))
-        if registrations is None and (term, student) not in (known_students or set()):
+        identity = (str(row.request_id), term, student)
+        if (
+            str(req.loc[row.request_id, "term_code"]) != term
+            or str(req.loc[row.request_id, "student"]) != student
+        ):
+            raise ValueError("Option identity disagrees with its active request")
+        if registrations is None and identity not in (known_students or set()):
             continue
         registered = set(registrations.crn) if registrations is not None else set()
         if held_crns.get((term, student), set()) - registered:
@@ -307,7 +335,11 @@ def schedule_features(
     # term (Karen, 15 Nov 2026)
     known = set(
         zip(schedules["term_code"].astype(str), schedules["student"].astype(str), strict=True)
-    ) | set(known_students or ())
+    ) | {
+        (t, s)
+        for rid, t, s in (known_students or ())
+        if ((f.request_id.astype(str) == rid) & term.eq(t) & f.student.astype(str).eq(s)).any()
+    }
     n_known = pd.Series([k[0] for k in known], dtype=object).value_counts()
     per100 = 100 * n_sec / term.map(n_known).astype(float).clip(lower=1).to_numpy()
     is_new = ~f["option_id"].astype(str).str.fullmatch(r"\d+")
@@ -330,7 +362,12 @@ def schedule_features(
         total = total - np.asarray(same, dtype=float)
     if known_students:
         empty = np.isnan(total) & np.array(
-            [(t, s) in known_students for t, s in zip(term, f["student"].astype(str), strict=True)]
+            [
+                (rid, t, s) in known_students
+                for rid, t, s in zip(
+                    f.request_id.astype(str), term, f["student"].astype(str), strict=True
+                )
+            ]
         )
         total = np.where(empty, 0.0, total)
     f["student_registered_sections"] = total

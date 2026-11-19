@@ -1,5 +1,9 @@
 # Request-time evidence cleanup
 
+For training, use [LEAKAGE_GUARDS.md](LEAKAGE_GUARDS.md). The audit does not turn
+historical reconstruction features into verified prediction-time inputs. The
+default training CLI now selects the guarded form-only profile.
+
 This follow-up to PR #55 audits the real local exports and corrects schedule
 unknowns. It preserves source CSVs and departmental outcome labels. The audit
 creates private evidence tables; it does not certify allocations or fill gaps

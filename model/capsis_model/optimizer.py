@@ -31,6 +31,7 @@ class OptimizerConfig:
     new_section_capacity: int = 20  # used when a course has no published capacity
     max_new_sections: int | None = None  # per term: the department's budget (policy), set by staff
     forbid_clash: bool = True  # timetable clash = violation, so forbidden by default
+    allow_unknown_timing: bool = False  # explicit permissive historical simulation only
     min_score: float = 0.0  # options scoring below this are never chosen
     assign_bonus: float = 1.0  # value of helping a student, added to every option's score, so the
     # optimizer first maximises students helped, then total score (proposal goal)
@@ -82,8 +83,16 @@ def solve(
     f["score"] = scores
     f["crn"] = pd.to_numeric(f["option_id"].where(f["option_id"] != NEW), errors="coerce")
     allowed = f["score"] >= cfg.min_score
+    clash = pd.to_numeric(f["clash_minutes"], errors="coerce").replace([np.inf, -np.inf], np.nan)
+    clash = clash.where(clash.ge(0))
+    f["clash_minutes"] = clash
+    allowed &= clash.notna() | cfg.allow_unknown_timing
     if cfg.forbid_clash:
-        allowed &= ~(pd.to_numeric(f["clash_minutes"], errors="coerce").fillna(0) > 0)
+        allowed &= clash.eq(0) | (clash.isna() & cfg.allow_unknown_timing)
+    f["allocation_evidence_status"] = np.select(
+        [f.option_id.eq(NEW), clash.isna()],
+        ["advisory_new_section", "pending_unknown_timing"], default="historical_timing_observed",
+    )
     f["value"] = cfg.assign_bonus + f["score"]
     allowed &= f["value"] > 0
     conflicts = []

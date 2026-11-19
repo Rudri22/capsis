@@ -11,7 +11,7 @@ from capsis_model.data_audit import SOURCES, build_audit, run_audit
 
 @pytest.fixture
 def tables():
-    return {
+    result = {
         "requests": pd.DataFrame(
             [
                 dict(
@@ -106,6 +106,9 @@ def tables():
             ]
         ),
     }
+    for name in ("schedules", "schedule_meetings"):
+        result[name]["schedule_provenance"] = "partial_reconstruction_from_final"
+    return result
 
 
 def test_unknown_holdings_approvals_and_budgets_are_not_invented(tables):
