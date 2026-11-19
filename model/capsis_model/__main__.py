@@ -133,7 +133,28 @@ def main():
     tr.add_argument("--three-decisions", action="store_true",
                     help="leave out the few rejected requests: predict requested / another / new "
                     "section only")
+    ap = sub.add_parser("allocation-plan", help="experimental allocation from explicit fact snapshots")
+    ap.add_argument("--facts", required=True, help="JSON snapshot; unknown evidence is refused")
+    ap.add_argument("--out", required=True, help="fresh output directory (private results and manifest)")
+    ap.add_argument("--objective-policy", choices=["legacy", "course_access"], default="course_access")
+    ap.add_argument("--balance-tolerance-pp", type=float, default=0,
+                    help="department policy in percentage points; keep zero for the initial experiment")
+    ap.add_argument("--time-limit", type=float, default=60, help="shared solver time limit in seconds")
     a = p.parse_args()
+    if a.cmd == "allocation-plan":
+        from .allocation import AllocationError
+        from .allocation_plan import AllocationConfig, run_snapshot
+
+        try:
+            result = run_snapshot(a.facts, a.out, AllocationConfig(
+                objective_policy=a.objective_policy,
+                balance_tolerance_pp=a.balance_tolerance_pp, time_limit=a.time_limit,
+            ))
+        except (AllocationError, KeyError, TypeError, ValueError) as exc:
+            p.error(str(exc))
+        print(f"{result['interpretation']}: {result['new_course_access_count']} new course accommodations")
+        print(f"results: {a.out}/results.json")
+        return
     if a.cmd == "trees":
         from . import trees as trees_module
         from .data import DEV_TERMS, TEST_TERM

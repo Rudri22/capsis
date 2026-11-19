@@ -1,0 +1,168 @@
+"""Explicit fact-snapshot adapter for allocation experiments, not classifier output.
+
+The initial contract handles new course access only. Existing registrations and
+transfers need an audited adapter before they can be used in this experiment.
+"""
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass
+from importlib.metadata import version
+from pathlib import Path
+
+from .allocation import AllocationError, Candidate, Resource, allocate
+
+
+@dataclass(frozen=True)
+class AllocationConfig:
+    objective_policy: str = "course_access"
+    balance_tolerance_pp: float = 0
+    time_limit: float = 60
+
+
+def solve_snapshot(snapshot, config=None):
+    """Check the input contract; evidence is supplied, not certified by this parser."""
+    config = config or AllocationConfig()
+    if snapshot.get("schema_version") != 1:
+        raise AllocationError("Expected allocation snapshot schema_version 1")
+    evidence = snapshot.get("evidence_status")
+    if evidence not in ("synthetic", "verified_request_time"):
+        raise AllocationError("Unknown/reconstructed evidence is pending; use a verified snapshot")
+    if (
+        not isinstance(snapshot.get("evidence_reference"), str)
+        or not snapshot["evidence_reference"].strip()
+    ):
+        raise AllocationError("An evidence_reference is required")
+    if snapshot.get("complete_section_inventory") is not True:
+        raise AllocationError("A complete offered-section inventory is required")
+    if snapshot.get("request_kind") != "new_course":
+        raise AllocationError(
+            "Only new_course requests are supported; retained courses/moves are pending"
+        )
+    if not isinstance(snapshot.get("conflicts"), list) or not isinstance(
+        snapshot.get("expansion_limits"), dict
+    ):
+        raise AllocationError("Explicit conflicts and expansion_limits are required, even if empty")
+    resources = {}
+    for row in snapshot["resources"]:
+        data = dict(row)
+        key = data.pop("id")
+        if not isinstance(key, str) or not key or key in resources:
+            raise AllocationError("Resource IDs must be unique nonempty strings")
+        # No defaults for facts that determine the research balance calculation.
+        if data.get("balance_group") is not None and not {"occupied", "capacity"} <= data.keys():
+            raise AllocationError("Each offered section needs fixed occupancy and capacity facts")
+        if "extra_limit" not in data:
+            raise AllocationError(
+                "Each resource needs an explicit authorized extra_limit, including zero"
+            )
+        if data["extra_limit"] and not data.get("opening", False):
+            if (
+                data.get("balance_group") is None
+                or data.get("expansion_group") != data["balance_group"]
+            ):
+                raise AllocationError("Extra seats need a shared per-course expansion budget")
+            if data.get("extra_unit", 1) != 1:
+                raise AllocationError("Per-course extra-seat budgets count individual seats")
+        resources[key] = Resource(**data)
+    candidates = []
+    identifiers = []
+    for row in snapshot["candidates"]:
+        for flag in ("eligibility_verified", "timetable_verified", "not_already_enrolled"):
+            if row.get(flag) is not True:
+                raise AllocationError(f"Candidate evidence is pending: {flag}")
+        if any(
+            not isinstance(row.get(k), str) or not row[k].strip()
+            for k in ("id", "student", "course")
+        ):
+            raise AllocationError(
+                "Candidate, pseudonymous student and course identifiers are required"
+            )
+        if row["id"] in identifiers:
+            raise AllocationError("Candidate IDs must be unique")
+        if not {"priority", "requested", "allowed", "resources", "value"} <= row.keys():
+            raise AllocationError(
+                "Explicit priority, requested, allowed, resources and score facts are required"
+            )
+        section_use = [
+            (resources[key].balance_group, amount)
+            for key, amount in row["resources"].items()
+            if key in resources and resources[key].balance_group is not None and amount
+        ]
+        if section_use != [(row["course"], 1)]:
+            raise AllocationError(
+                "Each new-course candidate must consume exactly one seat in one section of that course"
+            )
+        candidates.append(
+            Candidate(
+                request=(row["student"], row["course"]),
+                resources=row["resources"],
+                priority=row["priority"],
+                value=row["value"],
+                requested=row["requested"],
+                allowed=row["allowed"],
+                disruption=row.get("disruption", 0),
+                major=row.get("major"),
+                allowed_majors=row.get("allowed_majors", ()),
+                major_exception_approved=row.get("major_exception_approved", False),
+            )
+        )
+        identifiers.append(row["id"])
+    # Conflicts name candidate IDs so row reordering cannot silently change them.
+    index = {key: i for i, key in enumerate(identifiers)}
+    try:
+        conflicts = [(index[a], index[b]) for a, b in snapshot["conflicts"]]
+    except (KeyError, ValueError) as exc:
+        raise AllocationError("Conflict pairs must name existing candidate IDs") from exc
+    result = allocate(
+        candidates,
+        resources,
+        conflicts=conflicts,
+        expansion_limits=snapshot["expansion_limits"],
+        objective_policy=config.objective_policy,
+        balance_tolerance_pp=config.balance_tolerance_pp,
+        time_limit=config.time_limit,
+    )
+    return {
+        "schema_version": 1,
+        "input_evidence_status": evidence,
+        "evidence_reference": snapshot["evidence_reference"],
+        "interpretation": "synthetic experiment"
+        if evidence == "synthetic"
+        else "conditional on the supplied evidence; parser does not certify it",
+        "configuration": asdict(config),
+        "new_course_access_count": len(result.chosen),
+        "selected_candidate_ids": [identifiers[i] for i in result.chosen],
+        "additions": result.additions,
+        "solver": result.diagnostics,
+    }
+
+
+def run_snapshot(facts, out, config=None):
+    source, destination = Path(facts), Path(out)
+    if destination.exists():
+        raise AllocationError("Output directory already exists; choose a fresh run directory")
+    raw = source.read_bytes()
+    result = solve_snapshot(json.loads(raw), config)
+    if source.read_bytes() != raw:
+        raise AllocationError("Input changed during the run; results were not saved")
+    encoded = (json.dumps(result, indent=2, allow_nan=False) + "\n").encode()
+    manifest = {
+        "input_sha256_before": hashlib.sha256(raw).hexdigest(),
+        "input_sha256_after": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "results_sha256": hashlib.sha256(encoded).hexdigest(),
+        "configuration": result["configuration"],
+        "versions": {name: version(name) for name in ("numpy", "scipy")},
+        "source_sha256": {
+            Path(p).name: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+            for p in (__file__, allocate.__code__.co_filename)
+        },
+    }
+    if manifest["input_sha256_before"] != manifest["input_sha256_after"]:
+        raise AllocationError("Input changed during the run; results were not saved")
+    destination.mkdir(parents=True)
+    (destination / "results.json").write_bytes(encoded)
+    (destination / "manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    return result
