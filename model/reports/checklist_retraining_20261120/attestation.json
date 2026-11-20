@@ -1,0 +1,432 @@
+{
+  "implementation_commit_before_fit": "2c278fa5f2d34d8f8d1c24d90e5de8c7a24221b3",
+  "prepared_manifest_sha256": "2482c9720e78248a2f2f4a21121153b64af900eba7a16c4292ec0932fe56a8bb",
+  "features_sha256": "5a307c2d246973658831ef661f1ee29f9605c2ec5b2549e84748dd3b8a34e864",
+  "results_sha256": "e4046bcf0261e04222e06ef099983fd62c6075cd8d95508811a2451c7a31dddc",
+  "requests": 930,
+  "students": 470,
+  "original_targets_changed": 0,
+  "verified_records": 0,
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "joblib": "1.6.0",
+    "openpyxl": "3.1.5"
+  },
+  "fixed_search": {
+    "depths": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "leaf": 5,
+    "seed": 0,
+    "bar": 0.7
+  },
+  "source_hashes_unchanged": true,
+  "coverage": {
+    "202520": {
+      "graduating_this_term": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "course_required_for_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "missing_course_delays_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "course_required_for_major": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "course_unlocks_later_courses": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "missing_course_delays_progression": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "repeating_course": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "repeat_required_for_progression": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "prerequisites_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "major_restriction_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "class_restriction_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "relevant_exception_approved": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "eligibility_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "graduation_need_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "request_is_section_change": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "already_registered_in_course": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "equivalent_course_available": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "course_budget_available": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "course_budget_remaining": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "section_allows_additions": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "schedule_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "requires_schedule_change": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "reported_graduating_this_term": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "reported_course_required_for_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "reported_course_required_for_major": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "reported_repeat_request": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      }
+    },
+    "202610": {
+      "graduating_this_term": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "course_required_for_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "missing_course_delays_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "course_required_for_major": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "course_unlocks_later_courses": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "missing_course_delays_progression": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "repeating_course": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "repeat_required_for_progression": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "prerequisites_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "major_restriction_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "class_restriction_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "relevant_exception_approved": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "eligibility_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "graduation_need_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "request_is_section_change": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "already_registered_in_course": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "equivalent_course_available": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "course_budget_available": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "course_budget_remaining": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "section_allows_additions": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "schedule_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "requires_schedule_change": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 463
+      },
+      "reported_graduating_this_term": {
+        "positive": 0,
+        "negative": 1,
+        "unknown": 462
+      },
+      "reported_course_required_for_graduation": {
+        "positive": 2,
+        "negative": 0,
+        "unknown": 461
+      },
+      "reported_course_required_for_major": {
+        "positive": 6,
+        "negative": 0,
+        "unknown": 457
+      },
+      "reported_repeat_request": {
+        "positive": 3,
+        "negative": 0,
+        "unknown": 460
+      }
+    },
+    "202620": {
+      "graduating_this_term": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "course_required_for_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "missing_course_delays_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "course_required_for_major": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "course_unlocks_later_courses": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "missing_course_delays_progression": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "repeating_course": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "repeat_required_for_progression": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "prerequisites_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "major_restriction_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "class_restriction_met": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "relevant_exception_approved": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "eligibility_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "graduation_need_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "request_is_section_change": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "already_registered_in_course": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "equivalent_course_available": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "course_budget_available": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "course_budget_remaining": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "section_allows_additions": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "schedule_verified": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "requires_schedule_change": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "reported_graduating_this_term": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "reported_course_required_for_graduation": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "reported_course_required_for_major": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      },
+      "reported_repeat_request": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 285
+      }
+    }
+  },
+  "source_code_sha256": {
+    "checklist_inputs.py": "05ea3074b15cc95a28a7e8eb5c303bb7b5f36e643374c1634eed9d1a37f2a3db",
+    "checklist_retraining.py": "6128cc19234fca0cada349833c2c6f80bf824fe9dd473178d717e4141a24dda7",
+    "protocol.md": "be346e0635b3e318928da33ac2616f70425ab2ec6262284a57968d5107584209"
+  }
+}

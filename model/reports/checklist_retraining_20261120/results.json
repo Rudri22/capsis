@@ -1,0 +1,1973 @@
+{
+  "full34": {
+    "crossfit": {
+      "majority": {
+        "requests": 930,
+        "accuracy": 57.634408602150536,
+        "balanced_accuracy": 25.0,
+        "macro_f1": 18.281036834924965,
+        "recall": {
+          "requested section": 100.0,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 49.17043740573152,
+        "weighted_f1": 42.14466986460121,
+        "kappa": 0.0,
+        "mcc": 0.0,
+        "precision": {
+          "requested section": 57.634408602150536,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "f1": {
+          "requested section": 73.12414733969986,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "confusion": [
+          [
+            536,
+            0,
+            0,
+            0
+          ],
+          [
+            209,
+            0,
+            0,
+            0
+          ],
+          [
+            155,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "tree": {
+        "requests": 930,
+        "accuracy": 67.74193548387096,
+        "balanced_accuracy": 55.68907805086314,
+        "macro_f1": 59.713937845092445,
+        "recall": {
+          "requested section": 85.63432835820896,
+          "another section": 31.100478468899524,
+          "new section": 59.354838709677416,
+          "rejected": 46.666666666666664
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 61.68929110105581,
+        "weighted_f1": 66.14217074418848,
+        "kappa": 0.4014866299835892,
+        "mcc": 0.41307228272958724,
+        "precision": {
+          "requested section": 70.18348623853211,
+          "another section": 43.624161073825505,
+          "new section": 86.79245283018868,
+          "rejected": 66.66666666666666
+        },
+        "f1": {
+          "requested section": 77.14285714285715,
+          "another section": 36.312849162011176,
+          "new section": 70.49808429118774,
+          "rejected": 54.90196078431373
+        },
+        "confusion": [
+          [
+            459,
+            66,
+            8,
+            3
+          ],
+          [
+            137,
+            65,
+            5,
+            2
+          ],
+          [
+            47,
+            14,
+            92,
+            2
+          ],
+          [
+            11,
+            4,
+            1,
+            14
+          ]
+        ]
+      },
+      "forest": {
+        "requests": 930,
+        "accuracy": 73.22580645161291,
+        "balanced_accuracy": 63.1493145861985,
+        "macro_f1": 64.76402059672566,
+        "recall": {
+          "requested section": 84.70149253731343,
+          "another section": 38.75598086124402,
+          "new section": 85.80645161290322,
+          "rejected": 43.333333333333336
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 67.42081447963801,
+        "weighted_f1": 71.96587094697462,
+        "kappa": 0.5261558608976786,
+        "mcc": 0.5306413311490719,
+        "precision": {
+          "requested section": 76.30252100840336,
+          "another section": 54.0,
+          "new section": 81.59509202453987,
+          "rejected": 59.09090909090909
+        },
+        "f1": {
+          "requested section": 80.28293545534925,
+          "another section": 45.12534818941504,
+          "new section": 83.64779874213836,
+          "rejected": 50.0
+        },
+        "confusion": [
+          [
+            454,
+            60,
+            20,
+            2
+          ],
+          [
+            117,
+            81,
+            10,
+            1
+          ],
+          [
+            8,
+            8,
+            133,
+            6
+          ],
+          [
+            16,
+            1,
+            0,
+            13
+          ]
+        ]
+      },
+      "boosting": {
+        "requests": 930,
+        "accuracy": 74.40860215053763,
+        "balanced_accuracy": 68.49246877973154,
+        "macro_f1": 70.82331039334935,
+        "recall": {
+          "requested section": 83.2089552238806,
+          "another section": 46.889952153110045,
+          "new section": 83.87096774193549,
+          "rejected": 60.0
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 69.23076923076923,
+        "weighted_f1": 73.99810496331553,
+        "kappa": 0.5559558965140913,
+        "mcc": 0.5568166322936344,
+        "precision": {
+          "requested section": 79.07801418439716,
+          "another section": 52.12765957446809,
+          "new section": 83.33333333333334,
+          "rejected": 81.81818181818183
+        },
+        "f1": {
+          "requested section": 81.0909090909091,
+          "another section": 49.37027707808564,
+          "new section": 83.60128617363344,
+          "rejected": 69.23076923076923
+        },
+        "confusion": [
+          [
+            446,
+            72,
+            16,
+            2
+          ],
+          [
+            101,
+            98,
+            9,
+            1
+          ],
+          [
+            10,
+            14,
+            130,
+            1
+          ],
+          [
+            7,
+            4,
+            1,
+            18
+          ]
+        ]
+      }
+    },
+    "fold_details": [
+      {
+        "depth": 5,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room"
+        ],
+        "train_requests": 746,
+        "test_requests": 184
+      },
+      {
+        "depth": 5,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room"
+        ],
+        "train_requests": 750,
+        "test_requests": 180
+      },
+      {
+        "depth": 2,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room"
+        ],
+        "train_requests": 725,
+        "test_requests": 205
+      },
+      {
+        "depth": 4,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room"
+        ],
+        "train_requests": 751,
+        "test_requests": 179
+      },
+      {
+        "depth": 4,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room"
+        ],
+        "train_requests": 748,
+        "test_requests": 182
+      }
+    ],
+    "forward": {
+      "202610": {
+        "metrics": {
+          "majority": {
+            "requests": 463,
+            "accuracy": 62.850971922246224,
+            "balanced_accuracy": 25.0,
+            "macro_f1": 19.29708222811671,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 60.68601583113457,
+            "weighted_f1": 48.5136149320256,
+            "kappa": 0.0,
+            "mcc": 0.0,
+            "precision": {
+              "requested section": 62.850971922246224,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 77.18832891246684,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                108,
+                0,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "tree": {
+            "requests": 463,
+            "accuracy": 63.06695464362851,
+            "balanced_accuracy": 25.23148148148148,
+            "macro_f1": 19.781424759676888,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.9259259259259258,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 60.68601583113457,
+            "weighted_f1": 49.006044500540256,
+            "kappa": 0.00809331111640088,
+            "mcc": 0.06289398610323961,
+            "precision": {
+              "requested section": 62.98701298701299,
+              "another section": 100.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 77.29083665338645,
+              "another section": 1.834862385321101,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                107,
+                1,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "forest": {
+            "requests": 463,
+            "accuracy": 62.850971922246224,
+            "balanced_accuracy": 25.0,
+            "macro_f1": 19.29708222811671,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 60.68601583113457,
+            "weighted_f1": 48.5136149320256,
+            "kappa": 0.0,
+            "mcc": 0.0,
+            "precision": {
+              "requested section": 62.850971922246224,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 77.18832891246684,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                108,
+                0,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "boosting": {
+            "requests": 463,
+            "accuracy": 56.587473002159825,
+            "balanced_accuracy": 26.70073840052224,
+            "macro_f1": 25.08859189462045,
+            "recall": {
+              "requested section": 84.19243986254295,
+              "another section": 6.481481481481481,
+              "new section": 16.129032258064516,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 53.825857519788926,
+            "weighted_f1": 50.66948721002469,
+            "kappa": 0.051355235930316656,
+            "mcc": 0.05811547772472955,
+            "precision": {
+              "requested section": 64.47368421052632,
+              "another section": 41.17647058823529,
+              "new section": 16.129032258064516,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 73.02533532041728,
+              "another section": 11.200000000000001,
+              "new section": 16.129032258064516,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                245,
+                9,
+                33,
+                4
+              ],
+              [
+                82,
+                7,
+                19,
+                0
+              ],
+              [
+                51,
+                1,
+                10,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "details": {
+          "depth": 2,
+          "columns": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ],
+          "train_requests": 121,
+          "test_requests": 463
+        },
+        "purged_requests": 61
+      },
+      "202620": {
+        "metrics": {
+          "majority": {
+            "requests": 285,
+            "accuracy": 55.43859649122807,
+            "balanced_accuracy": 25.0,
+            "macro_f1": 17.83295711060948,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 41.14285714285714,
+            "weighted_f1": 39.54536454001822,
+            "kappa": 0.0,
+            "mcc": 0.0,
+            "precision": {
+              "requested section": 55.43859649122807,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 71.33182844243792,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                158,
+                0,
+                0,
+                0
+              ],
+              [
+                63,
+                0,
+                0,
+                0
+              ],
+              [
+                39,
+                0,
+                0,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "tree": {
+            "requests": 285,
+            "accuracy": 55.43859649122807,
+            "balanced_accuracy": 50.709223968717644,
+            "macro_f1": 44.21574526923523,
+            "recall": {
+              "requested section": 52.53164556962025,
+              "another section": 68.25396825396825,
+              "new section": 82.05128205128204,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 48.0,
+            "weighted_f1": 52.798596705882176,
+            "kappa": 0.30747153927102266,
+            "mcc": 0.3158312345337184,
+            "precision": {
+              "requested section": 63.358778625954194,
+              "another section": 45.744680851063826,
+              "new section": 53.333333333333336,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 57.43944636678201,
+              "another section": 54.77707006369427,
+              "new section": 64.64646464646465,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                83,
+                51,
+                24,
+                0
+              ],
+              [
+                16,
+                43,
+                4,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "forest": {
+            "requests": 285,
+            "accuracy": 64.56140350877193,
+            "balanced_accuracy": 48.38101420379901,
+            "macro_f1": 45.66569174429179,
+            "recall": {
+              "requested section": 86.07594936708861,
+              "another section": 25.396825396825395,
+              "new section": 82.05128205128204,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 49.714285714285715,
+            "weighted_f1": 58.955601290525294,
+            "kappa": 0.3554923648739421,
+            "mcc": 0.37998010618537165,
+            "precision": {
+              "requested section": 65.38461538461539,
+              "another section": 55.172413793103445,
+              "new section": 66.66666666666666,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 74.31693989071039,
+              "another section": 34.78260869565217,
+              "new section": 73.5632183908046,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                136,
+                13,
+                9,
+                0
+              ],
+              [
+                40,
+                16,
+                7,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "boosting": {
+            "requests": 285,
+            "accuracy": 56.14035087719298,
+            "balanced_accuracy": 33.23499636790776,
+            "macro_f1": 33.367880211391665,
+            "recall": {
+              "requested section": 85.44303797468355,
+              "another section": 26.984126984126984,
+              "new section": 20.51282051282051,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 42.857142857142854,
+            "weighted_f1": 49.81390116512656,
+            "kappa": 0.13651016797149562,
+            "mcc": 0.16080461813070399,
+            "precision": {
+              "requested section": 57.446808510638306,
+              "another section": 45.94594594594595,
+              "new section": 61.53846153846154,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 68.70229007633588,
+              "another section": 34.0,
+              "new section": 30.76923076923077,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                135,
+                19,
+                4,
+                0
+              ],
+              [
+                45,
+                17,
+                1,
+                0
+              ],
+              [
+                30,
+                1,
+                8,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "details": {
+          "depth": 5,
+          "columns": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ],
+          "train_requests": 441,
+          "test_requests": 285
+        },
+        "purged_requests": 204
+      }
+    },
+    "development_fit_depth": 4
+  },
+  "checklist": {
+    "crossfit": {
+      "majority": {
+        "requests": 930,
+        "accuracy": 57.634408602150536,
+        "balanced_accuracy": 25.0,
+        "macro_f1": 18.281036834924965,
+        "recall": {
+          "requested section": 100.0,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 49.17043740573152,
+        "weighted_f1": 42.14466986460121,
+        "kappa": 0.0,
+        "mcc": 0.0,
+        "precision": {
+          "requested section": 57.634408602150536,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "f1": {
+          "requested section": 73.12414733969986,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "confusion": [
+          [
+            536,
+            0,
+            0,
+            0
+          ],
+          [
+            209,
+            0,
+            0,
+            0
+          ],
+          [
+            155,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "tree": {
+        "requests": 930,
+        "accuracy": 67.95698924731182,
+        "balanced_accuracy": 56.496077741405635,
+        "macro_f1": 60.171231181372974,
+        "recall": {
+          "requested section": 86.00746268656717,
+          "another section": 30.62200956937799,
+          "new section": 59.354838709677416,
+          "rejected": 50.0
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 61.990950226244344,
+        "weighted_f1": 66.25261399252663,
+        "kappa": 0.4042626369020109,
+        "mcc": 0.4169374582606656,
+        "precision": {
+          "requested section": 70.06079027355622,
+          "another section": 44.75524475524475,
+          "new section": 86.79245283018868,
+          "rejected": 65.21739130434783
+        },
+        "f1": {
+          "requested section": 77.21943048576215,
+          "another section": 36.36363636363637,
+          "new section": 70.49808429118774,
+          "rejected": 56.60377358490566
+        },
+        "confusion": [
+          [
+            461,
+            63,
+            8,
+            4
+          ],
+          [
+            138,
+            64,
+            5,
+            2
+          ],
+          [
+            47,
+            14,
+            92,
+            2
+          ],
+          [
+            12,
+            2,
+            1,
+            15
+          ]
+        ]
+      },
+      "forest": {
+        "requests": 930,
+        "accuracy": 72.90322580645162,
+        "balanced_accuracy": 62.60283894618588,
+        "macro_f1": 64.24866593768603,
+        "recall": {
+          "requested section": 85.07462686567165,
+          "another section": 36.84210526315789,
+          "new section": 85.16129032258064,
+          "rejected": 43.333333333333336
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 67.26998491704374,
+        "weighted_f1": 71.49865331970602,
+        "kappa": 0.5184604542120327,
+        "mcc": 0.5237842360149132,
+        "precision": {
+          "requested section": 75.87354409317804,
+          "another section": 53.103448275862064,
+          "new section": 81.48148148148148,
+          "rejected": 59.09090909090909
+        },
+        "f1": {
+          "requested section": 80.21108179419525,
+          "another section": 43.50282485875706,
+          "new section": 83.2807570977918,
+          "rejected": 50.0
+        },
+        "confusion": [
+          [
+            456,
+            58,
+            20,
+            2
+          ],
+          [
+            121,
+            77,
+            10,
+            1
+          ],
+          [
+            7,
+            10,
+            132,
+            6
+          ],
+          [
+            17,
+            0,
+            0,
+            13
+          ]
+        ]
+      },
+      "boosting": {
+        "requests": 930,
+        "accuracy": 74.40860215053763,
+        "balanced_accuracy": 68.49246877973154,
+        "macro_f1": 70.82331039334935,
+        "recall": {
+          "requested section": 83.2089552238806,
+          "another section": 46.889952153110045,
+          "new section": 83.87096774193549,
+          "rejected": 60.0
+        },
+        "accuracy_harder": null,
+        "accuracy_unflagged": 69.23076923076923,
+        "weighted_f1": 73.99810496331553,
+        "kappa": 0.5559558965140913,
+        "mcc": 0.5568166322936344,
+        "precision": {
+          "requested section": 79.07801418439716,
+          "another section": 52.12765957446809,
+          "new section": 83.33333333333334,
+          "rejected": 81.81818181818183
+        },
+        "f1": {
+          "requested section": 81.0909090909091,
+          "another section": 49.37027707808564,
+          "new section": 83.60128617363344,
+          "rejected": 69.23076923076923
+        },
+        "confusion": [
+          [
+            446,
+            72,
+            16,
+            2
+          ],
+          [
+            101,
+            98,
+            9,
+            1
+          ],
+          [
+            10,
+            14,
+            130,
+            1
+          ],
+          [
+            7,
+            4,
+            1,
+            18
+          ]
+        ]
+      }
+    },
+    "fold_details": [
+      {
+        "depth": 5,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room",
+          "reported_graduating_this_term",
+          "reported_course_required_for_graduation",
+          "reported_course_required_for_major",
+          "reported_repeat_request"
+        ],
+        "train_requests": 746,
+        "test_requests": 184
+      },
+      {
+        "depth": 5,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room",
+          "reported_course_required_for_graduation",
+          "reported_course_required_for_major",
+          "reported_repeat_request"
+        ],
+        "train_requests": 750,
+        "test_requests": 180
+      },
+      {
+        "depth": 2,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room",
+          "reported_graduating_this_term",
+          "reported_course_required_for_graduation",
+          "reported_course_required_for_major",
+          "reported_repeat_request"
+        ],
+        "train_requests": 725,
+        "test_requests": 205
+      },
+      {
+        "depth": 4,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room",
+          "reported_graduating_this_term",
+          "reported_course_required_for_graduation",
+          "reported_course_required_for_major",
+          "reported_repeat_request"
+        ],
+        "train_requests": 751,
+        "test_requests": 179
+      },
+      {
+        "depth": 5,
+        "columns": [
+          "major",
+          "error_type",
+          "class_level",
+          "has_petition",
+          "n_submissions",
+          "submit_rank",
+          "requests_this_term",
+          "student_overrides_before",
+          "student_registered_sections",
+          "is_lab",
+          "course_level",
+          "sections_of_course",
+          "n_clash_free_options",
+          "course_total_requests_per_seat",
+          "coreq_pair_requested",
+          "rule_n_prerequisites",
+          "rule_has_corequisite",
+          "rule_needs_senior",
+          "rule_below_standing",
+          "rule_counts_for_major",
+          "rule_required_for_major",
+          "rule_plan_year_gap",
+          "rule_focus_area",
+          "asked_clash_minutes",
+          "asked_n_clash_free_alternatives",
+          "asked_time_rank",
+          "asked_fill_rank",
+          "asked_section_requests_per_seat",
+          "asked_room_slack",
+          "asked_free_seats_at_open",
+          "asked_room_seats_left_at_open",
+          "asked_fill_at_open",
+          "asked_section_registered_requesters",
+          "course_unmet_room",
+          "reported_graduating_this_term",
+          "reported_course_required_for_graduation",
+          "reported_course_required_for_major",
+          "reported_repeat_request"
+        ],
+        "train_requests": 748,
+        "test_requests": 182
+      }
+    ],
+    "forward": {
+      "202610": {
+        "metrics": {
+          "majority": {
+            "requests": 463,
+            "accuracy": 62.850971922246224,
+            "balanced_accuracy": 25.0,
+            "macro_f1": 19.29708222811671,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 60.68601583113457,
+            "weighted_f1": 48.5136149320256,
+            "kappa": 0.0,
+            "mcc": 0.0,
+            "precision": {
+              "requested section": 62.850971922246224,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 77.18832891246684,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                108,
+                0,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "tree": {
+            "requests": 463,
+            "accuracy": 63.06695464362851,
+            "balanced_accuracy": 25.23148148148148,
+            "macro_f1": 19.781424759676888,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.9259259259259258,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 60.68601583113457,
+            "weighted_f1": 49.006044500540256,
+            "kappa": 0.00809331111640088,
+            "mcc": 0.06289398610323961,
+            "precision": {
+              "requested section": 62.98701298701299,
+              "another section": 100.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 77.29083665338645,
+              "another section": 1.834862385321101,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                107,
+                1,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "forest": {
+            "requests": 463,
+            "accuracy": 62.850971922246224,
+            "balanced_accuracy": 25.0,
+            "macro_f1": 19.29708222811671,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 60.68601583113457,
+            "weighted_f1": 48.5136149320256,
+            "kappa": 0.0,
+            "mcc": 0.0,
+            "precision": {
+              "requested section": 62.850971922246224,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 77.18832891246684,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                108,
+                0,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "boosting": {
+            "requests": 463,
+            "accuracy": 56.587473002159825,
+            "balanced_accuracy": 26.70073840052224,
+            "macro_f1": 25.08859189462045,
+            "recall": {
+              "requested section": 84.19243986254295,
+              "another section": 6.481481481481481,
+              "new section": 16.129032258064516,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 53.825857519788926,
+            "weighted_f1": 50.66948721002469,
+            "kappa": 0.051355235930316656,
+            "mcc": 0.05811547772472955,
+            "precision": {
+              "requested section": 64.47368421052632,
+              "another section": 41.17647058823529,
+              "new section": 16.129032258064516,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 73.02533532041728,
+              "another section": 11.200000000000001,
+              "new section": 16.129032258064516,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                245,
+                9,
+                33,
+                4
+              ],
+              [
+                82,
+                7,
+                19,
+                0
+              ],
+              [
+                51,
+                1,
+                10,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "details": {
+          "depth": 2,
+          "columns": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ],
+          "train_requests": 121,
+          "test_requests": 463
+        },
+        "purged_requests": 61
+      },
+      "202620": {
+        "metrics": {
+          "majority": {
+            "requests": 285,
+            "accuracy": 55.43859649122807,
+            "balanced_accuracy": 25.0,
+            "macro_f1": 17.83295711060948,
+            "recall": {
+              "requested section": 100.0,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 41.14285714285714,
+            "weighted_f1": 39.54536454001822,
+            "kappa": 0.0,
+            "mcc": 0.0,
+            "precision": {
+              "requested section": 55.43859649122807,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 71.33182844243792,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                158,
+                0,
+                0,
+                0
+              ],
+              [
+                63,
+                0,
+                0,
+                0
+              ],
+              [
+                39,
+                0,
+                0,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "tree": {
+            "requests": 285,
+            "accuracy": 51.92982456140351,
+            "balanced_accuracy": 43.33897466808859,
+            "macro_f1": 39.34492791384402,
+            "recall": {
+              "requested section": 54.43037974683544,
+              "another section": 65.07936507936508,
+              "new section": 53.84615384615385,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 46.85714285714286,
+            "weighted_f1": 49.78126704637222,
+            "kappa": 0.23017015319702672,
+            "mcc": 0.23389421977934274,
+            "precision": {
+              "requested section": 59.310344827586206,
+              "another section": 46.06741573033708,
+              "new section": 41.17647058823529,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 56.76567656765676,
+              "another section": 53.94736842105263,
+              "new section": 46.666666666666664,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                86,
+                48,
+                24,
+                0
+              ],
+              [
+                16,
+                41,
+                6,
+                0
+              ],
+              [
+                18,
+                0,
+                21,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "forest": {
+            "requests": 285,
+            "accuracy": 63.50877192982456,
+            "balanced_accuracy": 45.758952720978044,
+            "macro_f1": 41.57142974683023,
+            "recall": {
+              "requested section": 89.87341772151899,
+              "another section": 11.11111111111111,
+              "new section": 82.05128205128204,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 48.0,
+            "weighted_f1": 55.40999257620434,
+            "kappa": 0.3144760274764671,
+            "mcc": 0.3565791158878096,
+            "precision": {
+              "requested section": 63.67713004484305,
+              "another section": 50.0,
+              "new section": 66.66666666666666,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 74.54068241469817,
+              "another section": 18.181818181818183,
+              "new section": 73.5632183908046,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                142,
+                7,
+                9,
+                0
+              ],
+              [
+                49,
+                7,
+                7,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "boosting": {
+            "requests": 285,
+            "accuracy": 56.14035087719298,
+            "balanced_accuracy": 33.23499636790776,
+            "macro_f1": 33.367880211391665,
+            "recall": {
+              "requested section": 85.44303797468355,
+              "another section": 26.984126984126984,
+              "new section": 20.51282051282051,
+              "rejected": 0.0
+            },
+            "accuracy_harder": null,
+            "accuracy_unflagged": 42.857142857142854,
+            "weighted_f1": 49.81390116512656,
+            "kappa": 0.13651016797149562,
+            "mcc": 0.16080461813070399,
+            "precision": {
+              "requested section": 57.446808510638306,
+              "another section": 45.94594594594595,
+              "new section": 61.53846153846154,
+              "rejected": 0.0
+            },
+            "f1": {
+              "requested section": 68.70229007633588,
+              "another section": 34.0,
+              "new section": 30.76923076923077,
+              "rejected": 0.0
+            },
+            "confusion": [
+              [
+                135,
+                19,
+                4,
+                0
+              ],
+              [
+                45,
+                17,
+                1,
+                0
+              ],
+              [
+                30,
+                1,
+                8,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "details": {
+          "depth": 5,
+          "columns": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room",
+            "reported_graduating_this_term",
+            "reported_course_required_for_graduation",
+            "reported_repeat_request"
+          ],
+          "train_requests": 441,
+          "test_requests": 285
+        },
+        "purged_requests": 204
+      }
+    },
+    "development_fit_depth": 4
+  },
+  "paired_student_bootstrap": {
+    "tree": {
+      "diff": 0.21505376344086446,
+      "lo": -0.5241365414090164,
+      "hi": 0.9494676571551169
+    },
+    "forest": {
+      "diff": -0.3225806451612967,
+      "lo": -1.1960472131775521,
+      "hi": 0.5303075744320618
+    },
+    "boosting": {
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+    }
+  }
+}
