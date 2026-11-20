@@ -1,0 +1,90 @@
+{
+  "implementation_commit_before_fit": "18aca81dc6837b2d841a043c3bcc8e849ae0649b",
+  "prepared_manifest_sha256": "18b0441e2df725836f27d413be9f01e99ac0e6b90a90042138e9ecbba0ab2c34",
+  "features_sha256": "332d3c1a458ce4fb6072e474f230527fcc4f699cfda0445f42b2e914d4630e9f",
+  "source_run_features_sha256": "5a307c2d246973658831ef661f1ee29f9605c2ec5b2549e84748dd3b8a34e864",
+  "results_sha256": "76232b12dbd7af970f48c9a067fa192e0788e4a152b323b36293f25280f2fa78",
+  "requests": 930,
+  "students": 470,
+  "profiles": [
+    "full34",
+    "catalogue35",
+    "availability35"
+  ],
+  "profile_extra_fields": {
+    "full34": [],
+    "catalogue35": [
+      "catalogue_listed_prerequisite_for_required_course"
+    ],
+    "availability35": [
+      "catalogue_dependency_recorded"
+    ]
+  },
+  "original_targets_changed": 0,
+  "baseline_values_unchanged": true,
+  "control_predictions_and_folds_match_previous_study": true,
+  "coverage": {
+    "202520": {
+      "catalogue_listed_prerequisite_for_required_course": {
+        "positive": 0,
+        "negative": 0,
+        "unknown": 182
+      },
+      "catalogue_dependency_recorded": {
+        "positive": 0,
+        "negative": 182,
+        "unknown": 0
+      }
+    },
+    "202610": {
+      "catalogue_listed_prerequisite_for_required_course": {
+        "positive": 65,
+        "negative": 363,
+        "unknown": 35
+      },
+      "catalogue_dependency_recorded": {
+        "positive": 428,
+        "negative": 35,
+        "unknown": 0
+      }
+    },
+    "202620": {
+      "catalogue_listed_prerequisite_for_required_course": {
+        "positive": 35,
+        "negative": 184,
+        "unknown": 66
+      },
+      "catalogue_dependency_recorded": {
+        "positive": 219,
+        "negative": 66,
+        "unknown": 0
+      }
+    }
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "joblib": "1.6.0",
+    "openpyxl": "3.1.5"
+  },
+  "fixed_search": {
+    "depths": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "leaf": 5,
+    "seed": 0,
+    "bar": 0.7
+  },
+  "source_hashes_unchanged": true,
+  "saved_outer_prediction_checks": 45,
+  "source_code_sha256": {
+    "catalogue_context.py": "2e19f5541db0fd5e1bf9018f108901d3dcca68ece220d31abfc80a915f3a0799",
+    "catalogue_study.py": "58237b8abab12bb8baae52f535a54714fb6dd16c4b07ba9c22ea873d678691f4",
+    "checklist_inputs.py": "03563a85003b2c0fd6423496c771067b7b043bc0d635bae15cf34a57401b333b",
+    "checklist_retraining.py": "8a2c898be3fa9a87763a8f7885354c25a9972c47d056cba1a6c268ebf6c8059a"
+  }
+}
