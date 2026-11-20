@@ -36,7 +36,11 @@ def source_hashes(root, original, raw_root, repo):
     paths.update(Path(raw_root).glob("Spring 2024-2025 registration*.xlsx"))
     for folder in (repo / "model/capsis_model", repo / "pipeline/capsis_data"):
         paths.update(folder.glob("*.py"))
+    paths.update(p for p in (repo / "model/rules").iterdir() if p.is_file())
     paths.add(repo / "model/reports/checklist_retraining_20261120/protocol.md")
+    catalogue_protocol = repo / "model/reports/catalogue_dependency_20261120/protocol.md"
+    if catalogue_protocol.exists():
+        paths.add(catalogue_protocol)
     if cleaning.PROGRAMS_FILE.exists():
         paths.add(cleaning.PROGRAMS_FILE)
     return {str(p.resolve()): sha256(p) for p in sorted(paths)}
@@ -139,14 +143,14 @@ def prepare(root, original, raw_root, out, repo, evidence=None):
     return manifest
 
 
-def choose_depth(train, baseline, augmented):
+def choose_depth(train, baseline, augmented, fields=EXTRA_FIELDS):
     splits = trees._groups_folds(train, 5, 0)
     best, score = 2, -1
     for depth in (2, 3, 4, 5):
         truth, pred = [], []
         for a, b in splits:
             inner, val = train.iloc[a], train.iloc[b]
-            columns = active_columns(inner, baseline, augmented)
+            columns = active_columns(inner, baseline, augmented, fields)
             enc = trees.Encoder().fit(inner, columns)
             model = DecisionTreeClassifier(max_depth=depth, min_samples_leaf=5, random_state=0)
             model.fit(enc.transform(inner), inner.decision)
@@ -169,11 +173,11 @@ def forward_partitions(table):
             yield str(term), train, test, len(earlier) - len(train)
 
 
-def fit_partition(train, test, baseline, augmented, destination):
+def fit_partition(train, test, baseline, augmented, destination, fields=EXTRA_FIELDS):
     if set(train.student) & set(test.student):
         raise ValueError("Training and evaluation students overlap")
-    depth = choose_depth(train, baseline, augmented)
-    columns = active_columns(train, baseline, augmented)
+    depth = choose_depth(train, baseline, augmented, fields)
+    columns = active_columns(train, baseline, augmented, fields)
     predictions, fitted = trees.fit_predict(train, test, columns, depth, 5, "none", 0)
     joblib.dump(fitted, destination, compress=3)
     rows = test[["term_code", "student", "decision", "label_flagged"]].copy()
@@ -216,6 +220,10 @@ def run(out):
     if not table.term_code.isin(DEV_TERMS).all():
         raise ValueError("Prepared features contain excluded terms")
     baseline = manifest["baseline"]
+    profiles = manifest.get("profiles", ["full34", "checklist"])
+    if len(profiles) < 2 or profiles[0] != "full34" or len(set(profiles)) != len(profiles):
+        raise ValueError("A paired study needs full34 first and distinct comparison profiles")
+    profile_fields = manifest.get("profile_extra_fields", {})
     splits = trees._groups_folds(table, 5, 0)
     write_json(
         out / "folds.json",
@@ -225,9 +233,10 @@ def run(out):
         ],
     )
     results, crossfit = {}, {}
-    for profile in ("full34", "checklist"):
-        augmented = profile == "checklist"
-        if augmented and not manifest["available_extra_fields"]:
+    for profile in profiles:
+        augmented = profile != "full34"
+        fields = profile_fields.get(profile, EXTRA_FIELDS)
+        if augmented and not active_columns(table, [], True, fields):
             results[profile] = {"status": "no usable additional facts; paired refit skipped"}
             continue
         directory = out / profile
@@ -235,7 +244,12 @@ def run(out):
         pieces, details = [], []
         for i, (a, b) in enumerate(splits):
             rows, info = fit_partition(
-                table.iloc[a], table.iloc[b], baseline, augmented, directory / f"fold_{i}.joblib"
+                table.iloc[a],
+                table.iloc[b],
+                baseline,
+                augmented,
+                directory / f"fold_{i}.joblib",
+                fields,
             )
             rows["outer_fold"] = i
             pieces.append(rows)
@@ -247,7 +261,7 @@ def run(out):
         results[profile] = {"crossfit": metrics(rows), "fold_details": details, "forward": {}}
         for term, train, test, purged in forward_partitions(table):
             predictions, info = fit_partition(
-                train, test, baseline, augmented, directory / f"forward_{term}.joblib"
+                train, test, baseline, augmented, directory / f"forward_{term}.joblib", fields
             )
             predictions.to_csv(directory / f"forward_{term}_predictions.csv")
             write_json(
@@ -260,13 +274,13 @@ def run(out):
                 "purged_requests": purged,
             }
             print(f"{profile}: forward {term} complete", flush=True)
-        depth = choose_depth(table, baseline, augmented)
-        columns = active_columns(table, baseline, augmented)
+        depth = choose_depth(table, baseline, augmented, fields)
+        columns = active_columns(table, baseline, augmented, fields)
         enc = trees.Encoder().fit(table, columns)
         model = DecisionTreeClassifier(max_depth=depth, min_samples_leaf=5, random_state=0)
         model.fit(enc.transform(table), table.decision)
         joblib.dump(
-            {"encoder": enc, "tree": model, "research_only": True},
+            {"encoder": enc, "tree": model, "research_only": True, "new_section_bar": 0.7},
             directory / "development_tree.joblib",
             compress=3,
         )
@@ -274,11 +288,21 @@ def run(out):
             export_text(model, feature_names=list(enc.transform(table).columns)), encoding="utf-8"
         )
         results[profile]["development_fit_depth"] = depth
-    if "checklist" in crossfit:
+    primary = manifest.get("primary_augmented", "checklist")
+    if primary in crossfit:
         results["paired_student_bootstrap"] = {
             name: trees.student_bootstrap(
                 (crossfit["full34"][name] == table.decision).to_numpy(),
-                (crossfit["checklist"][name] == table.decision).to_numpy(),
+                (crossfit[primary][name] == table.decision).to_numpy(),
+                table.student.to_numpy(),
+            )
+            for name in ("tree", "forest", "boosting")
+        }
+    if "availability35" in crossfit and primary in crossfit:
+        results["catalogue_vs_availability_student_bootstrap"] = {
+            name: trees.student_bootstrap(
+                (crossfit["availability35"][name] == table.decision).to_numpy(),
+                (crossfit[primary][name] == table.decision).to_numpy(),
                 table.student.to_numpy(),
             )
             for name in ("tree", "forest", "boosting")
@@ -286,7 +310,7 @@ def run(out):
     assert_hashes(manifest["source_and_code_sha256"])
     write_json(out / "results.json", results)
     lines = [
-        "# Retrospective checklist retraining",
+        "# " + manifest.get("study_title", "Retrospective checklist retraining"),
         "",
         "Same original 930 development targets; current reconstructed full34 control.",
         "Historical schedule/capacity timing and master editing history remain uncertified. No final holdout scored.",
@@ -294,7 +318,7 @@ def run(out):
         "| Profile | Model | Accuracy | Balanced accuracy | Macro F1 |",
         "|---|---|---:|---:|---:|",
     ]
-    for profile in ("full34", "checklist"):
+    for profile in profiles:
         for name, values in results[profile].get("crossfit", {}).items():
             lines.append(
                 f"| {profile} | {name} | {values['accuracy']:.2f}% | {values['balanced_accuracy']:.2f}% | {values['macro_f1']:.2f}% |"

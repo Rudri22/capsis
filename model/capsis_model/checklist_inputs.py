@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .catalogue_context import AVAILABILITY, DEPENDENCY
 from .data import DEV_TERMS
 
 CHECKLIST_FIELDS = (
@@ -352,14 +353,12 @@ def attach_master_claims(table, clean_requests, raw_root):
     )
 
 
-def active_columns(training, baseline, augmented):
+def active_columns(training, baseline, augmented, fields=EXTRA_FIELDS):
     """Select extra usable columns from this training partition only."""
+    if not set(fields) <= set(EXTRA_FIELDS) | {DEPENDENCY, AVAILABILITY}:
+        raise ValueError("Undeclared extra predictors; labels/identifiers are forbidden")
     extra = (
-        [
-            c
-            for c in EXTRA_FIELDS
-            if training[c].notna().any() and training[c].nunique(dropna=False) > 1
-        ]
+        [c for c in fields if training[c].notna().any() and training[c].nunique(dropna=False) > 1]
         if augmented
         else []
     )
