@@ -102,11 +102,19 @@ inventory and currently supports new-course requests.
   eligibility and timetable evidence, an explicit allowed flag, recorded priority,
   requested-section flag, resource use and score. Negative scores remain eligible;
   no score threshold removes a feasible candidate before access is optimized.
-- This adapter supports **new course requests in concrete offered sections**.
-  The student must not already hold the course; duplicates share a student/course
-  key. Retained courses, transfers, section changes and advisory proposals are
-  refused until their audited adapter is implemented. The low-level engine's
-  authorized-opening primitive is tested separately.
+- `new_course` snapshots cover new requests in concrete offered sections.
+  `mixed_existing_sections` snapshots add keep-or-move choices for verified
+  holdings. Set `not_already_enrolled` explicitly for every candidate and mark
+  exactly one allowed option per existing holding with `retains_existing: true`.
+  Its resources include the held section and every shared resource that seat
+  consumes. Starting occupancy for each resource includes the held seats.
+  The engine guarantees one option for every existing holding. The report
+  counts newly placed requests separately from preserved existing access.
+- Mixed snapshots require the `course_access` policy and an existing section
+  inventory. Compare final mixed plans with the standalone comparator using
+  the original starting enrollments. Include incompatibilities among keep and
+  move options in `conflicts`, including across courses. Authorized section
+  openings for mixed snapshots remain pending.
 - Every resource needs an explicit authorized expansion limit, including zero.
   Extra seats share a per-course budget across sections, with one seat per unit.
   Physical/shared rooms must be included as separate constraints. Empty conflict

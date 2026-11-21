@@ -155,6 +155,50 @@ def test_review_roster_must_include_candidate_requests(snapshot):
         solve_snapshot(snapshot)
 
 
+@pytest.fixture
+def mixed_snapshot(snapshot):
+    snapshot["request_kind"] = "mixed_existing_sections"
+    snapshot["resources"][0].update(occupied=10, remaining=0)
+    snapshot["resources"][1].update(occupied=9, remaining=1)
+    snapshot["resources"].append({"id": "room-b", "occupied": 9, "remaining": 1, "extra_limit": 0})
+    keep, move = snapshot["candidates"]
+    keep.update(not_already_enrolled=False, retains_existing=True, requested=False)
+    move.update(not_already_enrolled=False, requested=True, resources={"b": 1, "room-b": 1})
+    new = dict(keep, id="new-a", student="new", not_already_enrolled=True, requested=True)
+    del new["retains_existing"]
+    snapshot["candidates"].append(new)
+    return snapshot
+
+
+def test_mixed_snapshot_can_free_a_seat_without_losing_existing_access(mixed_snapshot):
+    report = solve_snapshot(mixed_snapshot)
+    assert set(report["selected_candidate_ids"]) == {"b", "new-a"}
+    assert report["new_course_access_count"] == report["preserved_existing_access_count"] == 1
+    assert report["department_review"]["requests"] == []
+    assert [row["final_enrollment"] for row in report["solver"]["balance"][0]["sections"]] == [10, 10]
+
+
+def test_mixed_snapshot_retains_seat_when_alternate_shared_room_is_full(mixed_snapshot):
+    mixed_snapshot["resources"][-1]["remaining"] = 0
+    report = solve_snapshot(mixed_snapshot)
+    assert report["selected_candidate_ids"] == ["a"]
+    assert report["new_course_access_count"] == 0
+    assert report["preserved_existing_access_count"] == 1
+    assert [row["student"] for row in report["department_review"]["requests"]] == ["new"]
+
+
+def test_mixed_snapshot_requires_a_retention_option(mixed_snapshot):
+    mixed_snapshot["candidates"][0]["retains_existing"] = False
+    with pytest.raises(AllocationError, match="exactly one retention option"):
+        solve_snapshot(mixed_snapshot)
+
+
+def test_mixed_snapshot_requires_held_seat_in_starting_occupancy(mixed_snapshot):
+    mixed_snapshot["resources"][0]["occupied"] = 0
+    with pytest.raises(AllocationError, match="include every retained seat"):
+        solve_snapshot(mixed_snapshot)
+
+
 @pytest.mark.parametrize(
     "flag", ["eligibility_verified", "timetable_verified", "not_already_enrolled"]
 )

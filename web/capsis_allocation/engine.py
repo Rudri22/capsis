@@ -109,6 +109,7 @@ def allocate(
     objective_policy="legacy",
     balance_tolerance_pp=0,
     department_section_grants=None,
+    required_requests=(),
 ):
     """Allocate facts supplied by an adapter, without inferring missing evidence.
 
@@ -127,9 +128,11 @@ def allocate(
     A department benchmark supplies counts of new grants on the same fixed section
     inventory. It sets a minimum access count and a hard maximum fill gap per course.
     Once those targets hold, section preference may improve before tightening balance.
+    Each required request must receive exactly one option, including a retained seat.
     """
     started = monotonic()
     candidates = list(candidates)
+    required_requests = set(required_requests)
     resources = dict(resources)
     expansion_limits = dict(expansion_limits or {})
     _finite(time_limit, "time limit", 0.001)
@@ -163,6 +166,8 @@ def allocate(
             if key not in resources:
                 raise AllocationError(f"Unknown resource: {key}")
             _finite(amount, "resource consumption", 0)
+    if required_requests - {candidate.request for candidate in candidates}:
+        raise AllocationError("Every required request must have at least one option")
     for resource in resources.values():
         _finite(resource.remaining, "remaining resource", 0)
         _finite(resource.extra_limit, "expansion limit", 0)
@@ -344,8 +349,8 @@ def allocate(
         by_request.setdefault(candidate.request, {})[index] = 1
         for key, amount in candidate.resources.items():
             usages[key][index] = amount
-    for entries in by_request.values():
-        constraint(entries, 1)
+    for request, entries in by_request.items():
+        constraint(entries, 1, 1 if request in required_requests else -np.inf)
     for group, minimum in department_access.items():
         entries = {
             index: amount

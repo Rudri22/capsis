@@ -1,12 +1,10 @@
-"""Explicit fact-snapshot adapter for allocation experiments, not classifier output.
-
-The initial contract handles new course access only. Existing registrations and
-transfers need an audited adapter before they can be used in this experiment.
-"""
+"""Explicit fact-snapshot adapter for allocation experiments, not classifier output."""
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+import math
+from collections import Counter
+from dataclasses import asdict, dataclass, replace
 from importlib.metadata import version
 from pathlib import Path
 
@@ -54,9 +52,15 @@ def solve_snapshot(snapshot, config=None):
         raise AllocationError("An evidence_reference is required")
     if snapshot.get("complete_section_inventory") is not True:
         raise AllocationError("A complete offered-section inventory is required")
-    if snapshot.get("request_kind") != "new_course":
+    kind = snapshot.get("request_kind")
+    if kind not in ("new_course", "mixed_existing_sections"):
         raise AllocationError(
-            "Only new_course requests are supported; retained courses/moves are pending"
+            "Expected new_course or mixed_existing_sections requests"
+        )
+    mixed = kind == "mixed_existing_sections"
+    if mixed and ("department_section_grants" in snapshot or config.objective_policy != "course_access"):
+        raise AllocationError(
+            "Mixed requests require course_access; compare final plans with the department separately"
         )
     if not isinstance(snapshot.get("conflicts"), list) or not isinstance(
         snapshot.get("expansion_limits"), dict
@@ -75,6 +79,14 @@ def solve_snapshot(snapshot, config=None):
             raise AllocationError(
                 "Each resource needs an explicit authorized extra_limit, including zero"
             )
+        if mixed and (data.get("opening", False) or "occupied" not in data):
+            raise AllocationError("Mixed requests require starting occupancy and existing resources")
+        if mixed and (
+            type(data["occupied"]) is not int or data["occupied"] < 0
+            or type(data.get("remaining")) not in (int, float)
+            or not math.isfinite(data["remaining"]) or data["remaining"] < 0
+        ):
+            raise AllocationError("Mixed requests require valid starting occupancy and remaining seats")
         if data["extra_limit"] and not data.get("opening", False):
             if (
                 data.get("balance_group") is None
@@ -86,8 +98,10 @@ def solve_snapshot(snapshot, config=None):
         resources[key] = Resource(**data)
     candidates = []
     identifiers = []
+    held_options = {}
+    enrolled_requests = set()
     for row in snapshot["candidates"]:
-        for flag in ("eligibility_verified", "timetable_verified", "not_already_enrolled"):
+        for flag in ("eligibility_verified", "timetable_verified"):
             if row.get(flag) is not True:
                 raise AllocationError(f"Candidate evidence is pending: {flag}")
         if any(
@@ -99,6 +113,15 @@ def solve_snapshot(snapshot, config=None):
             )
         if row["id"] in identifiers:
             raise AllocationError("Candidate IDs must be unique")
+        enrolled_flag = row.get("not_already_enrolled")
+        if enrolled_flag is not True and (not mixed or enrolled_flag is not False):
+            raise AllocationError("Candidate evidence is pending: not_already_enrolled")
+        request = (row["student"], row["course"])
+        if enrolled_flag is False:
+            enrolled_requests.add(request)
+        retains = row.get("retains_existing", False)
+        if type(retains) is not bool or (retains and (not mixed or enrolled_flag is not False)):
+            raise AllocationError("Only an existing course request can retain a seat")
         if not {"priority", "requested", "allowed", "resources", "value"} <= row.keys():
             raise AllocationError(
                 "Explicit priority, requested, allowed, resources and score facts are required"
@@ -110,11 +133,20 @@ def solve_snapshot(snapshot, config=None):
         ]
         if section_use != [(row["course"], 1)]:
             raise AllocationError(
-                "Each new-course candidate must consume exactly one seat in one section of that course"
+                "Each candidate must consume exactly one seat in one section of that course"
             )
+        if retains:
+            if (
+                request in held_options or row["allowed"] is not True
+                or any(type(amount) is not int or amount != 1
+                       for amount in row["resources"].values())
+                or set(row["resources"]) - resources.keys()
+            ):
+                raise AllocationError("Each existing holding requires one allowed retention option")
+            held_options[request] = row
         candidates.append(
             Candidate(
-                request=(row["student"], row["course"]),
+                request=request,
                 resources=row["resources"],
                 priority=row["priority"],
                 value=row["value"],
@@ -122,12 +154,28 @@ def solve_snapshot(snapshot, config=None):
                 allowed=row["allowed"],
                 disruption=row.get("disruption", 0),
                 major=row.get("major"),
-                allowed_majors=row.get("allowed_majors", ()),
+                allowed_majors=() if retains else row.get("allowed_majors", ()),
                 major_exception_approved=row.get("major_exception_approved", False),
             )
         )
         identifiers.append(row["id"])
     candidate_requests = {candidate.request for candidate in candidates}
+    if mixed:
+        if enrolled_requests != held_options.keys() or any(
+            row["not_already_enrolled"] and candidate.request in held_options
+            for row, candidate in zip(snapshot["candidates"], candidates, strict=True)
+        ):
+            raise AllocationError("Existing requests need exactly one retention option and consistent flags")
+        # Holdings participate in the optimization. Remove them from the background
+        # once, then require a keep-or-move choice that restores their course access.
+        released = Counter(key for row in held_options.values() for key in row["resources"])
+        for key, seats in released.items():
+            resource = resources[key]
+            if resource.occupied < seats:
+                raise AllocationError("Starting occupancy must include every retained seat")
+            resources[key] = replace(
+                resource, occupied=resource.occupied - seats, remaining=resource.remaining + seats
+            )
     review_requests, review_coverage = _review_roster(snapshot, candidate_requests)
     # Conflicts name candidate IDs so row reordering cannot silently change them.
     index = {key: i for i, key in enumerate(identifiers)}
@@ -149,6 +197,7 @@ def solve_snapshot(snapshot, config=None):
         objective_policy=config.objective_policy,
         balance_tolerance_pp=config.balance_tolerance_pp,
         department_section_grants=snapshot.get("department_section_grants"),
+        required_requests=held_options,
         time_limit=config.time_limit,
     )
     proposed_requests = {candidates[i].request for i in result.chosen}
@@ -170,13 +219,14 @@ def solve_snapshot(snapshot, config=None):
         if evidence == "synthetic"
         else "conditional on the supplied evidence; parser does not certify it",
         "configuration": asdict(config),
-        "new_course_access_count": len(result.chosen),
+        "new_course_access_count": len(proposed_requests - held_options.keys()),
         "selected_candidate_ids": [identifiers[i] for i in result.chosen],
         "department_review": {"coverage": review_coverage, "requests": review_queue},
         "additions": result.additions,
         "department_reference": snapshot.get("department_reference")
         if "department_section_grants" in snapshot else None,
         "solver": result.diagnostics,
+        **({"preserved_existing_access_count": len(held_options)} if mixed else {}),
     }
 
 
