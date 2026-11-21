@@ -9,11 +9,10 @@ from pathlib import Path
 WORK = Path(__file__).resolve().parent
 MODEL = WORK.parent
 sys.path.insert(0, str(MODEL))
-sys.path.insert(0, str(WORK))
 
 from capsis_model.checklist_inputs import sha256  # noqa: E402
 from capsis_model.graduation_pilot import compare_reviews, make_pilot  # noqa: E402
-from prepare_graduation_need import read_csv_text  # noqa: E402
+from input_review.prepare_graduation_need import read_csv_text  # noqa: E402
 
 STAFF_INSTRUCTIONS = """# Independent staff review: graduation timing need
 
