@@ -63,11 +63,140 @@ def test_adapter_keeps_one_solver_and_does_not_filter_negative_scores(snapshot):
     ] == ["a"]
 
 
+def test_requested_section_can_use_balance_room_allowed_by_department(snapshot):
+    snapshot.update(department_section_grants={"a": 1, "b": 0}, department_reference="recorded plan")
+    report = solve_snapshot(snapshot)
+    assert report["selected_candidate_ids"] == ["a"]
+    course = report["solver"]["balance"][0]
+    assert course["department_access"] == 1
+    assert course["access_change"] == 0
+    assert course["department_gap_pp"] == pytest.approx(20)
+    assert course["gap_change_pp"] == pytest.approx(0)
+    assert report["department_reference"] == "recorded plan"
+
+
+def test_stricter_department_gap_blocks_requested_section(snapshot):
+    snapshot.update(department_section_grants={"a": 0, "b": 1}, department_reference="recorded plan")
+    report = solve_snapshot(snapshot)
+    assert report["selected_candidate_ids"] == ["b"]
+    assert report["solver"]["balance"][0]["final_gap_pp"] == 0
+
+
+def test_department_benchmark_no_feasible_plan_is_not_returned_as_a_shortfall(snapshot):
+    snapshot.update(department_section_grants={"a": 0, "b": 1}, department_reference="recorded plan")
+    snapshot["candidates"].pop()
+    with pytest.raises(AllocationError, match="meets department access and balance"):
+        solve_snapshot(snapshot)
+
+
+def test_equal_total_access_cannot_hide_reduced_access_in_a_course(snapshot):
+    second_course = deepcopy(snapshot["resources"][0])
+    second_course.update(id="y", balance_group="Y")
+    snapshot["resources"] += [second_course, {"id": "shared", "remaining": 1, "extra_limit": 0}]
+    for option in snapshot["candidates"]:
+        option["resources"]["shared"] = 1
+    candidate = deepcopy(snapshot["candidates"][0])
+    candidate.update(id="y", course="Y", resources={"y": 1, "shared": 1}, priority=100)
+    snapshot["candidates"].append(candidate)
+    snapshot.update(department_section_grants={"a": 1, "b": 0, "y": 0}, department_reference="recorded plan")
+    report = solve_snapshot(snapshot)
+    assert report["selected_candidate_ids"] == ["a"]
+    assert {row["course"]: row["access_change"] for row in report["solver"]["balance"]} == {
+        "X": 0, "Y": 0,
+    }
+
+
+@pytest.mark.parametrize("grants", [{"a": 1}, {"a": 0, "b": True}, None])
+def test_department_baseline_must_cover_the_shared_inventory(snapshot, grants):
+    snapshot.update(department_section_grants=grants, department_reference="recorded plan")
+    with pytest.raises(AllocationError, match="[Dd]epartment"):
+        solve_snapshot(snapshot)
+
+
 def test_duplicate_submissions_cannot_inflate_distinct_course_access(snapshot):
     extra = deepcopy(snapshot["candidates"][1])
     extra["id"] = "duplicate"
     snapshot["candidates"].append(extra)
     assert solve_snapshot(snapshot)["new_course_access_count"] == 1
+
+
+def test_department_reviews_only_requests_without_a_proposed_placement(snapshot):
+    snapshot["resources"][0]["remaining"] = 0
+    snapshot["resources"][1]["remaining"] = 1
+    waiting = deepcopy(snapshot["candidates"][0])
+    waiting.update(id="waiting-a", student="waiting")
+    snapshot["candidates"].append(waiting)
+    snapshot["request_roster"] = [
+        {"student": student, "course": "X"}
+        for student in ("student", "waiting", "missing", "missing")
+    ]
+    report = solve_snapshot(snapshot)
+    assert report["selected_candidate_ids"] == ["b"]
+    assert report["department_review"] == {
+        "coverage": "supplied_roster",
+        "requests": [
+            {
+                "student": student,
+                "course": "X",
+                "status": "pending_department_review",
+                "reason": reason,
+            }
+            for student, reason in [
+                ("missing", "no_candidate_supplied"),
+                ("waiting", "no_placement_proposed"),
+            ]
+        ],
+    }
+
+
+def test_review_roster_must_include_candidate_requests(snapshot):
+    snapshot["request_roster"] = []
+    with pytest.raises(AllocationError, match="include every candidate request"):
+        solve_snapshot(snapshot)
+
+
+@pytest.fixture
+def mixed_snapshot(snapshot):
+    snapshot["request_kind"] = "mixed_existing_sections"
+    snapshot["resources"][0].update(occupied=10, remaining=0)
+    snapshot["resources"][1].update(occupied=9, remaining=1)
+    snapshot["resources"].append({"id": "room-b", "occupied": 9, "remaining": 1, "extra_limit": 0})
+    keep, move = snapshot["candidates"]
+    keep.update(not_already_enrolled=False, retains_existing=True, requested=False)
+    move.update(not_already_enrolled=False, requested=True, resources={"b": 1, "room-b": 1})
+    new = dict(keep, id="new-a", student="new", not_already_enrolled=True, requested=True)
+    del new["retains_existing"]
+    snapshot["candidates"].append(new)
+    return snapshot
+
+
+def test_mixed_snapshot_can_free_a_seat_without_losing_existing_access(mixed_snapshot):
+    report = solve_snapshot(mixed_snapshot)
+    assert set(report["selected_candidate_ids"]) == {"b", "new-a"}
+    assert report["new_course_access_count"] == report["preserved_existing_access_count"] == 1
+    assert report["department_review"]["requests"] == []
+    assert [row["final_enrollment"] for row in report["solver"]["balance"][0]["sections"]] == [10, 10]
+
+
+def test_mixed_snapshot_retains_seat_when_alternate_shared_room_is_full(mixed_snapshot):
+    mixed_snapshot["resources"][-1]["remaining"] = 0
+    report = solve_snapshot(mixed_snapshot)
+    assert report["selected_candidate_ids"] == ["a"]
+    assert report["new_course_access_count"] == 0
+    assert report["preserved_existing_access_count"] == 1
+    assert [row["student"] for row in report["department_review"]["requests"]] == ["new"]
+
+
+def test_mixed_snapshot_requires_a_retention_option(mixed_snapshot):
+    mixed_snapshot["candidates"][0]["retains_existing"] = False
+    with pytest.raises(AllocationError, match="exactly one retention option"):
+        solve_snapshot(mixed_snapshot)
+
+
+def test_mixed_snapshot_requires_held_seat_in_starting_occupancy(mixed_snapshot):
+    mixed_snapshot["resources"][0]["occupied"] = 0
+    with pytest.raises(AllocationError, match="include every retained seat"):
+        solve_snapshot(mixed_snapshot)
 
 
 @pytest.mark.parametrize(
