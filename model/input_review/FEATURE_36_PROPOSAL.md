@@ -3,6 +3,12 @@
 For Rudy's review before labeling or retraining. This proposal follows Karen's
 department-policy clarification of 21 November 2026.
 
+Rudy subsequently verified the importer fixes and recommended a one-semester
+staff pilot. Karen authorized preparing that workflow. See
+[PILOT_PROTOCOL.md](PILOT_PROTOCOL.md) for fixed sampling, separate staff packets,
+archived cutoff/evidence collection and descriptive agreement checks. This is
+preparation code only; no real pilot cases or feature-36 values have been generated.
+
 ## Decision context and definition
 
 First priority goes to students who need the requested course in the requested
