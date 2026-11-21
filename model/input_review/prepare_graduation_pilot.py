@@ -43,8 +43,33 @@ For each case reviewed, set review_status to reviewed, fill reviewer_id and a
 timezone-aware reviewed_at, and set historical_outcome_seen to yes or no honestly.
 Leave pending cases pending. Unknown after review is different from not reviewed.
 For 1/0, cite degree_plan_reference and the archived source_kind/source_reference,
-source_as_of, available_at and verified_by. Record the remaining requirement,
-planned graduation term and alternatives. Review time can be today; the factual
+source_as_of, available_at and verified_by. Set degree_plan_applies_to_requested_term
+to yes; record planned_graduation_term_at_cutoff as the department's six-digit
+ordered term code (for example 202620), with graduation_timeline_reference.
+That planned term must not precede the requested term. Describe the remaining
+requirement, cite remaining_requirement_reference, and set remaining_requirement_status
+to outstanding, satisfied or not_applicable.
+
+For 1: status must be outstanding and requested_course_satisfies_requirement
+must be yes; feasible_alternative_available_in_time must
+be no, supported by alternative_details and alternative_reference. A recorded
+timely substitute contradicts 1. Leave the graduation_without_course_* fields blank.
+For 0: give graduation_without_course_reason, explanation and source reference.
+Use feasible_alternative with outstanding status and yes for a documented timely
+substitute or later completion plan, including alternative details/reference.
+That alternative basis also needs requested_course_satisfies_requirement = yes.
+Use requirement_already_met with satisfied status, or not_needed_for_degree
+with not_applicable status and an explicit no for requested_course_satisfies_requirement;
+both use not_applicable for the alternative assessment.
+Unknown/unsupported basis stays blank rather than forcing either answer.
+
+Incomplete or contradictory known claims are excluded from eligible agreement
+and listed for evidence review, even if both reviewers enter the same value.
+The original claims remain in the coordinator's queue; they are not converted
+to training labels or counted as reviewed-unknown agreement.
+These are structured consistency checks, not authentication of records or an
+automatic understanding of every possible contradiction in free text.
+Review time can be today; the factual
 source must have been available by the historical cutoff.
 
 Use a separate file for each independent reviewer. Do not edit the case/context
@@ -165,6 +190,9 @@ def summarize(pilot, reviewer_a, reviewer_b, out):
     queue.to_csv(out / "adjudication_queue.csv", index=False)
     report = ["# Staff pilot: descriptive agreement", "", json.dumps(summary, indent=2), "",
               "Pending cases do not count as reviewed unknowns. Outcome-exposed pairs are excluded from blind agreement.",
+              "Known claims need applicable graduation timing, remaining-requirement evidence and a consistent alternative assessment. No also needs an explicit documented basis for graduating without this course.",
+              "Incomplete/contradictory claims are excluded from eligible/known agreement and supported yes/no coverage, even when the raw answers match. Raw claims and per-reviewer support issues remain in the adjudication queue.",
+              "Coverage separates claimed_yes/claimed_no, supported yes/no, reviewed unknowns, pending and incomplete_or_contradictory cases.",
               "Agreement including unknowns can be high when useful coverage is zero; inspect paired_known and yes/no/unknown coverage.",
               "Balanced sampling and repeated students limit generalization. These are staff-review diagnostics, not model accuracy.",
               "Blinding and independent reviewer identities are recorded declarations, not independently authenticated by this script.",

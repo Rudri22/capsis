@@ -83,6 +83,30 @@ even though manual review happens now.
 feasible alternatives. 0 needs explicit evidence the student could graduate on
 time without it. An optional E4 personal focus-area preference is separate.
 
+Both known values require a recorded planned graduation term using the department's
+six-digit ordered term code (for example 202620), graduation_timeline_reference,
+degree_plan_applies_to_requested_term = yes and degree_plan_reference. The planned
+graduation term must not precede the request term. Also describe the remaining
+requirement, record its source in remaining_requirement_reference and give
+remaining_requirement_status as outstanding, satisfied or not_applicable.
+
+| Claimed value/basis | Structured supporting facts |
+|---|---|
+| 1 | Requirement outstanding; requested_course_satisfies_requirement = yes; feasible_alternative_available_in_time = no; alternative_details and alternative_reference establish the assessment. All graduation_without_course_* fields blank. |
+| 0, feasible_alternative | Requirement outstanding; requested_course_satisfies_requirement = yes; alternative assessment = yes; identify and reference a substitute or approved later completion plan that finishes in time. |
+| 0, requirement_already_met | Requirement status = satisfied; alternative assessment = not_applicable; cite the completed-requirement degree audit. |
+| 0, not_needed_for_degree | Requirement status = not_applicable; requested_course_satisfies_requirement = no; alternative assessment = not_applicable; cite why the course is not needed for timely graduation. |
+
+Every 0 also needs graduation_without_course_reason (one of the three basis codes
+above), graduation_without_course_explanation and graduation_without_course_reference.
+These are staff-recorded facts and references, not proof automatically authenticated
+by the script. Missing or other bases need evidence review rather than a forced label.
+Placeholder text such as unknown, pending, n/a or none is not a supporting
+description or source reference. Existing packets lacking the new structured
+fields must be regenerated to a new output directory; do not overwrite them.
+The checks enforce structured consistency; they do not authenticate documents
+or detect every possible contradiction in free-text notes.
+
 Keep the blank forms. Lock completed copies and their hashes before discussing
 disagreements or showing the historical outcome. Then the coordinator can run:
 
@@ -96,6 +120,15 @@ reports blind paired agreement including unknowns, agreement on known pairs and
 pending/yes/no/reviewed-unknown coverage by term and outcome. Outcome-exposed
 pairs do not count as blind agreement. An untouched blank template never counts
 as 100% agreement. Blinding and staff identities still need human oversight.
+
+Incomplete/contradictory known claims are excluded from both eligible agreement
+including reviewed unknowns and known-pair agreement. For example, two 1 answers
+that cite a timely substitute are not counted as known agreement. Coverage
+retains claimed_yes/claimed_no separately from supported yes/no, and reports
+incomplete_or_contradictory cases separately from reviewed unknowns and pending.
+The coordinator queue preserves each raw answer and its support issue codes;
+every affected case is flagged for adjudication or more evidence. It is never
+silently converted into an agreed unknown or final training answer.
 
 Consensus is NOT automatically a training label: adjudication fields stay blank.
 Check evidence gaps, agreement, coverage and sampling selection with Rudy before

@@ -46,7 +46,23 @@ def complete(frame, person, *, label="", seen="no", one=False):
     if label:
         fields.update(degree_plan_reference="synthetic/degree-plan", source_kind="staff_record",
                       source_reference="synthetic/archived-advising", source_as_of="2025-05-01T08:00:00Z",
-                      available_at="2025-05-01T08:00:00Z", verified_by=person, evidence_gaps="")
+                      available_at="2025-05-01T08:00:00Z", verified_by=person, evidence_gaps="",
+                      planned_graduation_term_at_cutoff="202620",
+                      graduation_timeline_reference="synthetic/dated-graduation-plan",
+                      degree_plan_applies_to_requested_term="yes",
+                      remaining_requirement_reference="synthetic/remaining-credit-audit")
+        if label == "1":
+            fields.update(remaining_requirement_at_cutoff="One approved focus elective still outstanding",
+                          remaining_requirement_status="outstanding", feasible_alternative_available_in_time="no",
+                          requested_course_satisfies_requirement="yes",
+                          alternative_details="Approved substitutes assessed; none feasible before planned graduation",
+                          alternative_reference="synthetic/dated-alternative-assessment")
+        else:
+            fields.update(remaining_requirement_at_cutoff="Elective requirement already satisfied",
+                          remaining_requirement_status="satisfied", feasible_alternative_available_in_time="not_applicable",
+                          graduation_without_course_reason="requirement_already_met",
+                          graduation_without_course_explanation="Degree audit establishes timely graduation without this course",
+                          graduation_without_course_reference="synthetic/confirmed-graduation-audit")
     for name, value in fields.items():
         result.loc[ids, name] = value
     return result
@@ -132,10 +148,126 @@ def test_supported_agreement_still_does_not_create_consensus_training_labels():
     summary, _, queue = compare_reviews(packet["private_key"], a, b)
     assert summary["paired_known"] == 24 and summary["agreement_on_paired_known"] == 1.0
     assert summary["training_labels_created"] == 0 and queue.adjudicated_value.eq("").all()
-    b[FEATURE] = "0"
+    b = complete(packet["reviewer_B"], "B", label="0")
     summary, _, queue = compare_reviews(packet["private_key"], a, b)
     assert summary["agreement_on_paired_known"] == 0
     assert queue.requires_adjudication_or_more_evidence.all()
+
+
+def test_matching_yes_labels_with_timely_substitutes_and_missing_facts_are_not_known_agreement():
+    """Rudy's reproducer: agreement cannot make unsupported claims factual."""
+    table, programs = sources()
+    packet = make_pilot(table, programs, cutoffs=archive(table))
+    a = complete(packet["reviewer_A"], "A", label="1")
+    b = complete(packet["reviewer_B"], "B", label="1")
+    for review in (a, b):
+        review["planned_graduation_term_at_cutoff"] = ""
+        review["remaining_requirement_at_cutoff"] = ""
+        review["feasible_alternative_available_in_time"] = "yes"
+        review["alternative_details"] = "An approved substitute fulfills the same requirement in time"
+        review["alternative_reference"] = "synthetic/available-timely-substitute"
+    original_a, original_b = a.copy(deep=True), b.copy(deep=True)
+    summary, coverage, queue = compare_reviews(packet["private_key"], a, b)
+    assert summary["paired_blind"] == 24 and summary["paired_known"] == 0
+    assert summary["paired_substantively_eligible"] == 0
+    assert summary["excluded_substantive_support"] == 24
+    assert summary["agreement_on_paired_known"] is None
+    assert summary["agreement_including_reviewed_unknown"] is None
+    assert coverage.claimed_yes.sum() == 48 and coverage.yes.sum() == 0
+    assert coverage.incomplete_or_contradictory.sum() == 48
+    assert queue.requires_adjudication_or_more_evidence.all()
+    assert queue.reviewer_A_support_issues.str.contains("yes_contradicted_by_timely_alternative").all()
+    assert queue.reviewer_B_support_issues.str.contains("missing_or_invalid_planned_graduation_term").all()
+    assert queue.reviewer_A_value.eq("1").all() and queue.adjudicated_value.eq("").all()
+    pd.testing.assert_frame_equal(a, original_a)
+    pd.testing.assert_frame_equal(b, original_b)
+
+
+@pytest.mark.parametrize("changes", [
+    {"planned_graduation_term_at_cutoff": ""},
+    {"planned_graduation_term_at_cutoff": "Spring 2026"},
+    {"planned_graduation_term_at_cutoff": "202520"},
+    {"graduation_timeline_reference": ""}, {"degree_plan_applies_to_requested_term": "no"},
+    {"remaining_requirement_at_cutoff": ""}, {"remaining_requirement_reference": ""},
+    {"remaining_requirement_reference": "n/a"},
+    {"remaining_requirement_status": "satisfied"}, {"degree_plan_reference": ""},
+    {"requested_course_satisfies_requirement": "no"},
+    {"feasible_alternative_available_in_time": "unknown"},
+    {"feasible_alternative_available_in_time": "yes"},
+    {"alternative_details": ""}, {"alternative_reference": ""},
+    {"graduation_without_course_reason": "requirement_already_met"},
+])
+def test_incomplete_or_contradictory_yes_excludes_only_affected_pairs(changes):
+    table, programs = sources()
+    packet = make_pilot(table, programs, cutoffs=archive(table))
+    a, b = complete(packet["reviewer_A"], "A", label="1"), complete(packet["reviewer_B"], "B", label="1")
+    affected_case = a.at[0, "case_id"]
+    for name, value in changes.items():
+        a.at[0, name] = value
+    summary, _, queue = compare_reviews(packet["private_key"], a, b)
+    assert summary["paired_known"] == 23 and summary["excluded_substantive_support"] == 1
+    assert summary["agreement_on_paired_known"] == 1.0
+    queue = queue.set_index("case_id")
+    assert queue.at[affected_case, "requires_adjudication_or_more_evidence"]
+    assert queue.at[affected_case, "reviewer_A_support_issues"]
+
+
+@pytest.mark.parametrize("changes", [
+    {"graduation_without_course_reason": ""},
+    {"graduation_without_course_reason": "optional E4 elective"},
+    {"graduation_without_course_explanation": ""}, {"graduation_without_course_reference": ""},
+    {"graduation_without_course_explanation": "unknown"},
+    {"remaining_requirement_status": "outstanding"},
+    {"feasible_alternative_available_in_time": "unknown"},
+])
+def test_no_needs_a_documented_consistent_basis_not_just_a_matching_label(changes):
+    table, programs = sources()
+    packet = make_pilot(table, programs, cutoffs=archive(table))
+    a, b = complete(packet["reviewer_A"], "A", label="0"), complete(packet["reviewer_B"], "B", label="0")
+    for review in (a, b):
+        for name, value in changes.items():
+            review[name] = value
+    summary, _, queue = compare_reviews(packet["private_key"], a, b)
+    assert summary["paired_known"] == 0 and summary["agreement_on_paired_known"] is None
+    assert queue.requires_adjudication_or_more_evidence.all()
+
+
+def test_no_can_be_supported_by_a_feasible_substitute_while_focus_preference_stays_separate():
+    table, programs = sources()
+    packet = make_pilot(table, programs, cutoffs=archive(table))
+    a, b = complete(packet["reviewer_A"], "A", label="0"), complete(packet["reviewer_B"], "B", label="0")
+    for review in (a, b):
+        review["remaining_requirement_status"] = "outstanding"
+        review["remaining_requirement_at_cutoff"] = "One elective remains, but an approved substitute is feasible"
+        review["requested_course_satisfies_requirement"] = "yes"
+        review["feasible_alternative_available_in_time"] = "yes"
+        review["alternative_details"] = "Approved substitute or later completion plan finishes in time"
+        review["alternative_reference"] = "synthetic/substitution-plan"
+        review["graduation_without_course_reason"] = "feasible_alternative"
+        review["elective_matches_personal_focus"] = "yes"
+    summary, coverage, queue = compare_reviews(packet["private_key"], a, b)
+    assert summary["paired_known"] == 24 and summary["agreement_on_paired_known"] == 1.0
+    assert coverage.no.sum() == 48 and not queue.requires_adjudication_or_more_evidence.any()
+    b["alternative_reference"] = ""
+    summary, _, queue = compare_reviews(packet["private_key"], a, b)
+    assert summary["paired_known"] == 0 and queue.requires_adjudication_or_more_evidence.all()
+
+
+def test_no_degree_basis_needs_an_explicit_course_mismatch_not_just_optional_focus_preference():
+    table, programs = sources()
+    packet = make_pilot(table, programs, cutoffs=archive(table))
+    a, b = complete(packet["reviewer_A"], "A", label="0"), complete(packet["reviewer_B"], "B", label="0")
+    for review in (a, b):
+        review["remaining_requirement_status"] = "not_applicable"
+        review["remaining_requirement_at_cutoff"] = "Degree audit confirms this course fulfills no outstanding requirement"
+        review["requested_course_satisfies_requirement"] = "no"
+        review["graduation_without_course_reason"] = "not_needed_for_degree"
+        review["elective_matches_personal_focus"] = "yes"
+    summary, _, _ = compare_reviews(packet["private_key"], a, b)
+    assert summary["paired_known"] == 24 and summary["agreement_on_paired_known"] == 1.0
+    b["requested_course_satisfies_requirement"] = "yes"
+    summary, _, queue = compare_reviews(packet["private_key"], a, b)
+    assert summary["paired_known"] == 0 and queue.requires_adjudication_or_more_evidence.all()
 
 
 def test_known_labels_need_independent_cutoffs_and_available_archived_evidence():

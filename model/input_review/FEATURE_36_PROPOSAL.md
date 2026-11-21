@@ -9,6 +9,12 @@ staff pilot. Karen authorized preparing that workflow. See
 archived cutoff/evidence collection and descriptive agreement checks. This is
 preparation code only; no real pilot cases or feature-36 values have been generated.
 
+The pilot comparison additionally checks the declared graduation timeline,
+remaining requirement and feasible alternatives before including a known claim
+in agreement. Incomplete/contradictory claims keep their original values and
+receive per-reviewer evidence-review flags; matching raw answers cannot establish
+known agreement. See the protocol for required structured facts and supported No bases.
+
 ## Decision context and definition
 
 First priority goes to students who need the requested course in the requested
