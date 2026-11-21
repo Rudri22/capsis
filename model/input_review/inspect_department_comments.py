@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO / "pipeline"))
 
 from capsis_data.build import FORM_FIELDS  # noqa: E402
 from capsis_data.terms import TERMS  # noqa: E402
+
 from capsis_model.checklist_inputs import sha256  # noqa: E402
 from capsis_model.data import DEV_TERMS  # noqa: E402
 

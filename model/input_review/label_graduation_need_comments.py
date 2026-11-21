@@ -17,7 +17,7 @@ sys.path.insert(0, str(MODEL.parent / "pipeline"))
 from capsis_model.checklist_inputs import sha256  # noqa: E402
 from capsis_model.graduation_comment_rules import (  # noqa: E402
     POLICY,
-    assess_comment,
+    assess_source_comment,
     combine_claims,
 )
 from capsis_model.graduation_need import FEATURE  # noqa: E402
@@ -69,7 +69,9 @@ def run(source, frozen, raw_root, out):
         elif row["term_code"] != identity.at[request_id, "term_code"]:
             raise ValueError("Comment/request term mismatch")
         else:
-            value, reason = assess_comment(row["source_text"], identity.at[request_id, "course"])
+            value, reason = assess_source_comment(
+                row, identity.at[request_id, "course"]
+            )
         row.update(comment_claim_value=value, comment_rule_reason=reason,
                    historical_availability="not_independently_verified",
                    policy=POLICY)
@@ -122,7 +124,8 @@ def run(source, frozen, raw_root, out):
               f"Requests with linked scanned cells/comments: {linked}; without linked cells: {len(reviews) - linked}.",
               "Linked-cell coverage does not establish that every student wrote a comment.",
               "Missing/unlinked/ambiguous comments stay unknown. No labels are propagated between requests.",
-              "Comment rules detect explicit declarations; unmatched wording needs manual review.",
+              "Automatic suggestions use explicit course-need declarations in original student master Notes.",
+              "Staff columns, copies and workbook annotations are retained for manual source review.",
               "Graduates-only restrictions, silence, E4 standing and compulsory-course lists supply no answer.",
               "Provisional pilot answers are not read or propagated. Original targets never choose claim values.",
               "Multiple source cells may repeat one statement. Conflicting known claims stay unknown.", "",

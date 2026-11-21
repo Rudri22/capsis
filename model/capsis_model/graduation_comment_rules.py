@@ -2,7 +2,14 @@
 
 import re
 
-POLICY = "karen_confirmed_declarations_sufficient_20261121_v2"
+POLICY = "request_linked_student_master_notes_v3"
+
+
+def assess_source_comment(source_row, course):
+    """Use the original student form for automatic claims; retain other sources for review."""
+    if source_row["source_kind"] != "student_master_notes":
+        return "", "source_authorship_unverified_manual_review"
+    return assess_comment(source_row["source_text"], course)
 
 
 def assess_comment(text, course):
@@ -16,8 +23,17 @@ def assess_comment(text, course):
     normalized = re.sub(r"\s+", " ", normalized).strip()
     if not normalized:
         return "", "empty_comment"
-    mentioned = {f"{m[1].upper()} {m[2].upper()}" for m in
-                 re.finditer(r"\b([a-z]{3,4})\s*(\d{3}[a-z]?)\b", normalized)}
+    # Treat the explicitly described bare course number as a number, so
+    # wording such as "and 332" cannot become a course code with prefix "AND".
+    last_fall = re.search(
+        r"\bit is my last fall and (\d{3}[a-z]?) is only (?:given|offered) in fall "
+        r"so i (?:should|must|need to) take it\b", normalized,
+    )
+    mentioned = {
+        f"{m[1].upper()} {m[2].upper()}"
+        for m in re.finditer(r"\b([a-z]{3,4})\s*(\d{3}[a-z]?)\b", normalized)
+        if not (last_fall and m.span(2) == last_fall.span(1))
+    }
     wanted = re.sub(r"\s+", " ", course.strip()).upper()
     if mentioned and wanted not in mentioned:
         return "", "mentions_other_course_manual_review"
@@ -42,7 +58,6 @@ def assess_comment(text, course):
         r"\b(?:might|may|will|would|could) graduate late\b.{0,80}\bif\b.{0,45}\b(?:don't|do not|cannot|can't|not)\b.{0,30}\b(?:take|get|register)\b",
         r"\b(?:can't|cannot|won't|will not|unable to) graduate\b.{0,80}\bwithout (?:this|the) (?:course|class)\b",
         r"\b(?:this is|it is|it's) my (?:last|final) semester\b.{0,100}\b(?:need|have to|must)\b.{0,80}\b(?:course|class|take)\b",
-        r"\bi (?:am|'m) (?:late|delayed)\b.{0,80}\bi need to graduate on time\b",
         r"\b(?:this|the) (?:course|class) is (?:needed|required|necessary) (?:for|to) (?:my |the student's )?graduat",
     )
     no = any(re.search(pattern, normalized) for pattern in no_patterns)
@@ -53,10 +68,6 @@ def assess_comment(text, course):
     yes = any(re.search(pattern, positive_text) for pattern in yes_patterns)
     # A request-linked last-opportunity declaration can express graduation timing
     # without using the word "graduate". Check the stated course number explicitly.
-    last_fall = re.search(
-        r"\bit is my last fall and (\d{3}[a-z]?) is only (?:given|offered) in fall "
-        r"so i (?:should|must|need to) take it\b", positive_text,
-    )
     if last_fall and last_fall[1].upper() != wanted.split()[-1]:
         return "", "mentions_other_course_manual_review"
     yes = yes or bool(last_fall)
