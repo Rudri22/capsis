@@ -108,6 +108,7 @@ def allocate(
     stable_order=True,
     objective_policy="legacy",
     balance_tolerance_pp=0,
+    department_section_grants=None,
 ):
     """Allocate facts supplied by an adapter, without inferring missing evidence.
 
@@ -122,6 +123,10 @@ def allocate(
     gap and squared-fill dispersion from one jointly feasible balance plan. An
     explicitly nonzero tolerance relaxes gap bounds and leaves dispersion as a
     balance-stage preference; the final dispersion is still reported.
+
+    A department benchmark supplies counts of new grants on the same fixed section
+    inventory. It sets a minimum access count and a hard maximum fill gap per course.
+    Once those targets hold, section preference may improve before tightening balance.
     """
     started = monotonic()
     candidates = list(candidates)
@@ -183,6 +188,41 @@ def allocate(
     for key, resource in resources.items():
         if resource.balance_group is not None:
             inventory.setdefault(resource.balance_group, []).append(key)
+    benchmark = department_section_grants is not None
+    department_access, department_gaps = {}, {}
+    if benchmark:
+        if not research or balance_tolerance_pp:
+            raise AllocationError(
+                "A department benchmark requires course_access with zero tolerance"
+            )
+        if not inventory or any(r.opening for r in resources.values()):
+            raise AllocationError("A department benchmark needs a fixed offered-section inventory")
+        reference_sections = {key for keys in inventory.values() for key in keys}
+        if (
+            not isinstance(department_section_grants, dict)
+            or set(department_section_grants) != reference_sections
+        ):
+            raise AllocationError(
+                "Department grants must cover every offered section, including zero"
+            )
+        for count in department_section_grants.values():
+            if type(count) is not int or count < 0:
+                raise AllocationError("Department section grants must be nonnegative integers")
+        for candidate in candidates:
+            section_use = [
+                amount for key, amount in candidate.resources.items()
+                if key in reference_sections and amount
+            ]
+            if section_use != [1]:
+                raise AllocationError("A department benchmark counts one course seat per placement")
+        for group, keys in inventory.items():
+            department_access[group] = sum(department_section_grants[k] for k in keys)
+            fills = [
+                (resources[k].occupied + department_section_grants[k]) / resources[k].capacity
+                for k in keys
+            ]
+            if len(keys) > 1:
+                department_gaps[group] = max(fills) - min(fills)
 
     def balance_report(chosen, reference=None):
         report = []
@@ -217,9 +257,23 @@ def allocate(
                     "reference_gap_pp": 100 * ref if ref is not None and applicable else None,
                 }
             )
+            if benchmark:
+                access = sum(s["final_enrollment"] - s["starting_enrollment"] for s in sections)
+                department_gap = department_gaps.get(group)
+                report[-1].update(
+                    department_access=department_access[group],
+                    access_change=access - department_access[group],
+                    department_gap_pp=None if department_gap is None else 100 * department_gap,
+                    gap_change_pp=(
+                        None if department_gap is None
+                        else 100 * ((max(fills) - min(fills)) - department_gap)
+                    ),
+                )
         return tuple(report)
 
     if not nx:
+        if any(department_access.values()):
+            raise AllocationError("No allocation can meet department access and balance targets")
         return Result(
             (),
             {},
@@ -273,6 +327,8 @@ def allocate(
     ]
     for key, index in extra.items():
         upper[index] = resources[key].extra_limit
+    for group, gap in department_gaps.items():
+        upper[peak[group]] = gap
     integer = np.zeros(n)
     integer[: nx + len(extra)] = 1
     rows, lower, maxima = [], [], []
@@ -290,6 +346,14 @@ def allocate(
             usages[key][index] = amount
     for entries in by_request.values():
         constraint(entries, 1)
+    for group, minimum in department_access.items():
+        entries = {
+            index: amount
+            for key in inventory[group]
+            for index, amount in usages[key].items()
+            if amount
+        }
+        constraint(entries, np.inf, minimum)
     for key, resource in resources.items():
         entries = dict(usages[key])
         if key in extra:
@@ -348,16 +412,14 @@ def allocate(
     for index in spread.values():
         spread_objective[index] = -1
     if research:
-        objectives.extend(
-            [
-                ("openings", openings),
-                ("balance_gap", balance),
-                ("balance_spread", spread_objective),
-                ("requested", candidate_objective([int(c.requested) for c in candidates])),
-                ("disruption", costs),
-                ("score", score),
-            ]
+        requested = ("requested", candidate_objective([int(c.requested) for c in candidates]))
+        balance_stages = [("balance_gap", balance), ("balance_spread", spread_objective)]
+        objectives.append(("openings", openings))
+        preference_stages = (
+            [requested, *balance_stages] if benchmark else [*balance_stages, requested]
         )
+        objectives.extend(preference_stages)
+        objectives.extend([("disruption", costs), ("score", score)])
     else:
         for key, index in extra.items():
             score[index] = -resources[key].extra_cost
@@ -441,6 +503,10 @@ def allocate(
         }
         if result.x is None:
             if incumbent is None:
+                if benchmark and getattr(result, "status", None) == 2:
+                    raise AllocationError(
+                        "No feasible allocation meets department access and balance targets"
+                    )
                 raise AllocationError(f"No validated allocation: {result.message}")
             optimal = False
             stopped_at = name

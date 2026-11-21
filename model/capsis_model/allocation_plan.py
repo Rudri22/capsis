@@ -20,6 +20,25 @@ class AllocationConfig:
     time_limit: float = 60
 
 
+def _review_roster(snapshot, candidate_requests):
+    if "request_roster" not in snapshot:
+        return candidate_requests, "candidate_requests"
+    roster = snapshot["request_roster"]
+    if not isinstance(roster, list):
+        raise AllocationError("request_roster must be a list of student/course rows")
+    requests = set()
+    for row in roster:
+        if not isinstance(row, dict) or any(
+            not isinstance(row.get(key), str) or not row[key].strip()
+            for key in ("student", "course")
+        ):
+            raise AllocationError("Each request_roster row needs a student and course")
+        requests.add((row["student"], row["course"]))
+    if candidate_requests - requests:
+        raise AllocationError("request_roster must include every candidate request")
+    return requests, "supplied_roster"
+
+
 def solve_snapshot(snapshot, config=None):
     """Check the input contract; evidence is supplied, not certified by this parser."""
     config = config or AllocationConfig()
@@ -108,12 +127,20 @@ def solve_snapshot(snapshot, config=None):
             )
         )
         identifiers.append(row["id"])
+    candidate_requests = {candidate.request for candidate in candidates}
+    review_requests, review_coverage = _review_roster(snapshot, candidate_requests)
     # Conflicts name candidate IDs so row reordering cannot silently change them.
     index = {key: i for i, key in enumerate(identifiers)}
     try:
         conflicts = [(index[a], index[b]) for a, b in snapshot["conflicts"]]
     except (KeyError, ValueError) as exc:
         raise AllocationError("Conflict pairs must name existing candidate IDs") from exc
+    if "department_section_grants" in snapshot:
+        if not isinstance(snapshot["department_section_grants"], dict):
+            raise AllocationError("Department section grants must be an explicit mapping")
+        reference = snapshot.get("department_reference")
+        if not isinstance(reference, str) or not reference.strip():
+            raise AllocationError("Supply the source reference for the department grants")
     result = allocate(
         candidates,
         resources,
@@ -121,8 +148,20 @@ def solve_snapshot(snapshot, config=None):
         expansion_limits=snapshot["expansion_limits"],
         objective_policy=config.objective_policy,
         balance_tolerance_pp=config.balance_tolerance_pp,
+        department_section_grants=snapshot.get("department_section_grants"),
         time_limit=config.time_limit,
     )
+    proposed_requests = {candidates[i].request for i in result.chosen}
+    review_queue = [
+        {
+            "student": student,
+            "course": course,
+            "status": "pending_department_review",
+            "reason": "no_placement_proposed"
+            if (student, course) in candidate_requests else "no_candidate_supplied",
+        }
+        for student, course in sorted(review_requests - proposed_requests)
+    ]
     return {
         "schema_version": 1,
         "input_evidence_status": evidence,
@@ -133,7 +172,10 @@ def solve_snapshot(snapshot, config=None):
         "configuration": asdict(config),
         "new_course_access_count": len(result.chosen),
         "selected_candidate_ids": [identifiers[i] for i in result.chosen],
+        "department_review": {"coverage": review_coverage, "requests": review_queue},
         "additions": result.additions,
+        "department_reference": snapshot.get("department_reference")
+        if "department_section_grants" in snapshot else None,
         "solver": result.diagnostics,
     }
 

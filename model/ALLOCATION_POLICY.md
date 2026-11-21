@@ -65,8 +65,35 @@ outperforms staff on real requests.
 
 ## Input contract and current boundary
 
+The research output includes a department review queue for student/course pairs
+without a proposed placement. A proposal for an alternate section counts as
+course access. The department decides the outcome of each pending request.
+Supply `request_roster` as a list of `student` and `course` pairs to include
+requests with no candidate sections. The report indicates whether the queue
+covers the supplied roster or only the pairs represented by candidates.
+
+To compare two already-built plans on the same roster and starting inventory,
+run `python -m capsis_model.compare_department_plans snapshot.json --out comparison.json`.
+The snapshot supplies the term, evidence reference, section capacities and
+starting enrollments, each student's held and requested section, and both
+plans' final placements. The report compares course access, fill-rate gaps and
+requested-section matches. Validate eligibility, timetables and shared-room
+limits before comparing the plans.
+
 `allocation-plan --help` exposes the implemented flags. `AllocationConfig` is the
 equivalent Python configuration. The JSON example documents the initial schema:
+
+To compare against a department plan over the same requests and offered sections,
+include `department_section_grants` (a map of section resource IDs to the
+department's new-grant count, including explicit zeros) and `department_reference`
+(the source of those counts). With `course_access` and zero tolerance, every
+course must receive at least as many new placements and stay within the
+department's fill-rate gap, measured using the shared starting enrollments and
+fixed capacities. The allocator improves requested-section matches within those
+targets before using finer balance and learned scores to break ties. It reports
+the change in access and gap for each course. An infeasible comparison returns
+an error instead of relaxing either target. This mode takes a fixed offered
+inventory and currently supports new-course requests.
 
 - Evidence must be explicitly synthetic or a supplied verified request-time
   snapshot with an evidence reference and complete offered-section inventory.
