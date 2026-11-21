@@ -43,3 +43,12 @@ schedule enrollment rows are unique per student/term/CRN.
 
 Exporting the locked term's schedule copies is a data transformation only. No model
 evaluation, fitting, tuning, or locked-term result was run.
+
+## Reviewed opt-in model usage
+
+The reviewed model branch supports `capsis_model evaluate --schedules DIR` as an
+explicit historical reconstruction experiment, following the department's
+2 November 2026 rule (final schedule minus granted sections). This is not evidence
+of a complete, verified request-time schedule. The new `allocation-plan` experiment
+requires a separate verified fact snapshot; reconstructed schedules cannot satisfy
+that contract. Never use the removal audit as an inference-time input.

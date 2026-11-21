@@ -1,9 +1,9 @@
 """One resource-constrained allocator; adapters supply facts, never solver code.
 
-Objectives are solved in order: placements, recorded priority, score minus resource
-costs, projected section balance, stable input order. Each completed objective is
-locked before solving the next. All returned integer solutions are independently
-checked, including feasible incumbents returned at the shared time limit.
+The website's legacy policy and the opt-in course_access research policy use the
+same constraints and solver. Research stages put balance before requested sections
+and learned scores. Completed stages are locked; every returned integer solution
+is independently checked, including incumbents at the shared time limit.
 """
 
 from dataclasses import dataclass, field
@@ -32,6 +32,8 @@ class Candidate:
     major: str | None = None
     allowed_majors: tuple[str, ...] = ()
     major_exception_approved: bool = False
+    requested: bool = False
+    disruption: float = 0
 
 
 @dataclass(frozen=True)
@@ -41,10 +43,12 @@ class Resource:
     extra_unit: float = 1
     extra_cost: float = 0
     expansion_group: Hashable | None = None
-    # Optional projected occupancy balancing. One peak variable per course group.
+    # Fixed projected-occupancy targets, grouped by course.
     balance_group: Hashable | None = None
     occupied: float = 0
     capacity: float | None = None
+    # An authorized optional opening, represented by one binary expansion unit.
+    opening: bool = False
 
 
 @dataclass(frozen=True)
@@ -58,6 +62,10 @@ class Result:
     placement_upper_bound: int | None = None
     elapsed_seconds: float = 0
     objective_values: dict = field(default_factory=dict)
+    objective_policy: str = "legacy"
+    balance_tolerance_pp: float = 0
+    balance: tuple[dict, ...] = ()
+    stage_results: dict = field(default_factory=dict)
 
     @property
     def diagnostics(self):
@@ -70,6 +78,10 @@ class Result:
             "stopped_at": self.stopped_at,
             "elapsed_seconds": round(self.elapsed_seconds, 4),
             "objective_values": self.objective_values,
+            "objective_policy": self.objective_policy,
+            "balance_tolerance_pp": self.balance_tolerance_pp,
+            "balance": list(self.balance),
+            "stage_results": self.stage_results,
         }
 
 
@@ -87,19 +99,46 @@ def _finite(value, label, minimum=None):
 
 
 def allocate(
-    candidates, resources, *, conflicts=(), expansion_limits=None, time_limit=15, stable_order=True
+    candidates,
+    resources,
+    *,
+    conflicts=(),
+    expansion_limits=None,
+    time_limit=15,
+    stable_order=True,
+    objective_policy="legacy",
+    balance_tolerance_pp=0,
 ):
+    """Allocate facts supplied by an adapter, without inferring missing evidence.
+
+    Each request must denote one distinct student/course accommodation; duplicate
+    submissions must share that identifier. Resource inventory must include every
+    offered section and fixed, approved balancing target, even without candidates.
+    This low-level API does not verify the provenance of those supplied facts.
+
+    course_access locks access, recorded priorities, minimum authorized openings,
+    per-course fill-rate gaps, and then dispersion. Requested sections, disruption,
+    resource cost and learned scores follow. Zero tolerance preserves each course's
+    gap and squared-fill dispersion from one jointly feasible balance plan. An
+    explicitly nonzero tolerance relaxes gap bounds and leaves dispersion as a
+    balance-stage preference; the final dispersion is still reported.
+    """
     started = monotonic()
     candidates = list(candidates)
     resources = dict(resources)
     expansion_limits = dict(expansion_limits or {})
     _finite(time_limit, "time limit", 0.001)
+    if objective_policy not in ("legacy", "course_access"):
+        raise AllocationError("Unknown objective policy")
+    _finite(balance_tolerance_pp, "balance tolerance", 0)
+    if balance_tolerance_pp > 100 or (objective_policy == "legacy" and balance_tolerance_pp):
+        raise AllocationError("Balance tolerance must be 0..100 and requires course_access policy")
+    research = objective_policy == "course_access"
     nx = len(candidates)
-    if not nx:
-        return Result((), {}, "Optimal (no candidates)", True, (), placement_upper_bound=0)
     for candidate in candidates:
-        if not isinstance(candidate.allowed, (bool, np.bool_)) or not isinstance(
-            candidate.major_exception_approved, (bool, np.bool_)
+        if any(
+            not isinstance(flag, (bool, np.bool_))
+            for flag in (candidate.allowed, candidate.major_exception_approved, candidate.requested)
         ):
             raise AllocationError("Eligibility and exception flags must be true/false booleans.")
         try:
@@ -114,6 +153,7 @@ def allocate(
             raise AllocationError("Allowed majors must be a sequence of nonempty major codes.")
         _finite(candidate.priority, "priority")
         _finite(candidate.value, "score")
+        _finite(candidate.disruption, "disruption", 0)
         for key, amount in candidate.resources.items():
             if key not in resources:
                 raise AllocationError(f"Unknown resource: {key}")
@@ -125,6 +165,10 @@ def allocate(
             raise AllocationError("Expansion limits must be integers")
         _finite(resource.extra_unit, "expansion size", 0.000001)
         _finite(resource.extra_cost, "expansion cost", 0)
+        if not isinstance(resource.opening, (bool, np.bool_)) or (
+            resource.opening and resource.extra_limit != 1
+        ):
+            raise AllocationError("An opening must be a boolean flag with one authorized expansion")
         if (
             resource.expansion_group is not None
             and resource.expansion_group not in expansion_limits
@@ -135,13 +179,63 @@ def allocate(
             _finite(resource.occupied, "occupancy", 0)
     for limit in expansion_limits.values():
         _finite(limit, "group expansion limit", 0)
+    inventory = {}
+    for key, resource in resources.items():
+        if resource.balance_group is not None:
+            inventory.setdefault(resource.balance_group, []).append(key)
+
+    def balance_report(chosen, reference=None):
+        report = []
+        for group, keys in inventory.items():
+            sections = []
+            for key in keys:
+                r = resources[key]
+                final = r.occupied + sum(candidates[i].resources.get(key, 0) for i in chosen)
+                sections.append(
+                    {
+                        "resource": str(key),
+                        "capacity": r.capacity,
+                        "starting_enrollment": r.occupied,
+                        "final_enrollment": final,
+                        "fill": final / r.capacity,
+                    }
+                )
+            fills = [s["fill"] for s in sections]
+            applicable = len(keys) > 1
+            mean = sum(fills) / len(fills)
+            ref = reference.get(group) if reference is not None else None
+            report.append(
+                {
+                    "course": str(group),
+                    "sections": sections,
+                    "final_gap_pp": 100 * (max(fills) - min(fills)) if applicable else None,
+                    "mean_absolute_deviation_pp": 100
+                    * sum(abs(f - mean) for f in fills)
+                    / len(fills)
+                    if applicable
+                    else None,
+                    "reference_gap_pp": 100 * ref if ref is not None and applicable else None,
+                }
+            )
+        return tuple(report)
+
+    if not nx:
+        return Result(
+            (),
+            {},
+            "Optimal (no candidates)",
+            True,
+            (),
+            placement_upper_bound=0,
+            objective_policy=objective_policy,
+            balance_tolerance_pp=balance_tolerance_pp,
+            balance=balance_report(()),
+        )
     extra = {
         key: nx + i
         for i, (key, r) in enumerate((item for item in resources.items() if item[1].extra_limit))
     }
-    groups = list(
-        dict.fromkeys(r.balance_group for r in resources.values() if r.balance_group is not None)
-    )
+    groups = [group for group, keys in inventory.items() if not research or len(keys) > 1]
     peak = {key: nx + len(extra) + i for i, key in enumerate(groups)}
     # Convex secondary balance prevents a fixed full section from masking poor
     # distribution among the remaining sections. Seat consumption must be integral.
@@ -149,14 +243,14 @@ def allocate(
     balancing_demands = {}
     for candidate in candidates:
         for key, amount in candidate.resources.items():
-            if resources[key].balance_group is None:
+            if resources[key].balance_group not in groups:
                 continue
             if amount != int(amount):
                 raise AllocationError("Balancing resources require integer seat consumption.")
             demands = balancing_demands.setdefault(key, {})
             demands[candidate.request] = max(demands.get(candidate.request, 0), amount)
     for key, resource in resources.items():
-        if resource.balance_group is None:
+        if resource.balance_group not in groups:
             continue
         by_request_max = balancing_demands.get(key, {})
         maximum = floor(
@@ -201,7 +295,7 @@ def allocate(
         if key in extra:
             entries[extra[key]] = -resource.extra_unit
         constraint(entries, resource.remaining)
-        if resource.balance_group is not None:
+        if resource.balance_group is not None and not research:
             entries = {i: a / resource.capacity for i, a in usages[key].items()}
             entries[peak[resource.balance_group]] = -1
             constraint(entries, -resource.occupied / resource.capacity)
@@ -211,6 +305,20 @@ def allocate(
                 entries = {i: amount * slope for i, amount in usages[key].items()}
                 entries[spread[key]] = -1
                 constraint(entries, count**2 / resource.capacity**2)
+    if research:
+        # Both directions for every section pair define max(fill) - min(fill).
+        # Denominators are constants, never expansion decisions.
+        for group in groups:
+            for a in inventory[group]:
+                for b in inventory[group]:
+                    if a == b:
+                        continue
+                    ra, rb = resources[a], resources[b]
+                    entries = {i: amount / ra.capacity for i, amount in usages[a].items()}
+                    for i, amount in usages[b].items():
+                        entries[i] = entries.get(i, 0) - amount / rb.capacity
+                    entries[peak[group]] = -1
+                    constraint(entries, rb.occupied / rb.capacity - ra.occupied / ra.capacity)
     for group, limit in expansion_limits.items():
         constraint({extra[k]: 1 for k in extra if resources[k].expansion_group == group}, limit)
     for a, b in conflicts:
@@ -218,26 +326,44 @@ def allocate(
             raise AllocationError("Invalid incompatible candidate pair")
         constraint({a: 1, b: 1}, 1)
 
-    objectives = []
-    for name, values in (
-        ("placements", [1] * nx),
-        ("priority", [c.priority for c in candidates]),
-        ("score", [c.value for c in candidates]),
-    ):
+    def candidate_objective(values):
         vector = np.zeros(n)
         vector[:nx] = values
-        if name == "score":
-            for key, index in extra.items():
-                vector[index] = -resources[key].extra_cost
-        objectives.append((name, vector))
+        return vector
+
+    objectives = [
+        ("placements", candidate_objective([1] * nx)),
+        ("priority", candidate_objective([c.priority for c in candidates])),
+    ]
+    score = candidate_objective([c.value for c in candidates])
+    costs = candidate_objective([-c.disruption for c in candidates])
+    openings = np.zeros(n)
+    for key, index in extra.items():
+        costs[index] = -resources[key].extra_cost
+        openings[index] = -int(resources[key].opening)
     balance = np.zeros(n)
     for index in peak.values():
         balance[index] = -1
-    objectives.append(("balance", balance))
     spread_objective = np.zeros(n)
     for index in spread.values():
         spread_objective[index] = -1
-    objectives.append(("balance_spread", spread_objective))
+    if research:
+        objectives.extend(
+            [
+                ("openings", openings),
+                ("balance_gap", balance),
+                ("balance_spread", spread_objective),
+                ("requested", candidate_objective([int(c.requested) for c in candidates])),
+                ("disruption", costs),
+                ("score", score),
+            ]
+        )
+    else:
+        for key, index in extra.items():
+            score[index] = -resources[key].extra_cost
+        objectives.extend(
+            [("score", score), ("balance", balance), ("balance_spread", spread_objective)]
+        )
     stable = np.zeros(n)
     stable[:nx] = np.arange(nx, 0, -1) / nx
     if stable_order:
@@ -262,6 +388,32 @@ def allocate(
         ),
         shape=(len(rows), n),
     ).tocsr()
+    gap_rows = {}
+    balance_reference = {}
+    stage_results = {}
+
+    def actual_gaps(values):
+        result = {}
+        for group in groups:
+            fills = [
+                (resources[k].occupied + sum(a * values[i] for i, a in usages[k].items()))
+                / resources[k].capacity
+                for k in inventory[group]
+            ]
+            result[group] = max(fills) - min(fills)
+        return result
+
+    def lock_upper(entries, maximum):
+        nonlocal matrix
+        row = np.zeros(n)
+        for index, amount in entries.items():
+            row[index] = amount
+        index = len(lower)
+        matrix = vstack([matrix, coo_matrix(row.reshape(1, -1))], format="csr")
+        lower.append(-np.inf)
+        maxima.append(maximum + 1e-7)
+        return index
+
     for name, objective in objectives:
         if not np.any(objective):
             continue
@@ -277,6 +429,16 @@ def allocate(
             constraints=LinearConstraint(matrix, lower, maxima),
             options={"time_limit": remaining, "mip_rel_gap": 0},
         )
+        gap = getattr(result, "mip_gap", None)
+        bound = getattr(result, "mip_dual_bound", None)
+        stage_results[name] = {
+            "optimal": bool(result.success),
+            "status": getattr(result, "status", None),
+            "relative_gap": float(gap) if gap is not None and isfinite(gap) else None,
+            "objective_upper_bound": -float(bound)
+            if bound is not None and isfinite(bound)
+            else None,
+        }
         if result.x is None:
             if incumbent is None:
                 raise AllocationError(f"No validated allocation: {result.message}")
@@ -313,6 +475,27 @@ def allocate(
             break
         completed.append(name)
         best = float(objective @ values)
+        if research and name == "balance_gap":
+            balance_reference = actual_gaps(values)
+            for group, gap in balance_reference.items():
+                gap_rows[group] = lock_upper({peak[group]: 1}, gap)
+            # Lock a jointly feasible vector, not independently optimal targets.
+            continue
+        if research and name == "balance_spread":
+            balance_reference = actual_gaps(values)
+            for group, gap in balance_reference.items():
+                maxima[gap_rows[group]] = gap + balance_tolerance_pp / 100 + 1e-7
+                if balance_tolerance_pp == 0:
+                    indices = {spread[k]: 1 for k in inventory[group] if k in spread}
+                    # Actual integer loads define the bound, not loose epigraph values.
+                    dispersion = 0
+                    for k in inventory[group]:
+                        r = resources[k]
+                        used = sum(a * values[i] for i, a in usages[k].items())
+                        dispersion += ((r.occupied + used) ** 2 - r.occupied**2) / r.capacity**2
+                    if indices:
+                        lock_upper(indices, dispersion)
+            continue
         # Count is integral; later stages cannot sacrifice a resolved request.
         tolerance = 0 if name == "placements" else 1e-7
         matrix = vstack([matrix, coo_matrix(objective.reshape(1, -1))], format="csr")
@@ -341,4 +524,8 @@ def allocate(
         placement_upper_bound,
         monotonic() - started,
         {name: float(objective @ incumbent) for name, objective in objectives if np.any(objective)},
+        objective_policy,
+        balance_tolerance_pp,
+        balance_report(chosen, balance_reference),
+        stage_results,
     )

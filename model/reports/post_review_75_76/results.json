@@ -1,0 +1,2364 @@
+{
+  "config": {
+    "schedules": true,
+    "department": true,
+    "not_placed_as_rejected": false,
+    "extra_dropped": [],
+    "three_decisions": false,
+    "depths": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "min_samples_leaf": 5,
+    "weighting": "none",
+    "seed": 0,
+    "inputs": [
+      "major",
+      "error_type",
+      "class_level",
+      "has_petition",
+      "n_submissions",
+      "submit_rank",
+      "requests_this_term",
+      "student_overrides_before",
+      "student_registered_sections",
+      "is_lab",
+      "course_level",
+      "sections_of_course",
+      "n_clash_free_options",
+      "course_total_requests_per_seat",
+      "coreq_pair_requested",
+      "rule_n_prerequisites",
+      "rule_has_corequisite",
+      "rule_needs_senior",
+      "rule_below_standing",
+      "rule_counts_for_major",
+      "rule_required_for_major",
+      "rule_plan_year_gap",
+      "rule_focus_area",
+      "asked_clash_minutes",
+      "asked_n_clash_free_alternatives",
+      "asked_time_rank",
+      "asked_fill_rank",
+      "asked_section_requests_per_seat",
+      "asked_room_slack",
+      "asked_free_seats_at_open",
+      "asked_room_seats_left_at_open",
+      "asked_fill_at_open",
+      "asked_section_registered_requesters",
+      "course_unmet_room"
+    ],
+    "group_by": "student",
+    "quick": false,
+    "new_section_bar": 0.7,
+    "train_without_flagged": false,
+    "dropped_inputs": [
+      "asked_cap_overrides_before",
+      "asked_capacity_rel",
+      "asked_is_only_clash_free",
+      "asked_opt_clash_free",
+      "asked_section_listed",
+      "course_capacity_requests_prev_term",
+      "course_extra_seats_prev_term",
+      "has_student_note",
+      "is_cross_listed",
+      "n_existing_options",
+      "note_focus_area",
+      "note_graduating",
+      "note_required_course",
+      "note_time_conflict",
+      "rule_in_catalogue",
+      "rule_requested_own_prerequisite",
+      "rule_violations",
+      "term_type"
+    ]
+  },
+  "folds": {
+    "dev-crossfit": {
+      "description": "5-fold over every development term",
+      "depth_chosen": [
+        5,
+        3,
+        5,
+        4,
+        5
+      ],
+      "tree_first_split": [
+        "course_unmet_room",
+        "course_unmet_room",
+        "course_unmet_room",
+        "course_unmet_room",
+        "course_unmet_room"
+      ],
+      "test_decisions": {
+        "requested section": 536,
+        "another section": 209,
+        "new section": 155,
+        "rejected": 30
+      },
+      "train_decisions": null,
+      "models": {
+        "majority": {
+          "requests": 930,
+          "accuracy": 57.634408602150536,
+          "balanced_accuracy": 25.0,
+          "macro_f1": 18.281036834924965,
+          "recall": {
+            "requested section": 100.0,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 53.54477611940298,
+          "accuracy_unflagged": 49.17043740573152,
+          "weighted_f1": 42.14466986460121,
+          "kappa": 0.0,
+          "mcc": 0.0,
+          "precision": {
+            "requested section": 57.634408602150536,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 73.12414733969986,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              536,
+              0,
+              0,
+              0
+            ],
+            [
+              209,
+              0,
+              0,
+              0
+            ],
+            [
+              155,
+              0,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "tree": {
+          "requests": 930,
+          "accuracy": 68.27956989247312,
+          "balanced_accuracy": 55.45313206693804,
+          "macro_f1": 60.22851646139819,
+          "recall": {
+            "requested section": 87.8731343283582,
+            "another section": 27.27272727272727,
+            "new section": 60.0,
+            "rejected": 46.666666666666664
+          },
+          "accuracy_harder": 55.223880597014926,
+          "accuracy_unflagged": 61.840120663650076,
+          "weighted_f1": 66.12626972213033,
+          "kappa": 0.4019631564835826,
+          "mcc": 0.41898366210328025,
+          "precision": {
+            "requested section": 69.77777777777779,
+            "another section": 43.51145038167939,
+            "new section": 87.73584905660378,
+            "rejected": 77.77777777777779
+          },
+          "f1": {
+            "requested section": 77.7869529314616,
+            "another section": 33.52941176470588,
+            "new section": 71.26436781609196,
+            "rejected": 58.333333333333336
+          },
+          "confusion": [
+            [
+              471,
+              55,
+              8,
+              2
+            ],
+            [
+              147,
+              57,
+              4,
+              1
+            ],
+            [
+              45,
+              16,
+              93,
+              1
+            ],
+            [
+              12,
+              3,
+              1,
+              14
+            ]
+          ]
+        },
+        "forest": {
+          "requests": 930,
+          "accuracy": 73.87096774193549,
+          "balanced_accuracy": 63.37712147320198,
+          "macro_f1": 65.17922387114807,
+          "recall": {
+            "requested section": 85.63432835820896,
+            "another section": 40.66985645933015,
+            "new section": 83.87096774193549,
+            "rejected": 43.333333333333336
+          },
+          "accuracy_harder": 62.5,
+          "accuracy_unflagged": 67.87330316742081,
+          "weighted_f1": 72.65400188497291,
+          "kappa": 0.5365410486940543,
+          "mcc": 0.5414560707629369,
+          "precision": {
+            "requested section": 76.75585284280938,
+            "another section": 57.04697986577181,
+            "new section": 80.74534161490683,
+            "rejected": 59.09090909090909
+          },
+          "f1": {
+            "requested section": 80.95238095238095,
+            "another section": 47.486033519553075,
+            "new section": 82.27848101265823,
+            "rejected": 50.0
+          },
+          "confusion": [
+            [
+              459,
+              53,
+              22,
+              2
+            ],
+            [
+              114,
+              85,
+              9,
+              1
+            ],
+            [
+              10,
+              9,
+              130,
+              6
+            ],
+            [
+              15,
+              2,
+              0,
+              13
+            ]
+          ]
+        },
+        "boosting": {
+          "requests": 930,
+          "accuracy": 75.3763440860215,
+          "balanced_accuracy": 71.41337704900408,
+          "macro_f1": 73.70087417562499,
+          "recall": {
+            "requested section": 82.46268656716418,
+            "another section": 50.717703349282296,
+            "new section": 85.80645161290322,
+            "rejected": 66.66666666666666
+          },
+          "accuracy_harder": 64.17910447761194,
+          "accuracy_unflagged": 70.2865761689291,
+          "weighted_f1": 75.08975242761295,
+          "kappa": 0.5758059825757184,
+          "mcc": 0.5762836647460308,
+          "precision": {
+            "requested section": 79.78339350180505,
+            "another section": 55.208333333333336,
+            "new section": 82.09876543209876,
+            "rejected": 90.9090909090909
+          },
+          "f1": {
+            "requested section": 81.10091743119267,
+            "another section": 52.867830423940156,
+            "new section": 83.91167192429022,
+            "rejected": 76.92307692307693
+          },
+          "confusion": [
+            [
+              442,
+              72,
+              20,
+              2
+            ],
+            [
+              94,
+              106,
+              9,
+              0
+            ],
+            [
+              10,
+              12,
+              133,
+              0
+            ],
+            [
+              8,
+              2,
+              0,
+              20
+            ]
+          ]
+        }
+      },
+      "tree_train_accuracy": 72.40656033519458,
+      "tree_vs": {
+        "majority": {
+          "diff": 10.64516129032258,
+          "lo": 7.755437749452063,
+          "hi": 13.871715100111235
+        },
+        "forest": {
+          "diff": -5.591397849462377,
+          "lo": -8.388691050101695,
+          "hi": -2.771541891649663
+        },
+        "boosting": {
+          "diff": -7.096774193548394,
+          "lo": -10.209953660321457,
+          "hi": -3.7188264255373933
+        }
+      }
+    },
+    "dev-forward": {
+      "description": "train Spring 2024-25 + Fall 2025-26 -> test Spring 2025-26",
+      "depth_chosen": [
+        4
+      ],
+      "tree_first_split": [
+        "course_unmet_room"
+      ],
+      "test_decisions": {
+        "requested section": 158,
+        "another section": 63,
+        "new section": 39,
+        "rejected": 25
+      },
+      "train_decisions": {
+        "requested section": 378,
+        "another section": 146,
+        "new section": 116,
+        "rejected": 5
+      },
+      "models": {
+        "majority": {
+          "requests": 285,
+          "accuracy": 55.43859649122807,
+          "balanced_accuracy": 25.0,
+          "macro_f1": 17.83295711060948,
+          "recall": {
+            "requested section": 100.0,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 53.79310344827586,
+          "accuracy_unflagged": 41.14285714285714,
+          "weighted_f1": 39.54536454001822,
+          "kappa": 0.0,
+          "mcc": 0.0,
+          "precision": {
+            "requested section": 55.43859649122807,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 71.33182844243792,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              158,
+              0,
+              0,
+              0
+            ],
+            [
+              63,
+              0,
+              0,
+              0
+            ],
+            [
+              39,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "tree": {
+          "requests": 285,
+          "accuracy": 68.42105263157895,
+          "balanced_accuracy": 51.35372714486639,
+          "macro_f1": 45.549498327759196,
+          "recall": {
+            "requested section": 94.30379746835443,
+            "another section": 11.11111111111111,
+            "new section": 100.0,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 53.103448275862064,
+          "accuracy_unflagged": 54.285714285714285,
+          "weighted_f1": 59.62464667801053,
+          "kappa": 0.416076672661461,
+          "mcc": 0.46279920596584756,
+          "precision": {
+            "requested section": 68.66359447004609,
+            "another section": 46.666666666666664,
+            "new section": 73.58490566037736,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 79.46666666666667,
+            "another section": 17.94871794871795,
+            "new section": 84.78260869565217,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              149,
+              8,
+              1,
+              0
+            ],
+            [
+              56,
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              39,
+              0
+            ],
+            [
+              12,
+              0,
+              13,
+              0
+            ]
+          ]
+        },
+        "forest": {
+          "requests": 285,
+          "accuracy": 63.50877192982456,
+          "balanced_accuracy": 49.337915951839996,
+          "macro_f1": 46.92479772183912,
+          "recall": {
+            "requested section": 80.37974683544303,
+            "another section": 34.92063492063492,
+            "new section": 82.05128205128204,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 48.275862068965516,
+          "accuracy_unflagged": 46.85714285714286,
+          "weighted_f1": 59.27760052855855,
+          "kappa": 0.3552036199095022,
+          "mcc": 0.36713379916703115,
+          "precision": {
+            "requested section": 65.4639175257732,
+            "another section": 50.0,
+            "new section": 68.08510638297872,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 72.1590909090909,
+            "another section": 41.1214953271028,
+            "new section": 74.4186046511628,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              127,
+              22,
+              9,
+              0
+            ],
+            [
+              35,
+              22,
+              6,
+              0
+            ],
+            [
+              7,
+              0,
+              32,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "boosting": {
+          "requests": 285,
+          "accuracy": 61.40350877192983,
+          "balanced_accuracy": 40.152972906137464,
+          "macro_f1": 41.13154836402646,
+          "recall": {
+            "requested section": 84.17721518987342,
+            "another section": 50.79365079365079,
+            "new section": 25.64102564102564,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 60.689655172413794,
+          "accuracy_unflagged": 44.57142857142857,
+          "weighted_f1": 56.58208725819554,
+          "kappa": 0.26793386885858395,
+          "mcc": 0.2936607074776941,
+          "precision": {
+            "requested section": 61.00917431192661,
+            "another section": 57.14285714285714,
+            "new section": 90.9090909090909,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 70.74468085106383,
+            "another section": 53.78151260504202,
+            "new section": 40.0,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              133,
+              24,
+              1,
+              0
+            ],
+            [
+              31,
+              32,
+              0,
+              0
+            ],
+            [
+              29,
+              0,
+              10,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "tree_train_accuracy": 69.14728682170542,
+      "tree_vs": {
+        "majority": {
+          "diff": 12.982456140350884,
+          "lo": 8.076048951048952,
+          "hi": 18.75
+        },
+        "forest": {
+          "diff": 4.912280701754391,
+          "lo": -0.3355987164711997,
+          "hi": 10.069444444444445
+        },
+        "boosting": {
+          "diff": 7.017543859649122,
+          "lo": 1.35492863514719,
+          "hi": 13.45577305905773
+        }
+      }
+    },
+    "dev-backward": {
+      "description": "train Fall 2025-26 + Spring 2025-26 -> test Spring 2024-25",
+      "depth_chosen": [
+        3
+      ],
+      "tree_first_split": [
+        "course_unmet_room"
+      ],
+      "test_decisions": {
+        "requested section": 87,
+        "another section": 38,
+        "new section": 54,
+        "rejected": 3
+      },
+      "train_decisions": {
+        "requested section": 449,
+        "another section": 171,
+        "new section": 101,
+        "rejected": 27
+      },
+      "models": {
+        "majority": {
+          "requests": 182,
+          "accuracy": 47.8021978021978,
+          "balanced_accuracy": 25.0,
+          "macro_f1": 16.171003717472118,
+          "recall": {
+            "requested section": 100.0,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 39.50617283950617,
+          "accuracy_unflagged": 22.018348623853214,
+          "weighted_f1": 30.920380734507123,
+          "kappa": 0.0,
+          "mcc": 0.0,
+          "precision": {
+            "requested section": 47.8021978021978,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 64.68401486988847,
+            "another section": 0.0,
+            "new section": 0.0,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              87,
+              0,
+              0,
+              0
+            ],
+            [
+              38,
+              0,
+              0,
+              0
+            ],
+            [
+              54,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "tree": {
+          "requests": 182,
+          "accuracy": 58.24175824175825,
+          "balanced_accuracy": 35.20114942528736,
+          "macro_f1": 31.610610424602807,
+          "recall": {
+            "requested section": 90.80459770114942,
+            "another section": 0.0,
+            "new section": 50.0,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 44.44444444444444,
+          "accuracy_unflagged": 44.03669724770643,
+          "weighted_f1": 50.026086521487436,
+          "kappa": 0.25674368619022037,
+          "mcc": 0.307987078186054,
+          "precision": {
+            "requested section": 55.633802816901415,
+            "another section": 0.0,
+            "new section": 67.5,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 68.99563318777294,
+            "another section": 0.0,
+            "new section": 57.446808510638306,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              79,
+              0,
+              8,
+              0
+            ],
+            [
+              33,
+              0,
+              5,
+              0
+            ],
+            [
+              27,
+              0,
+              27,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "forest": {
+          "requests": 182,
+          "accuracy": 53.2967032967033,
+          "balanced_accuracy": 34.60291053303757,
+          "macro_f1": 34.14089994972348,
+          "recall": {
+            "requested section": 82.75862068965517,
+            "another section": 31.57894736842105,
+            "new section": 24.074074074074073,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 44.44444444444444,
+          "accuracy_unflagged": 35.77981651376147,
+          "weighted_f1": 49.23052061061111,
+          "kappa": 0.2006820295546139,
+          "mcc": 0.2259753408904886,
+          "precision": {
+            "requested section": 53.73134328358209,
+            "another section": 40.0,
+            "new section": 72.22222222222221,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 65.15837104072398,
+            "another section": 35.294117647058826,
+            "new section": 36.11111111111111,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              72,
+              10,
+              5,
+              0
+            ],
+            [
+              26,
+              12,
+              0,
+              0
+            ],
+            [
+              33,
+              8,
+              13,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "boosting": {
+          "requests": 182,
+          "accuracy": 47.8021978021978,
+          "balanced_accuracy": 31.474759696175305,
+          "macro_f1": 26.439612517739715,
+          "recall": {
+            "requested section": 79.3103448275862,
+            "another section": 44.73684210526316,
+            "new section": 1.8518518518518516,
+            "rejected": 0.0
+          },
+          "accuracy_harder": 49.382716049382715,
+          "accuracy_unflagged": 28.440366972477065,
+          "weighted_f1": 40.50326909998837,
+          "kappa": 0.1502015138110686,
+          "mcc": 0.16759537971693692,
+          "precision": {
+            "requested section": 58.47457627118644,
+            "another section": 28.8135593220339,
+            "new section": 20.0,
+            "rejected": 0.0
+          },
+          "f1": {
+            "requested section": 67.31707317073172,
+            "another section": 35.051546391752574,
+            "new section": 3.389830508474576,
+            "rejected": 0.0
+          },
+          "confusion": [
+            [
+              69,
+              14,
+              4,
+              0
+            ],
+            [
+              21,
+              17,
+              0,
+              0
+            ],
+            [
+              26,
+              27,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "tree_train_accuracy": 69.5187165775401,
+      "tree_vs": {
+        "majority": {
+          "diff": 10.439560439560442,
+          "lo": 4.298338806258451,
+          "hi": 16.862030411449016
+        },
+        "forest": {
+          "diff": 4.94505494505495,
+          "lo": -1.5708872967759713,
+          "hi": 10.30969856566562
+        },
+        "boosting": {
+          "diff": 10.439560439560442,
+          "lo": 2.245656044698226,
+          "hi": 18.08752417794971
+        }
+      }
+    }
+  },
+  "forest_importance_top": {
+    "course_unmet_room": 1.8432081985207915,
+    "course_total_requests_per_seat": 1.2086921677737839,
+    "asked_room_seats_left_at_open": 0.9139039160425778,
+    "course_level": 0.7827125137047708,
+    "rule_needs_senior": 0.5948560011428428,
+    "asked_free_seats_at_open": 0.31258434326142837,
+    "rule_below_standing": 0.2884133829233537,
+    "n_submissions": 0.24336108390031086,
+    "asked_n_clash_free_alternatives": 0.22600896151255379,
+    "class_level": 0.20950011459025308,
+    "requests_this_term": 0.20700044557933284,
+    "rule_n_prerequisites": 0.1977725496585414,
+    "asked_fill_at_open": 0.058690152145601804,
+    "asked_clash_minutes": 0.05567206269825542,
+    "has_petition": -0.019512195121951237
+  },
+  "season_comparison": {
+    "description": "5 random folds grouped by student; combined model vs one model per season, scored on the same test requests",
+    "depth_combined": [
+      5,
+      3,
+      5,
+      4,
+      5
+    ],
+    "depth_season": {
+      "Spring 2024-25": [
+        4,
+        4,
+        4,
+        5,
+        4
+      ],
+      "Fall 2025-26": [
+        2,
+        5,
+        3,
+        5,
+        5
+      ],
+      "Spring 2025-26": [
+        5,
+        4,
+        3,
+        2,
+        5
+      ]
+    },
+    "seasons": {
+      "Spring 2024-25": {
+        "requests": 182,
+        "decisions": {
+          "requested section": 87,
+          "another section": 38,
+          "new section": 54,
+          "rejected": 3
+        },
+        "models": {
+          "majority": {
+            "combined": {
+              "requests": 182,
+              "accuracy": 47.8021978021978,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 16.171003717472118,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 22.018348623853214,
+              "weighted_f1": 30.920380734507123,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 47.8021978021978,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 64.68401486988847,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  87,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  38,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  54,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 182,
+              "accuracy": 47.8021978021978,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 16.171003717472118,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 22.018348623853214,
+              "weighted_f1": 30.920380734507123,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 47.8021978021978,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 64.68401486988847,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  87,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  38,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  54,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "tree": {
+            "combined": {
+              "requests": 182,
+              "accuracy": 62.637362637362635,
+              "balanced_accuracy": 50.14871949989917,
+              "macro_f1": 54.96153846153846,
+              "recall": {
+                "requested section": 82.75862068965517,
+                "another section": 28.947368421052634,
+                "new section": 55.55555555555556,
+                "rejected": 33.33333333333333
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 50.45871559633027,
+              "weighted_f1": 62.02902225979149,
+              "kappa": 0.3925889570552148,
+              "mcc": 0.4008681959133314,
+              "precision": {
+                "requested section": 66.66666666666666,
+                "another section": 29.72972972972973,
+                "new section": 83.33333333333334,
+                "rejected": 100.0
+              },
+              "f1": {
+                "requested section": 73.84615384615385,
+                "another section": 29.333333333333332,
+                "new section": 66.66666666666666,
+                "rejected": 50.0
+              },
+              "confusion": [
+                [
+                  72,
+                  11,
+                  4,
+                  0
+                ],
+                [
+                  25,
+                  11,
+                  2,
+                  0
+                ],
+                [
+                  10,
+                  14,
+                  30,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 182,
+              "accuracy": 74.17582417582418,
+              "balanced_accuracy": 53.2088122605364,
+              "macro_f1": 53.572589382448534,
+              "recall": {
+                "requested section": 85.0574712643678,
+                "another section": 50.0,
+                "new section": 77.77777777777779,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 69.72477064220183,
+              "weighted_f1": 73.38099603538389,
+              "kappa": 0.5855820938907998,
+              "mcc": 0.5882208153193617,
+              "precision": {
+                "requested section": 75.51020408163265,
+                "another section": 57.57575757575758,
+                "new section": 84.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 80.0,
+                "another section": 53.52112676056338,
+                "new section": 80.76923076923077,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  74,
+                  7,
+                  5,
+                  1
+                ],
+                [
+                  16,
+                  19,
+                  3,
+                  0
+                ],
+                [
+                  5,
+                  7,
+                  42,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "forest": {
+            "combined": {
+              "requests": 182,
+              "accuracy": 72.52747252747253,
+              "balanced_accuracy": 51.547691066747326,
+              "macro_f1": 50.944837217421664,
+              "recall": {
+                "requested section": 80.45977011494253,
+                "another section": 36.84210526315789,
+                "new section": 88.88888888888889,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 66.97247706422019,
+              "weighted_f1": 70.89063070995513,
+              "kappa": 0.5601952539751582,
+              "mcc": 0.5626166586363077,
+              "precision": {
+                "requested section": 75.26881720430107,
+                "another section": 48.275862068965516,
+                "new section": 80.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 77.77777777777779,
+                "another section": 41.7910447761194,
+                "new section": 84.21052631578947,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  70,
+                  9,
+                  8,
+                  0
+                ],
+                [
+                  20,
+                  14,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  6,
+                  48,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 182,
+              "accuracy": 71.42857142857143,
+              "balanced_accuracy": 51.49979834644082,
+              "macro_f1": 50.35962613243336,
+              "recall": {
+                "requested section": 74.71264367816092,
+                "another section": 36.84210526315789,
+                "new section": 94.44444444444444,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 68.80733944954129,
+              "weighted_f1": 69.82512455172491,
+              "kappa": 0.5483439916006491,
+              "mcc": 0.5507749532310607,
+              "precision": {
+                "requested section": 75.5813953488372,
+                "another section": 45.16129032258064,
+                "new section": 78.46153846153847,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 75.14450867052022,
+                "another section": 40.57971014492754,
+                "new section": 85.71428571428571,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  65,
+                  14,
+                  8,
+                  0
+                ],
+                [
+                  18,
+                  14,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  3,
+                  51,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          }
+        },
+        "per_season_minus_combined": {
+          "tree": {
+            "diff": 11.538461538461542,
+            "lo": 3.8033251519401596,
+            "hi": 19.021739130434785
+          },
+          "forest": {
+            "diff": -1.098901098901095,
+            "lo": -6.078192142418661,
+            "hi": 3.333798882681564
+          }
+        }
+      },
+      "Fall 2025-26": {
+        "requests": 463,
+        "decisions": {
+          "requested section": 291,
+          "another section": 108,
+          "new section": 62,
+          "rejected": 2
+        },
+        "models": {
+          "majority": {
+            "combined": {
+              "requests": 463,
+              "accuracy": 62.850971922246224,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 19.29708222811671,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 60.68601583113457,
+              "weighted_f1": 48.5136149320256,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 62.850971922246224,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 77.18832891246684,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  291,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  108,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  62,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 463,
+              "accuracy": 62.850971922246224,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 19.29708222811671,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 60.68601583113457,
+              "weighted_f1": 48.5136149320256,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 62.850971922246224,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 77.18832891246684,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  291,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  108,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  62,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "tree": {
+            "combined": {
+              "requests": 463,
+              "accuracy": 67.60259179265658,
+              "balanced_accuracy": 38.607754745100934,
+              "macro_f1": 41.38744886255698,
+              "recall": {
+                "requested section": 90.03436426116839,
+                "another section": 24.074074074074073,
+                "new section": 40.32258064516129,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 64.64379947229551,
+              "weighted_f1": 63.96270290276058,
+              "kappa": 0.2774130450615421,
+              "mcc": 0.30677774612552805,
+              "precision": {
+                "requested section": 68.94736842105263,
+                "another section": 47.27272727272727,
+                "new section": 89.28571428571429,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 78.09239940387481,
+                "another section": 31.901840490797547,
+                "new section": 55.55555555555556,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  262,
+                  27,
+                  2,
+                  0
+                ],
+                [
+                  81,
+                  26,
+                  1,
+                  0
+                ],
+                [
+                  35,
+                  2,
+                  25,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 463,
+              "accuracy": 65.44276457883369,
+              "balanced_accuracy": 39.614895490768454,
+              "macro_f1": 42.3530494216614,
+              "recall": {
+                "requested section": 81.78694158075601,
+                "another section": 37.96296296296296,
+                "new section": 38.70967741935484,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 63.06068601583114,
+              "weighted_f1": 63.893339510757116,
+              "kappa": 0.2799657867112476,
+              "mcc": 0.28822447843274124,
+              "precision": {
+                "requested section": 69.38775510204081,
+                "another section": 44.565217391304344,
+                "new section": 85.71428571428571,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 75.0788643533123,
+                "another section": 41.0,
+                "new section": 53.333333333333336,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  238,
+                  49,
+                  4,
+                  0
+                ],
+                [
+                  67,
+                  41,
+                  0,
+                  0
+                ],
+                [
+                  36,
+                  2,
+                  24,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "forest": {
+            "combined": {
+              "requests": 463,
+              "accuracy": 75.80993520518359,
+              "balanced_accuracy": 52.253768983482985,
+              "macro_f1": 52.49699272769484,
+              "recall": {
+                "requested section": 88.31615120274914,
+                "another section": 41.66666666666667,
+                "new section": 79.03225806451613,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 71.76781002638522,
+              "weighted_f1": 74.30780899453106,
+              "kappa": 0.5180937865918257,
+              "mcc": 0.5265308592793971,
+              "precision": {
+                "requested section": 78.59327217125383,
+                "another section": 65.21739130434783,
+                "new section": 73.13432835820896,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 83.1715210355987,
+                "another section": 50.847457627118644,
+                "new section": 75.96899224806202,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  257,
+                  21,
+                  13,
+                  0
+                ],
+                [
+                  58,
+                  45,
+                  5,
+                  0
+                ],
+                [
+                  10,
+                  3,
+                  49,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 463,
+              "accuracy": 75.377969762419,
+              "balanced_accuracy": 52.27986549902081,
+              "macro_f1": 52.343822750158495,
+              "recall": {
+                "requested section": 87.97250859106529,
+                "another section": 38.88888888888889,
+                "new section": 82.25806451612904,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 71.2401055408971,
+              "weighted_f1": 73.72891398334033,
+              "kappa": 0.5094883184952512,
+              "mcc": 0.5177852525405143,
+              "precision": {
+                "requested section": 78.2874617737003,
+                "another section": 60.86956521739131,
+                "new section": 76.11940298507463,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 82.84789644012946,
+                "another section": 47.45762711864407,
+                "new section": 79.06976744186046,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  256,
+                  24,
+                  11,
+                  0
+                ],
+                [
+                  61,
+                  42,
+                  5,
+                  0
+                ],
+                [
+                  8,
+                  3,
+                  51,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          }
+        },
+        "per_season_minus_combined": {
+          "tree": {
+            "diff": -2.1598272138228958,
+            "lo": -6.196073008849558,
+            "hi": 2.137329013678905
+          },
+          "forest": {
+            "diff": -0.4319654427645814,
+            "lo": -2.0228150897351163,
+            "hi": 1.2526751163948602
+          }
+        }
+      },
+      "Spring 2025-26": {
+        "requests": 285,
+        "decisions": {
+          "requested section": 158,
+          "another section": 63,
+          "new section": 39,
+          "rejected": 25
+        },
+        "models": {
+          "majority": {
+            "combined": {
+              "requests": 285,
+              "accuracy": 55.43859649122807,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 17.83295711060948,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 41.14285714285714,
+              "weighted_f1": 39.54536454001822,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 55.43859649122807,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 71.33182844243792,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  158,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  63,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  39,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  25,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 285,
+              "accuracy": 55.43859649122807,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 17.83295711060948,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 41.14285714285714,
+              "weighted_f1": 39.54536454001822,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 55.43859649122807,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 71.33182844243792,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  158,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  63,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  39,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  25,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "tree": {
+            "combined": {
+              "requests": 285,
+              "accuracy": 72.98245614035088,
+              "balanced_accuracy": 66.97269748535571,
+              "macro_f1": 68.59197463204283,
+              "recall": {
+                "requested section": 86.70886075949366,
+                "another section": 31.746031746031743,
+                "new section": 97.43589743589743,
+                "rejected": 52.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 62.857142857142854,
+              "weighted_f1": 70.9679731202592,
+              "kappa": 0.5346593439216268,
+              "mcc": 0.5450059198371707,
+              "precision": {
+                "requested section": 73.2620320855615,
+                "another section": 51.28205128205128,
+                "new section": 90.47619047619048,
+                "rejected": 76.47058823529412
+              },
+              "f1": {
+                "requested section": 79.42028985507247,
+                "another section": 39.21568627450981,
+                "new section": 93.82716049382715,
+                "rejected": 61.904761904761905
+              },
+              "confusion": [
+                [
+                  137,
+                  17,
+                  2,
+                  2
+                ],
+                [
+                  41,
+                  20,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  38,
+                  1
+                ],
+                [
+                  9,
+                  2,
+                  1,
+                  13
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 285,
+              "accuracy": 74.03508771929825,
+              "balanced_accuracy": 69.24009675275498,
+              "macro_f1": 70.6074027936376,
+              "recall": {
+                "requested section": 86.70886075949366,
+                "another section": 36.507936507936506,
+                "new section": 89.74358974358975,
+                "rejected": 64.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 66.28571428571428,
+              "weighted_f1": 72.80838346254924,
+              "kappa": 0.5600016690311275,
+              "mcc": 0.5656709564410458,
+              "precision": {
+                "requested section": 76.11111111111111,
+                "another section": 51.11111111111111,
+                "new section": 94.5945945945946,
+                "rejected": 69.56521739130434
+              },
+              "f1": {
+                "requested section": 81.06508875739645,
+                "another section": 42.592592592592595,
+                "new section": 92.10526315789474,
+                "rejected": 66.66666666666666
+              },
+              "confusion": [
+                [
+                  137,
+                  17,
+                  1,
+                  3
+                ],
+                [
+                  40,
+                  23,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  35,
+                  4
+                ],
+                [
+                  3,
+                  5,
+                  1,
+                  16
+                ]
+              ]
+            }
+          },
+          "forest": {
+            "combined": {
+              "requests": 285,
+              "accuracy": 71.57894736842105,
+              "balanced_accuracy": 65.35738242067356,
+              "macro_f1": 67.47889287485692,
+              "recall": {
+                "requested section": 83.54430379746836,
+                "another section": 41.269841269841265,
+                "new section": 84.61538461538461,
+                "rejected": 52.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 60.0,
+              "weighted_f1": 70.86658261570722,
+              "kappa": 0.519182704323919,
+              "mcc": 0.5230012953518709,
+              "precision": {
+                "requested section": 74.15730337078652,
+                "another section": 50.98039215686274,
+                "new section": 97.05882352941177,
+                "rejected": 59.09090909090909
+              },
+              "f1": {
+                "requested section": 78.57142857142857,
+                "another section": 45.614035087719294,
+                "new section": 90.41095890410958,
+                "rejected": 55.319148936170215
+              },
+              "confusion": [
+                [
+                  132,
+                  23,
+                  1,
+                  2
+                ],
+                [
+                  36,
+                  26,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  33,
+                  6
+                ],
+                [
+                  10,
+                  2,
+                  0,
+                  13
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 285,
+              "accuracy": 70.52631578947368,
+              "balanced_accuracy": 66.46483052812167,
+              "macro_f1": 67.86967418546365,
+              "recall": {
+                "requested section": 83.54430379746836,
+                "another section": 28.57142857142857,
+                "new section": 89.74358974358975,
+                "rejected": 64.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 60.0,
+              "weighted_f1": 68.99353647276084,
+              "kappa": 0.4962969197104865,
+              "mcc": 0.5034253635001893,
+              "precision": {
+                "requested section": 71.73913043478261,
+                "another section": 42.857142857142854,
+                "new section": 97.22222222222221,
+                "rejected": 69.56521739130434
+              },
+              "f1": {
+                "requested section": 77.19298245614034,
+                "another section": 34.285714285714285,
+                "new section": 93.33333333333333,
+                "rejected": 66.66666666666666
+              },
+              "confusion": [
+                [
+                  132,
+                  23,
+                  1,
+                  2
+                ],
+                [
+                  44,
+                  18,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  35,
+                  4
+                ],
+                [
+                  8,
+                  1,
+                  0,
+                  16
+                ]
+              ]
+            }
+          }
+        },
+        "per_season_minus_combined": {
+          "tree": {
+            "diff": 1.0526315789473606,
+            "lo": -4.895534290271132,
+            "hi": 6.921245903893306
+          },
+          "forest": {
+            "diff": -1.0526315789473717,
+            "lo": -4.2107826384142175,
+            "hi": 2.2226368159203975
+          }
+        }
+      },
+      "All terms": {
+        "requests": 930,
+        "decisions": {
+          "requested section": 536,
+          "another section": 209,
+          "new section": 155,
+          "rejected": 30
+        },
+        "models": {
+          "majority": {
+            "combined": {
+              "requests": 930,
+              "accuracy": 57.634408602150536,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 18.281036834924965,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 49.17043740573152,
+              "weighted_f1": 42.14466986460121,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 57.634408602150536,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 73.12414733969986,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  536,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  209,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  155,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  30,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 930,
+              "accuracy": 57.634408602150536,
+              "balanced_accuracy": 25.0,
+              "macro_f1": 18.281036834924965,
+              "recall": {
+                "requested section": 100.0,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 49.17043740573152,
+              "weighted_f1": 42.14466986460121,
+              "kappa": 0.0,
+              "mcc": 0.0,
+              "precision": {
+                "requested section": 57.634408602150536,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "f1": {
+                "requested section": 73.12414733969986,
+                "another section": 0.0,
+                "new section": 0.0,
+                "rejected": 0.0
+              },
+              "confusion": [
+                [
+                  536,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  209,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  155,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  30,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            }
+          },
+          "tree": {
+            "combined": {
+              "requests": 930,
+              "accuracy": 68.27956989247312,
+              "balanced_accuracy": 55.45313206693804,
+              "macro_f1": 60.22851646139819,
+              "recall": {
+                "requested section": 87.8731343283582,
+                "another section": 27.27272727272727,
+                "new section": 60.0,
+                "rejected": 46.666666666666664
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 61.840120663650076,
+              "weighted_f1": 66.12626972213033,
+              "kappa": 0.4019631564835826,
+              "mcc": 0.41898366210328025,
+              "precision": {
+                "requested section": 69.77777777777779,
+                "another section": 43.51145038167939,
+                "new section": 87.73584905660378,
+                "rejected": 77.77777777777779
+              },
+              "f1": {
+                "requested section": 77.7869529314616,
+                "another section": 33.52941176470588,
+                "new section": 71.26436781609196,
+                "rejected": 58.333333333333336
+              },
+              "confusion": [
+                [
+                  471,
+                  55,
+                  8,
+                  2
+                ],
+                [
+                  147,
+                  57,
+                  4,
+                  1
+                ],
+                [
+                  45,
+                  16,
+                  93,
+                  1
+                ],
+                [
+                  12,
+                  3,
+                  1,
+                  14
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 930,
+              "accuracy": 69.78494623655914,
+              "balanced_accuracy": 60.49404975815473,
+              "macro_f1": 63.87201667018453,
+              "recall": {
+                "requested section": 83.76865671641791,
+                "another section": 39.71291866028708,
+                "new section": 65.16129032258064,
+                "rejected": 53.333333333333336
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 65.00754147812971,
+              "weighted_f1": 68.9565017963578,
+              "kappa": 0.4532490600854866,
+              "mcc": 0.45957630470816463,
+              "precision": {
+                "requested section": 72.30273752012883,
+                "another section": 48.8235294117647,
+                "new section": 87.82608695652175,
+                "rejected": 66.66666666666666
+              },
+              "f1": {
+                "requested section": 77.61452031114953,
+                "another section": 43.79947229551451,
+                "new section": 74.81481481481481,
+                "rejected": 59.25925925925925
+              },
+              "confusion": [
+                [
+                  449,
+                  73,
+                  10,
+                  4
+                ],
+                [
+                  123,
+                  83,
+                  3,
+                  0
+                ],
+                [
+                  41,
+                  9,
+                  101,
+                  4
+                ],
+                [
+                  8,
+                  5,
+                  1,
+                  16
+                ]
+              ]
+            }
+          },
+          "forest": {
+            "combined": {
+              "requests": 930,
+              "accuracy": 73.87096774193549,
+              "balanced_accuracy": 63.37712147320198,
+              "macro_f1": 65.17922387114807,
+              "recall": {
+                "requested section": 85.63432835820896,
+                "another section": 40.66985645933015,
+                "new section": 83.87096774193549,
+                "rejected": 43.333333333333336
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 67.87330316742081,
+              "weighted_f1": 72.65400188497291,
+              "kappa": 0.5365410486940543,
+              "mcc": 0.5414560707629369,
+              "precision": {
+                "requested section": 76.75585284280938,
+                "another section": 57.04697986577181,
+                "new section": 80.74534161490683,
+                "rejected": 59.09090909090909
+              },
+              "f1": {
+                "requested section": 80.95238095238095,
+                "another section": 47.486033519553075,
+                "new section": 82.27848101265823,
+                "rejected": 50.0
+              },
+              "confusion": [
+                [
+                  459,
+                  53,
+                  22,
+                  2
+                ],
+                [
+                  114,
+                  85,
+                  9,
+                  1
+                ],
+                [
+                  10,
+                  9,
+                  130,
+                  6
+                ],
+                [
+                  15,
+                  2,
+                  0,
+                  13
+                ]
+              ]
+            },
+            "per_season": {
+              "requests": 930,
+              "accuracy": 73.11827956989248,
+              "balanced_accuracy": 65.41051351131362,
+              "macro_f1": 66.83425437917835,
+              "recall": {
+                "requested section": 84.51492537313433,
+                "another section": 35.406698564593306,
+                "new section": 88.38709677419355,
+                "rejected": 53.333333333333336
+              },
+              "accuracy_harder": null,
+              "accuracy_unflagged": 67.87330316742081,
+              "weighted_f1": 71.64896770504139,
+              "kappa": 0.5240532241555783,
+              "mcc": 0.5293028128354037,
+              "precision": {
+                "requested section": 75.87939698492463,
+                "another section": 52.112676056338024,
+                "new section": 81.54761904761905,
+                "rejected": 69.56521739130434
+              },
+              "f1": {
+                "requested section": 79.9646954986761,
+                "another section": 42.16524216524217,
+                "new section": 84.82972136222911,
+                "rejected": 60.37735849056604
+              },
+              "confusion": [
+                [
+                  453,
+                  61,
+                  20,
+                  2
+                ],
+                [
+                  123,
+                  74,
+                  11,
+                  1
+                ],
+                [
+                  8,
+                  6,
+                  137,
+                  4
+                ],
+                [
+                  13,
+                  1,
+                  0,
+                  16
+                ]
+              ]
+            }
+          }
+        },
+        "per_season_minus_combined": {
+          "tree": {
+            "diff": 1.505376344086029,
+            "lo": -1.3988744488280345,
+            "hi": 4.827242226763127
+          },
+          "forest": {
+            "diff": -0.7526881720430145,
+            "lo": -2.4193311916170175,
+            "hi": 0.9518616966686504
+          }
+        }
+      }
+    }
+  },
+  "final_tree": {
+    "depth": 5,
+    "leaves": 22,
+    "classes": [
+      "another section",
+      "new section",
+      "rejected",
+      "requested section"
+    ]
+  }
+}

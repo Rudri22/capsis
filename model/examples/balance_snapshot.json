@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "evidence_status": "synthetic",
+  "evidence_reference": "balance-demo-v1: invented students, sections and scores",
+  "complete_section_inventory": true,
+  "request_kind": "new_course",
+  "resources": [
+    {
+      "id": "a",
+      "remaining": 20,
+      "balance_group": "DEMO",
+      "occupied": 20,
+      "capacity": 40,
+      "extra_limit": 0
+    },
+    {
+      "id": "b",
+      "remaining": 20,
+      "balance_group": "DEMO",
+      "occupied": 20,
+      "capacity": 40,
+      "extra_limit": 0
+    }
+  ],
+  "candidates": [
+    {
+      "id": "student-0-a",
+      "student": "student-0",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-0-b",
+      "student": "student-0",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-1-a",
+      "student": "student-1",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-1-b",
+      "student": "student-1",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-2-a",
+      "student": "student-2",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-2-b",
+      "student": "student-2",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-3-a",
+      "student": "student-3",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-3-b",
+      "student": "student-3",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-4-a",
+      "student": "student-4",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-4-b",
+      "student": "student-4",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-5-a",
+      "student": "student-5",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-5-b",
+      "student": "student-5",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-6-a",
+      "student": "student-6",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-6-b",
+      "student": "student-6",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-7-a",
+      "student": "student-7",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-7-b",
+      "student": "student-7",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-8-a",
+      "student": "student-8",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-8-b",
+      "student": "student-8",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    },
+    {
+      "id": "student-9-a",
+      "student": "student-9",
+      "course": "DEMO",
+      "resources": {
+        "a": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": 1000,
+      "allowed": true,
+      "requested": true
+    },
+    {
+      "id": "student-9-b",
+      "student": "student-9",
+      "course": "DEMO",
+      "resources": {
+        "b": 1
+      },
+      "eligibility_verified": true,
+      "timetable_verified": true,
+      "not_already_enrolled": true,
+      "priority": 0,
+      "value": -1000,
+      "allowed": true,
+      "requested": false
+    }
+  ],
+  "conflicts": [],
+  "expansion_limits": {}
+}

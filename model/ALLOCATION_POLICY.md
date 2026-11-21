@@ -1,0 +1,105 @@
+# Allocation policy experiment: first fix
+
+This is the first step of the retraining handoff, not a completed model-versus-
+department evaluation. It integrates the reviewed PR #49 model with main's single
+canonical allocator. No classifier parameters, final-test results, live records
+or website policy are changed by this experiment.
+
+## Objective order
+
+The existing `legacy` policy remains the default for website and historical-table
+adapters. The new `course_access` policy is explicitly selected by the experiment:
+
+1. Maximize distinct student/course accommodations.
+2. Preserve recorded, evidence-backed priorities; no inferred year/major weights.
+3. Minimize authorized optional section openings before optimizing balance.
+4. Minimize the sum of per-course fill-rate gaps, then squared-fill dispersion.
+5. Maximize assignments to requested sections.
+6. Minimize recorded disruption and expansion costs.
+7. Maximize supplied learned scores, then apply stable input-order tie-breaking.
+
+Each stage uses the same feasibility constraints. Access and priorities are
+locked before balance. The gap stage locks the vector from one jointly feasible
+plan; the dispersion stage cannot trade a worse course gap for a better average.
+At zero tolerance, subsequent stages preserve each course's achieved gap and
+squared-fill dispersion. Capacities are fixed inputs, not expansion variables.
+Every supplied section remains in the balance report, including sections with no
+candidates. Single-section courses have comparative balance `null` (N/A).
+
+`balance_tolerance_pp` defaults to **0 percentage points**. A nonzero value is an
+explicit department policy, not a tuning parameter: it relaxes each course's gap
+bound relative to the joint balance-stage plan. Under that setting, dispersion
+remains a balance-stage preference rather than a later hard lock. The report
+still exposes the final gap and mean absolute deviation. Do not silently choose
+a nonzero tolerance to obtain more requested-section assignments.
+
+The allocator reports completed stages, unfinished stages, placement bounds,
+per-stage relative solver gaps and bounds, and final per-course fill rates. A
+validated timeout incumbent is feasible, not a lexicographic optimum.
+
+## Reproduce the synthetic example
+
+From `model/`, using the project Python environment:
+
+```powershell
+python -m capsis_model allocation-plan --facts examples/balance_snapshot.json --out outputs/objective_fix/legacy --objective-policy legacy
+python -m capsis_model allocation-plan --facts examples/balance_snapshot.json --out outputs/objective_fix/research --objective-policy course_access --balance-tolerance-pp 0
+```
+
+Choose fresh output paths for later runs; the command refuses to overwrite prior
+results. Each run writes private `results.json` and `manifest.json` with input
+hashes before/after, output hash, source hashes, configuration and solver-library
+versions. The committed example contains invented students, sections and scores.
+
+Two sections each start with 20 students and have a fixed 40-seat target. Ten new
+students can use either section, all request section A, and all have scores that
+favor A. These independently checked results are expected:
+
+| Policy | New course access | Final A / B enrollment | Fill-rate gap | Requested section |
+|---|---:|---|---:|---:|
+| Legacy | 10 / 10 | 30 / 20 | 25 percentage points | 10 / 10 |
+| Course access, zero tolerance | 10 / 10 | 25 / 25 | 0 percentage points | 5 / 10 |
+
+This demonstrates the priority correction. It does not establish that the model
+outperforms staff on real requests.
+
+## Input contract and current boundary
+
+`allocation-plan --help` exposes the implemented flags. `AllocationConfig` is the
+equivalent Python configuration. The JSON example documents the initial schema:
+
+- Evidence must be explicitly synthetic or a supplied verified request-time
+  snapshot with an evidence reference and complete offered-section inventory.
+  The parser checks the contract; it does not certify the underlying evidence.
+- Each candidate needs pseudonymous student/course identifiers, verified
+  eligibility and timetable evidence, an explicit allowed flag, recorded priority,
+  requested-section flag, resource use and score. Negative scores remain eligible;
+  no score threshold removes a feasible candidate before access is optimized.
+- This adapter supports **new course requests in concrete offered sections**.
+  The student must not already hold the course; duplicates share a student/course
+  key. Retained courses, transfers, section changes and advisory proposals are
+  refused until their audited adapter is implemented. The low-level engine's
+  authorized-opening primitive is tested separately.
+- Every resource needs an explicit authorized expansion limit, including zero.
+  Extra seats share a per-course budget across sections, with one seat per unit.
+  Physical/shared rooms must be included as separate constraints. Empty conflict
+  lists and budget mappings must be supplied explicitly, not inferred from missing
+  evidence. Unknown/reconstructed evidence is refused rather than recast as valid.
+- Historical simulation tables and the four-action classifier are not wired into
+  this command. No per-section probabilities are invented from action predictions.
+
+## Validation and next step
+
+Regression tests cover access/priority precedence, balance before preference and
+score, per-course locks under coupled resources, unequal capacities, fixed full
+sections, optional openings, shared room and course budgets, duplicate submissions,
+incomplete facts, explicit tolerance and solver timeouts. Tiny allocations are
+also checked against independent exhaustive enumeration. The earlier PR review
+regressions remain part of the integrated test suite.
+
+Next, audit private request-time facts and build the real-data adapter: complete
+offered inventories, existing course holdings and moves, all mandatory meetings,
+approved eligibility exceptions, physical/shared capacities, and course budgets.
+Only then connect out-of-sample predictions, compare exact CRNs and course balance
+with staff, and use valid development plans for parameter selection. The already
+inspected 202710 term remains retrospective; no new final test is run here.
