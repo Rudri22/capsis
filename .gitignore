@@ -2,7 +2,7 @@
 .env
 .local/
 
-# Student data must never be committed (see SCRUM-8 preprocessing plan)
+# Student data stays local except the explicitly authorized review packet below.
 data/
 *.xlsx
 *.xls
@@ -10,6 +10,16 @@ data/
 !web/core/fixtures/*.csv
 *.parquet
 id_vault*
+
+# Karen explicitly authorized this 18-case packet on private PR 59 (2026-11-21).
+# Keep all other raw data, outputs, identity vaults and outcome keys excluded.
+!model/input_review/department_pilot_18/reviewer_A.csv
+!model/input_review/department_pilot_18/reviewer_B.csv
+!model/input_review/department_pilot_18/case_lookup.csv
+!model/input_review/department_pilot_18/independent_cutoff_template.csv
+!model/input_review/department_pilot_18/reviewer_A_completed.csv
+!model/input_review/department_pilot_18/reviewer_B_completed.csv
+!model/input_review/department_pilot_18/independent_cutoffs_verified.csv
 
 # Python
 __pycache__/

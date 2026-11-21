@@ -1,0 +1,77 @@
+{
+  "purpose": "Cumulative input list for the next development retraining; append each reviewed feature here and implement its source-linked values in the combined exporter.",
+  "baseline_input_count": 34,
+  "input_count": 36,
+  "status": "feature36_proposal_pending_rudy_review_and_evidence; existing_generated_dataset_has_35_inputs",
+  "input_columns": [
+    "major",
+    "error_type",
+    "class_level",
+    "has_petition",
+    "n_submissions",
+    "submit_rank",
+    "requests_this_term",
+    "student_overrides_before",
+    "student_registered_sections",
+    "is_lab",
+    "course_level",
+    "sections_of_course",
+    "n_clash_free_options",
+    "course_total_requests_per_seat",
+    "coreq_pair_requested",
+    "rule_n_prerequisites",
+    "rule_has_corequisite",
+    "rule_needs_senior",
+    "rule_below_standing",
+    "rule_counts_for_major",
+    "rule_required_for_major",
+    "rule_plan_year_gap",
+    "rule_focus_area",
+    "asked_clash_minutes",
+    "asked_n_clash_free_alternatives",
+    "asked_time_rank",
+    "asked_fill_rank",
+    "asked_section_requests_per_seat",
+    "asked_room_slack",
+    "asked_free_seats_at_open",
+    "asked_room_seats_left_at_open",
+    "asked_fill_at_open",
+    "asked_section_registered_requesters",
+    "course_unmet_room",
+    "graduating_this_academic_year",
+    "course_needed_to_graduate_on_time"
+  ],
+  "target_column": "decision",
+  "metadata_columns": ["request_id", "student", "term_code", "course", "label_flagged"],
+  "priority_policy": {
+    "source": "Karen's department-policy clarification on 2026-11-21",
+    "status": "recorded_for_labeling_not_yet_applied_to_allocator",
+    "first_priority": "Students who need this course to graduate on time, whether the course is compulsory or elective",
+    "additional_preference": "E4 students requesting an elective that supports their own focus area, including electives optional for graduation",
+    "keep_separate": ["graduation need", "focus-area preference"],
+    "do_not_infer": [
+      "Personal focus area from a major-wide elective list",
+      "Graduation necessity from focus-area preference alone",
+      "Need for this course to graduate on time from E4 standing alone"
+    ],
+    "personal_focus_area_source": "not present as a structured field in the inspected cleaned request header; further evidence review needed"
+  },
+  "feature_rules": {
+    "course_needed_to_graduate_on_time": {
+      "source": "Archived department/degree evidence joined by request identity to a separate independently reviewed, frozen and hash-pinned prediction cutoff",
+      "yes": "Missing this course in the requested term would delay planned graduation",
+      "no": "Explicit evidence establishes no such graduation timing need",
+      "otherwise": null,
+      "missing_independent_cutoff": null,
+      "not_inferred_from": ["class_level", "graduating_this_academic_year", "rule_required_for_major", "rule_focus_area", "department decision"],
+      "status": "proposed; no new historical values generated yet"
+    },
+    "graduating_this_academic_year": {
+      "source": "Department rule reported and clarified by Karen on 2026-11-21",
+      "source_input": "class_level",
+      "mapping": {"4": 1, "3": 0, "2": 0, "1": 0},
+      "otherwise": null,
+      "time_scope": "academic year of the historical request"
+    }
+  }
+}
