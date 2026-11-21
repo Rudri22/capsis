@@ -43,28 +43,31 @@ about completing a concentration "in time" remains unknown without clarification
 that the timing concerns graduation. Please decide any remaining ambiguous cases
 and document the rule used. No individual pilot answers are reproduced here.
 
-## Access before labeling
+## Access: full masked packet now shared in this private PR
 
-The full-cohort exports and source comments are private local files; they are
-not attached to this PR. The repository's shared 18-case packet is insufficient
-for a full-cohort review. Please confirm you have authorized access to the
-matching local exports and department sources, or specify a private handoff
-channel to Karen. Do not claim the 930-request task is complete without them.
+Karen explicitly approved uploading the reviewed packet to private PR #60.
+Open [department_feature36_review/README.md](department_feature36_review/README.md)
+for the complete handoff. The packet contains:
 
-Coordinator prepares a private outcome-free review packet from:
+- `request_worklist.csv`: all 930 original request identities, recorded major/year,
+  source IDs and blank review fields; all rows pending, with no suggestions.
+- `source_excerpts.csv`: 152 masked original student master Notes excerpts, each
+  with original workbook, sheet, cell and evidence ID.
+- `source_index.csv`: 1,616 linked source-cell locations. Staff annotation/copy
+  text is withheld; consult the referenced sources in your authorized workbooks
+  for manual review and record any outcome exposure honestly.
+- `source_coverage.csv`, `manifest.json`: actual missing-source coverage, cohort
+  and packet hashes, masking scope and authorization.
+- `independent_cutoff_template.csv`: all 930 identities with blank historical
+  cutoff/reference/verifier fields.
 
-- `outputs/06_graduation_need_comment_labels/request_comment_review.csv`:
-  exact existing request/student/course/term keys, initial values and evidence IDs.
-- `comment_evidence.csv`: source text and workbook/sheet/cell references.
-  Coordinator must separate resolution/outcome material before an independent review.
-- `source_scan/coverage.csv` and `source_scan/manifest.json`: missing sources,
-  extraction limits and source hashes.
-
-These paths are relative to `model/input_review`. The v2 output may be used
-instead once run and identified by its manifest. Do not give Reviewer B
-Reviewer A's judgments or the model's suggested values before B's answers are
-locked. Existing pilot/private source material must stay in the authorized
-private channel. No new full-cohort CSV exception is added to gitignore here.
+The full frozen feature matrix and original decision targets are unnecessary
+for this source-worklist handoff and remain local. No Drive upload is claimed.
+The configured original 202520 workbooks remain unavailable in Karen's scan;
+use your department archives where available or report the gap.
+Keep completed Reviewer A answers separate from Reviewer B until B is locked.
+Return your completed review privately, rather than committing answers over the
+blank shared form. No pilot judgments or automatic suggestions are included.
 
 ## Return requested from Rudy
 

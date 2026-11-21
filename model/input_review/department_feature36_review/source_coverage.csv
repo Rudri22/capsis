@@ -4,7 +4,7 @@ term_code,source_kind,pattern,status,file,scan_scope,staff_or_notes_columns,none
 202520,section_schedule,Schedule 202520.xlsx,original_workbook_unavailable,,,,,
 202520,student_schedule,Student Schedule 202520.xlsx,original_workbook_unavailable,,,,,
 202520,overrides,Overrides Not Used 202520.xlsx,original_workbook_unavailable,,,,,
-202610,request,,inspected,Fall 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels�(1-465) Capacity 22.5.25.xlsx,request_table_columns_context_and_native_comments,472.0,1576.0,0.0
+202610,request,,inspected,Fall 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels (1-465) Capacity 22.5.25.xlsx,request_table_columns_context_and_native_comments,472.0,1576.0,0.0
 202610,request,,inspected,Fall 2025-2026 registration - EECE Labs_ UG all levels(1-94).xlsx,request_table_columns_context_and_native_comments,135.0,196.0,0.0
 202610,section_schedule,,inspected,Fall 202610 Schedule.xlsx,native_excel_comments_only,0.0,0.0,1.0
 202610,student_schedule,,inspected,Student course schedule 202610.xlsx,native_excel_comments_only,0.0,0.0,0.0
