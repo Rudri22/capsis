@@ -12,7 +12,7 @@ data/
 id_vault*
 
 # Karen explicitly authorized this 18-case packet on private PR 59 (2026-11-21).
-# Keep all other raw data, outputs, identity vaults and outcome keys excluded.
+# Other raw data, outputs, identity vaults and outcome keys remain excluded.
 !model/input_review/department_pilot_18/reviewer_A.csv
 !model/input_review/department_pilot_18/reviewer_B.csv
 !model/input_review/department_pilot_18/case_lookup.csv
@@ -20,6 +20,13 @@ id_vault*
 !model/input_review/department_pilot_18/reviewer_A_completed.csv
 !model/input_review/department_pilot_18/reviewer_B_completed.csv
 !model/input_review/department_pilot_18/independent_cutoffs_verified.csv
+
+# Karen authorized the masked 930-request packet on private PR 60 (2026-11-21).
+!model/input_review/department_feature36_review/request_worklist.csv
+!model/input_review/department_feature36_review/source_excerpts.csv
+!model/input_review/department_feature36_review/source_index.csv
+!model/input_review/department_feature36_review/source_coverage.csv
+!model/input_review/department_feature36_review/independent_cutoff_template.csv
 
 # Python
 __pycache__/
