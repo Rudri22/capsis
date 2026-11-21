@@ -45,13 +45,33 @@ keeps all existing inputs/metadata/targets, and writes an evidence template.
 Without supplied accepted records, all 930 new values remain blank. A declared
 36-input schema is not 36 fully labeled or usable predictors.
 
+The CSV boundary reads all original cells, evidence identities and cutoff
+identities as text before pandas inference. It writes the original decoded CSV
+rows in their original order, appends only the new value, and rechecks every
+original cell against the emitted CSV using the standard CSV parser. Leading
+zeros, NA-like strings, blanks, scientific numeric spelling and embedded quoted
+newlines are preserved. CSV quoting and line-ending bytes may differ; original
+field text must not. A dataframe equality check after inference is insufficient.
+
 ## Source and leakage boundaries
 
 Reuse the existing checklist validator for identity-matched development requests,
 archived allowed source kinds, source/cutoff/verifier references, binary values,
 explicit timezones, source <= available <= prediction cutoff, duplicate rejection
-and protected-term exclusion. The validator checks supplied metadata; it cannot
-authenticate a record, a cutoff reference or actual historical availability.
+and protected-term exclusion. A candidate also needs a separate independently
+reviewed and frozen request-cutoff CSV, pinned by its previously recorded SHA-256.
+The cutoff binds request_id, term_code, student and course to a cutoff instant,
+cutoff_reference and cutoff_verified_by. Request cutoffs are not taken from the
+evidence rows, the training target, today's clock or an invented semester date.
+
+The evidence cutoff instant and reference must match that independent binding;
+conflicts are rejected. Requests without an established binding stay unknown,
+even when an evidence row is internally consistent. Duplicate or foreign cutoff
+identities, missing references/verifiers/timezones, hash drift and cutoff years
+outside the academic-year label or its preceding year are rejected. That broad
+year bound is only a sanity check, not an authoritative request/form-close date.
+Separate file paths and a pinned hash do not authenticate an archive; department
+review must establish provenance and the cutoff before evidence ingestion.
 
 Do not derive this feature from department decisions/reasons, assigned sections,
 final enrollment, actual eventual graduation, E4 standing, catalogue requiredness
@@ -71,6 +91,13 @@ priority. No model is trained by either preparation command. All-unknown or
 constant extra fields must be excluded inside each training fold before a
 separately reviewed development comparison. The new exporter is not wired into
 the existing trainer automatically, and no trained model is promoted.
+
+Each export also reports evidence selection/coverage by development term and by
+term x historical department outcome: total requests, submitted values, accepted
+values, yes/no/unknown and submission/coverage rates. These diagnostic outcomes
+are joined only after feature values have been fixed; they never determine which
+facts are accepted. Review differing coverage before comparing models. Feature
+35 remains a recoding of class_level, not an independent graduation observation.
 
 Strict graduation-first allocation requires a separate allocator decision about
 its ordering relative to total access, ties, feasibility and authorized resources.
@@ -123,13 +150,31 @@ After definition review, prepare the proposed 36-input file and evidence templat
 This reads the hash-checked 35-input export and writes a separate ignored
 outputs/03_graduation_need_proposal folder. Without evidence, this is a review
 template with unknown new values, not completed training data. Fill
-graduation_need_evidence_template.csv only from genuine archived sources; use
---evidence PRIVATE_CSV --out NEW_OUTPUT_DIRECTORY for a supported revision.
+graduation_need_evidence_template.csv only from genuine archived sources.
+
+For any accepted values, first establish the per-request historical cutoffs in
+independent_cutoff_template.csv using independently verified archival references.
+Keep this review separate from graduation-need evidence. Freeze and record the
+approved cutoff file's SHA-256 before ingestion; no real cutoff dates are
+provided or manufactured by this PR. Then run a supported revision with:
+
+```powershell
+& "C:\Users\user\anaconda3\envs\capsis-gnn\python.exe" "model\input_review\prepare_graduation_need.py" --evidence PRIVATE_EVIDENCE_CSV --cutoffs INDEPENDENT_FROZEN_CUTOFF_CSV --cutoffs-sha256 PREVIOUSLY_RECORDED_SHA256 --out NEW_OUTPUT_DIRECTORY
+```
+
+The cutoff CSV must be a separate artifact from the evidence CSV. A no-cutoff
+run can create a review template, but cannot accept any historical feature value.
+The template does not invent dates. Coverage exports are coverage_by_term.csv
+and coverage_by_term_and_outcome.csv, with the same aggregate data in the receipt.
 No raw forms, protected final term or live semester is scanned. Neither command
 fits or scores a model. Private outputs and evidence stay under outputs/ or data/.
 
 Synthetic tests cover optional electives with/without graduation urgency,
 independence from outcomes and standing, metadata/time/source violations,
 unknown preservation, source drift and preservation of the original 35 values.
+Review regressions also cover numeric-looking CSV identities such as 0000,
+numeric spelling/blank/quoted text, a self-supplied January 2030 cutoff, absent
+independent cutoffs, conflicting bindings and pin mismatches, and coverage by
+term/outcome. No real historical evidence or cutoff artifact has been ingested.
 Local tests and real-data preparation were not run by the assistant for this
 proposal. Check GitHub CI for execution results.

@@ -58,10 +58,11 @@
   },
   "feature_rules": {
     "course_needed_to_graduate_on_time": {
-      "source": "Archived department/degree evidence specific to the student, requested course and prediction cutoff",
+      "source": "Archived department/degree evidence joined by request identity to a separate independently reviewed, frozen and hash-pinned prediction cutoff",
       "yes": "Missing this course in the requested term would delay planned graduation",
       "no": "Explicit evidence establishes no such graduation timing need",
       "otherwise": null,
+      "missing_independent_cutoff": null,
       "not_inferred_from": ["class_level", "graduating_this_academic_year", "rule_required_for_major", "rule_focus_area", "department decision"],
       "status": "proposed; no new historical values generated yet"
     },
