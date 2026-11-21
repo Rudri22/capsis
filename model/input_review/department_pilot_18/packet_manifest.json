@@ -1,0 +1,24 @@
+{
+  "purpose": "18 selected department-review cases; blank labels and outcome-free lookup",
+  "authorized_by": "Karen explicitly requested pushing the 18 selected requests to private PR 59",
+  "authorized_on": "2026-11-21",
+  "repository": "Rudri22/capsis",
+  "repository_visibility_checked": "private",
+  "term_code": "202610",
+  "case_count": 18,
+  "seed": 49036,
+  "training_performed": false,
+  "labels_prefilled": 0,
+  "historical_outcomes_included": false,
+  "student_identifiers": "existing project keys, preserved verbatim",
+  "source_pilot_manifest_sha256": "9b61e40a3de1fcdf5609dcb8923ffe4f9dd1f7c90f59e7e159874cd8c887d5aa",
+  "source_key_not_published": true,
+  "files_sha256": {
+    "reviewer_A.csv": "18d408c13e11d7f35976f2b9c7bd013854f7cc583a7675698c10b669fcf93ab1",
+    "reviewer_B.csv": "ad3f825490a2366f7c575a952f61a23d68c99cd4821b174d2843b20cf9b8016e",
+    "case_lookup.csv": "98af6516d3df50336207732d54781792ce12274951bb6799b1d481ec038d6135",
+    "independent_cutoff_template.csv": "7e6fc2e5eaef16ea45526e69b7ebb381a71527c1ccdc0089397326927c16e30a",
+    "INSTRUCTIONS.md": "4ae6c64eb42a15ed81f2a59f24c7c0f5d6c6966ba13a84a7f3a81b18d6d0c91a",
+    "README.md": "a6884606d1bd00dd8c62099688d1572f5a45d2e27b3696ec1daceb7db3a13821"
+  }
+}
