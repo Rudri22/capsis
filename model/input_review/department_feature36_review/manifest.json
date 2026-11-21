@@ -1,0 +1,57 @@
+{
+  "status": "blank_department_review_packet_not_training_data",
+  "requests": 930,
+  "requests_by_term": {
+    "202520": 182,
+    "202620": 285,
+    "202610": 463
+  },
+  "student_note_excerpts": 152,
+  "requests_with_original_note": 152,
+  "linked_source_index_rows": 1616,
+  "requests_with_linked_source_cells": 625,
+  "requests_without_linked_source_cells": 305,
+  "withheld_annotation_or_copy_text_rows": 1464,
+  "redactions_by_kind": {
+    "named_faculty_or_staff": 8,
+    "student_name": 1,
+    "unneeded_family_health_detail": 1
+  },
+  "source_run": "06_graduation_need_comment_labels (executed v1; no suggestions included)",
+  "authorization": "Karen explicitly requested giving Rudy everything needed to complete feature 36 labeling, 2026-11-21",
+  "sharing_scope": "Masked outcome-free packet in private PR 60; no raw archives or identity vault",
+  "pilot_answers_included": false,
+  "automatic_suggestions_included": false,
+  "original_outcome_columns_included": false,
+  "training_performed": false,
+  "verified_historical_cutoffs": 0,
+  "reviewer_answers_populated": 0,
+  "source_sha256": {
+    "original35_working_data.csv": "5e0d149224662fea878467e41f3303f74b56944bab4f04a1bdfcffbef55e1c9b",
+    "original35_manifest.json": "037985235e2931777a7d3285e8efd22cda706b7fd417150567230603f1ab7359",
+    "comment_review_manifest.json": "51c0a695cecd36778ac0bd674a378a302bfd00cb9ec19805e6e5f14300031be2",
+    "comment_evidence.csv": "2b1326ef6be910e063e715224f1a958b06982810c0d2c6d45f5e043b6af41b6a",
+    "raw_scan_manifest.json": "070e70330c982f02596f71d201c71b45c32799d9867ba2654acf656db6f510ab"
+  },
+  "raw_workbook_sha256": {
+    "Fall 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels\u00a0(1-465) Capacity 22.5.25.xlsx": "69c9a4c6b809085ffd379213dc75d7f79f8f6c47269510df17c14bb490db30d2",
+    "Fall 2025-2026 registration - EECE Labs_ UG all levels(1-94).xlsx": "77c7202e84f20434cf46fc607ad1ea0eb3c8f8f1b6c2e7020d06d1e702ac3fac",
+    "Fall 202610 Schedule.xlsx": "215596a168fd98c8c45b828881e9fdb9b5420fdee711cb60b9bd492cde77cee3",
+    "Student course schedule 202610.xlsx": "27fe954fd88fd7351b5a10f2716e64cc01ef104436c12ed1498075167417ad3b",
+    "Overrides Not Used-202610.xlsx": "909d2cdf9f2aefdfbcfde3ef03fa275ec04815b8588e33f61f32bc338a05b592",
+    "Spring 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels(1-246).xlsx": "e386e63a8b60c970ebd57c60db329d59da53661beeb76544f20caec4ade50344",
+    "Spring 2025-2026 registration - EECE Labs_ UG all levels(1-79).xlsx": "98b9693df0816c9a612bc57c755224517d18f61f2edba3c6a301d8a3ee963e77",
+    "202620 schedule.xlsx": "2fb9325a862f11db238a5a14f70d5c46cd45fd3a6a04d8ad87c83f545f9608c5",
+    "Student schedule.xlsx": "ec125564b201b9c05c700d04340c87584261f246b1b109ae47f8ae7b7437f954",
+    "Overrides Not Used.xlsx": "031ebbd0601f0b6513c40de9bfd245d04066355cb6743c28d857532f9806341b",
+    "Rooms 202620.xlsx": "040a3b9ce0ee8116961ae25e9ffeb3a57732426a6a8d280a72af10fcd8fdda1e"
+  },
+  "sources_unchanged": true,
+  "output_sha256": {
+    "independent_cutoff_template.csv": "6a3bedf032601ab5ea9062f7c68e18ac81c862ff60c2add5a80e6fb20f39386f",
+    "request_worklist.csv": "c923c219997a87922541793113b15e863a573fca74531327cc9b0bbec7d05765",
+    "source_coverage.csv": "05e57a5bd16a6ac8acf617f7b56f3702ed2bdd6d49452670b4f343003364416a",
+    "source_excerpts.csv": "fc65ae1b81604f31bf33bf7765cfa3456f909d540fedb44971f5621e7ff9cd05",
+    "source_index.csv": "9ca64dcea583a52713c09324c52c7258f4eb10c4b1de36efd19134e690c700d9"
+  }
+}

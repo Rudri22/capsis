@@ -1,0 +1,17 @@
+term_code,source_kind,pattern,status,file,scan_scope,staff_or_notes_columns,nonempty_column_cells,native_comment_records
+202520,request,Spring 2024-2025 registration - UG EECE courses all Levels(1-273).xlsx,original_workbook_unavailable,,,,,
+202520,request,Spring 2024-2025 registration - UG EECE Labs(1-64).xlsx,original_workbook_unavailable,,,,,
+202520,section_schedule,Schedule 202520.xlsx,original_workbook_unavailable,,,,,
+202520,student_schedule,Student Schedule 202520.xlsx,original_workbook_unavailable,,,,,
+202520,overrides,Overrides Not Used 202520.xlsx,original_workbook_unavailable,,,,,
+202610,request,,inspected,Fall 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels (1-465) Capacity 22.5.25.xlsx,request_table_columns_context_and_native_comments,472.0,1576.0,0.0
+202610,request,,inspected,Fall 2025-2026 registration - EECE Labs_ UG all levels(1-94).xlsx,request_table_columns_context_and_native_comments,135.0,196.0,0.0
+202610,section_schedule,,inspected,Fall 202610 Schedule.xlsx,native_excel_comments_only,0.0,0.0,1.0
+202610,student_schedule,,inspected,Student course schedule 202610.xlsx,native_excel_comments_only,0.0,0.0,0.0
+202610,overrides,,inspected,Overrides Not Used-202610.xlsx,native_excel_comments_only,0.0,0.0,0.0
+202620,request,,inspected,Spring 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels(1-246).xlsx,request_table_columns_context_and_native_comments,429.0,397.0,0.0
+202620,request,,inspected,Spring 2025-2026 registration - EECE Labs_ UG all levels(1-79).xlsx,request_table_columns_context_and_native_comments,150.0,156.0,0.0
+202620,section_schedule,,inspected,202620 schedule.xlsx,native_excel_comments_only,0.0,0.0,1.0
+202620,student_schedule,,inspected,Student schedule.xlsx,native_excel_comments_only,0.0,0.0,0.0
+202620,overrides,,inspected,Overrides Not Used.xlsx,native_excel_comments_only,0.0,0.0,0.0
+202620,rooms,,inspected,Rooms 202620.xlsx,native_excel_comments_only,0.0,0.0,0.0
