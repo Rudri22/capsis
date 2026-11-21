@@ -1,0 +1,72 @@
+{
+  "status": "blocked_pending_verified_inputs",
+  "terms": {
+    "202520": {
+      "recorded_request_rows": 276,
+      "recorded_students": 185,
+      "frozen_reference_requests": 182,
+      "outside_frozen_reference": 94,
+      "schedule_evidence": {
+        "no_final_schedule_available": 90,
+        "partial_reconstruction_from_final": 186
+      },
+      "audit_request_time_snapshot_status": {
+        "missing": 276
+      },
+      "observed_section_union": 243,
+      "public_limit_conflicts": 3,
+      "missing_room_limits_in_both_sources": 60,
+      "status": "blocked_pending_verified_inputs"
+    },
+    "202610": {
+      "recorded_request_rows": 542,
+      "recorded_students": 321,
+      "frozen_reference_requests": 463,
+      "outside_frozen_reference": 79,
+      "schedule_evidence": {
+        "no_final_schedule_available": 17,
+        "partial_reconstruction_from_final": 525
+      },
+      "audit_request_time_snapshot_status": {
+        "missing": 542
+      },
+      "observed_section_union": 193,
+      "public_limit_conflicts": 17,
+      "missing_room_limits_in_both_sources": 27,
+      "status": "blocked_pending_verified_inputs"
+    },
+    "202620": {
+      "recorded_request_rows": 360,
+      "recorded_students": 237,
+      "frozen_reference_requests": 285,
+      "outside_frozen_reference": 75,
+      "schedule_evidence": {
+        "no_final_schedule_available": 2,
+        "partial_reconstruction_from_final": 358
+      },
+      "audit_request_time_snapshot_status": {
+        "missing": 360
+      },
+      "observed_section_union": 185,
+      "public_limit_conflicts": 17,
+      "missing_room_limits_in_both_sources": 25,
+      "status": "blocked_pending_verified_inputs"
+    }
+  },
+  "model_fitted": false,
+  "model_scored": false,
+  "solver_run": false,
+  "holdout_scored": false,
+  "selected_focus_term": "202620",
+  "provenance": {
+    "source_hashes_unchanged_during_preparation": true,
+    "readiness_manifest_sha256": "db90dfc05a4eb041988d33107cb50f503c4316d5a853be504f3b935ed207b4c1",
+    "preparer_sha256": "ccd110cc39fbe10310ee1fe569ac9d26afbd5183bad525f56f00a41de7478ebf",
+    "aggregate_report_sha256": "706e2f5094ac3ce92d78cf3f8fda401ea9095dd47dc42e65ad2d7e36ca0a7d12",
+    "prior_results_sha256": "670caf09fce8dd0d242fbb4389ab0db742547f567ad1ce97004a7c648ee5eb26",
+    "fixed_forward_model_bundle_sha256": "d7fe6257124f435f734e797974f9d14e7cf58b8617bb94480cd5cbc3ced7fd38",
+    "scope": "Saved historical evidence audit, not independent authentication of request-time facts",
+    "shared_preparer_sha256": "2380e1e0adeda3d8446a9c593b632ca01bfdf533b1c34a1d4d0e679e3ed9337d",
+    "shared_preparer_difference": "Post-report lint-only change: JSON writer uses def instead of assigned lambda. Output 14 and its manifest are unchanged."
+  }
+}
