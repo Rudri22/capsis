@@ -1,0 +1,125 @@
+{
+  "scope": "Retrospective semester test of the frozen 34-input tree; this term was previously inspected.",
+  "source_revision": "adc5fc69ea14fadeb7be0647ea416185298aade9",
+  "frozen_tree_sha256": "4937a766055d43837745be4881f6df20d43f59a6823d9d3b6f5c145461e60b40",
+  "training_requests": 930,
+  "training_terms": {
+    "202520": 182,
+    "202610": 463,
+    "202620": 285
+  },
+  "test_term": 202710,
+  "recorded_requests": 240,
+  "unscored_requests": 51,
+  "decision_order": [
+    "requested section",
+    "another section",
+    "new section",
+    "rejected"
+  ],
+  "all": {
+    "requests": 189,
+    "exact_matches": 119,
+    "exact_accuracy": 0.6296296296296297,
+    "requested_section_baseline_matches": 128,
+    "course_access_agreement": 178,
+    "granted_predicted_rejected": 5,
+    "rejected_predicted_granted": 6,
+    "confusion_matrix": [
+      [
+        118,
+        4,
+        2,
+        4
+      ],
+      [
+        45,
+        0,
+        1,
+        1
+      ],
+      [
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "unseen_students": {
+    "requests": 81,
+    "exact_matches": 50,
+    "exact_accuracy": 0.6172839506172839,
+    "requested_section_baseline_matches": 54,
+    "course_access_agreement": 76,
+    "granted_predicted_rejected": 2,
+    "rejected_predicted_granted": 3,
+    "confusion_matrix": [
+      [
+        49,
+        3,
+        0,
+        2
+      ],
+      [
+        20,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "returning_students": {
+    "requests": 108,
+    "exact_matches": 69,
+    "exact_accuracy": 0.6388888888888888,
+    "requested_section_baseline_matches": 74,
+    "course_access_agreement": 102,
+    "granted_predicted_rejected": 3,
+    "rejected_predicted_granted": 3,
+    "confusion_matrix": [
+      [
+        69,
+        1,
+        2,
+        2
+      ],
+      [
+        25,
+        0,
+        0,
+        1
+      ],
+      [
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+}

@@ -12,8 +12,7 @@ exact decision matches (67.7%)**. The final development fit uses the same
 34 inputs and all 930 requests above. Grouped validation selected depth 4
 on development data. The fitted tree matches 648 of 930 decisions on its own
 training data (69.7%). These are two measurements of development performance.
-Fall 2026–2027 was excluded from this run and had already been inspected in
-earlier work.
+The separate [Fall 2026–2027 test](semester_test.md) scored this frozen tree.
 
 ## Reproduce the run
 
