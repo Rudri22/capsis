@@ -50,8 +50,13 @@ evaluation.
   conflict-free options changes the frozen tree's recommendation from rejection
   to another section. The original form has no exact requested CRN.
 - For EECE 503P, the submitted CRN points to EECE 503M. EECE 503P Section 1
-  overlaps the reconstructed timetable. Section 2 has no observed conflict
-  and remains pending review because the PHIL 200A meeting is undocumented.
+  overlaps the reconstructed timetable. Section 2 has no observed conflict.
+  AUB Banner identifies PHIL 200A (CRN 12828) as online with no scheduled
+  meeting, and AUB's catalogue confirms that the course is self-paced. Seat
+  authorization remains for staff review because Section 2 ended above its
+  public registration limit.
+  [Fall Banner schedule](https://www-banner.aub.edu.lb/catalog/schd_P.htm) ·
+  [AUB catalogue](https://connectmc.aub.edu.lb/Registrar/catalogue2026-27/gr/Pages/cce.aspx)
 
 This evidence check took place after evaluation. The original semester score
 and saved tree remain the reference for the frozen test.
