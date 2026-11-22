@@ -199,6 +199,47 @@ def test_mixed_snapshot_requires_held_seat_in_starting_occupancy(mixed_snapshot)
         solve_snapshot(mixed_snapshot)
 
 
+def test_mixed_benchmark_rejects_switch_that_worsens_fill_rate_gap(mixed_snapshot):
+    mixed_snapshot["resources"][0].update(occupied=9, remaining=1)
+    mixed_snapshot["candidates"].pop()
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 9, "b": 9}, department_reference="recorded plan"
+    )
+    report = solve_snapshot(mixed_snapshot)
+    assert report["selected_candidate_ids"] == ["a"]
+    assert report["solver"]["balance"][0]["gap_change_pp"] == 0
+
+
+def test_mixed_benchmark_preserves_department_new_course_access(mixed_snapshot):
+    mixed_snapshot["resources"][1].update(occupied=8, remaining=2)
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 10, "b": 9}, department_reference="recorded plan"
+    )
+    report = solve_snapshot(mixed_snapshot)
+    assert set(report["selected_candidate_ids"]) == {"b", "new-a"}
+    assert report["new_course_access_count"] == 1
+    assert report["solver"]["balance"][0]["access_change"] == 0
+
+
+def test_mixed_benchmark_can_improve_balance_for_a_transfer(mixed_snapshot):
+    mixed_snapshot["resources"][1].update(occupied=8, remaining=2)
+    mixed_snapshot["candidates"].pop()
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 10, "b": 8}, department_reference="recorded plan"
+    )
+    report = solve_snapshot(mixed_snapshot)
+    assert report["selected_candidate_ids"] == ["b"]
+    assert report["solver"]["balance"][0]["gap_change_pp"] == pytest.approx(-20)
+
+
+def test_mixed_benchmark_must_account_for_the_existing_holding(mixed_snapshot):
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 9, "b": 9}, department_reference="recorded plan"
+    )
+    with pytest.raises(AllocationError, match="all existing holdings"):
+        solve_snapshot(mixed_snapshot)
+
+
 @pytest.mark.parametrize(
     "flag", ["eligibility_verified", "timetable_verified", "not_already_enrolled"]
 )

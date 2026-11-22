@@ -37,6 +37,37 @@ def _review_roster(snapshot, candidate_requests):
     return requests, "supplied_roster"
 
 
+def _department_benchmark(snapshot, resources, mixed, held_options):
+    reference = snapshot.get("department_reference")
+    if "department_final_enrollments" in snapshot:
+        if not mixed or "department_section_grants" in snapshot:
+            raise AllocationError("Mixed benchmarks use department final enrollments only")
+        enrollment = snapshot["department_final_enrollments"]
+        sections = {key: resource for key, resource in resources.items()
+                    if resource.balance_group is not None}
+        if not isinstance(enrollment, dict) or enrollment.keys() != sections.keys():
+            raise AllocationError("Department final enrollments must cover every offered section")
+        grants = {}
+        by_course = Counter()
+        for key, resource in sections.items():
+            final = enrollment[key]
+            if type(final) is not int or final < resource.occupied:
+                raise AllocationError("Department final enrollment cannot be below fixed background occupancy")
+            grants[key] = final - resource.occupied
+            by_course[resource.balance_group] += grants[key]
+        if Counter(course for _, course in held_options) - by_course:
+            raise AllocationError("Department final enrollments must account for all existing holdings")
+    elif "department_section_grants" in snapshot:
+        grants = snapshot["department_section_grants"]
+        if mixed or not isinstance(grants, dict):
+            raise AllocationError("Use department final enrollments for mixed requests and grants for new requests")
+    else:
+        return None, None
+    if not isinstance(reference, str) or not reference.strip():
+        raise AllocationError("Supply the source reference for the department benchmark")
+    return grants, reference
+
+
 def solve_snapshot(snapshot, config=None):
     """Check the input contract; evidence is supplied, not certified by this parser."""
     config = config or AllocationConfig()
@@ -58,10 +89,8 @@ def solve_snapshot(snapshot, config=None):
             "Expected new_course or mixed_existing_sections requests"
         )
     mixed = kind == "mixed_existing_sections"
-    if mixed and ("department_section_grants" in snapshot or config.objective_policy != "course_access"):
-        raise AllocationError(
-            "Mixed requests require course_access; compare final plans with the department separately"
-        )
+    if mixed and config.objective_policy != "course_access":
+        raise AllocationError("Mixed requests require course_access")
     if not isinstance(snapshot.get("conflicts"), list) or not isinstance(
         snapshot.get("expansion_limits"), dict
     ):
@@ -183,12 +212,7 @@ def solve_snapshot(snapshot, config=None):
         conflicts = [(index[a], index[b]) for a, b in snapshot["conflicts"]]
     except (KeyError, ValueError) as exc:
         raise AllocationError("Conflict pairs must name existing candidate IDs") from exc
-    if "department_section_grants" in snapshot:
-        if not isinstance(snapshot["department_section_grants"], dict):
-            raise AllocationError("Department section grants must be an explicit mapping")
-        reference = snapshot.get("department_reference")
-        if not isinstance(reference, str) or not reference.strip():
-            raise AllocationError("Supply the source reference for the department grants")
+    benchmark, reference = _department_benchmark(snapshot, resources, mixed, held_options)
     result = allocate(
         candidates,
         resources,
@@ -196,7 +220,7 @@ def solve_snapshot(snapshot, config=None):
         expansion_limits=snapshot["expansion_limits"],
         objective_policy=config.objective_policy,
         balance_tolerance_pp=config.balance_tolerance_pp,
-        department_section_grants=snapshot.get("department_section_grants"),
+        department_section_grants=benchmark,
         required_requests=held_options,
         time_limit=config.time_limit,
     )
@@ -223,8 +247,7 @@ def solve_snapshot(snapshot, config=None):
         "selected_candidate_ids": [identifiers[i] for i in result.chosen],
         "department_review": {"coverage": review_coverage, "requests": review_queue},
         "additions": result.additions,
-        "department_reference": snapshot.get("department_reference")
-        if "department_section_grants" in snapshot else None,
+        "department_reference": reference,
         "solver": result.diagnostics,
         **({"preserved_existing_access_count": len(held_options)} if mixed else {}),
     }

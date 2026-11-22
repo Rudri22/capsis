@@ -39,3 +39,6 @@ The initial review covers all 300 held-out-fold disagreements.
 See [mismatch review](mismatch_review.md) for findings and remaining evidence.
 Record sources before changing any training target. Staff make final denial
 decisions. Keep development evidence separate from any future final test.
+
+See [balance guard and retraining check](balance_recheck.md) for the transfer
+constraints and the controlled development comparison.

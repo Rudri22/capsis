@@ -111,10 +111,15 @@ inventory and currently supports new-course requests.
   The engine guarantees one option for every existing holding. The report
   counts newly placed requests separately from preserved existing access.
 - Mixed snapshots require the `course_access` policy and an existing section
-  inventory. Compare final mixed plans with the standalone comparator using
-  the original starting enrollments. Include incompatibilities among keep and
-  move options in `conflicts`, including across courses. Authorized section
-  openings for mixed snapshots remain pending.
+  inventory. To enforce the department benchmark, supply
+  `department_final_enrollments` for every offered section and a
+  `department_reference` from the same cohort and background enrollments.
+  The benchmark preserves each course's access count and caps its fill-rate
+  gap at the department's gap before maximizing requested-section matches.
+  A benchmark uses zero tolerance. Include incompatibilities among keep and
+  move options in `conflicts`, including across courses. The standalone
+  comparator reports final outcomes on the original starting enrollments.
+  Authorized section openings for mixed snapshots remain pending.
 - Every resource needs an explicit authorized expansion limit, including zero.
   Extra seats share a per-course budget across sections, with one seat per unit.
   Physical/shared rooms must be included as separate constraints. Empty conflict
