@@ -7,8 +7,16 @@ from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from importlib.metadata import version
 from pathlib import Path
+from time import monotonic
 
-from .allocation import AllocationError, Candidate, Resource, allocate
+from .allocation import (
+    AllocationError,
+    AllocationTimeout,
+    Candidate,
+    Resource,
+    SeniorSeatPreference,
+    allocate,
+)
 
 
 @dataclass(frozen=True)
@@ -91,6 +99,11 @@ def solve_snapshot(snapshot, config=None):
     mixed = kind == "mixed_existing_sections"
     if mixed and config.objective_policy != "course_access":
         raise AllocationError("Mixed requests require course_access")
+    e4_allowance = snapshot.get("e4_balance_allowance_pp")
+    if "e4_balance_allowance_pp" in snapshot and (
+        type(e4_allowance) not in (int, float) or not 0 <= e4_allowance <= 2
+    ):
+        raise AllocationError("E4 balance allowance must be between 0 and 2 percentage points")
     if not isinstance(snapshot.get("conflicts"), list) or not isinstance(
         snapshot.get("expansion_limits"), dict
     ):
@@ -185,6 +198,7 @@ def solve_snapshot(snapshot, config=None):
                 major=row.get("major"),
                 allowed_majors=() if retains else row.get("allowed_majors", ()),
                 major_exception_approved=row.get("major_exception_approved", False),
+                senior_access=enrolled_flag is True and row.get("verified_class_level") == "E4",
             )
         )
         identifiers.append(row["id"])
@@ -213,17 +227,48 @@ def solve_snapshot(snapshot, config=None):
     except (KeyError, ValueError) as exc:
         raise AllocationError("Conflict pairs must name existing candidate IDs") from exc
     benchmark, reference = _department_benchmark(snapshot, resources, mixed, held_options)
-    result = allocate(
-        candidates,
-        resources,
+    options = dict(
         conflicts=conflicts,
         expansion_limits=snapshot["expansion_limits"],
         objective_policy=config.objective_policy,
         balance_tolerance_pp=config.balance_tolerance_pp,
         department_section_grants=benchmark,
         required_requests=held_options,
-        time_limit=config.time_limit,
     )
+    start = monotonic()
+    result = allocate(
+        candidates, resources, **options, time_limit=config.time_limit,
+        senior_preference=SeniorSeatPreference() if e4_allowance is not None else None,
+    )
+    e4_report = {}
+    if e4_allowance is not None:
+        baseline = Counter(candidates[i].request[1] for i in result.chosen)
+        baseline_e4 = Counter(candidates[i].request[1] for i in result.chosen
+                              if candidates[i].senior_access)
+        available = {c.request for c in candidates if c.senior_access}
+        remaining = config.time_limit - (monotonic() - start)
+        status = "strict_plan"
+        if e4_allowance and result.optimal and sum(baseline_e4.values()) < len(available) and remaining >= 0.001:
+            try:
+                trial = allocate(
+                    candidates, resources, **options, time_limit=remaining,
+                    senior_preference=SeniorSeatPreference(e4_allowance, dict(baseline_e4), dict(baseline)),
+                )
+            except AllocationTimeout:
+                trial = None
+            if trial is not None and trial.optimal:
+                result = trial
+                status = "allowance_evaluated"
+            else:
+                status = "strict_plan_after_timeout"
+        chosen_e4 = Counter(candidates[i].request[1] for i in result.chosen
+                            if candidates[i].senior_access)
+        e4_report = {"e4_preference": {
+            "status": status,
+            "max_gap_increase_pp": e4_allowance,
+            "strict_plan_e4_access": dict(baseline_e4),
+            "selected_e4_access": dict(chosen_e4),
+        }}
     proposed_requests = {candidates[i].request for i in result.chosen}
     review_queue = [
         {
@@ -249,6 +294,7 @@ def solve_snapshot(snapshot, config=None):
         "additions": result.additions,
         "department_reference": reference,
         "solver": result.diagnostics,
+        **e4_report,
         **({"preserved_existing_access_count": len(held_options)} if mixed else {}),
     }
 

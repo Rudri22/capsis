@@ -82,6 +82,46 @@ def test_stricter_department_gap_blocks_requested_section(snapshot):
     assert report["solver"]["balance"][0]["final_gap_pp"] == 0
 
 
+@pytest.fixture
+def senior_snapshot(snapshot):
+    for resource in snapshot["resources"]:
+        resource.update(occupied=20, capacity=100, remaining=2)
+    snapshot["resources"].append({"id": "shared", "remaining": 2, "extra_limit": 0})
+    first, other = snapshot["candidates"]
+    first.update(verified_class_level="E4", resources={"a": 1, "shared": 1})
+    other.update(student="other", resources={"b": 1, "shared": 1})
+    snapshot["candidates"].append(dict(first, id="senior-2", student="senior-2"))
+    snapshot.update(department_section_grants={"a": 1, "b": 1}, department_reference="recorded plan",
+                    e4_balance_allowance_pp=2)
+    return snapshot
+
+
+def test_e4_allowance_admits_another_e4_without_losing_course_access(senior_snapshot):
+    report = solve_snapshot(senior_snapshot)
+    assert report["new_course_access_count"] == 2
+    assert set(report["selected_candidate_ids"]) == {"a", "senior-2"}
+    assert report["e4_preference"]["strict_plan_e4_access"] == {"X": 1}
+    assert report["e4_preference"]["selected_e4_access"] == {"X": 2}
+    assert report["solver"]["balance"][0]["gap_change_pp"] == pytest.approx(2)
+
+
+def test_e4_allowance_blocks_wider_gap_and_does_not_relax_eligibility(senior_snapshot):
+    senior_snapshot["e4_balance_allowance_pp"] = 1.9
+    assert solve_snapshot(senior_snapshot)["e4_preference"]["selected_e4_access"] == {"X": 1}
+    senior_snapshot["e4_balance_allowance_pp"] = 2
+    senior_snapshot["candidates"][-1]["allowed"] = False
+    assert solve_snapshot(senior_snapshot)["e4_preference"]["selected_e4_access"] == {"X": 1}
+
+
+def test_e4_allowance_requires_verified_standing_to_widen_gap(senior_snapshot):
+    del senior_snapshot["candidates"][0]["verified_class_level"]
+    del senior_snapshot["candidates"][-1]["verified_class_level"]
+    senior_snapshot["candidates"][-1]["priority"] = 10
+    report = solve_snapshot(senior_snapshot)
+    assert report["e4_preference"]["selected_e4_access"] == {}
+    assert report["solver"]["balance"][0]["gap_change_pp"] == pytest.approx(0)
+
+
 def test_department_benchmark_no_feasible_plan_is_not_returned_as_a_shortfall(snapshot):
     snapshot.update(department_section_grants={"a": 0, "b": 1}, department_reference="recorded plan")
     snapshot["candidates"].pop()

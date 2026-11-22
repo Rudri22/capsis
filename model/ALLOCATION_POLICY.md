@@ -72,6 +72,17 @@ Supply `request_roster` as a list of `student` and `course` pairs to include
 requests with no candidate sections. The report indicates whether the queue
 covers the supplied roster or only the pairs represented by candidates.
 
+For an E4 preference trial, provide `e4_balance_allowance_pp` (0 to 2) with a
+department benchmark. Mark verified E4 candidates with
+`verified_class_level: "E4"`. The optimizer starts with a strict department
+balance plan that favors giving E4 students new course access. It can then use
+the specified allowance in a course only if it gives at least one more E4
+student new access there. Course access totals and E4 placements per course
+cannot fall below the strict plan. The report shows each plan's E4 counts.
+The existing seat, timetable, eligibility, and room constraints still apply.
+At a fixed number of seats, a change in priority may send a different request
+to staff review. Omit the field to use the standard policy.
+
 To compare two already-built plans on the same roster and starting inventory,
 run `python -m capsis_model.compare_department_plans snapshot.json --out comparison.json`.
 The snapshot supplies the term, evidence reference, section capacities and
