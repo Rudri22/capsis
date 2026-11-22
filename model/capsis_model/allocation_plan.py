@@ -274,6 +274,7 @@ def solve_snapshot(snapshot, config=None):
         {
             "student": student,
             "course": course,
+            "decision_action": "human_intervention",
             "status": "pending_department_review",
             "reason": "no_placement_proposed"
             if (student, course) in candidate_requests else "no_candidate_supplied",

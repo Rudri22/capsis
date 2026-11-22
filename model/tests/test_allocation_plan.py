@@ -178,6 +178,7 @@ def test_department_reviews_only_requests_without_a_proposed_placement(snapshot)
             {
                 "student": student,
                 "course": "X",
+                "decision_action": "human_intervention",
                 "status": "pending_department_review",
                 "reason": reason,
             }

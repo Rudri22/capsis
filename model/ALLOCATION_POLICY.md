@@ -65,9 +65,11 @@ outperforms staff on real requests.
 
 ## Input contract and current boundary
 
-The research output includes a department review queue for student/course pairs
-without a proposed placement. A proposal for an alternate section counts as
-course access. The department decides the outcome of each pending request.
+The research output flags student/course pairs without a proposed placement
+for human-in-the-loop intervention. Each queue entry includes
+`decision_action: "human_intervention"`, its pending review status, and why
+the optimizer could not propose a seat. A proposal for an alternate section counts
+as course access. The department decides the outcome of each pending request.
 Supply `request_roster` as a list of `student` and `course` pairs to include
 requests with no candidate sections. The report indicates whether the queue
 covers the supplied roster or only the pairs represented by candidates.

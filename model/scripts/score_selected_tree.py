@@ -34,7 +34,7 @@ def score_rows(rows, decisions):
 def staff_advisory(rows):
     """Keep denial predictions visible for review without presenting them as decisions."""
     advice = rows[["course", "year", "tree"]].copy()
-    advice["advisory"] = advice.tree.replace({"rejected": "staff_review"})
+    advice["advisory"] = advice.tree.replace({"rejected": "human_intervention"})
     return advice
 
 

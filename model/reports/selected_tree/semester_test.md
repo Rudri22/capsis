@@ -40,8 +40,9 @@ python model/scripts/score_selected_tree.py --clean /private/clean --resis /priv
 ```
 
 The scorer writes a separate private advisory file. A raw tree rejection appears
-as `staff_review` in that file. The raw predictions remain available for model
-evaluation.
+as `human_intervention` in that file. Staff use the available evidence to
+consider a placement, verify a constraint, or record a final decision. The raw
+predictions remain available for model evaluation.
 
 ### E4 evidence check after scoring
 
