@@ -3,13 +3,6 @@ data/*
 *.csv
 *.xlsx
 
-# Synthetic-only fixtures are safe to track. Never put real exports here.
-!data/synthetic/
-!data/synthetic/README.md
-!data/synthetic/*.csv
-
-# Model and graph files (rebuilt by the pipeline)
-*.pt
 outputs/
 
 # Python and editor
