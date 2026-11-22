@@ -37,9 +37,9 @@ web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + op
 
 ### Shared Windows development environment
 
-The `model/` folder contains the placement model (rule baseline, gradient boosting, feasibility
-rules and optimizer). The pipeline code is in `pipeline/` (merged in PR #31). The GNN is no
-longer pursued; its code is kept in [archive/gnn/](archive/gnn/README.md).
+The `model/` folder contains the 34-input decision tree, historical comparison
+models, feasibility rules and allocation tooling. The data pipeline is in
+`pipeline/` and the retired GNN is in [archive/gnn](archive/gnn/README.md).
 
 ```powershell
 .\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -CleanDir "C:\path\to\clean"

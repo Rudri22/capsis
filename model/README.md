@@ -6,8 +6,9 @@ checks seats, eligibility and section balance.
 
 ## Active work
 
-- The preserved five-fold development evaluation uses 930 requests from Spring
-  2024–2025, Fall 2025–2026 and Spring 2025–2026. Student groups stay together.
+- The [selected tree and development review](reports/selected_tree/README.md)
+  document the preserved five-fold evaluation, the fit on all 930 development
+  requests, and the mismatch review.
 - See [model data](DATA_README.md), [cleaning rules](DATA_CLEANING.md) and the
   [department labeling guide](labeling/README.md).
 - See [allocation policy](ALLOCATION_POLICY.md) and the

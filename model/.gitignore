@@ -4,6 +4,7 @@ data/*
 *.xlsx
 
 outputs/
+*.joblib
 
 # Python and editor
 .venv/
