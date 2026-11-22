@@ -35,11 +35,7 @@ storage. The aggregate results and file fingerprints are tracked here.
 
 ## Review the mismatches
 
-Review the 300 held-out-fold disagreements before judging changes to the tree.
-Start with the 23 disagreements about course access. Then check the 137 where
-the tree preferred the requested section over the department's alternative.
-Use the remaining 140 to check recorded decisions and section-opening evidence.
-Record the source and outcome of each review. A documented correction, a valid
-department constraint, and a feasible alternative placement are different
-findings. Staff make final denial decisions. The review results are development
-evidence and should be kept separate from any future final test.
+The initial review covers all 300 held-out-fold disagreements.
+See [mismatch review](mismatch_review.md) for findings and remaining evidence.
+Record sources before changing any training target. Staff make final denial
+decisions. Keep development evidence separate from any future final test.
