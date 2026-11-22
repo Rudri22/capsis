@@ -44,3 +44,22 @@ Keep the original tree selected. The retrained tree recovered eight alternate
 decisions but lost 28 exact matches overall. Its higher training score (72.8%
 versus 69.7%) did not carry over to the validation folds. The balance constraint
 applies independently of either tree. The final semester was left untouched.
+
+## Shallower-tree check
+
+We tested a second change to control overfitting: depth at most three and
+at least 15 requests per leaf. Each run used only earlier semesters for
+training and excluded students in that run's test semester. All other inputs
+and recommendation settings stayed the same.
+
+| Test semester | Original tree | Shallower tree |
+| --- | ---: | ---: |
+| Fall 2025–2026 | 292 / 463 (63.1%) | 291 / 463 (62.9%) |
+| Spring 2025–2026 | 158 / 285 (55.4%) | 146 / 285 (51.2%) |
+| Combined | 450 / 748 (60.2%) | 437 / 748 (58.4%) |
+
+Before the run, the promotion rule required the shallower tree to match at
+least as many decisions in each semester, improve the total, and make no more
+false denial predictions. It made zero false denial predictions in both
+semesters, as did the original, but matched 13 fewer decisions overall. The
+selected tree and balance constraint remain in place.
