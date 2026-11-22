@@ -38,3 +38,20 @@ and frozen artifact hash. To reproduce with the private data and saved fit:
 git fetch origin refs/pull/60/head
 python model/scripts/score_selected_tree.py --clean /private/clean --resis /private/resis --schedules /private/request_time --cohort /private/request_worklist.csv --fit-dir model/outputs/selected_tree --out model/outputs/fall_2026_27
 ```
+
+The scorer writes a separate private advisory file. A raw tree rejection appears
+as `staff_review` in that file. The raw predictions remain available for model
+evaluation.
+
+### E4 evidence check after scoring
+
+- For EECE 332, both published sections fit the reconstructed timetable under
+  either archived EECE 501 end time. Supplying the recovered count of two
+  conflict-free options changes the frozen tree's recommendation from rejection
+  to another section. The original form has no exact requested CRN.
+- For EECE 503P, the submitted CRN points to EECE 503M. EECE 503P Section 1
+  overlaps the reconstructed timetable. Section 2 has no observed conflict
+  and remains pending review because the PHIL 200A meeting is undocumented.
+
+This evidence check took place after evaluation. The original semester score
+and saved tree remain the reference for the frozen test.

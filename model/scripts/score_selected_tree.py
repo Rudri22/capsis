@@ -31,6 +31,13 @@ def score_rows(rows, decisions):
     }
 
 
+def staff_advisory(rows):
+    """Keep denial predictions visible for review without presenting them as decisions."""
+    advice = rows[["course", "year", "tree"]].copy()
+    advice["advisory"] = advice.tree.replace({"rejected": "staff_review"})
+    return advice
+
+
 def score(args, archived):
     sys.path[:0] = [str(archived / folder) for folder in ("model", "pipeline")]
     from capsis_model import trees
@@ -91,6 +98,7 @@ def score(args, archived):
         raise ValueError("An input or the saved tree changed during evaluation")
     args.out.mkdir(parents=True)
     test_rows.to_csv(args.out / "private_predictions.csv", index_label="request_id")
+    staff_advisory(test_rows).to_csv(args.out / "private_staff_advisory.csv", index_label="request_id")
     (args.out / "semester_results.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
