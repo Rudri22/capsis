@@ -21,3 +21,24 @@ criteria, so we kept the original tree. Fall 2026–2027 was outside the
 pruning trial. Rejection predictions remain staff review flags.
 
 [Aggregate comparison and tested pruning levels](pruning_results.json)
+
+## Light pruning follow-up
+
+The follow-up aimed to keep 90% of each tree's leaves using training data.
+The full-development fit went from 15 leaves to 14. The same grouped test
+folds gained two exact matches, both for newly opened sections.
+
+| Five-fold measure | Original | Light pruning |
+| --- | ---: | ---: |
+| Overall matches | 630 / 930 (67.7%) | 632 / 930 (68.0%) |
+| Alternate sections correctly predicted | 65 / 209 | 65 / 209 |
+| New sections correctly predicted | 92 / 155 | 94 / 155 |
+| Recorded rejections correctly predicted | 14 / 30 | 14 / 30 |
+| Granted requests predicted as rejected | 7 | 7 |
+
+The chronological development results were unchanged: 292 / 463 for Fall
+2025–2026 and 158 / 285 for Spring 2025–2026. The small grouped improvement
+supports further evaluation as a candidate. The selected tree and Fall
+2026–2027 results remain in place.
+
+[Light pruning results and settings](light_pruning_results.json)
