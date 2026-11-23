@@ -13,6 +13,8 @@ exact decision matches (67.7%)**. The final development fit uses the same
 on development data. The fitted tree matches 648 of 930 decisions on its own
 training data (69.7%). These are two measurements of development performance.
 The separate [Fall 2026–2027 test](semester_test.md) scored this frozen tree.
+The [results summary](results_summary.md) links the complete aggregate
+breakdowns for training, prediction, section balance, and human intervention.
 
 ## Reproduce the run
 
