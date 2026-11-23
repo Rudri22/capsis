@@ -15,6 +15,9 @@ scoring. Fall had already been inspected in earlier work. See the
 [training receipt](development_results.json), [Fall test](semester_test.md)
 and [aggregate evaluation details](evaluation_details.json).
 
+The [moderate pruning trial](pruning_trial.md) used only development
+semesters. The original tree remains selected.
+
 ## Section allocation
 
 - The broader development switch replay preserved course access for all 59

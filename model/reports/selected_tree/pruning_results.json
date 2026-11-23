@@ -1,0 +1,283 @@
+{
+  "scope": "930 development requests; Fall 2026\u20132027 excluded from scoring and selection",
+  "selection": "From the training-only cost-complexity path, keep the leaf count closest to 75% of the original; ties use the lower alpha.",
+  "grouped": {
+    "original": {
+      "matches": 630,
+      "accuracy": 0.6774193548387096,
+      "macro_f1": 0.5971393784509245,
+      "alternate_predicted_as_requested": 137,
+      "alternate_recall": 0.31100478468899523,
+      "granted_predicted_rejected": 7,
+      "rejected_predicted_granted": 16,
+      "requested_section_recall": 0.8563432835820896,
+      "confusion_matrix": [
+        [
+          459,
+          66,
+          8,
+          3
+        ],
+        [
+          137,
+          65,
+          5,
+          2
+        ],
+        [
+          47,
+          14,
+          92,
+          2
+        ],
+        [
+          11,
+          4,
+          1,
+          14
+        ]
+      ]
+    },
+    "pruning_trial": {
+      "matches": 627,
+      "accuracy": 0.6741935483870968,
+      "macro_f1": 0.5741909496112358,
+      "alternate_predicted_as_requested": 138,
+      "alternate_recall": 0.3014354066985646,
+      "granted_predicted_rejected": 9,
+      "rejected_predicted_granted": 18,
+      "requested_section_recall": 0.8600746268656716,
+      "confusion_matrix": [
+        [
+          461,
+          64,
+          7,
+          4
+        ],
+        [
+          138,
+          63,
+          4,
+          4
+        ],
+        [
+          49,
+          14,
+          91,
+          1
+        ],
+        [
+          12,
+          2,
+          4,
+          12
+        ]
+      ]
+    },
+    "folds": [
+      {
+        "alpha": 0.003989531469424231,
+        "depth": 5,
+        "leaves_original": 23,
+        "leaves_pruning_trial": 17,
+        "training_requests": 746
+      },
+      {
+        "alpha": 0.0019475960385182244,
+        "depth": 5,
+        "leaves_original": 19,
+        "leaves_pruning_trial": 14,
+        "training_requests": 750
+      },
+      {
+        "alpha": 0.011700956244566792,
+        "depth": 2,
+        "leaves_original": 4,
+        "leaves_pruning_trial": 3,
+        "training_requests": 725
+      },
+      {
+        "alpha": 0.005273772727364019,
+        "depth": 4,
+        "leaves_original": 14,
+        "leaves_pruning_trial": 11,
+        "training_requests": 751
+      },
+      {
+        "alpha": 0.0008884328223423641,
+        "depth": 4,
+        "leaves_original": 14,
+        "leaves_pruning_trial": 11,
+        "training_requests": 748
+      }
+    ]
+  },
+  "chronological": {
+    "202610": {
+      "original": {
+        "matches": 292,
+        "accuracy": 0.6306695464362851,
+        "macro_f1": 0.19781424759676888,
+        "alternate_predicted_as_requested": 107,
+        "alternate_recall": 0.009259259259259259,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 2,
+        "requested_section_recall": 1.0,
+        "confusion_matrix": [
+          [
+            291,
+            0,
+            0,
+            0
+          ],
+          [
+            107,
+            1,
+            0,
+            0
+          ],
+          [
+            62,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "pruning_trial": {
+        "matches": 291,
+        "accuracy": 0.6285097192224622,
+        "macro_f1": 0.19322709163346613,
+        "alternate_predicted_as_requested": 107,
+        "alternate_recall": 0.0,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 2,
+        "requested_section_recall": 1.0,
+        "confusion_matrix": [
+          [
+            291,
+            0,
+            0,
+            0
+          ],
+          [
+            107,
+            0,
+            1,
+            0
+          ],
+          [
+            62,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "settings": {
+        "alpha": 0.02988980716253444,
+        "depth": 2,
+        "leaves_original": 4,
+        "leaves_pruning_trial": 3,
+        "training_requests": 121
+      }
+    },
+    "202620": {
+      "original": {
+        "matches": 158,
+        "accuracy": 0.5543859649122806,
+        "macro_f1": 0.4421574526923523,
+        "alternate_predicted_as_requested": 16,
+        "alternate_recall": 0.6825396825396826,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 25,
+        "requested_section_recall": 0.5253164556962026,
+        "confusion_matrix": [
+          [
+            83,
+            51,
+            24,
+            0
+          ],
+          [
+            16,
+            43,
+            4,
+            0
+          ],
+          [
+            7,
+            0,
+            32,
+            0
+          ],
+          [
+            25,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "pruning_trial": {
+        "matches": 155,
+        "accuracy": 0.543859649122807,
+        "macro_f1": 0.4264420285113506,
+        "alternate_predicted_as_requested": 16,
+        "alternate_recall": 0.6349206349206349,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 25,
+        "requested_section_recall": 0.5253164556962026,
+        "confusion_matrix": [
+          [
+            83,
+            44,
+            31,
+            0
+          ],
+          [
+            16,
+            40,
+            7,
+            0
+          ],
+          [
+            7,
+            0,
+            32,
+            0
+          ],
+          [
+            25,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "settings": {
+        "alpha": 0.0029909658290956376,
+        "depth": 5,
+        "leaves_original": 17,
+        "leaves_pruning_trial": 13,
+        "training_requests": 441
+      }
+    }
+  },
+  "full_development_alpha": 0.004524811327055371,
+  "full_development_original_leaves": 15,
+  "full_development_leaves": 11,
+  "passes_promotion_gate": false
+}
