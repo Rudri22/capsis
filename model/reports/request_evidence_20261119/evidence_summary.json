@@ -1,0 +1,47 @@
+{
+  "requests": 1418,
+  "options": 6872,
+  "section_inventory_union": 843,
+  "sections_only_in_resis": 174,
+  "sections_only_in_clean": 39,
+  "public_limit_conflicts": 87,
+  "missing_public_limits": 27,
+  "sections_missing_room_limits_in_both_sources": 152,
+  "clean_sections_without_complete_timing": 24,
+  "schedule_evidence": {
+    "partial_reconstruction_from_final": 1222,
+    "no_final_schedule_available": 196
+  },
+  "emptied_reconstructions_requiring_review": 1,
+  "requests_with_possible_existing_course": 171,
+  "department_outcomes": {
+    "placed_requested": 646,
+    "placed_alternative": 307,
+    "placed_new_section": 144,
+    "not_placed": 121,
+    "already_registered": 115,
+    "rejected": 37,
+    "unresolved": 36,
+    "duplicate": 7,
+    "withdrawn": 3,
+    "placed_section_unknown": 2
+  },
+  "petition_submitted_without_approval_evidence": 116,
+  "requests_in_repeated_student_course_groups": 0,
+  "clash_evidence": {
+    "unknown_meeting_or_schedule_evidence": 2500,
+    "no_observed_conflict_in_reconstruction": 1990,
+    "advisory_without_concrete_timetable": 1418,
+    "conflict_in_reconstruction": 964
+  },
+  "raw_zero_clashes_now_unknown": 1079,
+  "sections_with_incompatible_timetable_exports": 76,
+  "candidates_certified_by_this_audit": 0,
+  "interpretation": "Historical-source evidence audit; unknowns remain unresolved. No allocation was certified.",
+  "requests_by_term": {
+    "202610": 542,
+    "202620": 360,
+    "202520": 276,
+    "202710": 240
+  }
+}

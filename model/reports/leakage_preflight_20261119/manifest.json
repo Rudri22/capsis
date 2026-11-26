@@ -1,0 +1,61 @@
+{
+  "source_sha256_before": {
+    "requests.csv": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions.csv": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050"
+  },
+  "source_sha256_after": {
+    "requests.csv": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "decisions.csv": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050"
+  },
+  "configuration": {
+    "input_policy": "form-only",
+    "depths": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "min_samples_leaf": 5,
+    "weighting": "none",
+    "seed": 0,
+    "new_section_bar": 0.7,
+    "quick": false,
+    "train_without_flagged": false,
+    "preflight_only": true,
+    "features": [
+      "major",
+      "class_raw",
+      "error_type"
+    ],
+    "development_terms": [
+      202520,
+      202610,
+      202620
+    ],
+    "protected_term": 202710,
+    "class_order": [
+      "requested section",
+      "another section",
+      "new section",
+      "rejected"
+    ]
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.15.2",
+    "joblib": "1.6.0"
+  },
+  "python": "3.11.18",
+  "code_sha256": {
+    "safe_training.py": "83fc26907cd073bd441d120f1aa074cf659cfd1ddb01aceb066b6eb65dd24a12",
+    "trees.py": "7cb556fe65781870fa3c13b890f24888dd51edf806425410f0e5bd75d9557ee2",
+    "data.py": "2b2864debae917572f4e68134b14288214a5a4c48e425b10bc9999beca651607"
+  },
+  "output_sha256": {
+    "preflight.json": "3e3c56860f201c175c816b7b159a4e106282c1f3dc76b130df8900e07f7a6f96",
+    "report.md": "2f96dfcd7de31aa0a567994e7b82928e56359f485390bbee949094129563c2f4",
+    "results.json": "ed282eb87d1f9310235114fcc2f40cd9b928ad35b174795a15f526a11ae964ad"
+  }
+}

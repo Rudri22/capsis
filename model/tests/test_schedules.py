@@ -50,7 +50,7 @@ def test_the_students_count_leaves_out_the_requested_course_and_its_twin():
 
 
 def test_a_known_but_empty_request_time_schedule_counts_zero_not_unknown():
-    f = schedule_features(options(), copies(), known_students={("1", "a"), ("1", "b")})
+    f = schedule_features(options(), copies(), known_students={("r1", "1", "a"), ("r2", "1", "b")})
     assert f["student_registered_sections"].iloc[2:].tolist() == [0.0, 0.0]  # b: all granted
     assert schedule_features(options(), copies())["student_registered_sections"].iloc[2:].isna().all()
 

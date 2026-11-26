@@ -24,6 +24,7 @@ web/media/
 web/staticfiles/
 
 # Models
+model/outputs/
 *.cbm
 catboost_info/
 results_check/

@@ -81,7 +81,8 @@ def test_final_evaluation_honors_explicit_training_settings(monkeypatch, tmp_pat
     final = Mock(return_value=result)
     monkeypatch.setattr(trees, 'final_test', final)
     monkeypatch.setattr(sys, 'argv', ['capsis_model', 'trees', '--clean', 'unused', '--out',
-                                      str(tmp_path), '--final', '--weighting', 'balanced',
+                                      str(tmp_path), '--input-policy', 'historical',
+                                      '--final', '--weighting', 'balanced',
                                       '--train-without-flagged', '--group-by', 'course', '--quick'])
     main()
     assert final.call_args.kwargs.get('weighting') == 'balanced', final.call_args.kwargs

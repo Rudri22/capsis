@@ -1,0 +1,131 @@
+{
+  "audit": {
+    "development_requests": 1178,
+    "master_form_requests": 1101,
+    "excluded_staff_or_undated_requests": 77,
+    "excluded_unresolved_or_non_target_outcomes": 220,
+    "labelled_requests": 881,
+    "students": 453,
+    "class_counts": {
+      "requested section": 510,
+      "another section": 208,
+      "new section": 133,
+      "rejected": 30
+    },
+    "input_policy": "form-only",
+    "feature_columns": [
+      "major",
+      "class_raw",
+      "error_type"
+    ],
+    "source_contract": "master-form answers in requests.csv; source editing history is not certified",
+    "excluded_sources": [
+      "options",
+      "sections",
+      "enrollments",
+      "overrides",
+      "resis",
+      "schedule_reconstructions"
+    ]
+  },
+  "fold_checks": [
+    {
+      "evaluation": "student-crossfit",
+      "fold": 1,
+      "training_requests": 698,
+      "validation_requests": 183,
+      "request_overlap": 0,
+      "student_overlap": 0,
+      "purged_prior_student_requests": 0
+    },
+    {
+      "evaluation": "student-crossfit",
+      "fold": 2,
+      "training_requests": 710,
+      "validation_requests": 171,
+      "request_overlap": 0,
+      "student_overlap": 0,
+      "purged_prior_student_requests": 0
+    },
+    {
+      "evaluation": "student-crossfit",
+      "fold": 3,
+      "training_requests": 706,
+      "validation_requests": 175,
+      "request_overlap": 0,
+      "student_overlap": 0,
+      "purged_prior_student_requests": 0
+    },
+    {
+      "evaluation": "student-crossfit",
+      "fold": 4,
+      "training_requests": 706,
+      "validation_requests": 175,
+      "request_overlap": 0,
+      "student_overlap": 0,
+      "purged_prior_student_requests": 0
+    },
+    {
+      "evaluation": "student-crossfit",
+      "fold": 5,
+      "training_requests": 704,
+      "validation_requests": 177,
+      "request_overlap": 0,
+      "student_overlap": 0,
+      "purged_prior_student_requests": 0
+    },
+    {
+      "evaluation": "forward-term",
+      "fold": 202610,
+      "training_requests": 111,
+      "validation_requests": 460,
+      "request_overlap": 0,
+      "student_overlap": 0,
+      "purged_prior_student_requests": 57,
+      "chronological_order_preserved": true
+    },
+    {
+      "evaluation": "forward-term",
+      "fold": 202620,
+      "training_requests": 439,
+      "validation_requests": 253,
+      "request_overlap": 0,
+      "student_overlap": 0,
+      "purged_prior_student_requests": 189,
+      "chronological_order_preserved": true
+    }
+  ],
+  "configuration": {
+    "input_policy": "form-only",
+    "depths": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "min_samples_leaf": 5,
+    "weighting": "none",
+    "seed": 0,
+    "new_section_bar": 0.7,
+    "quick": false,
+    "train_without_flagged": false,
+    "preflight_only": true,
+    "features": [
+      "major",
+      "class_raw",
+      "error_type"
+    ],
+    "development_terms": [
+      202520,
+      202610,
+      202620
+    ],
+    "protected_term": 202710,
+    "class_order": [
+      "requested section",
+      "another section",
+      "new section",
+      "rejected"
+    ]
+  }
+}

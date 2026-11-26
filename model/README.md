@@ -1,5 +1,15 @@
 # CAP-SIS placement model
 
+## Guarded reruns
+
+Use `python scripts/guarded_rerun.py --clean data/clean --preflight-only` before
+training. See [LEAKAGE_GUARDS.md](LEAKAGE_GUARDS.md) for the three-field form-only
+profile, input/fold checks and source assumptions. `trees` defaults to that profile.
+Older reconstruction examples below require `--input-policy historical` for
+`trees`, or `--allow-reconstructed-inputs` for `evaluate`; they are historical
+experiments and do not establish leakage-free prediction-time inputs.
+
+
 For the current Google student form, department inputs and preserved 53-column
 schedule Excel format, see the [student form and ML handoff](../docs/ml-inputs.md).
 

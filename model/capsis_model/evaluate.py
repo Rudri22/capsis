@@ -237,10 +237,10 @@ def run(
     sched = load_schedules(schedules_dir) if schedules_dir else None
     clash = None
     if sched is not None:  # request-time clashes replace the final-schedule ones before features
-        known = load_known_students(schedules_dir)
+        known = load_known_students(schedules_dir, t.requests)
         clash = request_time_clashes(t.options, t.requests, sched,
                                      load_schedule_meetings(schedules_dir),
-                                     load_section_meetings(clean_dir), known)
+                                      load_section_meetings(clean_dir, resis_dir), known)
     frame = make_frame(t, clash_minutes=clash, drop_opened=not keep_opened_sections)
     if sched is not None:
         frame = schedule_features(frame, sched, t.requests, known)
@@ -305,6 +305,10 @@ def run(
         fold["staff_V_time"] = int(
             (pd.to_numeric(staff_pick["clash_minutes"], errors="coerce").fillna(0) > 0).sum()
         )
+        fold["staff_V_time_unchecked"] = int(
+            (pd.to_numeric(staff_pick["clash_minutes"], errors="coerce").isna()
+             | staff_pick.option_id.eq("NEW")).sum()
+        )
         system_correct, system_resolved = {}, {}
         for sc in scorers(
             baseline_catalogue=baseline_catalogue,
@@ -335,7 +339,8 @@ def run(
                 r["backend"] = sc.backend
             # system level: optimizer per eval term (needs the seat state)
             choices, viol_req, pol = {}, [], []
-            vt = vc = 0
+            unchecked_req = []
+            vt = vc = vtu = 0
             added = new = 0
             seat_terms = [
                 term for term in eval_terms if free_seats(term, t.sections, t.decisions) is not None
@@ -375,8 +380,10 @@ def run(
                     v["V_time"] = int(st.sum())
                     v["per_request"] = v["per_request"].add(st, fill_value=0)
                 vt += v["V_time"]
+                vtu += v["V_time_unchecked"]
                 vc += v["V_cap"]
                 viol_req.append(v["per_request"])
+                unchecked_req.append(v["per_request_unchecked"])
                 added += sum(sol.attrs["added"].values())
                 new += len(sol.attrs["new"])
             if sys_ok:
@@ -386,7 +393,8 @@ def run(
                 pred = pd.Series(choices).reindex(rids_s).fillna(REJECT)
                 vreq = pd.concat(viol_req) if viol_req else pd.Series(dtype=int)
                 ok = M.agreement(pred, tru_s)
-                res = M.resolution_rate(pred, vreq)
+                ureq = pd.concat(unchecked_req) if unchecked_req else pd.Series(dtype=int)
+                res = M.resolution_rate(pred, vreq, ureq)
                 pc = M.per_class_agreement(pred, tru_s, tcls_s)
                 rej = tcls_s == "rejected"
                 r.update(
@@ -398,6 +406,7 @@ def run(
                             ((pred == REJECT) & rej).sum() / max(rej.sum(), 1) * 100
                         ),
                         "V_time": vt,
+                        "V_time_unchecked": vtu,
                         "V_cap": vc,
                         "V_acad": None,
                         "seats_added": added,
@@ -440,7 +449,7 @@ def run(
                     "agreement": agr,
                     "resolution": res,
                     "mcnemar": M.mcnemar(system_correct["rule_baseline"], system_correct[m]),
-                    "wins": M.win_rule(
+                    "wins": None if fold["scorers"][m].get("V_time_unchecked", 0) else M.win_rule(
                         res, agr, fold["scorers"][m]["V_time"] + fold["scorers"][m]["V_cap"]
                     ),
                 }
