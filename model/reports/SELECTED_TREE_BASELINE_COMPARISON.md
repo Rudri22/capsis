@@ -25,6 +25,25 @@ Five student-grouped folds; 930 historical requests. Percentages measure agreeme
 
 The selected depth-4 tree was fitted on the full 930 requests after validation; 69.7% is its training fit, not another held-out score. The cross-validation results are from separate fold-fitted models. Higher historical agreement does not establish a better allocation.
 
+## Private backup verification and paired comparison
+
+On 28 November, Karen's preserved private-data ZIP was opened locally without publishing case records. The 61 payload files present matched the freeze-manifest SHA-256 values; the 52 absent files are the expected project code and restoration helper excluded from the data-only ZIP. The 34-input CSV has 930 rows and all 34 named columns. The saved out-of-fold predictions have 930 unique request IDs and 470 students, each confined to one outer fold. Model accuracy values below were recalculated directly from those predictions and matched the saved report.
+
+This verifies the original comparison and its internal fold grouping; it does not verify row-by-row equivalence to the separate PR #64 full-development fitted artifact. The saved original tree and PR #64 frozen tree have different file hashes, so they must not be described as byte-identical. Different hashes alone do not establish different predictions.
+
+| Paired comparison | Accuracy difference | 95% student-bootstrap interval |
+| --- | ---: | ---: |
+| Forest minus tree | +5.48 percentage points | +2.54 to +8.47 |
+| Boosting minus tree | +6.67 percentage points | +3.37 to +9.97 |
+
+Intervals resample students and all their requests together (10,000 resamples; seed 20261128), using fixed out-of-fold predictions. Models were not refitted; these intervals do not capture all training or future-semester uncertainty. They concern agreement with historical actions, not allocation superiority or staff usability.
+
+Reproduce with the authorized, integrity-verified private data ZIP:
+```text
+python model/scripts/analyze_frozen_baselines.py PATH_TO_PRIVATE_BACKUP.zip
+```
+The script emits aggregate counts and metrics only. Do not commit the ZIP, student rows or predictions.
+
 ## Earlier-to-later development comparisons
 
 Each run trains on earlier terms with evaluation students removed from training. These are separate development diagnostics, not a blind final test.
@@ -48,7 +67,7 @@ The saved full-development tree was applied to 189 scored Fall 2026–27 request
 
 ## Next steps
 
-1. Verify original backup manifest, the selected tree artifact identity, cohort, 34 feature values, labels and fold membership privately; do not modify the preserved original.
+1. Verify the PR #64 fitted artifact and its case-level inputs and predictions against the now-checked original backup; do not modify the preserved original.
 2. Investigate disagreements with staff using [the staff review guide](STAFF_EXPLANATION_REVIEW.md). Distinguish an acceptable alternative from model error or missing facts.
 3. Compare allocations under the same constraints with the optimizer alone and the tree-plus-optimizer, and report course access and requested-section matches.
 4. Present the interpretability-versus-predictive-performance trade-off honestly. Staff assessment of explanations and usefulness remains pending.
