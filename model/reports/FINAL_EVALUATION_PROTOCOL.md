@@ -4,7 +4,7 @@ Status: draft for team and department review. This document specifies comparison
 
 ## Reference and research questions
 
-The reference is the 34-input tree recorded in [selected_tree/README.md](selected_tree/README.md), not the light-pruning candidate. Its full-development fit has depth 4, minimum leaf size 5 and new-section recommendation threshold 0.70. Preserve the saved artifact, model and input hashes, encoder, code revision and threshold; do not infer that a newer candidate replaced it.
+Karen selected the 34-input tree fitted and documented in [PR #64](https://github.com/Rudri22/capsis/pull/64) as the intended final model. The reference is the tree recorded in [selected_tree/README.md](selected_tree/README.md), not the light-pruning candidate. This selection does not imply deployment, department approval, or a completed final evaluation. Its full-development fit has depth 4, minimum leaf size 5 and new-section recommendation threshold 0.70. Preserve the saved artifact, model and input hashes, encoder, code revision and threshold; do not infer that a newer candidate replaced it.
 
 1. Prediction: how do tree, majority, forest and boosting compare at predicting the recorded staff action?
 2. Allocation: can the tree plus the shared optimizer preserve course access and constraints, and improve requested-section placements compared with relevant baselines?
