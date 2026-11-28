@@ -9,8 +9,8 @@ Assess whether explanations from the selected 34-input decision tree help staff 
 ## What exists today
 
 - The selected full-development tree has depth 4, minimum leaf size 5 and a new-section recommendation threshold of 0.70.
-- Its training script [fit_selected_tree.py](../../scripts/fit_selected_tree.py) writes a private tree.joblib and tree_rules.txt using scikit-learn's export_text. The private artifact is needed to inspect its actual decision paths.
-- [score_selected_tree.py](../../scripts/score_selected_tree.py) writes private predictions and a staff advisory that routes raw rejection predictions to human intervention. The scripts alone do not establish that the website currently displays a per-request explanation for this model.
+- Its training script [fit_selected_tree.py](../scripts/fit_selected_tree.py) writes a private tree.joblib and tree_rules.txt using scikit-learn's export_text. The private artifact is needed to inspect its actual decision paths.
+- [score_selected_tree.py](../scripts/score_selected_tree.py) writes private predictions and a staff advisory that routes raw rejection predictions to human intervention. The scripts alone do not establish that the website currently displays a per-request explanation for this model.
 - A text export displays fitted-tree structure. The actual recommendation logic, including the new-section threshold, must also be represented when explaining an output. Tree branch paths describe the model's calculation, not the full academic justification or a causal explanation.
 - Do not use the final refit tree to invent the historical path for an out-of-fold prediction: that prediction came from a separate fold-specific fit. Use the saved fold model and exact features when available; otherwise explicitly mark the historical explanation unavailable. A current-tree demonstration can be labeled separately.
 
