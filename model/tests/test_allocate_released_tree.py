@@ -114,19 +114,113 @@ def test_feature_rows_must_cover_the_complete_roster(payload, artifact):
         allocate_tree_sections(payload, artifact)
 
 
-def test_new_section_is_a_proposal_without_an_invented_crn(payload, artifact):
+def test_new_section_waits_for_staff_before_it_becomes_a_placement(payload, artifact):
     payload["feature_rows"][0]["features"] = features(artifact, "new section")
     snap = payload["snapshot"]
     snap["resources"].append({"id": "proposed-X", "remaining": 0, "extra_limit": 1,
                               "extra_unit": 10, "balance_group": "X", "occupied": 0,
                               "capacity": 10, "opening": True})
     option = deepcopy(snap["candidates"][1])
-    option.update(id="opening", resources={"proposed-X": 1}, requested=False)
+    option.update(id="opening", resources={"proposed-X": 1}, requested=False,
+                  timetable_verified=False)
     snap["candidates"].append(option)
-    placement = allocate_tree_sections(payload, artifact)["proposed_placements"][0]
-    assert placement["section_crn"] is None
-    assert placement["new_section_proposal"] == "proposed-X"
-    assert placement["matches_tree_category"] is True
+    report = allocate_tree_sections(payload, artifact)
+    assert report["proposed_placements"] == []
+    assert report["allocation"]["new_course_access_count"] == 0
+    assert report["pending_new_section_requests"][0]["reason"] == "staff_confirmation_required"
+    assert "professor" in report["pending_new_section_requests"][0]["required_details"]
+    assert report["pending_new_sections"] == [{"course": "X", "status": "pending_staff_review",
+                                                "requests_pending": 1,
+                                                "unapproved_section_options": ["proposed-X"]}]
+
+
+def approved_section_payload(payload, artifact):
+    payload["feature_rows"][0]["features"] = features(artifact, "new section")
+    snap = payload["snapshot"]
+    snap["resources"].append({"id": "103", "remaining": 10, "extra_limit": 0,
+                              "balance_group": "X", "occupied": 0, "capacity": 10})
+    option = deepcopy(snap["candidates"][1])
+    option.update(id="approved", resources={"103": 1}, requested=False)
+    snap["candidates"].append(option)
+    payload["approved_new_sections"] = [{
+        "crn": "103", "course": "X", "staff_approved": True, "instructor": "Instructor A",
+        "days": "TR", "start_time": "10:00", "end_time": "11:15", "room": "Room A",
+        "capacity": 10, "approval_reference": "synthetic approval",
+    }]
+    return payload
+
+
+def test_staff_approved_section_with_complete_details_can_be_proposed(payload, artifact):
+    report = allocate_tree_sections(approved_section_payload(payload, artifact), artifact)
+    placement = report["proposed_placements"][0]
+    assert placement["section_crn"] == "103"
+    assert placement["proposed_kind"] == "new section"
+    assert placement["status"] == "proposed_for_staff_review"
+    assert placement["staff_approval_reference"] == "synthetic approval"
+    assert report["pending_new_section_requests"] == []
+
+
+@pytest.mark.parametrize("missing", ["instructor", "days", "start_time", "end_time", "room",
+                                     "capacity", "approval_reference"])
+def test_incomplete_new_section_approval_is_rejected(payload, artifact, missing):
+    approved_section_payload(payload, artifact)
+    del payload["approved_new_sections"][0][missing]
+    with pytest.raises(AllocationError, match="missing|capacity"):
+        allocate_tree_sections(payload, artifact)
+
+
+def test_new_section_requires_explicit_staff_approval(payload, artifact):
+    approved_section_payload(payload, artifact)
+    payload["approved_new_sections"][0]["staff_approved"] = False
+    with pytest.raises(AllocationError, match="explicit staff approval"):
+        allocate_tree_sections(payload, artifact)
+
+
+def test_approved_new_section_requires_student_timetable_check(payload, artifact):
+    approved_section_payload(payload, artifact)
+    payload["snapshot"]["candidates"][-1]["timetable_verified"] = False
+    with pytest.raises(AllocationError, match="timetable_verified"):
+        allocate_tree_sections(payload, artifact)
+
+
+def test_approved_but_full_new_section_does_not_place_student(payload, artifact):
+    approved_section_payload(payload, artifact)
+    payload["snapshot"]["resources"][-1].update(occupied=10, remaining=0)
+    report = allocate_tree_sections(payload, artifact)
+    assert report["proposed_placements"] == []
+    assert report["pending_new_section_requests"][0]["reason"] == "no_feasible_approved_new_section"
+
+
+def test_pending_opening_preserves_the_existing_seat(payload, artifact):
+    payload["feature_rows"][0]["features"] = features(artifact, "new section")
+    snap = payload["snapshot"]
+    snap["request_kind"] = "mixed_existing_sections"
+    snap["resources"][0].update(remaining=0, occupied=10)
+    for candidate in snap["candidates"]:
+        candidate["not_already_enrolled"] = False
+    snap["candidates"][0]["retains_existing"] = True
+    snap["resources"].append({"id": "pending-opening", "remaining": 0, "extra_limit": 1,
+                              "extra_unit": 10, "balance_group": "X", "occupied": 0,
+                              "capacity": 10, "opening": True})
+    pending = deepcopy(snap["candidates"][1])
+    pending.update(id="pending", resources={"pending-opening": 1}, requested=False,
+                   timetable_verified=False)
+    snap["candidates"].append(pending)
+    report = allocate_tree_sections(payload, artifact)
+    assert report["proposed_placements"][0]["section_crn"] == "101"
+    assert report["proposed_placements"][0]["retains_existing"] is True
+    assert report["allocation"]["preserved_existing_access_count"] == 1
+    assert report["pending_new_section_requests"][0]["status"] == "pending_staff_review"
+
+
+def test_rejects_approval_for_wrong_course_or_time(payload, artifact):
+    approved_section_payload(payload, artifact)
+    payload["approved_new_sections"][0]["course"] = "Y"
+    with pytest.raises(AllocationError, match="confirmed resource"):
+        allocate_tree_sections(payload, artifact)
+    payload["approved_new_sections"][0].update(course="X", start_time="12:00", end_time="10:00")
+    with pytest.raises(AllocationError, match="valid start and end"):
+        allocate_tree_sections(payload, artifact)
 
 
 def test_competing_students_do_not_get_the_same_last_seat(payload, artifact):
