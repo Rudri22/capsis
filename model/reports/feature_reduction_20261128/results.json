@@ -1,0 +1,446 @@
+{
+  "scope": "development only; 202710 not scored; fixed11 is post-hoc",
+  "backup_sha256": "b0caaf08b4aa69eee51c2cb799f2f6a110d5083d90339443f2918f44960c45ec",
+  "reference_model_source_sha256": "e9eaec5f93c369e865846233a948497ce558d55636429fa54d521709653bfaa8",
+  "script_sha256": "03f6e871e5c0d44415afd55581eb17a33029ce9b307fc48ab55428a32426f671",
+  "rows": 930,
+  "students": 470,
+  "full34_matches_saved_predictions": 930,
+  "bootstrap": {
+    "seed": 20261128,
+    "replicates": 10000,
+    "refit": false
+  },
+  "results": {
+    "full34": {
+      "accuracy": 0.6774193548387096,
+      "balanced_accuracy": 0.5568907805086314,
+      "macro_f1": 0.5971393784509245,
+      "correct": 630,
+      "per_class_recall": {
+        "another section": 0.31100478468899523,
+        "new section": 0.5935483870967742,
+        "rejected": 0.4666666666666667,
+        "requested section": 0.8563432835820896
+      }
+    },
+    "nested": {
+      "accuracy": 0.6720430107526881,
+      "balanced_accuracy": 0.5524750360713795,
+      "macro_f1": 0.6001888633458805,
+      "correct": 625,
+      "per_class_recall": {
+        "another section": 0.3349282296650718,
+        "new section": 0.5612903225806452,
+        "rejected": 0.4666666666666667,
+        "requested section": 0.8470149253731343
+      },
+      "difference_vs_full34": -0.005376344086021506,
+      "paired_student_bootstrap_95": [
+        -0.02014846235418876,
+        0.00974025974025974
+      ]
+    },
+    "fixed11": {
+      "accuracy": 0.6967741935483871,
+      "balanced_accuracy": 0.5938407879571121,
+      "macro_f1": 0.6367871408221765,
+      "correct": 648,
+      "per_class_recall": {
+        "another section": 0.3349282296650718,
+        "new section": 0.6451612903225806,
+        "rejected": 0.5333333333333333,
+        "requested section": 0.8619402985074627
+      },
+      "difference_vs_full34": 0.01935483870967742,
+      "paired_student_bootstrap_95": [
+        -0.0033482142857142855,
+        0.04275286757038582
+      ]
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "train": 746,
+      "test": 184,
+      "arms": {
+        "full34": {
+          "depth": 5,
+          "inputs": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "nested": {
+          "depth": 5,
+          "inputs": [
+            "class_level",
+            "submit_rank",
+            "sections_of_course",
+            "n_clash_free_options",
+            "asked_fill_rank",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "fixed11": {
+          "depth": 5,
+          "inputs": [
+            "major",
+            "class_level",
+            "submit_rank",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "asked_fill_rank",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "train": 750,
+      "test": 180,
+      "arms": {
+        "full34": {
+          "depth": 5,
+          "inputs": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "nested": {
+          "depth": 5,
+          "inputs": [
+            "major",
+            "class_level",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "asked_fill_rank",
+            "asked_room_slack",
+            "asked_room_seats_left_at_open",
+            "course_unmet_room"
+          ]
+        },
+        "fixed11": {
+          "depth": 5,
+          "inputs": [
+            "major",
+            "class_level",
+            "submit_rank",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "asked_fill_rank",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "train": 725,
+      "test": 205,
+      "arms": {
+        "full34": {
+          "depth": 2,
+          "inputs": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "nested": {
+          "depth": 2,
+          "inputs": [
+            "submit_rank",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "rule_needs_senior",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "fixed11": {
+          "depth": 5,
+          "inputs": [
+            "major",
+            "class_level",
+            "submit_rank",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "asked_fill_rank",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "train": 751,
+      "test": 179,
+      "arms": {
+        "full34": {
+          "depth": 4,
+          "inputs": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "nested": {
+          "depth": 5,
+          "inputs": [
+            "major",
+            "submit_rank",
+            "sections_of_course",
+            "n_clash_free_options",
+            "rule_needs_senior",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "fixed11": {
+          "depth": 4,
+          "inputs": [
+            "major",
+            "class_level",
+            "submit_rank",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "asked_fill_rank",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "train": 748,
+      "test": 182,
+      "arms": {
+        "full34": {
+          "depth": 4,
+          "inputs": [
+            "major",
+            "error_type",
+            "class_level",
+            "has_petition",
+            "n_submissions",
+            "submit_rank",
+            "requests_this_term",
+            "student_overrides_before",
+            "student_registered_sections",
+            "is_lab",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "coreq_pair_requested",
+            "rule_n_prerequisites",
+            "rule_has_corequisite",
+            "rule_needs_senior",
+            "rule_below_standing",
+            "rule_counts_for_major",
+            "rule_required_for_major",
+            "rule_plan_year_gap",
+            "rule_focus_area",
+            "asked_clash_minutes",
+            "asked_n_clash_free_alternatives",
+            "asked_time_rank",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_slack",
+            "asked_free_seats_at_open",
+            "asked_room_seats_left_at_open",
+            "asked_fill_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        },
+        "nested": {
+          "depth": 5,
+          "inputs": [
+            "class_level",
+            "submit_rank",
+            "course_level",
+            "sections_of_course",
+            "asked_fill_rank",
+            "asked_section_requests_per_seat",
+            "asked_room_seats_left_at_open",
+            "course_unmet_room"
+          ]
+        },
+        "fixed11": {
+          "depth": 4,
+          "inputs": [
+            "major",
+            "class_level",
+            "submit_rank",
+            "course_level",
+            "sections_of_course",
+            "n_clash_free_options",
+            "course_total_requests_per_seat",
+            "asked_fill_rank",
+            "asked_room_seats_left_at_open",
+            "asked_section_registered_requesters",
+            "course_unmet_room"
+          ]
+        }
+      }
+    }
+  ]
+}
