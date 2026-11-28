@@ -62,9 +62,12 @@ the exact preference is unknown or any section is acceptable.
 
 1. A tree recommendation of `new section` appears in
    `pending_new_section_requests` and a course-level `pending_new_sections`
-   summary until an approved new section is proposed. These are demand signals,
-   not assigned seats. A preliminary timetable assertion is not needed to report
-   an unconfirmed opening.
+   summary until an approved new section is proposed. Within that demand, the
+   summary separates `requests_pending` (no proposed seat) from
+   `requests_with_existing_section_proposal`; a student with a retained seat
+   belongs to the latter group. These are demand signals, not registrations. A
+   preliminary timetable assertion is not needed to report an unconfirmed
+   opening.
 2. Staff check professor availability, choose days and time, verify room and
    capacity, approve the section, and obtain its CRN. Authorization and budget
    must be settled by staff outside this adapter.
@@ -82,14 +85,32 @@ confirmations but cannot independently verify staff availability or approvals.
 
 ## Course-by-course comparison
 
-`--compare` runs both strategies on the **same snapshot**, candidates,
-constraints and tree-denial human-review gate, changing only the category
-preference stage. Its snapshot must include one semester `term_code`. The
-baseline is therefore conditional on the shared denial
-gate, not fully tree-independent. Each per-course result reports request
-denominators, proposed course access, exact requested-CRN matches and final
-section fills. Check solver optimality and evidence before interpreting a
-difference. These are simulated plans, not actual registrations.
+`--compare` runs three strategies using the **same snapshot**, candidates and
+hard constraints. Its snapshot must include one semester `term_code`:
+
+* `tree_assisted` uses the tree denial review gate and category preference.
+* `allocator_baseline` uses the same tree denial gate but no category preference.
+  Comparing this with `tree_assisted` isolates the category preference.
+* `allocator_only` calls no tree and uses neither its denial gate nor its
+  preference. Comparing this with `tree_assisted` evaluates the combined tree
+  policy. Caller-supplied candidate values must themselves be tree-independent
+  for a genuinely independent baseline.
+
+Each per-course result reports request denominators, proposed course access,
+exact requested-CRN matches and final section fills. Check solver optimality and
+evidence before interpreting a difference. These are simulated plans, not actual
+registrations. The existing `allocator_baseline` key is the gated comparison,
+not the fully independent `allocator_only` result.
+
+An optional top-level `department_observed` object supplies a historical
+reference: `source`, a roster-covering `outcomes` list with `student`, `course`,
+`status` (`placed`, `not_placed`, or `unknown`) and `section_crn` (null unless
+placed), and a `final_enrollment` map covering the same existing section IDs.
+The adapter reports recorded course access, exact requested-CRN matches, and
+final section fill rates separately. An unknown outcome remains unknown; missing
+final counts may be null. The supplied source is not independently verified and
+historical capacity anomalies are flagged, not silently corrected. If no
+department data is supplied, the reference is explicitly `not_supplied`.
 
 Compare by **course and semester** using the same requests, offered sections,
 starting occupancy, timetables, capacities and policies. Record observed versus

@@ -163,7 +163,7 @@ def test_matched_comparison_reports_access_requested_and_section_fill(payload, a
     report = compare_tree_to_baseline(payload, artifact)
     assert payload == original
     assert report["term_code"] == "demo"
-    assert report["comparison_status"] == "both_runs_proven_optimal"
+    assert report["comparison_status"] == "all_runs_proven_optimal"
     tree = report["tree_assisted"]["courses"][0]
     baseline = report["allocator_baseline"]["courses"][0]
     assert tree["requests"] == baseline["requests"] == 1
@@ -178,6 +178,70 @@ def test_matched_comparison_reports_access_requested_and_section_fill(payload, a
         "101": 10, "102": 9, "199": 10,
     }
     assert "same tree-denial review gate" in report["interpretation"]
+
+
+def test_allocator_only_baseline_does_not_apply_tree_denial(payload, artifact):
+    payload["feature_rows"][0]["features"] = features(artifact, "rejected")
+    report = compare_tree_to_baseline(payload, artifact)
+    assert report["tree_assisted"]["courses"][0]["proposed_course_access"] == 0
+    assert report["allocator_baseline"]["courses"][0]["proposed_course_access"] == 0
+    independent = report["allocator_only"]
+    assert independent["courses"][0]["proposed_course_access"] == 1
+    assert independent["courses"][0]["proposed_exact_requested"] == 1
+    assert independent["details"]["tree_recommendations"] == []
+    assert independent["details"]["tree_rejection_review"] == []
+    assert independent["details"]["proposed_placements"][0]["matches_tree_category"] is None
+    assert report["comparisons"]["category_preference_effect"]["shared_tree_denial_gate"] is True
+    assert report["comparisons"]["full_tree_policy_vs_allocator_only"]["shared_tree_denial_gate"] is False
+
+
+def test_allocator_only_requires_no_tree_model_or_prepared_features(payload):
+    del payload["feature_rows"]
+    report = allocate_tree_sections(payload, None, use_tree_preference=False, tree_gate=False)
+    assert report["allocation"]["new_course_access_count"] == 1
+    assert report["tree_recommendations"] == []
+
+
+def test_comparison_includes_explicit_historical_department_reference(payload, artifact):
+    payload["department_observed"] = {
+        "source": "synthetic historical reference",
+        "outcomes": [{"student": "anon-1", "course": "X", "status": "placed",
+                      "section_crn": "102"}],
+        "final_enrollment": {"101": 9, "102": 10, "199": 10},
+    }
+    report = compare_tree_to_baseline(payload, artifact)
+    department = report["department_historical_reference"]
+    assert department["status"] == "supplied_not_independently_verified"
+    course = department["courses"][0]
+    assert course["recorded_course_access"] == 1
+    assert course["recorded_exact_requested"] == 0
+    assert {x["resource"]: x["fill"] for x in course["section_fills"]} == {
+        "101": 0.9, "102": 1.0, "199": 1.0,
+    }
+
+
+def test_historical_unknown_outcome_is_not_a_denial(payload, artifact):
+    payload["department_observed"] = {
+        "source": "synthetic incomplete record",
+        "outcomes": [{"student": "anon-1", "course": "X", "status": "unknown",
+                      "section_crn": None}],
+        "final_enrollment": {"101": None, "102": 9, "199": 10},
+    }
+    course = compare_tree_to_baseline(payload, artifact)["department_historical_reference"]["courses"][0]
+    assert course["unknown_outcome"] == 1
+    assert course["recorded_no_placement"] == 0
+    assert course["section_fills"][0]["fill"] is None
+
+
+def test_historical_reference_requires_the_same_section_inventory(payload, artifact):
+    payload["department_observed"] = {
+        "source": "synthetic incomplete inventory",
+        "outcomes": [{"student": "anon-1", "course": "X", "status": "unknown",
+                      "section_crn": None}],
+        "final_enrollment": {"101": 9},
+    }
+    with pytest.raises(AllocationError, match="same section inventory"):
+        compare_tree_to_baseline(payload, artifact)
 
 
 def test_course_comparison_requires_semester(payload, artifact):
@@ -245,7 +309,34 @@ def test_new_section_waits_for_staff_before_it_becomes_a_placement(payload, arti
     assert "professor" in report["pending_new_section_requests"][0]["required_details"]
     assert report["pending_new_sections"] == [{"course": "X", "status": "pending_staff_review",
                                                 "requests_pending": 1,
+                                                "requests_with_existing_section_proposal": 0,
+                                                "new_section_recommendations_under_review": 1,
                                                 "unapproved_section_options": ["proposed-X"]}]
+
+
+def test_new_section_recommendation_with_existing_seat_is_not_a_waiting_student(payload, artifact):
+    payload["feature_rows"][0]["features"] = features(artifact, "new section")
+    report = allocate_tree_sections(payload, artifact)
+    assert len(report["proposed_placements"]) == 1
+    entry = report["pending_new_section_requests"][0]
+    assert entry["status"] == "existing_section_proposed"
+    assert entry["existing_proposed_crn"] == report["proposed_placements"][0]["section_crn"]
+    summary = report["pending_new_sections"][0]
+    assert summary["requests_pending"] == 0
+    assert summary["requests_with_existing_section_proposal"] == 1
+    assert summary["new_section_recommendations_under_review"] == 1
+
+
+def test_new_section_recommendation_without_seat_is_waiting(payload, artifact):
+    payload["feature_rows"][0]["features"] = features(artifact, "new section")
+    for resource in payload["snapshot"]["resources"]:
+        resource.update(remaining=0, occupied=10)
+    report = allocate_tree_sections(payload, artifact)
+    assert report["proposed_placements"] == []
+    assert report["pending_new_section_requests"][0]["status"] == "waiting_for_seat"
+    summary = report["pending_new_sections"][0]
+    assert summary["requests_pending"] == 1
+    assert summary["requests_with_existing_section_proposal"] == 0
 
 
 def approved_section_payload(payload, artifact):
@@ -326,7 +417,7 @@ def test_pending_opening_preserves_the_existing_seat(payload, artifact):
     assert report["proposed_placements"][0]["section_crn"] == "101"
     assert report["proposed_placements"][0]["retains_existing"] is True
     assert report["allocation"]["preserved_existing_access_count"] == 1
-    assert report["pending_new_section_requests"][0]["status"] == "pending_staff_review"
+    assert report["pending_new_section_requests"][0]["status"] == "existing_section_proposed"
 
 
 def test_rejects_approval_for_wrong_course_or_time(payload, artifact):
