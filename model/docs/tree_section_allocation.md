@@ -2,112 +2,102 @@
 
 The released 34-input tree predicts a request-level category; it does not
 predict an individual section. This adapter combines that exact released tree
-with the existing shared allocation solver. It emits proposed CRNs for eligible
-existing-section candidates and holds requests for unconfirmed new sections in
-staff review. All placements are proposals, not actual registrations.
+with the shared allocator. It proposes specific CRNs for feasible existing
+sections and holds unconfirmed new-section requests for staff review. Plans
+are proposals, not actual registrations.
 
-## Synthetic demonstration
+## Synthetic demonstrations
 
 From the repository root, install `model/requirements.txt` and run:
 
 ```sh
 python model/scripts/allocate_released_tree.py \
   model/examples/tree_section_allocation_synthetic.json /tmp/capsis-tree-allocation.json
-```
-
-The output path must not exist. This example contains no real student records.
-It returns `another section` and proposes existing CRN `10002`. To rerun, use a
-fresh output path. The input and released-tree SHA-256 hashes are written to the
-result; use a private destination for any real request-level results.
-
-To see an unconfirmed new-section request remain pending, use the separate
-synthetic example:
-
-```sh
+python model/scripts/allocate_released_tree.py --compare \
+  model/examples/tree_section_allocation_synthetic.json /tmp/capsis-compare.json
 python model/scripts/allocate_released_tree.py \
   model/examples/tree_new_section_pending_synthetic.json /tmp/capsis-pending-opening.json
 ```
 
-The result contains a pending request and a course-level staff review summary;
-it does not report a proposed student placement.
+Each output path must be new. These examples contain no real student records.
+The first predicts another section and proposes CRN `10002`; the last reports a
+pending new-section request. The input and released-tree SHA-256 hashes are
+written to the result. Use a private location for real request-level results.
 
 ## Input contract and behavior
 
-The JSON contains `feature_rows` and a `snapshot`. `feature_rows` supplies one
-row for every `(student, course)` on the explicit `request_roster`, including
-all 34 prepared feature columns. Student identifiers must be pseudonymous. A
-duplicate or unmatched row is rejected; do not infer a match by row order.
+The JSON contains `feature_rows` and a `snapshot`. Provide one feature row for
+every `(student, course)` in the explicit `request_roster`, including all 34
+prepared feature columns. Use pseudonymous identifiers. Duplicate or unmatched
+rows are rejected. Each roster row needs `preference_type`: `specific`,
+`any_section`, or `unknown`. For `specific`, supply the positive string
+`requested_crn`; otherwise set `requested_crn` to null. The adapter derives
+whether an option matches that CRN and rejects a conflicting candidate
+`requested` flag. Any-section and unknown preferences remain distinct and are
+not counted as exact CRN matches.
 
-The snapshot uses `capsis_model.allocation_plan.solve_snapshot`: provide the
-complete section inventory, resources, candidates, conflicts, budgets and
-eligibility/timetable evidence. Existing section resource IDs are their positive
-CRNs. An option marked `opening` is excluded from allocation and its request is
-reported for staff review, without a CRN or an assigned student seat. The caller
-must accurately indicate `requested` for each
-candidate. The snapshot adapter accepts synthetic or explicitly verified
-request-time evidence; reconstructed historical facts do not become verified
-because they are passed to this program. It validates supplied assertions but
-does not independently certify their truth.
+The snapshot uses `capsis_model.allocation_plan.solve_snapshot`: supply the
+complete section inventory, candidate options, conflicts, budgets, and
+eligibility and timetable evidence. Existing section resource IDs are their
+positive CRNs. An `opening` option is excluded from allocation and reported for
+staff review, without a CRN or allocated seat. Synthetic and verified
+request-time evidence are accepted by default. Reconstructed data requires
+`evidence_status: reconstructed` and the explicit `--retrospective` flag. It is
+reported as reconstructed, not verified; the adapter checks assertions but
+cannot independently certify them.
 
-For each request, only feasible options matching the tree category are eligible.
-Existing-seat retention remains eligible even when it differs, to preserve
-course access. If the matching choice is unavailable, the case goes to the
-allocator's staff review queue; there is no automatic fallback to another
-category. Rejection predictions are separately listed for human review and
-never remove an existing seat.
+All feasible options remain eligible, so the tree's category cannot block
+course access. The opt-in tree-category objective follows the access and
+applicable balance stages. The solver can override it to preserve those
+priorities. Existing-seat retention remains eligible. Tree denial predictions
+go to human review and cannot create a new placement or remove an existing
+seat. No live API or registration system is modified.
+
+The binary tree-category preference does not overwrite the caller's independent
+candidate `value`. A proposal can differ from the tree category; inspect
+`matches_tree_category`. That field is null for existing-section proposals when
+the exact preference is unknown or any section is acceptable.
 
 ## Staff review for a new section
 
 1. A tree recommendation of `new section` appears in
    `pending_new_section_requests` and a course-level `pending_new_sections`
-   summary. These are demand signals, not student placements. No preliminary
-   timetable verification or invented CRN is required to report pending demand.
-2. Staff check whether a professor is available, choose the days and time,
-   verify room and capacity, approve the section, and obtain its CRN. New-section
-   authorization and budget must be settled by staff outside this adapter.
-3. Provide the approved CRN as a real, non-`opening` section resource with
-   available seats. Supply an `approved_new_sections` record containing `crn`,
-   `course`, `staff_approved: true`, `instructor`, `days`, `start_time`,
-   `end_time`, `room`, integer `capacity`, and `approval_reference`. Time values
-   use 24-hour `HH:MM`. The capacity must match the section resource.
-4. Re-run with an eligible candidate for each student and verified timetable and
-   eligibility facts. A feasible selected CRN is emitted as
-   `proposed_for_staff_review`; it is not a registration. If no approved option
-   is feasible, the request remains pending for staff review.
+   summary until an approved new section is proposed. These are demand signals,
+   not assigned seats. A preliminary timetable assertion is not needed to report
+   an unconfirmed opening.
+2. Staff check professor availability, choose days and time, verify room and
+   capacity, approve the section, and obtain its CRN. Authorization and budget
+   must be settled by staff outside this adapter.
+3. Provide the approved CRN as a real non-`opening` section resource. Supply an
+   `approved_new_sections` record with `crn`, `course`, `staff_approved: true`,
+   `instructor`, `days`, `start_time`, `end_time`, `room`, integer `capacity`,
+   and `approval_reference`. Times use 24-hour `HH:MM`; capacity must match the
+   resource.
+4. Re-run with eligible candidates and verified student timetable and
+   eligibility facts. A selected CRN is `proposed_for_staff_review`, not a
+   registration. If no approved option is feasible, it remains in review.
 
-The adapter checks that required confirmations are supplied and consistent; it
-does not independently verify staff availability, approvals, or timetable facts.
-Pending opening requests are excluded from the allocator's proposed course
-access count. Existing-seat retention is preserved, including while a proposed
-new section is awaiting approval.
+Pending openings do not count as allocated seats. The adapter checks required
+confirmations but cannot independently verify staff availability or approvals.
 
-The category filter is a proposed policy, not proof the tree's decision is
-correct. The shared solver retains its configured access, priority, opening,
-balance, requested-section and disruption stages. This adapter overwrites
-candidate `value` with a bounded category-match score, so it does **not** use a
-separate learned option-ranking score. A selected retention can override the
-tree category; inspect `matches_tree_category`. No live API or registration
-system is modified by this script.
+## Course-by-course comparison
 
-## Planned comparison after the allocator
+`--compare` runs both strategies on the **same snapshot**, candidates,
+constraints and tree-denial human-review gate, changing only the category
+preference stage. Its snapshot must include one semester `term_code`. The
+baseline is therefore conditional on the shared denial
+gate, not fully tree-independent. Each per-course result reports request
+denominators, proposed course access, exact requested-CRN matches and final
+section fills. Check solver optimality and evidence before interpreting a
+difference. These are simulated plans, not actual registrations.
 
-Compare by **course and semester**, using the same requests, section inventory,
-starting occupancy, timetables, capacity and policy for each strategy. Record:
-
-1. Evidence source and whether the starting state is observed or reconstructed.
-2. Starting and final section enrollment, capacity and balance; separately
-   identify new-section proposals and their authorization and cost.
-3. Per-request requested CRN, department placement, model proposal, exact
-   requested-section matches, alternative placements in the same course,
-   new-section placements, unresolved cases and missing requested CRNs.
-4. Course access, requests satisfied, physical and policy violations, balance,
-   staff workload and uncertainty with explicit denominators.
-5. Results using the fitted release separately from out-of-fold development
-   predictions; a training replay is not an unbiased estimate of future impact.
-
-Compare with the department and an allocator-only baseline under the same
-inputs. A model classification cannot be counted as an actual requested-section
-placement until the CRN, feasibility, and assignment are verified. Historical
-replays based on final registrations are retrospective and conditional; this
-verified-snapshot adapter intentionally does not accept them as verified facts.
+Compare by **course and semester** using the same requests, offered sections,
+starting occupancy, timetables, capacities and policies. Record observed versus
+reconstructed starting data; starting and final section enrollments and fill
+rates; requested CRNs, department placements and model proposals; students with
+course access, exact requested and alternative placements, new-section
+proposals and unresolved requests; constraint violations, staff workload and
+denominators. Compare with the department as well as the matched allocator
+baseline. Keep fitted-release results separate from out-of-fold development
+predictions. A training replay is not an unbiased estimate of future impact.
 

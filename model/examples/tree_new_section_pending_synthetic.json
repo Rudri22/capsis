@@ -15,7 +15,7 @@
         "student_registered_sections": "",
         "is_lab": "",
         "course_level": "",
-        "sections_of_course": 1,
+        "sections_of_course": 3,
         "n_clash_free_options": 2,
         "course_total_requests_per_seat": "",
         "coreq_pair_requested": "",
@@ -50,7 +50,9 @@
     "request_roster": [
       {
         "student": "synthetic-student",
-        "course": "EXAMPLE 101"
+        "course": "EXAMPLE 101",
+        "preference_type": "specific",
+        "requested_crn": "10001"
       }
     ],
     "resources": [
@@ -68,6 +70,14 @@
         "extra_limit": 0,
         "balance_group": "EXAMPLE 101",
         "occupied": 9,
+        "capacity": 10
+      },
+      {
+        "id": "10003",
+        "remaining": 0,
+        "extra_limit": 0,
+        "balance_group": "EXAMPLE 101",
+        "occupied": 10,
         "capacity": 10
       },
       {
@@ -129,7 +139,8 @@
       }
     ],
     "conflicts": [],
-    "expansion_limits": {}
+    "expansion_limits": {},
+    "term_code": "synthetic-term"
   }
 }
 

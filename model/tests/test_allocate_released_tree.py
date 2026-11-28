@@ -8,7 +8,12 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from allocate_released_tree import ARTIFACT, AllocationError, allocate_tree_sections
+from allocate_released_tree import (
+    ARTIFACT,
+    AllocationError,
+    allocate_tree_sections,
+    compare_tree_to_baseline,
+)
 
 
 @pytest.fixture
@@ -19,8 +24,9 @@ def artifact():
 def features(artifact, prediction="another section"):
     row = {key: "" for key in artifact["input_columns"]}
     if prediction == "another section":
-        row.update(course_unmet_room=0, sections_of_course=1,
-                   asked_section_registered_requesters=10, n_clash_free_options=2)
+        row.update(course_unmet_room=-1, sections_of_course=3,
+                   course_total_requests_per_seat=1 / 30, course_level=200,
+                   asked_free_seats_at_open=1, asked_room_seats_left_at_open=1)
     elif prediction == "requested section":
         row.update(course_unmet_room=0, sections_of_course=1,
                    asked_section_registered_requesters=0, asked_room_seats_left_at_open=10)
@@ -40,12 +46,15 @@ def payload(artifact):
         "snapshot": {
             "schema_version": 1, "evidence_status": "synthetic",
             "evidence_reference": "test", "complete_section_inventory": True,
+            "term_code": "demo",
             "request_kind": "new_course", "conflicts": [], "expansion_limits": {},
-            "request_roster": [{"student": "anon-1", "course": "X"}],
+            "request_roster": [{"student": "anon-1", "course": "X",
+                                "preference_type": "specific", "requested_crn": "101"}],
             "resources": [
                 {"id": crn, "remaining": 1, "extra_limit": 0, "balance_group": "X",
                  "occupied": 9, "capacity": 10} for crn in ("101", "102")
-            ],
+            ] + [{"id": "199", "remaining": 0, "extra_limit": 0, "balance_group": "X",
+                  "occupied": 10, "capacity": 10}],
             "candidates": [
                 {"id": crn, "student": "anon-1", "course": "X", "resources": {crn: 1},
                  "eligibility_verified": True, "timetable_verified": True,
@@ -62,16 +71,119 @@ def test_another_section_selects_specific_feasible_crn(payload, artifact):
     report = allocate_tree_sections(payload, artifact)
     assert payload == original
     assert report["proposed_placements"][0]["section_crn"] == "102"
+    assert report["tree_recommendations"][0]["recommendation"] == "another section"
+    assert payload["feature_rows"][0]["features"]["asked_free_seats_at_open"] == 1
     assert report["proposed_placements"][0]["matches_tree_category"] is True
     assert report["allocation"]["solver"]["optimal"] is True
 
 
-def test_unavailable_alternative_is_review_not_a_different_category(payload, artifact):
+def test_unavailable_alternative_falls_back_to_feasible_requested_section(payload, artifact):
     payload["snapshot"]["resources"][1]["remaining"] = 0
     payload["snapshot"]["resources"][1]["occupied"] = 10
     report = allocate_tree_sections(payload, artifact)
-    assert report["proposed_placements"] == []
-    assert report["allocation"]["department_review"]["requests"][0]["reason"] == "no_placement_proposed"
+    assert report["proposed_placements"][0]["section_crn"] == "101"
+    assert report["proposed_placements"][0]["matches_tree_category"] is False
+    assert report["allocation"]["new_course_access_count"] == 1
+
+
+def test_balance_takes_precedence_over_tree_category(payload, artifact):
+    payload["snapshot"]["resources"][0].update(occupied=8, remaining=2)
+    report = allocate_tree_sections(payload, artifact)
+    assert report["proposed_placements"][0]["section_crn"] == "101"
+    assert report["proposed_placements"][0]["matches_tree_category"] is False
+
+
+def test_course_access_takes_precedence_over_both_students_preferred_category(payload, artifact):
+    snap = payload["snapshot"]
+    second = deepcopy(payload["feature_rows"][0])
+    second["student"] = "anon-2"
+    payload["feature_rows"].append(second)
+    snap["request_roster"].append({"student": "anon-2", "course": "X",
+                                  "preference_type": "specific", "requested_crn": "101"})
+    for candidate in list(snap["candidates"]):
+        other = deepcopy(candidate)
+        other.update(id="second-" + candidate["id"], student="anon-2")
+        snap["candidates"].append(other)
+    report = allocate_tree_sections(payload, artifact)
+    assert report["allocation"]["new_course_access_count"] == 2
+    assert {r["section_crn"] for r in report["proposed_placements"]} == {"101", "102"}
+
+
+def test_conflicting_requested_flag_is_rejected(payload, artifact):
+    payload["snapshot"]["request_roster"][0]["requested_crn"] = "102"
+    with pytest.raises(AllocationError, match="conflicts with the recorded requested CRN"):
+        allocate_tree_sections(payload, artifact)
+
+
+def test_recorded_crn_derives_requested_status_without_candidate_flag(payload, artifact):
+    payload["snapshot"]["request_roster"][0]["requested_crn"] = "102"
+    for candidate in payload["snapshot"]["candidates"]:
+        del candidate["requested"]
+    report = allocate_tree_sections(payload, artifact, use_tree_preference=False)
+    placement = report["proposed_placements"][0]
+    assert placement["section_crn"] == "102"
+    assert placement["proposed_kind"] == "requested section"
+    assert placement["requested_crn"] == "102"
+
+
+def test_any_section_preference_is_not_an_exact_crn_match(payload, artifact):
+    payload["snapshot"]["request_roster"][0].update(preference_type="any_section", requested_crn=None)
+    for candidate in payload["snapshot"]["candidates"]:
+        candidate["requested"] = False
+    placement = allocate_tree_sections(payload, artifact)["proposed_placements"][0]
+    assert placement["preference_type"] == "any_section"
+    assert placement["matches_tree_category"] is None
+    assert placement["proposed_kind"] == "existing section; preference any_section"
+    course = compare_tree_to_baseline(payload, artifact)["tree_assisted"]["courses"][0]
+    assert course["any_section_requests"] == 1
+    assert course["proposed_any_section_accepted"] == 1
+    assert course["proposed_exact_requested"] == 0
+
+
+def test_unknown_preference_is_distinct_from_any_section(payload, artifact):
+    payload["snapshot"]["request_roster"][0].update(preference_type="unknown", requested_crn=None)
+    for candidate in payload["snapshot"]["candidates"]:
+        candidate.pop("requested")
+    placement = allocate_tree_sections(payload, artifact)["proposed_placements"][0]
+    assert placement["preference_type"] == "unknown"
+    assert placement["matches_tree_category"] is None
+
+
+def test_reconstructed_data_requires_explicit_opt_in(payload, artifact):
+    payload["snapshot"]["evidence_status"] = "reconstructed"
+    with pytest.raises(AllocationError, match="reconstructed"):
+        allocate_tree_sections(payload, artifact)
+    report = allocate_tree_sections(payload, artifact, allow_reconstructed=True)
+    assert report["allocation"]["input_evidence_status"] == "reconstructed"
+    assert "not verified" in report["allocation"]["interpretation"]
+
+
+def test_matched_comparison_reports_access_requested_and_section_fill(payload, artifact):
+    original = deepcopy(payload)
+    report = compare_tree_to_baseline(payload, artifact)
+    assert payload == original
+    assert report["term_code"] == "demo"
+    assert report["comparison_status"] == "both_runs_proven_optimal"
+    tree = report["tree_assisted"]["courses"][0]
+    baseline = report["allocator_baseline"]["courses"][0]
+    assert tree["requests"] == baseline["requests"] == 1
+    assert tree["proposed_course_access"] == baseline["proposed_course_access"] == 1
+    assert tree["proposed_exact_requested"] == 0
+    assert baseline["proposed_exact_requested"] == 1
+    assert tree["specific_crn_requests"] == baseline["specific_crn_requests"] == 1
+    assert {x["resource"]: x["final_enrollment"] for x in tree["section_fills"]} == {
+        "101": 9, "102": 10, "199": 10,
+    }
+    assert {x["resource"]: x["final_enrollment"] for x in baseline["section_fills"]} == {
+        "101": 10, "102": 9, "199": 10,
+    }
+    assert "same tree-denial review gate" in report["interpretation"]
+
+
+def test_course_comparison_requires_semester(payload, artifact):
+    del payload["snapshot"]["term_code"]
+    with pytest.raises(AllocationError, match="semester term_code"):
+        compare_tree_to_baseline(payload, artifact)
 
 
 def test_rejection_is_routed_to_human_review(payload, artifact):
@@ -117,6 +229,8 @@ def test_feature_rows_must_cover_the_complete_roster(payload, artifact):
 def test_new_section_waits_for_staff_before_it_becomes_a_placement(payload, artifact):
     payload["feature_rows"][0]["features"] = features(artifact, "new section")
     snap = payload["snapshot"]
+    for resource in snap["resources"]:
+        resource.update(remaining=0, occupied=10)
     snap["resources"].append({"id": "proposed-X", "remaining": 0, "extra_limit": 1,
                               "extra_unit": 10, "balance_group": "X", "occupied": 0,
                               "capacity": 10, "opening": True})
@@ -137,6 +251,8 @@ def test_new_section_waits_for_staff_before_it_becomes_a_placement(payload, arti
 def approved_section_payload(payload, artifact):
     payload["feature_rows"][0]["features"] = features(artifact, "new section")
     snap = payload["snapshot"]
+    for resource in snap["resources"]:
+        resource.update(remaining=0, occupied=10)
     snap["resources"].append({"id": "103", "remaining": 10, "extra_limit": 0,
                               "balance_group": "X", "occupied": 0, "capacity": 10})
     option = deepcopy(snap["candidates"][1])
@@ -225,10 +341,12 @@ def test_rejects_approval_for_wrong_course_or_time(payload, artifact):
 
 def test_competing_students_do_not_get_the_same_last_seat(payload, artifact):
     snap = payload["snapshot"]
+    snap["resources"][0].update(occupied=10, remaining=0)
     second_feature = deepcopy(payload["feature_rows"][0])
     second_feature["student"] = "anon-2"
     payload["feature_rows"].append(second_feature)
-    snap["request_roster"].append({"student": "anon-2", "course": "X"})
+    snap["request_roster"].append({"student": "anon-2", "course": "X",
+                                  "preference_type": "specific", "requested_crn": "101"})
     for candidate in list(snap["candidates"]):
         other = deepcopy(candidate)
         other.update(id="second-" + candidate["id"], student="anon-2")
