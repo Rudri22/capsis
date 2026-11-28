@@ -104,7 +104,12 @@ web/
 
 ## Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull request, one review, squash-merge.
+## Team Contributions
 
+- **Karen El Helayel:** Prepared the data and trained the final decision-tree model.
+  Also developed and trained a GNN experiment to assess whether it was suitable
+  for the course-placement problem.
+  
 ## Data and privacy
 No real student data is stored in this repository. Development uses generated demo data.
 Students are identified only by pseudonym (see the SCRUM-8 preprocessing plan).
