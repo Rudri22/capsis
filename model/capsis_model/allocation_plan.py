@@ -7,8 +7,16 @@ from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from importlib.metadata import version
 from pathlib import Path
+from time import monotonic
 
-from .allocation import AllocationError, Candidate, Resource, allocate
+from .allocation import (
+    AllocationError,
+    AllocationTimeout,
+    Candidate,
+    Resource,
+    SeniorSeatPreference,
+    allocate,
+)
 
 
 @dataclass(frozen=True)
@@ -37,6 +45,37 @@ def _review_roster(snapshot, candidate_requests):
     return requests, "supplied_roster"
 
 
+def _department_benchmark(snapshot, resources, mixed, held_options):
+    reference = snapshot.get("department_reference")
+    if "department_final_enrollments" in snapshot:
+        if not mixed or "department_section_grants" in snapshot:
+            raise AllocationError("Mixed benchmarks use department final enrollments only")
+        enrollment = snapshot["department_final_enrollments"]
+        sections = {key: resource for key, resource in resources.items()
+                    if resource.balance_group is not None}
+        if not isinstance(enrollment, dict) or enrollment.keys() != sections.keys():
+            raise AllocationError("Department final enrollments must cover every offered section")
+        grants = {}
+        by_course = Counter()
+        for key, resource in sections.items():
+            final = enrollment[key]
+            if type(final) is not int or final < resource.occupied:
+                raise AllocationError("Department final enrollment cannot be below fixed background occupancy")
+            grants[key] = final - resource.occupied
+            by_course[resource.balance_group] += grants[key]
+        if Counter(course for _, course in held_options) - by_course:
+            raise AllocationError("Department final enrollments must account for all existing holdings")
+    elif "department_section_grants" in snapshot:
+        grants = snapshot["department_section_grants"]
+        if mixed or not isinstance(grants, dict):
+            raise AllocationError("Use department final enrollments for mixed requests and grants for new requests")
+    else:
+        return None, None
+    if not isinstance(reference, str) or not reference.strip():
+        raise AllocationError("Supply the source reference for the department benchmark")
+    return grants, reference
+
+
 def solve_snapshot(snapshot, config=None):
     """Check the input contract; evidence is supplied, not certified by this parser."""
     config = config or AllocationConfig()
@@ -58,10 +97,13 @@ def solve_snapshot(snapshot, config=None):
             "Expected new_course or mixed_existing_sections requests"
         )
     mixed = kind == "mixed_existing_sections"
-    if mixed and ("department_section_grants" in snapshot or config.objective_policy != "course_access"):
-        raise AllocationError(
-            "Mixed requests require course_access; compare final plans with the department separately"
-        )
+    if mixed and config.objective_policy != "course_access":
+        raise AllocationError("Mixed requests require course_access")
+    e4_allowance = snapshot.get("e4_balance_allowance_pp")
+    if "e4_balance_allowance_pp" in snapshot and (
+        type(e4_allowance) not in (int, float) or not 0 <= e4_allowance <= 2
+    ):
+        raise AllocationError("E4 balance allowance must be between 0 and 2 percentage points")
     if not isinstance(snapshot.get("conflicts"), list) or not isinstance(
         snapshot.get("expansion_limits"), dict
     ):
@@ -156,6 +198,7 @@ def solve_snapshot(snapshot, config=None):
                 major=row.get("major"),
                 allowed_majors=() if retains else row.get("allowed_majors", ()),
                 major_exception_approved=row.get("major_exception_approved", False),
+                senior_access=enrolled_flag is True and row.get("verified_class_level") == "E4",
             )
         )
         identifiers.append(row["id"])
@@ -183,28 +226,55 @@ def solve_snapshot(snapshot, config=None):
         conflicts = [(index[a], index[b]) for a, b in snapshot["conflicts"]]
     except (KeyError, ValueError) as exc:
         raise AllocationError("Conflict pairs must name existing candidate IDs") from exc
-    if "department_section_grants" in snapshot:
-        if not isinstance(snapshot["department_section_grants"], dict):
-            raise AllocationError("Department section grants must be an explicit mapping")
-        reference = snapshot.get("department_reference")
-        if not isinstance(reference, str) or not reference.strip():
-            raise AllocationError("Supply the source reference for the department grants")
-    result = allocate(
-        candidates,
-        resources,
+    benchmark, reference = _department_benchmark(snapshot, resources, mixed, held_options)
+    options = dict(
         conflicts=conflicts,
         expansion_limits=snapshot["expansion_limits"],
         objective_policy=config.objective_policy,
         balance_tolerance_pp=config.balance_tolerance_pp,
-        department_section_grants=snapshot.get("department_section_grants"),
+        department_section_grants=benchmark,
         required_requests=held_options,
-        time_limit=config.time_limit,
     )
+    start = monotonic()
+    result = allocate(
+        candidates, resources, **options, time_limit=config.time_limit,
+        senior_preference=SeniorSeatPreference() if e4_allowance is not None else None,
+    )
+    e4_report = {}
+    if e4_allowance is not None:
+        baseline = Counter(candidates[i].request[1] for i in result.chosen)
+        baseline_e4 = Counter(candidates[i].request[1] for i in result.chosen
+                              if candidates[i].senior_access)
+        available = {c.request for c in candidates if c.senior_access}
+        remaining = config.time_limit - (monotonic() - start)
+        status = "strict_plan"
+        if e4_allowance and result.optimal and sum(baseline_e4.values()) < len(available) and remaining >= 0.001:
+            try:
+                trial = allocate(
+                    candidates, resources, **options, time_limit=remaining,
+                    senior_preference=SeniorSeatPreference(e4_allowance, dict(baseline_e4), dict(baseline)),
+                )
+            except AllocationTimeout:
+                trial = None
+            if trial is not None and trial.optimal:
+                result = trial
+                status = "allowance_evaluated"
+            else:
+                status = "strict_plan_after_timeout"
+        chosen_e4 = Counter(candidates[i].request[1] for i in result.chosen
+                            if candidates[i].senior_access)
+        e4_report = {"e4_preference": {
+            "status": status,
+            "max_gap_increase_pp": e4_allowance,
+            "strict_plan_e4_access": dict(baseline_e4),
+            "selected_e4_access": dict(chosen_e4),
+        }}
     proposed_requests = {candidates[i].request for i in result.chosen}
     review_queue = [
         {
             "student": student,
             "course": course,
+            "decision_action": "human_intervention",
             "status": "pending_department_review",
             "reason": "no_placement_proposed"
             if (student, course) in candidate_requests else "no_candidate_supplied",
@@ -223,9 +293,9 @@ def solve_snapshot(snapshot, config=None):
         "selected_candidate_ids": [identifiers[i] for i in result.chosen],
         "department_review": {"coverage": review_coverage, "requests": review_queue},
         "additions": result.additions,
-        "department_reference": snapshot.get("department_reference")
-        if "department_section_grants" in snapshot else None,
+        "department_reference": reference,
         "solver": result.diagnostics,
+        **e4_report,
         **({"preserved_existing_access_count": len(held_options)} if mixed else {}),
     }
 

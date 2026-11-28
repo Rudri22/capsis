@@ -82,6 +82,46 @@ def test_stricter_department_gap_blocks_requested_section(snapshot):
     assert report["solver"]["balance"][0]["final_gap_pp"] == 0
 
 
+@pytest.fixture
+def senior_snapshot(snapshot):
+    for resource in snapshot["resources"]:
+        resource.update(occupied=20, capacity=100, remaining=2)
+    snapshot["resources"].append({"id": "shared", "remaining": 2, "extra_limit": 0})
+    first, other = snapshot["candidates"]
+    first.update(verified_class_level="E4", resources={"a": 1, "shared": 1})
+    other.update(student="other", resources={"b": 1, "shared": 1})
+    snapshot["candidates"].append(dict(first, id="senior-2", student="senior-2"))
+    snapshot.update(department_section_grants={"a": 1, "b": 1}, department_reference="recorded plan",
+                    e4_balance_allowance_pp=2)
+    return snapshot
+
+
+def test_e4_allowance_admits_another_e4_without_losing_course_access(senior_snapshot):
+    report = solve_snapshot(senior_snapshot)
+    assert report["new_course_access_count"] == 2
+    assert set(report["selected_candidate_ids"]) == {"a", "senior-2"}
+    assert report["e4_preference"]["strict_plan_e4_access"] == {"X": 1}
+    assert report["e4_preference"]["selected_e4_access"] == {"X": 2}
+    assert report["solver"]["balance"][0]["gap_change_pp"] == pytest.approx(2)
+
+
+def test_e4_allowance_blocks_wider_gap_and_does_not_relax_eligibility(senior_snapshot):
+    senior_snapshot["e4_balance_allowance_pp"] = 1.9
+    assert solve_snapshot(senior_snapshot)["e4_preference"]["selected_e4_access"] == {"X": 1}
+    senior_snapshot["e4_balance_allowance_pp"] = 2
+    senior_snapshot["candidates"][-1]["allowed"] = False
+    assert solve_snapshot(senior_snapshot)["e4_preference"]["selected_e4_access"] == {"X": 1}
+
+
+def test_e4_allowance_requires_verified_standing_to_widen_gap(senior_snapshot):
+    del senior_snapshot["candidates"][0]["verified_class_level"]
+    del senior_snapshot["candidates"][-1]["verified_class_level"]
+    senior_snapshot["candidates"][-1]["priority"] = 10
+    report = solve_snapshot(senior_snapshot)
+    assert report["e4_preference"]["selected_e4_access"] == {}
+    assert report["solver"]["balance"][0]["gap_change_pp"] == pytest.approx(0)
+
+
 def test_department_benchmark_no_feasible_plan_is_not_returned_as_a_shortfall(snapshot):
     snapshot.update(department_section_grants={"a": 0, "b": 1}, department_reference="recorded plan")
     snapshot["candidates"].pop()
@@ -138,6 +178,7 @@ def test_department_reviews_only_requests_without_a_proposed_placement(snapshot)
             {
                 "student": student,
                 "course": "X",
+                "decision_action": "human_intervention",
                 "status": "pending_department_review",
                 "reason": reason,
             }
@@ -196,6 +237,47 @@ def test_mixed_snapshot_requires_a_retention_option(mixed_snapshot):
 def test_mixed_snapshot_requires_held_seat_in_starting_occupancy(mixed_snapshot):
     mixed_snapshot["resources"][0]["occupied"] = 0
     with pytest.raises(AllocationError, match="include every retained seat"):
+        solve_snapshot(mixed_snapshot)
+
+
+def test_mixed_benchmark_rejects_switch_that_worsens_fill_rate_gap(mixed_snapshot):
+    mixed_snapshot["resources"][0].update(occupied=9, remaining=1)
+    mixed_snapshot["candidates"].pop()
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 9, "b": 9}, department_reference="recorded plan"
+    )
+    report = solve_snapshot(mixed_snapshot)
+    assert report["selected_candidate_ids"] == ["a"]
+    assert report["solver"]["balance"][0]["gap_change_pp"] == 0
+
+
+def test_mixed_benchmark_preserves_department_new_course_access(mixed_snapshot):
+    mixed_snapshot["resources"][1].update(occupied=8, remaining=2)
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 10, "b": 9}, department_reference="recorded plan"
+    )
+    report = solve_snapshot(mixed_snapshot)
+    assert set(report["selected_candidate_ids"]) == {"b", "new-a"}
+    assert report["new_course_access_count"] == 1
+    assert report["solver"]["balance"][0]["access_change"] == 0
+
+
+def test_mixed_benchmark_can_improve_balance_for_a_transfer(mixed_snapshot):
+    mixed_snapshot["resources"][1].update(occupied=8, remaining=2)
+    mixed_snapshot["candidates"].pop()
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 10, "b": 8}, department_reference="recorded plan"
+    )
+    report = solve_snapshot(mixed_snapshot)
+    assert report["selected_candidate_ids"] == ["b"]
+    assert report["solver"]["balance"][0]["gap_change_pp"] == pytest.approx(-20)
+
+
+def test_mixed_benchmark_must_account_for_the_existing_holding(mixed_snapshot):
+    mixed_snapshot.update(
+        department_final_enrollments={"a": 9, "b": 9}, department_reference="recorded plan"
+    )
+    with pytest.raises(AllocationError, match="all existing holdings"):
         solve_snapshot(mixed_snapshot)
 
 

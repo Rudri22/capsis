@@ -22,6 +22,10 @@ class AllocationError(ValueError):
     pass
 
 
+class AllocationTimeout(AllocationError):
+    pass
+
+
 @dataclass(frozen=True)
 class Candidate:
     request: Hashable
@@ -34,6 +38,7 @@ class Candidate:
     major_exception_approved: bool = False
     requested: bool = False
     disruption: float = 0
+    senior_access: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,6 +54,13 @@ class Resource:
     capacity: float | None = None
     # An authorized optional opening, represented by one binary expansion unit.
     opening: bool = False
+
+
+@dataclass(frozen=True)
+class SeniorSeatPreference:
+    allowance_pp: float = 0
+    baseline_seniors: dict = field(default_factory=dict)
+    baseline_access: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -110,6 +122,7 @@ def allocate(
     balance_tolerance_pp=0,
     department_section_grants=None,
     required_requests=(),
+    senior_preference=None,
 ):
     """Allocate facts supplied by an adapter, without inferring missing evidence.
 
@@ -146,7 +159,8 @@ def allocate(
     for candidate in candidates:
         if any(
             not isinstance(flag, (bool, np.bool_))
-            for flag in (candidate.allowed, candidate.major_exception_approved, candidate.requested)
+            for flag in (candidate.allowed, candidate.major_exception_approved, candidate.requested,
+                         candidate.senior_access)
         ):
             raise AllocationError("Eligibility and exception flags must be true/false booleans.")
         try:
@@ -194,6 +208,12 @@ def allocate(
         if resource.balance_group is not None:
             inventory.setdefault(resource.balance_group, []).append(key)
     benchmark = department_section_grants is not None
+    if senior_preference is not None:
+        _finite(senior_preference.allowance_pp, "E4 balance allowance", 0)
+        if not benchmark or senior_preference.allowance_pp > 100:
+            raise AllocationError(
+                "E4 preference requires a department benchmark and an allowance of 0..100"
+            )
     department_access, department_gaps = {}, {}
     if benchmark:
         if not research or balance_tolerance_pp:
@@ -333,7 +353,8 @@ def allocate(
     for key, index in extra.items():
         upper[index] = resources[key].extra_limit
     for group, gap in department_gaps.items():
-        upper[peak[group]] = gap
+        allowance = senior_preference.allowance_pp / 100 if senior_preference else 0
+        upper[peak[group]] = gap + allowance
     integer = np.zeros(n)
     integer[: nx + len(extra)] = 1
     rows, lower, maxima = [], [], []
@@ -358,6 +379,17 @@ def allocate(
             for index, amount in usages[key].items()
             if amount
         }
+        if senior_preference:
+            minimum = max(minimum, senior_preference.baseline_access.get(group, 0))
+            seniors = {index: 1 for index in entries if candidates[index].senior_access}
+            baseline = senior_preference.baseline_seniors.get(group, 0)
+            constraint(seniors, np.inf, baseline)
+            if senior_preference.allowance_pp and group in department_gaps:
+                allowance = senior_preference.allowance_pp / 100
+                # With the same E4 access as the strict plan, the original gap
+                # still applies. The separate bound caps any increase at allowance.
+                constraint({peak[group]: 1, **{i: -allowance for i in seniors}},
+                           department_gaps[group] - allowance * baseline)
         constraint(entries, np.inf, minimum)
     for key, resource in resources.items():
         entries = dict(usages[key])
@@ -420,8 +452,13 @@ def allocate(
         requested = ("requested", candidate_objective([int(c.requested) for c in candidates]))
         balance_stages = [("balance_gap", balance), ("balance_spread", spread_objective)]
         objectives.append(("openings", openings))
+        if senior_preference:
+            objectives.append(
+                ("senior_access", candidate_objective([int(c.senior_access) for c in candidates]))
+            )
         preference_stages = (
-            [requested, *balance_stages] if benchmark else [*balance_stages, requested]
+            [requested, *balance_stages]
+            if benchmark and not senior_preference else [*balance_stages, requested]
         )
         objectives.extend(preference_stages)
         objectives.extend([("disruption", costs), ("score", score)])
@@ -512,6 +549,8 @@ def allocate(
                     raise AllocationError(
                         "No feasible allocation meets department access and balance targets"
                     )
+                if getattr(result, "status", None) == 1:
+                    raise AllocationTimeout("Time limit reached before finding an allocation")
                 raise AllocationError(f"No validated allocation: {result.message}")
             optimal = False
             stopped_at = name
@@ -573,7 +612,7 @@ def allocate(
         lower.append(best - tolerance)
         maxima.append(np.inf)
     if incumbent is None:
-        raise AllocationError("Time limit reached before finding an allocation")
+        raise AllocationTimeout("Time limit reached before finding an allocation")
     chosen = tuple(np.flatnonzero(incumbent[:nx] > 0.5))
     # Report only expansions actually required by chosen placements, even if their
     # configured cost is zero and the solver left unnecessary extra capacity on.

@@ -37,22 +37,23 @@ web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + op
 
 ### Shared Windows development environment
 
-The `model/` folder contains Karen's GNN environment scaffold and the existing CatBoost
-baseline. The pipeline code is in `pipeline/` (merged in PR #31).
+The `model/` folder contains the 34-input decision tree, historical comparison
+models, feasibility rules and allocation tooling. The data pipeline is in
+`pipeline/` and the retired GNN is in [archive/gnn](archive/gnn/README.md).
 
 ```powershell
-.\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -Gnn -CleanDir "C:\path\to\clean"
+.\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -CleanDir "C:\path\to\clean"
 .\scripts\dev.ps1 serve
 ```
 
-Omit `-Gnn` for web/pipeline/baseline work without PyTorch. The environment is stored at
+The environment is stored at
 `$env:USERPROFILE\capsis-env` outside OneDrive, with repo-specific paths saved only in
 ignored `.local/settings.json`. For a fresh checkout, copy `.env.example` to `.env`, set
 a random `SECRET_KEY`, and set `CELERY_TASK_ALWAYS_EAGER=True` for SQLite development.
 Then run `python manage.py migrate` and `python manage.py seed_demo` from `web/` using
 the environment's Python. Never copy raw data, the ID vault or keys into the repository.
 
-See [model/README.md](model/README.md) for Conda/CUDA and model checks.
+See [model/README.md](model/README.md) for the model's setup and checks.
 
 ### Docker
 

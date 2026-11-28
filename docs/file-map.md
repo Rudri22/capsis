@@ -111,14 +111,13 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 
 | Path | Purpose |
 |---|---|
-| `setup_test_env.ps1`, `setup_test_env.sh` | Shared web/pipeline/baseline setup; optional CPU or CUDA GNN tools; tests only, no final evaluation. |
+| `setup_test_env.ps1`, `setup_test_env.sh` | Shared web/pipeline/model setup; tests only, no final evaluation. |
 | `requirements-dev.txt` | Web and baseline development dependencies. |
-| `scripts/dev.ps1` | Start the local server or run individual test suites and GNN checks. |
+| `scripts/dev.ps1` | Start the local server or run individual test suites. |
 | `pipeline/capsis_data/`, `pipeline/tests/` | Pseudonymization, normalization and training-table construction; synthetic unit tests. Merged in PR #31. |
-| `model/environment.yml`, `model/requirements*.txt` | Conda and pip specifications for the GNN and existing baseline. |
-| `model/src/config.py` | GNN paths, locked test term and hyperparameters. |
-| `model/scripts/check_env.py` | Library imports, autograd, toy heterogeneous GraphSAGE and CBC solver checks; optional clean-file presence check. |
+| `model/requirements.txt` | Pinned model and pipeline dependencies (used by CI and the setup scripts). |
 | `model/capsis_model/`, `model/tests/`, `model/BASELINE.md` | Existing CatBoost/rule scoring, SciPy optimizer, development evaluation, tests and historical results. |
+| `archive/gnn/` | The discontinued GNN (graph builder, synthetic data generators, protocol, environment). Not tested or installed; kept for reference. See its README. |
 | `model/capsis_model/feasibility/` | Feasibility rules engine R1–R12 (SCRUM-50): one function per rule, `feasibility.yaml` modes and limits, clean-table adapter, `V_acad` checker; tested in `model/tests/test_feasibility.py`. |
 
 ## Shared-file coordination

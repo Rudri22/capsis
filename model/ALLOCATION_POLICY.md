@@ -65,12 +65,25 @@ outperforms staff on real requests.
 
 ## Input contract and current boundary
 
-The research output includes a department review queue for student/course pairs
-without a proposed placement. A proposal for an alternate section counts as
-course access. The department decides the outcome of each pending request.
+The research output flags student/course pairs without a proposed placement
+for human-in-the-loop intervention. Each queue entry includes
+`decision_action: "human_intervention"`, its pending review status, and why
+the optimizer could not propose a seat. A proposal for an alternate section counts
+as course access. The department decides the outcome of each pending request.
 Supply `request_roster` as a list of `student` and `course` pairs to include
 requests with no candidate sections. The report indicates whether the queue
 covers the supplied roster or only the pairs represented by candidates.
+
+For an E4 preference trial, provide `e4_balance_allowance_pp` (0 to 2) with a
+department benchmark. Mark verified E4 candidates with
+`verified_class_level: "E4"`. The optimizer starts with a strict department
+balance plan that favors giving E4 students new course access. It can then use
+the specified allowance in a course only if it gives at least one more E4
+student new access there. Course access totals and E4 placements per course
+cannot fall below the strict plan. The report shows each plan's E4 counts.
+The existing seat, timetable, eligibility, and room constraints still apply.
+At a fixed number of seats, a change in priority may send a different request
+to staff review. Omit the field to use the standard policy.
 
 To compare two already-built plans on the same roster and starting inventory,
 run `python -m capsis_model.compare_department_plans snapshot.json --out comparison.json`.
@@ -111,10 +124,15 @@ inventory and currently supports new-course requests.
   The engine guarantees one option for every existing holding. The report
   counts newly placed requests separately from preserved existing access.
 - Mixed snapshots require the `course_access` policy and an existing section
-  inventory. Compare final mixed plans with the standalone comparator using
-  the original starting enrollments. Include incompatibilities among keep and
-  move options in `conflicts`, including across courses. Authorized section
-  openings for mixed snapshots remain pending.
+  inventory. To enforce the department benchmark, supply
+  `department_final_enrollments` for every offered section and a
+  `department_reference` from the same cohort and background enrollments.
+  The benchmark preserves each course's access count and caps its fill-rate
+  gap at the department's gap before maximizing requested-section matches.
+  A benchmark uses zero tolerance. Include incompatibilities among keep and
+  move options in `conflicts`, including across courses. The standalone
+  comparator reports final outcomes on the original starting enrollments.
+  Authorized section openings for mixed snapshots remain pending.
 - Every resource needs an explicit authorized expansion limit, including zero.
   Extra seats share a per-course budget across sections, with one seat per unit.
   Physical/shared rooms must be included as separate constraints. Empty conflict

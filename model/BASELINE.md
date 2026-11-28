@@ -87,4 +87,5 @@ Neither of the 2 development-term rejections is reproduced.
    optimizer, and resolution rate only becomes informative once seats are actually scarce.
 3. Build the feasibility rules engine, so V_acad is checked and infeasible options are removed before scoring.
 4. Freeze all choices, then run `--final` once on Spring 2025-26.
-5. Run the GNN experiment through this same harness (same folds, metrics and optimizer).
+5. ~~Run the GNN experiment through this same harness.~~ Dropped on 8 November 2026: graph features added
+   only +0.5 to +3 points to gradient boosting, so a GNN was not worth its cost. Code kept in `archive/gnn/`.

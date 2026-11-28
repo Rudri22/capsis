@@ -1,0 +1,142 @@
+{
+  "source_revision": "adc5fc69ea14fadeb7be0647ea416185298aade9",
+  "source_sha256": {
+    "cohort": "c923c219997a87922541793113b15e863a573fca74531327cc9b0bbec7d05765",
+    "runner": "5af12bf761ff93febb3422e7fa6d3c835ccc45a0894813c8db8c2f01c871758b",
+    "clean/requests.csv": "24013865aad69180b67b7123bd7c5d929b080853fbef515b300686b2ee050d2b",
+    "clean/decisions.csv": "941d312a51519fa32f1320f09a48dbdcf317d114d9b3acbc61865e1f4660f050",
+    "clean/options.csv": "25e2337c698bade2caec0d1766160bf7407a7270f7b984971102dff75ced46e4",
+    "clean/sections.csv": "df63d3ee02e5813824d93f0901a0acd37333938eabdb9f87f44e57699ca57524",
+    "clean/meetings.csv": "552c6af618644a6c5da956fa5cc9ad6853118061658aac43718cdf7f31759372",
+    "clean/enrollments.csv": "5b6fc74facc80f6c9db32a88668d7bdafac315cf1dcb486ab24ae5f7953796aa",
+    "clean/overrides.csv": "5301c4cee8f474892e1366066037cb2927be4770702d74fbee2added59612e34",
+    "resis/sections.csv": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "resis/meetings.csv": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa",
+    "resis/course_sections_by_semester.csv": "17110928dc9261872137867f66ae6ec26ef25391d8a18ca321351760c5e2b1ed",
+    "schedules/schedules_without_granted_sections.csv": "c10bdff085cf503a484ec0fbf6cb2063698c87365b96bb0df87220b654cbc73c",
+    "schedules/meetings_without_granted_sections.csv": "df477f2c7cf62f8459a9a946f010aba4e6c427bdb1a82410acd7590efdb65bda",
+    "schedules/request_schedule_coverage.csv": "8624fec4b715abcf9faa45eb503ecef89d640549cfae2b438293db7da6d065e3"
+  },
+  "inputs": [
+    "major",
+    "error_type",
+    "class_level",
+    "has_petition",
+    "n_submissions",
+    "submit_rank",
+    "requests_this_term",
+    "student_overrides_before",
+    "student_registered_sections",
+    "is_lab",
+    "course_level",
+    "sections_of_course",
+    "n_clash_free_options",
+    "course_total_requests_per_seat",
+    "coreq_pair_requested",
+    "rule_n_prerequisites",
+    "rule_has_corequisite",
+    "rule_needs_senior",
+    "rule_below_standing",
+    "rule_counts_for_major",
+    "rule_required_for_major",
+    "rule_plan_year_gap",
+    "rule_focus_area",
+    "asked_clash_minutes",
+    "asked_n_clash_free_alternatives",
+    "asked_time_rank",
+    "asked_fill_rank",
+    "asked_section_requests_per_seat",
+    "asked_room_slack",
+    "asked_free_seats_at_open",
+    "asked_room_seats_left_at_open",
+    "asked_fill_at_open",
+    "asked_section_registered_requesters",
+    "course_unmet_room"
+  ],
+  "development_requests": {
+    "202520": 182,
+    "202610": 463,
+    "202620": 285
+  },
+  "five_fold": {
+    "matches": 630,
+    "total": 930,
+    "accuracy": 0.6774193548387096,
+    "decision_order": [
+      "requested section",
+      "another section",
+      "new section",
+      "rejected"
+    ],
+    "confusion_matrix": [
+      [
+        459,
+        66,
+        8,
+        3
+      ],
+      [
+        137,
+        65,
+        5,
+        2
+      ],
+      [
+        47,
+        14,
+        92,
+        2
+      ],
+      [
+        11,
+        4,
+        1,
+        14
+      ]
+    ],
+    "folds": [
+      {
+        "fold": 1,
+        "depth": 5,
+        "test_requests": 184
+      },
+      {
+        "fold": 2,
+        "depth": 5,
+        "test_requests": 180
+      },
+      {
+        "fold": 3,
+        "depth": 2,
+        "test_requests": 205
+      },
+      {
+        "fold": 4,
+        "depth": 4,
+        "test_requests": 179
+      },
+      {
+        "fold": 5,
+        "depth": 4,
+        "test_requests": 182
+      }
+    ]
+  },
+  "fitted_tree": {
+    "depth": 4,
+    "min_samples_leaf": 5,
+    "new_section_threshold": 0.7,
+    "training_matches": 648,
+    "training_accuracy": 0.6967741935483871
+  },
+  "review": {
+    "total": 300,
+    "by_reason": {
+      "recorded_outcome": 140,
+      "section_preference_and_balance": 137,
+      "course_access": 23
+    },
+    "flagged_source_labels": 46
+  },
+  "tested_final_semester": false
+}

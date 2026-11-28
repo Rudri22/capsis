@@ -13,8 +13,10 @@ if WEB not in sys.path:
 
 from capsis_allocation import (  # noqa: E402,F401
     AllocationError,
+    AllocationTimeout,
     Candidate,
     Resource,
+    SeniorSeatPreference,
     allocate,
 )
 from capsis_allocation.eligibility import major_matches  # noqa: E402,F401

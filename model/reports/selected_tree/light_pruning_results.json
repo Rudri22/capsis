@@ -1,0 +1,284 @@
+{
+  "scope": "930 development requests; Fall 2026\u20132027 excluded from scoring and selection",
+  "selection": "From the training-only cost-complexity path, keep the leaf count closest to 90% of the original; ties use the lower alpha.",
+  "grouped": {
+    "original": {
+      "matches": 630,
+      "accuracy": 0.6774193548387096,
+      "macro_f1": 0.5971393784509245,
+      "alternate_predicted_as_requested": 137,
+      "alternate_recall": 0.31100478468899523,
+      "granted_predicted_rejected": 7,
+      "rejected_predicted_granted": 16,
+      "requested_section_recall": 0.8563432835820896,
+      "confusion_matrix": [
+        [
+          459,
+          66,
+          8,
+          3
+        ],
+        [
+          137,
+          65,
+          5,
+          2
+        ],
+        [
+          47,
+          14,
+          92,
+          2
+        ],
+        [
+          11,
+          4,
+          1,
+          14
+        ]
+      ]
+    },
+    "pruning_trial": {
+      "matches": 632,
+      "accuracy": 0.6795698924731183,
+      "macro_f1": 0.5999260673822311,
+      "alternate_predicted_as_requested": 137,
+      "alternate_recall": 0.31100478468899523,
+      "granted_predicted_rejected": 7,
+      "rejected_predicted_granted": 16,
+      "requested_section_recall": 0.8563432835820896,
+      "confusion_matrix": [
+        [
+          459,
+          66,
+          8,
+          3
+        ],
+        [
+          137,
+          65,
+          5,
+          2
+        ],
+        [
+          45,
+          14,
+          94,
+          2
+        ],
+        [
+          11,
+          4,
+          1,
+          14
+        ]
+      ]
+    },
+    "folds": [
+      {
+        "alpha": 0.0017913721667072863,
+        "depth": 5,
+        "leaves_original": 23,
+        "leaves_pruning_trial": 21,
+        "training_requests": 746
+      },
+      {
+        "alpha": 0.00029090909090909167,
+        "depth": 5,
+        "leaves_original": 19,
+        "leaves_pruning_trial": 18,
+        "training_requests": 750
+      },
+      {
+        "alpha": 0.0,
+        "depth": 2,
+        "leaves_original": 4,
+        "leaves_pruning_trial": 4,
+        "training_requests": 725
+      },
+      {
+        "alpha": 0.0010887667345723245,
+        "depth": 4,
+        "leaves_original": 14,
+        "leaves_pruning_trial": 13,
+        "training_requests": 751
+      },
+      {
+        "alpha": 0.0002916869227029659,
+        "depth": 4,
+        "leaves_original": 14,
+        "leaves_pruning_trial": 13,
+        "training_requests": 748
+      }
+    ]
+  },
+  "chronological": {
+    "202610": {
+      "original": {
+        "matches": 292,
+        "accuracy": 0.6306695464362851,
+        "macro_f1": 0.19781424759676888,
+        "alternate_predicted_as_requested": 107,
+        "alternate_recall": 0.009259259259259259,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 2,
+        "requested_section_recall": 1.0,
+        "confusion_matrix": [
+          [
+            291,
+            0,
+            0,
+            0
+          ],
+          [
+            107,
+            1,
+            0,
+            0
+          ],
+          [
+            62,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "pruning_trial": {
+        "matches": 292,
+        "accuracy": 0.6306695464362851,
+        "macro_f1": 0.19781424759676888,
+        "alternate_predicted_as_requested": 107,
+        "alternate_recall": 0.009259259259259259,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 2,
+        "requested_section_recall": 1.0,
+        "confusion_matrix": [
+          [
+            291,
+            0,
+            0,
+            0
+          ],
+          [
+            107,
+            1,
+            0,
+            0
+          ],
+          [
+            62,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "settings": {
+        "alpha": 0.0,
+        "depth": 2,
+        "leaves_original": 4,
+        "leaves_pruning_trial": 4,
+        "training_requests": 121
+      }
+    },
+    "202620": {
+      "original": {
+        "matches": 158,
+        "accuracy": 0.5543859649122806,
+        "macro_f1": 0.4421574526923523,
+        "alternate_predicted_as_requested": 16,
+        "alternate_recall": 0.6825396825396826,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 25,
+        "requested_section_recall": 0.5253164556962026,
+        "confusion_matrix": [
+          [
+            83,
+            51,
+            24,
+            0
+          ],
+          [
+            16,
+            43,
+            4,
+            0
+          ],
+          [
+            7,
+            0,
+            32,
+            0
+          ],
+          [
+            25,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "pruning_trial": {
+        "matches": 158,
+        "accuracy": 0.5543859649122806,
+        "macro_f1": 0.4421574526923523,
+        "alternate_predicted_as_requested": 16,
+        "alternate_recall": 0.6825396825396826,
+        "granted_predicted_rejected": 0,
+        "rejected_predicted_granted": 25,
+        "requested_section_recall": 0.5253164556962026,
+        "confusion_matrix": [
+          [
+            83,
+            51,
+            24,
+            0
+          ],
+          [
+            16,
+            43,
+            4,
+            0
+          ],
+          [
+            7,
+            0,
+            32,
+            0
+          ],
+          [
+            25,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "settings": {
+        "alpha": 0.0007180650037792928,
+        "depth": 5,
+        "leaves_original": 17,
+        "leaves_pruning_trial": 15,
+        "training_requests": 441
+      }
+    }
+  },
+  "full_development_alpha": 0.00027649769585253543,
+  "full_development_original_leaves": 15,
+  "full_development_leaves": 14,
+  "preserves_grouped_new_section_and_rejection_recall": true,
+  "passes_promotion_gate": true
+}
