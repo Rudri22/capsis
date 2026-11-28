@@ -16,6 +16,23 @@ The separate [Fall 2026–2027 test](semester_test.md) scored this frozen tree.
 The [results summary](results_summary.md) links the complete aggregate
 breakdowns for training, prediction, section balance, and human intervention.
 
+## Run the frozen model
+
+The [selected tree release](../../released/selected_tree.json) contains the
+34-input model's splits, missing-value directions, category encoding and leaf
+recommendations. Rudy and Karen El Helayel contributed to the model work.
+
+```bash
+python model/scripts/run_released_tree.py prepared_features.csv recommendations.csv
+```
+
+Use the prepared request-level feature columns listed in the release. The
+command writes recommendations in input order and sends denial predictions
+to human review. The release contains no training rows, student identifiers,
+historical predictions or serialized Python objects. The original fitting
+artifact and holdout schedules are stored privately. CAP-SIS still uses its
+separate allocator for live placement and timetable checks.
+
 ## Reproduce the run
 
 From the repository root with `model/requirements.txt` installed, obtain the

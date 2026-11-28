@@ -1,0 +1,213 @@
+{
+  "format_version": 1,
+  "source_revision": "adc5fc69ea14fadeb7be0647ea416185298aade9",
+  "fitted_artifact_sha256": "4937a766055d43837745be4881f6df20d43f59a6823d9d3b6f5c145461e60b40",
+  "input_columns": [
+    "major",
+    "error_type",
+    "class_level",
+    "has_petition",
+    "n_submissions",
+    "submit_rank",
+    "requests_this_term",
+    "student_overrides_before",
+    "student_registered_sections",
+    "is_lab",
+    "course_level",
+    "sections_of_course",
+    "n_clash_free_options",
+    "course_total_requests_per_seat",
+    "coreq_pair_requested",
+    "rule_n_prerequisites",
+    "rule_has_corequisite",
+    "rule_needs_senior",
+    "rule_below_standing",
+    "rule_counts_for_major",
+    "rule_required_for_major",
+    "rule_plan_year_gap",
+    "rule_focus_area",
+    "asked_clash_minutes",
+    "asked_n_clash_free_alternatives",
+    "asked_time_rank",
+    "asked_fill_rank",
+    "asked_section_requests_per_seat",
+    "asked_room_slack",
+    "asked_free_seats_at_open",
+    "asked_room_seats_left_at_open",
+    "asked_fill_at_open",
+    "asked_section_registered_requesters",
+    "course_unmet_room"
+  ],
+  "categorical_levels": {
+    "major": [
+      "CCE",
+      "CSE",
+      "ECE"
+    ],
+    "error_type": [
+      "capacity",
+      "class",
+      "prereq"
+    ]
+  },
+  "categorical_has_unknown": {
+    "major": true,
+    "error_type": true
+  },
+  "unknown_category": "unknown",
+  "blank_category_values": [
+    "",
+    "nan",
+    "None",
+    "NA",
+    "<NA>",
+    "NaN",
+    "unknown"
+  ],
+  "new_section_threshold": 0.7,
+  "nodes": [
+    {
+      "feature": "course_unmet_room",
+      "threshold": 7.5,
+      "left": 1,
+      "right": 16,
+      "missing_goes_left": true
+    },
+    {
+      "feature": "sections_of_course",
+      "threshold": 2.5,
+      "left": 2,
+      "right": 9,
+      "missing_goes_left": false
+    },
+    {
+      "feature": "asked_section_registered_requesters",
+      "threshold": 6.619689464569092,
+      "left": 3,
+      "right": 6,
+      "missing_goes_left": false
+    },
+    {
+      "feature": "asked_room_seats_left_at_open",
+      "threshold": 56.5,
+      "left": 4,
+      "right": 5,
+      "missing_goes_left": true
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "n_clash_free_options",
+      "threshold": 1.5,
+      "left": 7,
+      "right": 8,
+      "missing_goes_left": true
+    },
+    {
+      "recommendation": "rejected"
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "feature": "course_total_requests_per_seat",
+      "threshold": 0.7277777791023254,
+      "left": 10,
+      "right": 13,
+      "missing_goes_left": true
+    },
+    {
+      "feature": "course_level",
+      "threshold": 250.0,
+      "left": 11,
+      "right": 12,
+      "missing_goes_left": false
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "asked_fill_rank",
+      "threshold": 0.125,
+      "left": 14,
+      "right": 15,
+      "missing_goes_left": false
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "asked_room_seats_left_at_open",
+      "threshold": 6.5,
+      "left": 17,
+      "right": 24,
+      "missing_goes_left": true
+    },
+    {
+      "feature": "asked_fill_rank",
+      "threshold": 0.7249999940395355,
+      "left": 18,
+      "right": 21,
+      "missing_goes_left": false
+    },
+    {
+      "feature": "major=ECE",
+      "threshold": 0.5,
+      "left": 19,
+      "right": 20,
+      "missing_goes_left": true
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "n_clash_free_options",
+      "threshold": 3.5,
+      "left": 22,
+      "right": 23,
+      "missing_goes_left": true
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "feature": "class_level",
+      "threshold": 3.5,
+      "left": 25,
+      "right": 28,
+      "missing_goes_left": true
+    },
+    {
+      "feature": "submit_rank",
+      "threshold": 0.3202614486217499,
+      "left": 26,
+      "right": 27,
+      "missing_goes_left": true
+    },
+    {
+      "recommendation": "rejected"
+    },
+    {
+      "recommendation": "rejected"
+    },
+    {
+      "recommendation": "new section"
+    }
+  ]
+}
