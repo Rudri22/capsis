@@ -34,3 +34,13 @@ Feature counts are separate marginal counts, not intersections. Historical sched
 Ask staff to inspect representative cases with the actual schedule, seat budgets and applicable eligibility/exception information. Record whether each proposed placement is acceptable, infeasible, potentially acceptable with missing evidence, or unresolved, with the reason and date/source references. Do not change the original historical target merely because another allocation is acceptable.
 
 A private workbook contains all 930 model comparisons and a separate sheet for the 137 screening cases. It is not committed here. The aggregate analysis used only the locally integrity-checked original34 backup; no new model fit or allocation solver run occurred.
+
+## Reproduce the aggregate screening
+
+Using the trusted, integrity-verified private backup locally:
+
+```text
+python model/scripts/screen_requested_disagreements.py PATH_TO_PRIVATE_BACKUP.zip
+```
+
+The script prints aggregate counts only. Keep the ZIP and case-level results private.
