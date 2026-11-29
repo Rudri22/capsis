@@ -1,5 +1,11 @@
 # Last and final system
 
+For the runnable original/updated 34/11-input comparison, read
+[BRANCH_EXECUTION.md](BRANCH_EXECUTION.md) and
+[INPUT_VERSION_PROGRESS.md](INPUT_VERSION_PROGRESS.md). The notes below are
+historical context from before the portable replay was added; guarded legacy
+scripts remain guarded. Use the documented runner rather than those scripts.
+
 The agreed policy is in [ALLOCATOR_RULES.md](ALLOCATOR_RULES.md). This folder contains the research prototype, selected PR #53 engine and feasibility files, and focused tests.
 
 ## Current data state

@@ -74,10 +74,13 @@ def main():
                         help='New directory for locally generated models and aggregate metadata')
     parser.add_argument('--training', type=Path, default=TRAINING)
     parser.add_argument('--release', type=Path, default=RELEASE)
+    parser.add_argument('--updated-inputs', type=Path,
+                        help='Verified prepare_updated_inputs output; same approved cohort and labels')
     args = parser.parse_args()
     raw = args.training.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    if digest != EXPECTED_SHA256:
+    # Git on Windows can expand LF to CRLF without changing any CSV values.
+    if hashlib.sha256(raw.replace(b'\r\n', b'\n')).hexdigest() != EXPECTED_SHA256:
         raise ValueError('Training file differs from the user-approved 34-input dataset')
     release = json.loads(args.release.read_text(encoding='utf-8'))
     full = release['input_columns']
@@ -92,11 +95,19 @@ def main():
         raise ValueError('Training cohort or columns do not match the approved dataset')
     if set(table.decision.dropna()) - {'requested section', 'another section', 'new section', 'rejected'} or table.decision.isna().any():
         raise ValueError('Unexpected or missing training decision')
+    feature_version = 'original'
+    updated_manifest_sha256 = None
+    if args.updated_inputs:
+        from validate_updated_inputs import load_updated
+        table = load_updated(args.updated_inputs, 'training', table, ROOT)
+        feature_version = 'updated'
+        updated_manifest_sha256 = hashlib.sha256((args.updated_inputs/'manifest.json').read_bytes()).hexdigest()
     folds = grouped_folds(table)
     args.output.mkdir(parents=True, exist_ok=False)
     report = {'training_requests': len(table), 'training_students': int(table.student.nunique()),
               'terms': sorted(table.term_code.astype(str).unique()), 'training_sha256': digest,
-              'sklearn_version': sklearn.__version__, 'models': {}}
+              'sklearn_version': sklearn.__version__, 'models': {},
+              'feature_version':feature_version, 'updated_manifest_sha256':updated_manifest_sha256}
     for name, columns in [('34', full), ('11', small)]:
         model, depth, scores = train_one(table, columns, folds)
         model_path = args.output / f'tree_{name}_inputs_final.joblib'

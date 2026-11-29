@@ -50,8 +50,14 @@ def audit(root):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root', type=Path, default=ROOT)
+    p.add_argument('--reconcile', action='store_true', help='Include exact reconstructed timetable and unique profile reconciliation')
     args = p.parse_args()
-    print(json.dumps(audit(args.root), indent=2))
+    if args.reconcile:
+        from training_sources import load_training_sources
+        _, report = load_training_sources(args.root)
+    else:
+        report = audit(args.root)
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == '__main__':

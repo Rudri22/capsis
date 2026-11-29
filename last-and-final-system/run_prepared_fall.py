@@ -15,6 +15,8 @@ import pandas as pd
 parser = argparse.ArgumentParser(description="Run both trees and the joint allocator on prepared Fall data")
 parser.add_argument("--run", type=Path, required=True)
 parser.add_argument("--models", type=Path, required=True)
+parser.add_argument("--updated-inputs", type=Path)
+parser.add_argument("--results-output", type=Path, help="New directory for results, keeping prepared data intact")
 args = parser.parse_args()
 project=Path(__file__).resolve().parent; root=project.parent; private=args.run.resolve(); source=private/'sources'; data=private/'last_final'
 sys.path[:0]=[str(project),str(project/'pr53/web'),str(project/'replay_model'),str(root/'model')]
@@ -66,6 +68,17 @@ groups=read(source/'resis/sharing_groups.csv');groups=groups[groups.term_code.eq
 assert groups.index.is_unique
 frame=pd.read_pickle(private/'features/fall_option_frame.pkl')
 table=pd.read_pickle(private/'features/fall_tree_inputs.pkl')
+if args.updated_inputs:
+ from validate_updated_inputs import load_updated
+ if model_metadata.get('feature_version') != 'updated' or model_metadata.get('updated_manifest_sha256') != digest(args.updated_inputs/'manifest.json'):
+  raise ValueError('Models and updated feature preparation do not match')
+ table=load_updated(args.updated_inputs,'fall',table,root,run=private)
+elif model_metadata.get('feature_version','original') != 'original':
+ raise ValueError('Updated models require updated Fall inputs')
+results_output=args.results_output.resolve() if args.results_output else data
+if args.results_output:results_output.mkdir(parents=True,exist_ok=False)
+if any((results_output/name).exists() for name in ('capacity_snapshot.csv','fall_34_system_results.csv','fall_11_system_results.csv')):
+ raise ValueError('Choose a new results directory; earlier results must remain available for audit')
 req=read(source/'clean/requests.csv').set_index('request_id',drop=False)
 dec=read(source/'clean/decisions.csv').set_index('request_id',drop=False)
 fall_enrollments=read(data/'fall_user_request_time_enrollments.csv')
@@ -89,9 +102,20 @@ for rid in table.index:
   'submitted_at':r.completion_time or None,'graduating_this_term':None,'technical_elective':None})
 
 resources={}; section_evidence={}; missing_reasons={}
+from replay_capacity import cohort_snapshot,room_inventory,verify_proposals,CAPACITY_BASIS
+capacity_snapshot,capacity_info=cohort_snapshot(sections,req,dec,table.index,term)
+capacity_snapshot.to_csv(results_output/'capacity_snapshot.csv',index=False)
+room_limits,rooms_by_section,room_issues=room_inventory(meet,capacity_snapshot,read(project/'fall_no_fixed_meetings.csv'))
+(results_output/'room_resource_inventory.json').write_text(json.dumps(room_limits,indent=2),encoding='utf-8')
+capacity_info.update(snapshot_sha256=digest(results_output/'capacity_snapshot.csv'),
+ room_inventory_sha256=digest(results_output/'room_resource_inventory.json'),
+ allocator_input_sha256=digest(root/'last_final_data/allocator data.csv'),
+ selected_recorded_outcomes_sha256=digest(source/'clean/decisions.csv'))
+
 def starting(crn):
- if crn not in sections.index:return None
- return num(sections.loc[crn,'estimated_start_enrollment_all_used_overrides'])
+ if crn not in capacity_snapshot.index or capacity_snapshot.loc[crn,'status']!='usable_conditional_reconstruction':return None
+ return num(capacity_snapshot.loc[crn,'protected_background'])
+
 def section_resource(crn):
  if crn in section_evidence or crn in missing_reasons:return
  problems=[]
@@ -99,31 +123,12 @@ def section_resource(crn):
   missing_reasons[crn]='Section missing from archived RESIS capacity table';return
  s=sections.loc[crn];cap=num(s.published_capacity_used);start=starting(crn)
  if cap is None or cap<=0:problems.append('published capacity missing or zero')
- if start is None or start<0:problems.append('starting enrollment unknown or negative')
- ms=meet[meet.crn.eq(crn)]
- if ms.empty:problems.append('section meetings missing')
+ if start is None or start<0:problems.append('background occupancy unresolved; original negative estimates remain flagged')
+ if crn in room_issues:problems.append(room_issues[crn])
  roomkeys=[];evidence=[]
- for idx,m in ms.iterrows():
-  physical=num(m.room_capacity);gid=m.sharing_group_id
-  if not m.room or m.room.upper()=='TBA' or physical is None or physical<=0:
-   problems.append('meeting room or room capacity unknown');continue
-  if not m.days or not m.start_24 or not m.end_24:
-   problems.append('meeting time unknown');continue
-  if gid:
-   if gid not in groups.index:problems.append('shared room record missing');continue
-   g=groups.loc[gid]; members=g.crns.split(); starts=[starting(x) for x in members]
-   if g.exact_same_time!='yes' or crn not in members or any(v is None or v<0 for v in starts):
-    problems.append('shared room starting occupancy unknown');continue
-   archived=[num(sections.loc[x,'enrolled']) if x in sections.index else None for x in members]
-   if any(v is None for v in archived) or sum(archived)!=num(g.total_enrolled):
-    problems.append('shared room enrollment does not reconcile');continue
-   occupied=sum(starts);key='shared:'+gid
-  else:
-   if start is None or start<0:continue
-   occupied=start;key='meeting:'+crn+':'+str(idx)
-  remaining=max(0,physical-occupied)
-  if key in resources and resources[key].remaining!=remaining:problems.append('shared room resource disagrees');continue
-  resources[key]=Resource(remaining=remaining);roomkeys.append(key);evidence.append(RoomEvidence(str(m.meeting_type),remaining))
+ for key in rooms_by_section.get(crn,[]):
+  room=room_limits[key];remaining=room['remaining']
+  resources[key]=Resource(remaining=remaining);roomkeys.append(key);evidence.append(RoomEvidence(key,remaining))
  if not roomkeys:problems.append('no complete room resources')
  if problems:
   missing_reasons[crn]='; '.join(sorted(set(problems)));return
@@ -158,6 +163,9 @@ for model in ('34','11'):
  artifact=args.models/f'tree_{model}_inputs_final.joblib'; fitted=joblib.load(artifact); features=table[fitted['inputs']]
  print('Running real Fall replay:',model,'inputs,',len(table),'requests and',len(options),'options',flush=True)
  result=system.run_system(term_code=term,checker=checker,features=features,requests=raw_requests,options=options,resources=resources,resource_term_code=term,model_artifact=artifact,historical_course_limits=limits,approved_section_expansions=approved,manual_choices={})
+ capacity_audit=verify_proposals(result['proposals'],capacity_snapshot,room_limits,rooms_by_section)
+ scenario_audit=verify_proposals(result['historical_expansion_scenario']['proposals'],capacity_snapshot,room_limits,rooms_by_section)
+ (results_output/f'capacity_audit_{model}.json').write_text(json.dumps({'main':capacity_audit,'historical_expansion_scenario':scenario_audit},indent=2),encoding='utf-8')
  proposals={o['request_id']:o for o in result['proposals']};pending={o['request_id']:o for o in result['pending_tie_proposals']};inc={}
  scenario=result['historical_expansion_scenario'];planned={o['request_id']:o for o in scenario['proposals']}
  for x in result['capacity_increase_requests']:inc.setdefault(x['request_id'],[]).append(x['crn'])
@@ -167,9 +175,9 @@ for model in ('34','11'):
   checked_request,_=checker.request(rid)
   held=sorted(s.crn for s in checked_request.student.registrations if s.crn and s.codes & checked_request.codes)
   records.append({'request_id':rid,'student':r.student,'course':r.course,'requested_crn':r.requested_crn,'recorded_tree_label':table.loc[rid,'decision'],'recorded_outcome':d.outcome,'recorded_placed_crn':d.placed_crn,'tree_prediction':predictions[rid],'proposed_crn':o['crn'] if o else '', 'requested_section_in_timetable':result['requested_section_in_timetable'].get(rid,''),'switch_from_crn':o.get('switch_from_crn','') if o else '', 'existing_course_crns_in_timetable':'|'.join(held),'tentative_crn_pending_tie':p['crn'] if p else '', 'staff_review':result['staff_review'].get(rid,''),'capacity_increase_crns_for_review':'|'.join(inc.get(rid,[])), 'historical_expansion_scenario_crn':planned[rid]['crn'] if rid in planned else '', 'scenario_requires_staff_approval':rid in planned,'candidate_evidence_gaps':' | '.join(sorted({missing_reasons[sid(v)] for v in frame.loc[frame.request_id.eq(rid),'option_id'] if sid(v) in missing_reasons}))})
- out=pd.DataFrame(records);out.to_csv(data/f'fall_{model}_system_results.csv',index=False)
+ out=pd.DataFrame(records);out.to_csv(results_output/f'fall_{model}_system_results.csv',index=False)
  summary[model]={'requests':len(out),'tree_correct':int(out.tree_prediction.eq(out.recorded_tree_label).sum()),'tree_prediction_distribution':out.tree_prediction.value_counts().to_dict(),'proposed_sections':len(proposals),'requested_section_in_timetable_needs_review':len(result['requested_section_in_timetable']),'staff_review':len(result['staff_review']),'tie_requests':len({i for x in result['priority_ties'] for i in x['request_ids']}),'capacity_increase_request_count':len(inc),'selected_crn_agrees_recorded':int(((out.proposed_crn!='') & out.proposed_crn.eq(out.recorded_placed_crn)).sum()),'optimizer':result['optimizer_diagnostics'],'historical_expansion_scenario':{'proposals':len(planned),'all_require_staff_review':True,'added_seats':scenario['additional_seats_by_section'],'optimizer':scenario['optimizer_diagnostics']},'review_reasons':out.staff_review[out.staff_review.ne('')].value_counts().to_dict()}
  print(json.dumps(summary[model],indent=2),flush=True)
-report={'cohort':'188 selected requests; 202710-0185 excluded','warning':'Retrospective evaluation: test data previously examined. Negative estimates remain review. No actual registrations changed.','options_checked':len(options),'resource_sections_complete':len(section_evidence),'resource_sections_incomplete':len(missing_reasons),'models':summary}
-(data/'fall_final_system_replay.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+report={'cohort':'188 selected requests; 202710-0185 excluded','warning':'Conditional retrospective replay: selected placements are assumed included in the archive; noncohort seats are protected. No actual registrations changed.','model_role':model_metadata.get('baseline_type','trained decision tree'),'capacity_basis':CAPACITY_BASIS,'capacity_reconciliation':capacity_info,'options_checked':len(options),'resource_sections_complete':len(section_evidence),'resource_sections_incomplete':len(missing_reasons),'models':summary}
+(results_output/'fall_final_system_replay.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 
