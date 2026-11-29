@@ -7,7 +7,7 @@ This file documents how the data in this folder is intended to be used.
 - `34 input clean data.csv`: the approved preserved original reference, containing 930 training requests, the 34 predictors, request/semester metadata and the recorded decision label.
 - `training data time tables.csv`: one row for each of those 930 training requests. These are partial reconstructions from later schedules with identified granted sections removed; they are not independently verified request-time snapshots.
 - `testing data timetables.csv`: 189 Fall test requests matched to the supplied request-time timetable. One request has no matched timetable; some listed courses have no usable meeting time.
-- `real department data.zip`: department workbook bundle. This file is pending until every uploaded workbook can be obtained and checked.
+- `real department data.zip`: department workbook bundle containing 22 uploaded Excel workbooks, organized by semester. The ZIP includes a SHA-256 manifest; original workbooks and sheets are preserved.
 
 ## Cohorts
 
