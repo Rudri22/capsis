@@ -12,4 +12,11 @@ The old Fall features, clash checks, predictions and allocator outputs were calc
 
 The starting timetable and department forms are in `last_final_data/real department data.zip`. The local decision index is generated from those department records; recorded placement CRNs include both staff-recorded and schedule-derived labels. Removal is by exact student and CRN, with no guessed sections. Unknown grants, later additions, drops and discrepancies cannot be settled just by removing identified CRNs. The two confirmed no-fixed-meeting Fall sections are listed in `fall_no_fixed_meetings.csv`.
 
-For a future run, use only the organized source data and verify exact file versions, cohort membership, request/section joins and outcome exclusions. Missing schedules and restrictions remain unknown. Staff must approve capacity increases and confirm new sections; no registration changes happen automatically.
+For a future run, use only the organized source data and verify exact file versions, cohort membership, request/section joins and outcome exclusions. Missing schedules and restrictions remain unknown. Apply the user-approved section-specific increase policy and require any further authority where evidence is missing; staff confirm new sections. No registration changes happen automatically.
+
+
+## Approved choices and smaller-group labs
+
+The allocator interface accepts explicit `manual_choices` and keeps the tree prediction separate. It raises an error if the supplied resources cannot accommodate all choices. Smaller-group lab evidence is term- and course-scoped in `confirmed_grouped_labs.csv`; `lab_group_policy.py` identifies those records. Group schedules and sizes remain unknown. A scenario that relaxes simultaneous lab-room occupancy is provisional and cannot certify room feasibility.
+
+An experimental local rerun applied corrected inputs and user choices. The guarded branch replay has not been converted into a self-contained runner and does not automatically read those local decisions or the confirmed group evidence. Rebuild all affected features and resources before a future run; do not silently substitute earlier local snapshots.

@@ -65,7 +65,7 @@ if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve(
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
 
 
-def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None):
+def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None):
     if term_code is None or not str(term_code).strip():
         raise ValueError("A semester code is required")
     if resource_term_code is None or str(resource_term_code) != str(term_code):
@@ -84,6 +84,9 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         already_extra = max(0, int(resource.occupied - resource.capacity))
         resources[key] = replace(resource, extra_limit=max(0, total_extra - already_extra))
     request_map = {r["request_id"]: r for r in requests}
+    manual_choices = dict(manual_choices or {})
+    if set(manual_choices) - set(request_map):
+        raise ValueError('Manual choice references an unknown request')
     if len(request_map) != len(requests):
         raise ValueError("Duplicate request IDs")
     for row in [*requests, *options]:
@@ -94,6 +97,8 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     first_score={t:1-(i/(len(ordered)+1)) for i,t in enumerate(ordered)}
     candidates, source_options, review, requested_section_in_timetable = [], [], {}, {}
     for r in requests:
+        if r['request_id'] in manual_choices:
+            continue
         if r['prediction']=='requested section' and r.get('already_registered_crn'):
             requested_section_in_timetable[r['request_id']]=str(r['already_registered_crn'])
             review[r['request_id']]='Requested section appears in supplied timetable; verify timing and whether the request still needs placement.'
@@ -118,7 +123,11 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         if not requested_set and r.get('requested_crn'):
             requested_set={str(r['requested_crn'])}
         requested = bool(r.get('any_section')) or str(o['crn']) in requested_set
-        if not r.get('any_section') and requested != (r["prediction"] == "requested section"):
+        if rid in manual_choices:
+            choice = manual_choices[rid]
+            if choice is not None and str(o['crn']) != str(choice):
+                continue
+        elif not r.get('any_section') and requested != (r["prediction"] == "requested section"):
             continue
         if o.get("resource_evidence_missing"):
             continue
@@ -130,7 +139,9 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         context = priority_context(semester_type=r["semester_type"], class_level=r["class_level"],
                                    technical_elective=r["technical_elective"], clash=o["clash"])
         priority = priority_score(context, len(requests))
-        if priority is None:
+        if priority is None and rid in manual_choices:
+            priority = 0  # Explicit user instruction; unknown facts remain visible in checks.
+        elif priority is None:
             review[rid] = "Semester, class level, or clash status needs review."
             continue
         candidates.append(Candidate(request=rid, resources={k: 1 for k in resource_keys},
@@ -141,9 +152,16 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     filtered = [(c, o) for c, o in zip(candidates, source_options) if c.request not in review]
     candidates = [c for c, _ in filtered]
     source_options = [o for _, o in filtered]
+    if manual_choices:
+        # User-confirmed individual choices take precedence over ordinary priority,
+        # while the PR #53 engine still enforces all supplied resource constraints.
+        bonus = (len(requests)+1) * (len(requests)+1)
+        candidates = [replace(c, priority=c.priority+bonus) if c.request in manual_choices else c for c in candidates]
     result, first_come_verified = _allocate_first_come(candidates, resources, timestamps)
     chosen = [source_options[i] for i in result.chosen]
     selected = {o["request_id"] for o in chosen}
+    if set(manual_choices) - selected:
+        raise ValueError('Some user choices cannot be placed together under supplied constraints: '+', '.join(sorted(set(manual_choices)-selected)))
     for r in requests:
         rid = r["request_id"]
         if rid not in selected and rid not in review:

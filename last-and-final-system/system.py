@@ -10,7 +10,7 @@ from candidate_evidence import SeatEvidence, assess_seat
 from dataclasses import replace
 
 
-def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None, approved_section_expansions=None):
+def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None, approved_section_expansions=None, manual_choices=None):
     requests = [dict(r) for r in requests]
     options = [dict(o) for o in options]
     ids = {r["request_id"] for r in requests}
@@ -37,7 +37,7 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
     tree_decisions = predict(features, artifact_path=model_artifact) if model_artifact is not None else predict(features)
     for request in requests:
         request["prediction"] = tree_decisions.loc[request["request_id"]]
-    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits, approved_section_expansions=approved_section_expansions)
+    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits, approved_section_expansions=approved_section_expansions, manual_choices=manual_choices)
     result["tree_predictions"] = tree_decisions.to_dict()
     from collections import Counter
     new_demand = Counter(r.get('course') for r in requests if r['prediction'] == 'new section')

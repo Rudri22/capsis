@@ -1,6 +1,22 @@
 from joint_stage import Resource, propose
 
 
+def test_explicit_manual_choice_can_select_alternative_without_changing_tree():
+    r=dict(request('a'),submitted_at='2026-04-29 09:00:00')
+    alternative=dict(option('a'),crn='101')
+    out=propose(202710,[r],[alternative],{'sec':Resource(remaining=1),'room':Resource(remaining=1)},
+                resource_term_code=202710,manual_choices={'a':'101'})
+    assert out['proposals'][0]['crn']=='101'
+    assert r['prediction']=='requested section'
+
+
+def test_infeasible_manual_choice_is_not_silently_accepted():
+    import pytest
+    with pytest.raises(ValueError,match='cannot be placed'):
+        propose(202710,[request('a')],[option('a')],{'sec':Resource(remaining=1),'room':Resource(remaining=0)},
+                resource_term_code=202710,manual_choices={'a':'100'})
+
+
 def test_approved_exact_section_expansion_is_limited_by_room():
     resources={'section:100':Resource(remaining=0,balance_group='EECE 123',occupied=20,capacity=20),
                'room':Resource(remaining=1)}
