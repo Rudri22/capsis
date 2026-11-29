@@ -1,0 +1,113 @@
+"""Train both approved trees from the organized 930-request training file only.
+
+Example: python last-and-final-system/train_from_organized.py --output local-output/models
+No test labels or Fall inputs are used for training or depth selection.
+"""
+import argparse
+import hashlib
+import json
+import warnings
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+import sklearn
+from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
+from sklearn.tree import DecisionTreeClassifier
+
+from decision_tree_model import Encoder, NEW_SECTION_BAR, recommend
+
+ROOT = Path(__file__).resolve().parent.parent
+TRAINING = ROOT / 'last_final_data' / '34 input clean data.csv'
+RELEASE = ROOT / 'model' / 'released' / 'selected_tree.json'
+EXPECTED_SHA256 = '39bcf4fb14f4d706837b7ae9c2d948033f5ccfc23e2c86c64939e0175255eabe'
+
+
+def grouped_folds(table):
+    groups = table.student.astype(str).str.strip()
+    if table.empty or not table.index.is_unique or table.student.isna().any() or groups.eq('').any():
+        raise ValueError('Training requires unique requests and known student groups')
+    n = min(5, groups.nunique())
+    if n < 2:
+        raise ValueError('Grouped validation needs at least two students')
+    with warnings.catch_warnings():
+        warnings.filterwarnings('ignore', message='The least populated class')
+        try:
+            folds = list(StratifiedGroupKFold(n_splits=n, shuffle=True, random_state=0).split(
+                table, table.decision, groups=groups))
+        except ValueError:
+            folds = []
+        if not folds or any(not len(a) or not len(b) for a, b in folds):
+            folds = list(GroupKFold(n_splits=n).split(table, groups=groups))
+    for a, b in folds:
+        if set(groups.iloc[a]) & set(groups.iloc[b]):
+            raise ValueError('Student appears on both sides of a validation fold')
+    return folds
+
+
+def train_one(table, columns, folds):
+    scores = {}
+    for depth in (2, 3, 4, 5):
+        correct = total = 0
+        for train_idx, valid_idx in folds:
+            train, valid = table.iloc[train_idx], table.iloc[valid_idx]
+            encoder = Encoder().fit(train, columns)
+            tree = DecisionTreeClassifier(max_depth=depth, min_samples_leaf=5, random_state=0)
+            tree.fit(encoder.transform(train), train.decision)
+            predicted = recommend(tree, encoder.transform(valid))
+            correct += int((predicted == valid.decision.to_numpy(dtype=object)).sum())
+            total += len(valid)
+        scores[depth] = correct / total
+    best = max(scores.values())
+    chosen_depth = min(depth for depth, score in scores.items() if score >= best - 1e-9)
+    encoder = Encoder().fit(table, columns)
+    tree = DecisionTreeClassifier(max_depth=chosen_depth, min_samples_leaf=5, random_state=0)
+    tree.fit(encoder.transform(table), table.decision)
+    return {'encoder': encoder, 'tree': tree, 'inputs': list(columns),
+            'new_section_threshold': NEW_SECTION_BAR}, chosen_depth, scores
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True,
+                        help='New directory for locally generated models and aggregate metadata')
+    parser.add_argument('--training', type=Path, default=TRAINING)
+    parser.add_argument('--release', type=Path, default=RELEASE)
+    args = parser.parse_args()
+    raw = args.training.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != EXPECTED_SHA256:
+        raise ValueError('Training file differs from the user-approved 34-input dataset')
+    release = json.loads(args.release.read_text(encoding='utf-8'))
+    full = release['input_columns']
+    used = {node['feature'].split('=', 1)[0] for node in release['nodes'] if 'feature' in node}
+    small = [col for col in full if col in used]
+    if len(full) != 34 or len(small) != 11 or 'term_code' in full or 'term_type' in full:
+        raise ValueError('Selected-tree input schema is not the approved 34/11 schema')
+    table = pd.read_csv(args.training, dtype={'request_id': str, 'student': str}).set_index('request_id')
+    if (len(table) != 930 or table.student.nunique() != 470 or
+            set(table.term_code.astype(str)) != {'202520', '202610', '202620'} or
+            not table.index.is_unique or not set(full).issubset(table.columns)):
+        raise ValueError('Training cohort or columns do not match the approved dataset')
+    if set(table.decision.dropna()) - {'requested section', 'another section', 'new section', 'rejected'} or table.decision.isna().any():
+        raise ValueError('Unexpected or missing training decision')
+    folds = grouped_folds(table)
+    args.output.mkdir(parents=True, exist_ok=False)
+    report = {'training_requests': len(table), 'training_students': int(table.student.nunique()),
+              'terms': sorted(table.term_code.astype(str).unique()), 'training_sha256': digest,
+              'sklearn_version': sklearn.__version__, 'models': {}}
+    for name, columns in [('34', full), ('11', small)]:
+        model, depth, scores = train_one(table, columns, folds)
+        model_path = args.output / f'tree_{name}_inputs_final.joblib'
+        joblib.dump(model, model_path)
+        report['models'][name] = {'inputs': len(columns), 'depth': depth,
+            'grouped_validation_accuracy_by_depth': scores,
+            'model_file': model_path.name, 'model_sha256': hashlib.sha256(model_path.read_bytes()).hexdigest()}
+    (args.output / 'training_metadata.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == '__main__':
+    main()
+
