@@ -46,6 +46,15 @@ request-time evidence are accepted by default. Reconstructed data requires
 reported as reconstructed, not verified; the adapter checks assertions but
 cannot independently certify them.
 
+For explicitly opted-in reconstructed snapshots only, candidates may use
+`eligibility_assessed_in_reconstruction: true` and
+`timetable_assessed_in_reconstruction: true` instead of the respective verified
+flags. These assertions describe a retrospective assessment, not verified
+eligibility or a request-time timetable. An explicitly false verified flag is
+not overridden. All other evidence and allocation requirements still apply.
+Document the underlying assumptions in the evidence reference and do not use
+the results for live registration decisions.
+
 All feasible options remain eligible, so the tree's category cannot block
 course access. The opt-in tree-category objective follows the access and
 applicable balance stages. The solver can override it to preserve those
@@ -121,4 +130,5 @@ proposals and unresolved requests; constraint violations, staff workload and
 denominators. Compare with the department as well as the matched allocator
 baseline. Keep fitted-release results separate from out-of-fold development
 predictions. A training replay is not an unbiased estimate of future impact.
+
 

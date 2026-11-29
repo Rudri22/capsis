@@ -151,7 +151,13 @@ def solve_snapshot(snapshot, config=None):
     enrolled_requests = set()
     for row in snapshot["candidates"]:
         for flag in ("eligibility_verified", "timetable_verified"):
-            if row.get(flag) is not True:
+            assessed = flag.replace("_verified", "_assessed_in_reconstruction")
+            reconstruction_assessed = (
+                evidence == "reconstructed"
+                and row.get(flag) is None
+                and row.get(assessed) is True
+            )
+            if row.get(flag) is not True and not reconstruction_assessed:
                 raise AllocationError(f"Candidate evidence is pending: {flag}")
         if any(
             not isinstance(row.get(k), str) or not row[k].strip()
@@ -338,4 +344,5 @@ def run_snapshot(facts, out, config=None):
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     return result
+
 

@@ -158,6 +158,36 @@ def test_reconstructed_data_requires_explicit_opt_in(payload, artifact):
     assert "not verified" in report["allocation"]["interpretation"]
 
 
+def test_reconstructed_candidate_assessments_require_retrospective_opt_in(payload, artifact):
+    payload["snapshot"]["evidence_status"] = "reconstructed"
+    for candidate in payload["snapshot"]["candidates"]:
+        candidate.pop("eligibility_verified")
+        candidate.pop("timetable_verified")
+        candidate["eligibility_assessed_in_reconstruction"] = True
+        candidate["timetable_assessed_in_reconstruction"] = True
+    with pytest.raises(AllocationError, match="reconstructed"):
+        allocate_tree_sections(payload, artifact)
+    report = allocate_tree_sections(payload, artifact, allow_reconstructed=True)
+    assert report["allocation"]["input_evidence_status"] == "reconstructed"
+    assert "not verified" in report["allocation"]["interpretation"]
+    payload["snapshot"]["candidates"][0]["timetable_assessed_in_reconstruction"] = False
+    with pytest.raises(AllocationError, match="timetable_verified"):
+        allocate_tree_sections(payload, artifact, allow_reconstructed=True)
+    payload["snapshot"]["candidates"][0]["timetable_assessed_in_reconstruction"] = True
+    payload["snapshot"]["candidates"][0]["eligibility_verified"] = False
+    with pytest.raises(AllocationError, match="eligibility_verified"):
+        allocate_tree_sections(payload, artifact, allow_reconstructed=True)
+
+
+def test_reconstructed_assessments_do_not_satisfy_verified_snapshots(payload, artifact):
+    payload["snapshot"]["evidence_status"] = "verified_request_time"
+    candidate = payload["snapshot"]["candidates"][0]
+    candidate.pop("timetable_verified")
+    candidate["timetable_assessed_in_reconstruction"] = True
+    with pytest.raises(AllocationError, match="timetable_verified"):
+        allocate_tree_sections(payload, artifact, allow_reconstructed=True)
+
+
 def test_matched_comparison_reports_access_requested_and_section_fill(payload, artifact):
     original = deepcopy(payload)
     report = compare_tree_to_baseline(payload, artifact)
@@ -446,4 +476,5 @@ def test_competing_students_do_not_get_the_same_last_seat(payload, artifact):
     assert len(report["proposed_placements"]) == 1
     assert report["proposed_placements"][0]["section_crn"] == "102"
     assert len(report["allocation"]["department_review"]["requests"]) == 1
+
 
