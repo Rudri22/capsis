@@ -29,6 +29,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Keep the student-facing published section capacity separate from physical room capacity and course-level extra-seat policy. Check each required room and any shared-room constraint; balance sections by occupancy rate.
 - The user approves increases supported by the recorded extra seats for the same section. In a retrospective test, the section's recorded enrollment above its known, positive published capacity is the maximum supported increase. Count any existing enrollment above capacity against that allowance, and still enforce all room and shared-room limits. A missing or zero published capacity does not establish an increase; the pooled course total must not be treated as approval for an individual section. Such end-of-period evidence is retrospective and is not a verified prospective authorization for future semesters.
 - The user confirmed Fall 202710 EECE 210 CRN 11335's published capacity is 20. Do not replace it with the 60-seat lecture room size; other meetings also constrain it.
+- The user confirmed students attend the Fall EECE 425, EECE 470L, and EECE 655L labs in smaller groups. Section enrollment is therefore not necessarily simultaneous room occupancy. Group schedules, membership, and group size remain unverified; room capacity applies to each simultaneous group, and unknown group arrangements must be identified in recommendations.
 - Preserve the seven negative starting-enrollment figures as flagged data. Never use a negative enrollment as an actual student count or derive new available seats from it without review.
 
 ## Timetables and cohort
@@ -37,7 +38,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Fall test timetables use the organized department workbook with the exact CRNs identified as granted for the selected requests removed across each student's selected requests. Do not use outcome labels or the removal audit as tree inputs. Source completeness, later drops and unmatched changes cannot be proven from subtraction alone.
 - PHIL 200A CRN 12828 and EECE 499 CRN 11455 in Fall 202710 have no fixed meeting time, confirmed by the user. Other untimed meetings remain unknown unless separately verified.
 - Assume E4 for request 202710-0235 only, as the user instructed. Other missing class levels and training timetables stay unknown; do not infer E1 clash-free status.
-- Fall request 202710-0222 records 'all sections'; 202710-0236 records CRNs 11452/11453. The requested sections for 202710-0223, 202710-0224 and 202710-0231 are unknown in the available records.
+- Fall request 202710-0222 records 'all sections'; 202710-0236 records CRNs 11452/11453. The user instructed treating 11436 as the requested section for 202710-0223; the original request field was blank. The requested sections for 202710-0224 and 202710-0231 remain unknown in the available records.
 
 ## Testing and saved work
 
