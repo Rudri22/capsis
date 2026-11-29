@@ -26,13 +26,22 @@ def main():
         row = requests.loc[mask].iloc[0]
         if row.term_code != change['term_code'] or row.course != change['course'] or row[change['field']] != change['original_value']:
             raise ValueError('Source request does not match the approved correction')
+        if change['corrected_value'] and (not change['corrected_value'].isdigit() or len(change['corrected_value']) != 5):
+            raise ValueError('A corrected CRN must be a five-digit section number')
         if change['corrected_value']:
-            raise ValueError('This correction must not invent an intended lecture section')
+            sections = pd.read_csv(src / 'sections.csv', dtype=str, keep_default_na=False)
+            valid = sections.term_code.eq(change['term_code']) & sections.course.eq(change['course']) & sections.crn.eq(change['corrected_value'])
+            if not valid.any():
+                raise ValueError('Corrected CRN is not a section of the requested course and term')
         requests.loc[mask, change['field']] = change['corrected_value']
         # Keep the unmodified submitted text in requested_crn_raw for provenance.
     shutil.copytree(src, dst)
     requests.to_csv(dst / 'requests.csv', index=False)
-    print(f'Applied {len(corrections)} verified correction(s); raw submission preserved.')
+    (dst / 'REBUILD_REQUIRED.txt').write_text(
+        'Request data changed. Rebuild options, model inputs, and decision categories before evaluation; '
+        'the original options and decisions in this copy are stale. Preserve original source records.\n',
+        encoding='utf-8')
+    print(f'Applied {len(corrections)} verified correction(s); raw submission preserved; rebuild required.')
 
 
 if __name__ == '__main__':
