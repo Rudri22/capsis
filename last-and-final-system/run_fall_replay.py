@@ -19,6 +19,7 @@ sys.path[:0]=[str(project),str(project/'pr53/web'),str(private/'pinned/model'),s
 from feasibility_stage import create_checker
 from joint_stage import Resource
 from candidate_evidence import SeatEvidence,RoomEvidence
+from request_class_evidence import resolve_class_level
 import system
 
 def read(p):return pd.read_csv(p,dtype=str,keep_default_na=False)
@@ -44,8 +45,8 @@ assert len(table)==188 and table.index.is_unique
 frame=frame[frame.request_id.isin(table.index)&~frame.is_new_section_option.astype(bool)].drop_duplicates(['request_id','option_id'])
 raw_requests=[]
 for rid in table.index:
- r=req.loc[rid];level=r.class_code if r.class_code in {'E1','E2','E3','E4'} else 'graduate' if r.class_code in {'GR','PhD','PHD'} else None
- if rid=='202710-0235':level='E4'  # User-approved assumption for this request only.
+ r=req.loc[rid];level,level_source=resolve_class_level(r,req)
+ if rid=='202710-0235':level,level_source='E4','user_assumed_E4'  # User-approved assumption for this request only.
  raw_text=str(r.requested_crn_raw).strip();any_section=bool(re.fullmatch(r'all\s+sec(?:tions?)?\.?',raw_text,flags=re.I))
  explicit_crns=re.findall(r'(?<!\d)\d{5}(?!\d)',raw_text)
  available=set(frame.loc[frame.request_id.eq(rid),'option_id'].astype(str))
@@ -56,7 +57,7 @@ for rid in table.index:
  raw_requests.append({'request_id':rid,'term_code':term,'course':r.course,'requested_crn':sid(r.requested_crn),
   'requested_crns':requested_crns,'any_section':any_section,'semester_type':'fall','class_level':level,
   'already_registered_crn':already,
-  'class_level_source':'user_assumed_E4' if rid=='202710-0235' else 'request_record',
+  'class_level_source':level_source,
   'submitted_at':r.completion_time or None,'graduating_this_term':None,'technical_elective':None})
 
 resources={}; section_evidence={}; missing_reasons={}
@@ -142,3 +143,4 @@ for model in ('34','11'):
  print(json.dumps(summary[model],indent=2),flush=True)
 report={'cohort':'188 selected requests; 202710-0185 excluded','warning':'Retrospective reconstruction; test data previously examined. Negative estimates remain review. Historical evidence is not a prospective snapshot. No actual registrations changed.','options_checked':len(options),'resource_sections_complete':len(section_evidence),'resource_sections_incomplete':len(missing_reasons),'models':summary}
 (data/'fall_final_system_replay.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+
