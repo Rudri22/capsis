@@ -8,6 +8,8 @@
 - `real department data.zip`: 22 original department workbooks organized by semester with a SHA-256 manifest.
 - `other data/resis capacity by course.csv` and `other data/resis capacity by section.csv`: historical RESIS counts, by semester and course or CRN. Preserve the course-and-section relationship when aggregating.
 
+- `allocator data.csv`: combined capacity results, one section per row. Course totals repeat on each section row and must be counted once per course and semester.
+
 ## RESIS historical capacity interpretation
 
 The connector documents the displayed numerator as enrolled and denominator as the published student-facing capacity. Following the user's instruction, section over-capacity is max(0, enrolled minus published capacity); the signed difference is also kept. Course totals sum positive section differences, rather than netting them against unfilled sections.
