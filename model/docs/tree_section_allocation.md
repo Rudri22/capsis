@@ -36,6 +36,11 @@ whether an option matches that CRN and rejects a conflicting candidate
 `requested` flag. Any-section and unknown preferences remain distinct and are
 not counted as exact CRN matches.
 
+When a request, feature, section, candidate, or department-reference row has a
+`term_code`, it must match the snapshot's `term_code`. Untagged rows remain
+supported, so callers must still verify that all source data belongs to the
+semester being compared.
+
 The snapshot uses `capsis_model.allocation_plan.solve_snapshot`: supply the
 complete section inventory, candidate options, conflicts, budgets, and
 eligibility and timetable evidence. Existing section resource IDs are their

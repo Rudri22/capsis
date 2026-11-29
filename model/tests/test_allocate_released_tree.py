@@ -77,6 +77,35 @@ def test_another_section_selects_specific_feasible_crn(payload, artifact):
     assert report["allocation"]["solver"]["optimal"] is True
 
 
+@pytest.mark.parametrize("group", ["request_roster", "resources", "candidates", "feature_rows"])
+def test_rejects_rows_tagged_with_another_term(payload, artifact, group):
+    rows = payload[group] if group == "feature_rows" else payload["snapshot"][group]
+    rows[0]["term_code"] = "another-semester"
+    with pytest.raises(AllocationError, match="term_code conflicts"):
+        allocate_tree_sections(payload, artifact)
+
+
+def test_accepts_matching_term_tags_and_untagged_rows(payload, artifact):
+    payload["snapshot"]["term_code"] = "202710"
+    payload["snapshot"]["resources"][0]["term_code"] = 202710
+    payload["feature_rows"][0]["term_code"] = "202710"
+    result = allocate_tree_sections(payload, artifact)
+    assert result["proposed_placements"]
+
+
+def test_rejects_term_tag_without_snapshot_term(payload, artifact):
+    del payload["snapshot"]["term_code"]
+    payload["snapshot"]["candidates"][0]["term_code"] = "202710"
+    with pytest.raises(AllocationError, match="snapshot term_code is required"):
+        allocate_tree_sections(payload, artifact)
+
+
+def test_rejects_department_reference_from_another_term(payload, artifact):
+    payload["department_observed"] = {"term_code": "another-semester"}
+    with pytest.raises(AllocationError, match="term_code conflicts"):
+        allocate_tree_sections(payload, artifact)
+
+
 def test_unavailable_alternative_falls_back_to_feasible_requested_section(payload, artifact):
     payload["snapshot"]["resources"][1]["remaining"] = 0
     payload["snapshot"]["resources"][1]["occupied"] = 10

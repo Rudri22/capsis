@@ -28,6 +28,33 @@ def _key(row):
     return student, course
 
 
+def _check_declared_term(snapshot, feature_rows, payload):
+    """Reject contradictory term tags without guessing the scope of untagged rows."""
+    groups = [
+        snapshot.get("request_roster"),
+        snapshot.get("resources"),
+        snapshot.get("candidates"),
+        feature_rows,
+    ]
+    reference = payload.get("department_observed")
+    if isinstance(reference, dict):
+        groups.extend(([reference], reference.get("outcomes")))
+    tagged = [
+        row["term_code"]
+        for group in groups if isinstance(group, list)
+        for row in group if isinstance(row, dict) and "term_code" in row
+    ]
+    if not tagged:
+        return
+    term = snapshot.get("term_code")
+    if term is None or isinstance(term, bool) or not str(term).strip():
+        raise AllocationError("A snapshot term_code is required for term-tagged data")
+    expected = str(term).strip()
+    if any(value is None or isinstance(value, bool) or str(value).strip() != expected
+           for value in tagged):
+        raise AllocationError("Input term_code conflicts with snapshot term_code")
+
+
 def _approved_new_sections(payload, sections):
     """Check explicit staff confirmations before treating a new CRN as usable."""
     entries = payload.get("approved_new_sections", [])
@@ -92,6 +119,7 @@ def allocate_tree_sections(payload, artifact, *, use_tree_preference=True,
         raise AllocationError("Expected an object with snapshot and feature_rows")
     snapshot = copy.deepcopy(payload["snapshot"])
     roster, feature_rows = snapshot.get("request_roster"), payload.get("feature_rows")
+    _check_declared_term(snapshot, feature_rows, payload)
     if not isinstance(roster, list):
         raise AllocationError("An explicit request_roster is required")
     if not isinstance(tree_gate, bool) or (not tree_gate and use_tree_preference):
@@ -187,7 +215,10 @@ def allocate_tree_sections(payload, artifact, *, use_tree_preference=True,
         raise AllocationError("Conflicts must name existing candidate IDs")
     snapshot["conflicts"] = [pair for pair in conflicts if not set(pair) & pending_option_ids]
     snapshot["candidates"] = [c for c in candidates if c["id"] not in pending_option_ids]
-    snapshot["resources"] = [r for r in resources if not r.get("opening", False)]
+    snapshot["resources"] = [
+        {key: value for key, value in r.items() if key != "term_code"}
+        for r in resources if not r.get("opening", False)
+    ]
     allocation = solve_snapshot(snapshot, AllocationConfig(
         objective_policy="course_access", allow_reconstructed_evidence=allow_reconstructed,
         use_category_preference=use_tree_preference,
@@ -438,4 +469,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
