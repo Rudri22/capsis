@@ -35,3 +35,9 @@ def test_unknown_fall_class_does_not_invent_an_e4_priority():
     assert context['spring_e4'] is False
     assert priority_score(context,10)==1
 
+
+def test_fall_e4_has_priority_over_fall_e3_without_assuming_graduation():
+    e4=priority_context(semester_type='fall',class_level='E4',technical_elective=None,clash=True)
+    e3=priority_context(semester_type='fall',class_level='E3',technical_elective=None,clash=False)
+    assert priority_score(e4,10)>priority_score(e3,10)
+

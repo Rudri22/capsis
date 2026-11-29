@@ -30,9 +30,11 @@ def _allocate_first_come(candidates, resources, timestamps, expansion_limits=Non
     Each lock is accepted only if an optimal solution still attains the original
     placement and priority totals. Missing/equal times are not ordered here.
     """
-    result=allocate(candidates,resources,expansion_limits=expansion_limits)
-    if not result.optimal or not candidates:
+    result=allocate(candidates,resources,expansion_limits=expansion_limits,stable_order=False)
+    if not candidates:
         return result, bool(result.optimal)
+    if not _priority_proven(result):
+        return result, False
     requests={c.request for c in candidates}; n=len(requests); multiplier=n+1
     target_count=len(result.chosen)
     target_priority=sum(candidates[i].priority for i in result.chosen)
@@ -43,6 +45,9 @@ def _allocate_first_come(candidates, resources, timestamps, expansion_limits=Non
     ordered=sorted((timestamps[rid],rid) for rid in requests
                    if timestamps[rid] is not None and counts[timestamps[rid]]==1)
     forced=set();current=result
+    # These probes establish which students can be prioritized without changing
+    # the maximum placement or priority totals. Balancing is refined afterwards.
+    probe_resources={k:replace(v,balance_group=None) for k,v in resources.items()}
     for _,rid in ordered:
         if len(forced)>=target_count:break
         selected={candidates[i].request for i in current.chosen}
@@ -51,15 +56,28 @@ def _allocate_first_come(candidates, resources, timestamps, expansion_limits=Non
         targets=forced|{rid}
         adjusted=[replace(c,priority=c.priority*multiplier+(1 if c.request in targets else 0))
                   for c in candidates]
-        trial=allocate(adjusted,resources,expansion_limits=expansion_limits)
-        if not trial.optimal:return current,False
+        trial=allocate(adjusted,probe_resources,expansion_limits=expansion_limits,stable_order=False)
+        if not _priority_proven(trial):return result,False
         picked={candidates[i].request for i in trial.chosen}
         original_priority=sum(candidates[i].priority for i in trial.chosen)
         if len(trial.chosen)==target_count and original_priority==target_priority and targets<=picked:
             forced=targets;current=trial
+    if forced:
+        adjusted=[replace(c,priority=c.priority*multiplier+(1 if c.request in forced else 0)) for c in candidates]
+        refined=allocate(adjusted,resources,expansion_limits=expansion_limits,stable_order=False)
+        picked={candidates[i].request for i in refined.chosen}
+        original_priority=sum(candidates[i].priority for i in refined.chosen)
+        if not _priority_proven(refined) or len(refined.chosen)!=target_count or original_priority!=target_priority or not forced<=picked:
+            return result,False
+        current=refined
     objectives=dict(current.objective_values)
     if 'priority' in objectives:objectives['priority']=target_priority
     return replace(current,objective_values=objectives),True
+
+
+def _priority_proven(result):
+    """Placement count and priority can be proven even if later balance timed out."""
+    return bool(result.optimal or {'placements','priority'} <= set(result.completed_objectives))
 
 if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve().parent / "pr53" / "web" / "capsis_allocation"):
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
@@ -95,7 +113,28 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     timestamps={rid:_submission_time(r.get('submitted_at')) for rid,r in request_map.items()}
     ordered=sorted({t for t in timestamps.values() if t is not None})
     first_score={t:1-(i/(len(ordered)+1)) for i,t in enumerate(ordered)}
-    candidates, source_options, review, requested_section_in_timetable = [], [], {}, {}
+    candidates, source_options, primary_flags, review, requested_section_in_timetable = [], [], [], {}, {}
+    lab_requested_ties = set()
+    only_requested_option = set()
+    for r in requests:
+        if r.get('prediction') != 'another section':
+            continue
+        rid=r['request_id']; requested={str(x) for x in r.get('requested_crns',[]) if x}
+        if not requested and r.get('requested_crn'):requested={str(r['requested_crn'])}
+        opts=[o for o in options if o['request_id']==rid and not o.get('hard_failure') and
+              not o.get('resource_evidence_missing') and o.get('section_resource') in resources]
+        all_options=[o for o in options if o['request_id']==rid]
+        if requested and all_options and not any(str(o['crn']) not in requested for o in all_options):
+            only_requested_option.add(rid)
+        if not r.get('is_lab'):
+            continue
+        def occupancy(o):
+            resource=resources[o['section_resource']]
+            return resource.occupied/resource.capacity if resource.capacity else None
+        requested_rates=[occupancy(o) for o in opts if str(o['crn']) in requested and occupancy(o) is not None]
+        other_rates=[occupancy(o) for o in opts if str(o['crn']) not in requested and occupancy(o) is not None]
+        if requested_rates and (not other_rates or min(requested_rates)<=min(other_rates)):
+            lab_requested_ties.add(rid)
     for r in requests:
         if r['request_id'] in manual_choices:
             continue
@@ -126,12 +165,13 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         if not requested_set and r.get('requested_crn'):
             requested_set={str(r['requested_crn'])}
         requested = bool(r.get('any_section')) or str(o['crn']) in requested_set
+        primary = True
         if rid in manual_choices:
             choice = manual_choices[rid]
             if choice is not None and str(o['crn']) != str(choice):
                 continue
         elif not r.get('any_section') and requested != (r["prediction"] == "requested section"):
-            continue
+            primary = requested and (rid in lab_requested_ties or rid in only_requested_option)
         if o.get("resource_evidence_missing"):
             continue
         if not o.get("section_resource") or not o.get("room_resources"):
@@ -147,20 +187,38 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         elif priority is None:
             review[rid] = "Semester, class level, or clash status needs review."
             continue
+        # Once maximum placements and priority are fixed, avoid departures from
+        # the tree/preferred lab path unless they are needed for that outcome.
+        # One primary choice outweighs the sum of all submission score terms.
+        score=first_score.get(timestamps[rid],0.0)+(len(requests)+1 if primary else 0)
+        if rid in lab_requested_ties and requested:score+=0.001
         candidates.append(Candidate(request=rid, resources={k: 1 for k in resource_keys},
-                                    priority=priority, value=first_score.get(timestamps[rid],0.0)))
-        source_options.append(o)
+                                    priority=priority, value=score))
+        source_options.append(dict(o, tree_category_departure=(not r.get('any_section') and requested != (r['prediction']=='requested section'))))
+        primary_flags.append(primary)
     # If one option for a request lacks priority evidence, no option for that
     # request is automatically chosen until staff resolve the missing fact.
-    filtered = [(c, o) for c, o in zip(candidates, source_options) if c.request not in review]
-    candidates = [c for c, _ in filtered]
-    source_options = [o for _, o in filtered]
+    filtered = [(c, o, p) for c, o, p in zip(candidates, source_options, primary_flags) if c.request not in review]
+    candidates = [c for c, _, _ in filtered]
+    source_options = [o for _, o, _ in filtered]
+    primary_flags = [p for _, _, p in filtered]
     if manual_choices:
         # User-confirmed individual choices take precedence over ordinary priority,
         # while the PR #53 engine still enforces all supplied resource constraints.
-        bonus = (len(requests)+1) * (len(requests)+1)
+        bonus = (len(requests)+1) ** 4
         candidates = [replace(c, priority=c.priority+bonus) if c.request in manual_choices else c for c in candidates]
-    result, first_come_verified = _allocate_first_come(candidates, resources, timestamps)
+    primary_indices=[i for i,p in enumerate(primary_flags) if p]
+    primary_candidates=[candidates[i] for i in primary_indices]
+    primary_result = allocate(primary_candidates, resources, stable_order=False)
+    fallback_probe = allocate(candidates, resources, stable_order=False)
+    fallback_diagnostics = fallback_probe.diagnostics
+    using_fallback = bool(_priority_proven(fallback_probe) and _priority_proven(primary_result) and
+                          len(fallback_probe.chosen)>len(primary_result.chosen))
+    if using_fallback:
+        result, first_come_verified = _allocate_first_come(candidates, resources, timestamps)
+    else:
+        result, first_come_verified = _allocate_first_come(primary_candidates, resources, timestamps)
+        result=replace(result,chosen=tuple(primary_indices[i] for i in result.chosen))
     chosen = [source_options[i] for i in result.chosen]
     selected = {o["request_id"] for o in chosen}
     if set(manual_choices) - selected:
@@ -174,7 +232,9 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     tie_reviews = []
     for key, resource in resources.items():
         by_priority = {}
-        for c, o in zip(candidates, source_options):
+        active=range(len(candidates)) if using_fallback else primary_indices
+        for i in active:
+            c,o=candidates[i],source_options[i]
             if key in c.resources:
                 by_priority.setdefault(c.priority, set()).add(c.request)
         for priority, ids in by_priority.items():
@@ -217,6 +277,15 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         }
     return {"proposals": chosen, "pending_tie_proposals": pending_tie_proposals,
             "staff_review": review, "priority_ties": tie_reviews,
+            "primary_optimizer_diagnostics": primary_result.diagnostics,
+            "fallback_optimizer_diagnostics": fallback_diagnostics,
+            "fallback_used": using_fallback,
+            "tree_category_departures": [{"request_id":o['request_id'],"crn":o['crn'],
+                 "reason":"Explicit user choice" if o['request_id'] in manual_choices else
+                          "Requested section is the only listed section" if o['request_id'] in only_requested_option else
+                          "Requested lab preferred at equal or lower occupancy" if o['request_id'] in lab_requested_ties and not using_fallback
+                          else "Alternative chosen in a joint solution with more placements"}
+                for o in chosen if o.get('tree_category_departure')],
             "requested_section_in_timetable": requested_section_in_timetable,
             "graduating_e4_competitions": graduating_e4_competitions,
             "rerun_after_tie_decision": bool(tie_reviews),

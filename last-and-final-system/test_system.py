@@ -75,6 +75,18 @@ def test_advisory_clash_and_unverified_groups_are_reported(monkeypatch):
     assert out['group_scheduling_reviews'][0]['request_id']=='a'
 
 
+def test_odd_lab_enrollment_is_an_advisory_not_a_fabricated_pair(monkeypatch):
+    monkeypatch.setattr(system, 'predict', lambda f: pd.Series(['requested section'], index=f.index))
+    requests=[{'request_id':'b','term_code':202710,'requested_crn':'100','semester_type':'fall',
+               'class_level':'E4','technical_elective':False,'is_lab':True}]
+    options=[{'request_id':'b','term_code':202710,'crn':'100','section_resource':'sec','room_resources':['room']}]
+    out=system.run_system(term_code=202710,checker=Checker(),features=pd.DataFrame(index=['b']),
+        requests=requests,options=options,resources={'sec':Resource(remaining=3,occupied=6,capacity=10),
+        'room':Resource(remaining=3)},resource_term_code=202710)
+    assert out['lab_pairing_notices'][0]['estimated_section_enrollment']==7
+    assert 'not verified' in out['lab_pairing_notices'][0]['reason']
+
+
 def test_explicit_model_artifact_is_passed_to_predictor(monkeypatch):
     seen = []
     def tree(features, artifact_path):

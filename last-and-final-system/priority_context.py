@@ -14,7 +14,9 @@ def priority_context(*, semester_type, class_level, technical_elective, clash):
     spring_e4 = (False if semester_type == 'fall' else
                  None if semester_type is None or class_level is None else
                  class_level == 'E4')
+    fall_e4 = None if semester_type == 'fall' and class_level is None else (semester_type == 'fall' and class_level == 'E4')
     return {"spring_e4": spring_e4, "spring_e4_priority": None if spring_e4 is None else int(spring_e4),
+            "fall_e4": fall_e4,
             "technical_elective": technical_elective,
             "clash": clash}
 
@@ -29,5 +31,6 @@ def priority_score(context, request_count):
         raise ValueError("A positive request count is required")
     if context["spring_e4"] is None or context["clash"] is None:
         return None
-    return int(context["spring_e4"]) * (request_count + 1) + int(not context["clash"])
+    return (int(context["spring_e4"]) * (request_count + 1) ** 2 +
+            int(context.get('fall_e4') is True) * (request_count + 1) + int(not context["clash"]))
 

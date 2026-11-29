@@ -54,6 +54,22 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
                 'request_id': option['request_id'], 'crn': option['crn'],
                 'reason': 'Smaller groups confirmed; group sizes and meeting times are not verified.',
             })
+    # Pairing is advisory: actual pair/group membership is not in these data.
+    by_lab_section = {}
+    for option in result['proposals']:
+        request = request_map[option['request_id']]
+        has_grouped_lab = any(str(key).startswith('unverified-lab-groups:') for key in option.get('room_resources', []))
+        if (request.get('is_lab') or has_grouped_lab) and option.get('section_resource') in resources:
+            by_lab_section.setdefault(option['section_resource'], []).append(option)
+    result['lab_pairing_notices'] = []
+    for key, placed in by_lab_section.items():
+        resource = resources[key]
+        projected = resource.occupied + len(placed)
+        if resource.capacity is not None and float(projected).is_integer() and int(projected) % 2:
+            result['lab_pairing_notices'].append({
+                'crn': placed[0]['crn'], 'estimated_section_enrollment': int(projected),
+                'reason': 'Odd estimated lab enrollment may affect pairing; actual groups are not verified.',
+            })
     from collections import Counter
     new_demand = Counter(r.get('course') for r in requests if r['prediction'] == 'new section')
     result["new_section_recommendations"] = [

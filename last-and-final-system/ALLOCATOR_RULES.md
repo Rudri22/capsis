@@ -12,17 +12,17 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 
 ## Priorities and competition
 
-- Prioritize Spring E4 requests in the joint optimizer. The PR #53 objective first maximizes placements, then applies priority, then further objectives.
+- Prioritize E4 requests in both semesters, with the Spring E4 priority higher. The PR #53 objective first maximizes placements, then applies priority and further objectives. An unknown class is not evidence of E4.
 - A known timetable clash is advisory, not a placement blocker, and reduces priority. Students manage any changes to other registrations. A missing clash status stays unknown.
 - Among otherwise equal priorities, earlier submission receives priority. Missing or equal submission times require review; do not fabricate a time. Preserve this preference after the optimizer's higher-level objectives.
 - If two E4 students are both known to be graduating and compete for a seat, consider extra capacity or a new section for staff approval so both may be accommodated. E4 alone is not proof of graduation in a particular semester. A technical-elective designation does not decide between otherwise equal Spring E4 students.
 
 ## Section recommendations
 
-- If the tree predicts the requested section, use the requested CRN or the explicitly stated set of acceptable sections. A documented request for any section permits any candidate for the same course. Missing preferences remain unknown.
-- If the tree predicts another section, suggest an actual feasible alternative. If none is available, explain and send for review. If the student asked for any section, a candidate in that course is acceptable without inventing a preferred CRN.
+- Begin with the tree's requested or alternative section category. If jointly considering other feasible sections increases the number of placements, allow the alternative and record the departure from the tree recommendation. A documented request for any section permits any candidate for the same course; missing preferences remain unknown.
+- If the tree predicts another section, suggest a feasible alternative; the requested section may be considered when it is the only feasible listed section or the joint fallback yields more placements. Explain every departure.
 - A same-course section switch is an advisory proposal; do not silently drop or register anyone. If the timetable already contains the requested section, verify the record and timing instead of automatically declaring the request resolved.
-- User preference for labs: usually honor the requested section. Consider a different section of the same lab when it improves balance and avoids opening a new section, subject to actual section and room feasibility. This preference is not yet implemented as an automatic override of the tree or tested; identify the evidence that a new section would otherwise be needed. A user-directed decision for one request remains a separate instruction.
+- For labs, prefer the requested section when its starting occupancy rate is no higher than that of available alternatives. Permit a different section when the joint fallback increases placements, subject to known resource constraints, and report the departure. This placement improvement is not proof a new section would otherwise have opened; actual group scheduling remains unverified.
 - A new-section prediction identifies the course and demand; staff confirm CRN, time, room, instructor and capacity. A rejection prediction goes to staff review rather than automatically rejecting the student.
 
 ## Capacities and rooms
@@ -47,3 +47,5 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - The organized Fall timetable was replaced after prior features and predictions were created. Rebuild and validate the tree inputs, clashes and allocator resources from the current organized files before running any new replay. Prior results are stale.
 - Do not commit updated test results to the final branch unless the user explicitly asks. User-confirmed policies and system code may be preserved without saving results.
 
+
+- For lab pairing, flag odd estimated section enrollment for checking; actual group membership and pairings are not verified, so this is advisory.

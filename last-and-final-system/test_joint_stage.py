@@ -1,6 +1,71 @@
 from joint_stage import Resource, propose
 
 
+def test_tree_alternative_with_only_one_listed_section_can_use_requested_section():
+    row=dict(request('a',prediction='another section'),is_lab=False)
+    options=[dict(option('a'),crn='100',section_resource='section:100',room_resources=['room:100'])]
+    resources={'section:100':Resource(remaining=1,occupied=5,capacity=10,balance_group='course'),
+               'room:100':Resource(remaining=1)}
+    out=propose(202710,[row],options,resources,resource_term_code=202710)
+    assert out['proposals'][0]['crn']=='100'
+    assert out['tree_category_departures'][0]['reason']=='Requested section is the only listed section'
+
+
+def test_balancing_fallback_frees_a_seat_for_a_competing_lab_request():
+    rows=[dict(request(x),is_lab=True,submitted_at=f'2026-04-29 09:0{i}:00') for i,x in enumerate(['a','b'])]
+    options=[]
+    for rid in ('a','b'):
+        options.extend([dict(option(rid),crn='100',section_resource='section:100',room_resources=['room:100']),
+                        dict(option(rid),crn='101',section_resource='section:101',room_resources=['room:101'])])
+    resources={'section:100':Resource(remaining=1,occupied=9,capacity=10,balance_group='lab'),
+               'section:101':Resource(remaining=1,occupied=5,capacity=10,balance_group='lab'),
+               'room:100':Resource(remaining=1),'room:101':Resource(remaining=1)}
+    out=propose(202710,rows,options,resources,resource_term_code=202710)
+    assert len(out['proposals'])==2
+    assert {o['crn'] for o in out['proposals']}=={'100','101'}
+    assert len(out['tree_category_departures'])==1
+
+
+def test_fallback_does_not_move_extra_students_when_one_change_is_enough():
+    rows=[dict(request(x),is_lab=True,submitted_at=f'2026-04-29 09:0{i}:00') for i,x in enumerate(['a','b','c'])]
+    rows[2]['requested_crn']='102'
+    options=[]
+    for rid in ('a','b'):
+        options.extend([dict(option(rid),crn='100',section_resource='section:100',room_resources=['room:100']),
+                        dict(option(rid),crn='101',section_resource='section:101',room_resources=['room:101'])])
+    options.extend([dict(option('c'),crn='102',section_resource='section:102',room_resources=['room:102']),
+                    dict(option('c'),crn='101',section_resource='section:101',room_resources=['room:101'])])
+    resources={'section:100':Resource(remaining=1),'section:101':Resource(remaining=2),'section:102':Resource(remaining=1),
+               'room:100':Resource(remaining=1),'room:101':Resource(remaining=2),'room:102':Resource(remaining=1)}
+    out=propose(202710,rows,options,resources,resource_term_code=202710)
+    assert len(out['proposals'])==3
+    assert len(out['tree_category_departures'])==1
+    assert next(o for o in out['proposals'] if o['request_id']=='c')['crn']=='102'
+
+
+def test_equal_lab_occupancy_prefers_the_requested_section():
+    row=dict(request('a',prediction='another section'),is_lab=True)
+    options=[dict(option('a'),crn='100',section_resource='section:100',room_resources=['room:100']),
+             dict(option('a'),crn='101',section_resource='section:101',room_resources=['room:101'])]
+    resources={'section:100':Resource(remaining=1,occupied=5,capacity=10,balance_group='lab'),
+               'section:101':Resource(remaining=1,occupied=5,capacity=10,balance_group='lab'),
+               'room:100':Resource(remaining=1),'room:101':Resource(remaining=1)}
+    out=propose(202710,[row],options,resources,resource_term_code=202710)
+    assert out['proposals'][0]['crn']=='100'
+    assert out['tree_category_departures'][0]['request_id']=='a'
+
+
+def test_no_unnecessary_alternative_when_requested_section_is_available():
+    row=dict(request('a'),is_lab=True)
+    options=[dict(option('a'),crn='100',section_resource='section:100',room_resources=['room:100']),
+             dict(option('a'),crn='101',section_resource='section:101',room_resources=['room:101'])]
+    resources={'section:100':Resource(remaining=1,occupied=9,capacity=10,balance_group='lab'),
+               'section:101':Resource(remaining=1,occupied=1,capacity=10,balance_group='lab'),
+               'room:100':Resource(remaining=1),'room:101':Resource(remaining=1)}
+    out=propose(202710,[row],options,resources,resource_term_code=202710)
+    assert out['proposals'][0]['crn']=='100'
+
+
 def test_missing_requested_section_is_not_treated_as_any_section():
     r=dict(request('a',prediction='another section'),requested_crn='')
     result=propose(202710,[r],[option('a')],{'sec':Resource(remaining=1),'room':Resource(remaining=1)},

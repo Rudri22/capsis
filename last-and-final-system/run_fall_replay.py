@@ -54,7 +54,7 @@ for rid in table.index:
  held=fall_enrollments[fall_enrollments.student.eq(r.student)&fall_enrollments.course.eq(r.course)].crn.unique()
  wanted=set(requested_crns)|({sid(r.requested_crn)} if r.requested_crn else set())
  already=held[0] if len(held)==1 and (any_section or held[0] in wanted) else None
- raw_requests.append({'request_id':rid,'term_code':term,'course':r.course,'requested_crn':sid(r.requested_crn),
+ raw_requests.append({'request_id':rid,'term_code':term,'course':r.course,'is_lab':str(r.is_lab).lower()=='true','requested_crn':sid(r.requested_crn),
   'requested_crns':requested_crns,'any_section':any_section,'semester_type':'fall','class_level':level,
   'already_registered_crn':already,
   'class_level_source':level_source,
