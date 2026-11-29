@@ -26,7 +26,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 ## Capacities and rooms
 
 - Keep the student-facing published section capacity separate from physical room capacity and course-level extra-seat policy. Check each required room and any shared-room constraint; balance sections by occupancy rate.
-- Historical enrollment above the published limit provides evidence for planning, not automatic approval. Propose increases for staff approval; do not fill a section merely because a room is large.
+- The user approves increases supported by the recorded extra seats for the same section. In a retrospective test, the section's recorded enrollment above its known, positive published capacity is the maximum supported increase. Count any existing enrollment above capacity against that allowance, and still enforce all room and shared-room limits. A missing or zero published capacity does not establish an increase; the pooled course total must not be treated as approval for an individual section. Such end-of-period evidence is retrospective and is not a verified prospective authorization for future semesters.
 - The user confirmed Fall 202710 EECE 210 CRN 11335's published capacity is 20. Do not replace it with the 60-seat lecture room size; other meetings also constrain it.
 - Preserve the seven negative starting-enrollment figures as flagged data. Never use a negative enrollment as an actual student count or derive new available seats from it without review.
 
@@ -43,3 +43,4 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Keep the test outcomes out of tree inputs and report prediction agreement separately from allocation outcomes. Do not assume a mismatch with a recorded department decision proves either decision is better.
 - The organized Fall timetable was replaced after prior features and predictions were created. Rebuild and validate the tree inputs, clashes and allocator resources from the current organized files before running any new replay. Prior results are stale.
 - Do not commit updated test results to the final branch unless the user explicitly asks. User-confirmed policies and system code may be preserved without saving results.
+

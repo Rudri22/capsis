@@ -7,9 +7,10 @@ from feasibility_stage import check_options
 from joint_stage import propose
 from predict_stage import predict
 from candidate_evidence import SeatEvidence, assess_seat
+from dataclasses import replace
 
 
-def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None):
+def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None, approved_section_expansions=None):
     requests = [dict(r) for r in requests]
     options = [dict(o) for o in options]
     ids = {r["request_id"] for r in requests}
@@ -36,7 +37,7 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
     tree_decisions = predict(features, artifact_path=model_artifact) if model_artifact is not None else predict(features)
     for request in requests:
         request["prediction"] = tree_decisions.loc[request["request_id"]]
-    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits)
+    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits, approved_section_expansions=approved_section_expansions)
     result["tree_predictions"] = tree_decisions.to_dict()
     from collections import Counter
     new_demand = Counter(r.get('course') for r in requests if r['prediction'] == 'new section')
@@ -62,9 +63,13 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
         if (request["prediction"] not in ("requested section", "another section") or
                 (not request.get('any_section') and requested != (request["prediction"] == "requested section"))):
             continue
+        extra = (approved_section_expansions or {}).get(option.get('section_resource'))
+        if extra is not None and evidence.capacity is not None:
+            evidence = replace(evidence, authorized_maximum=evidence.capacity + extra)
         assessment = assess_seat(evidence)
-        if assessment["status"] in ("capacity_increase_needs_review", "authorized_expansion_possible"):
+        if assessment["status"] == "capacity_increase_needs_review":
             increases.append({"request_id": rid, "course": request.get("course"), "crn": option["crn"],
                               "reason": assessment["reason"], "staff_approval_required": True})
     result["capacity_increase_requests"] = increases
     return result
+

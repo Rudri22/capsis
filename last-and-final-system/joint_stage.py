@@ -65,7 +65,7 @@ if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve(
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
 
 
-def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None):
+def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None):
     if term_code is None or not str(term_code).strip():
         raise ValueError("A semester code is required")
     if resource_term_code is None or str(resource_term_code) != str(term_code):
@@ -74,6 +74,15 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         raise ValueError("Resource facts must be PR #53 Resource objects")
     if any(v.extra_limit for v in resources.values()):
         raise ValueError("Capacity expansion needs explicit staff approval before allocation")
+    resources = dict(resources)
+    for key, total_extra in (approved_section_expansions or {}).items():
+        if key not in resources or not str(key).startswith('section:'):
+            raise ValueError('Approved expansion must identify an existing section')
+        resource = resources[key]
+        if type(total_extra) is not int or total_extra < 0 or resource.capacity is None:
+            raise ValueError('Approved section expansion must be a nonnegative integer with known capacity')
+        already_extra = max(0, int(resource.occupied - resource.capacity))
+        resources[key] = replace(resource, extra_limit=max(0, total_extra - already_extra))
     request_map = {r["request_id"]: r for r in requests}
     if len(request_map) != len(requests):
         raise ValueError("Duplicate request IDs")
@@ -150,7 +159,7 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         for priority, ids in by_priority.items():
             times=[timestamps[rid] for rid in ids]
             unresolved_order=(not first_come_verified or any(t is None for t in times) or len(set(times))<len(times))
-            if unresolved_order and len(ids) > resource.remaining and any(rid in selected for rid in ids) and any(rid not in selected for rid in ids):
+            if unresolved_order and len(ids) > resource.remaining + resource.extra_limit and any(rid in selected for rid in ids) and any(rid not in selected for rid in ids):
                 tie_reviews.append({"resource": key, "priority": priority,
                                     "request_ids": sorted(ids), "reason": "Staff review of same-priority competition"})
     tied_ids = {rid for tie in tie_reviews for rid in tie["request_ids"]}
@@ -193,3 +202,4 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             "submission_priority_verified": first_come_verified,
             "historical_expansion_scenario": expansion_scenario,
             "optimizer_diagnostics": result.diagnostics}
+

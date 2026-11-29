@@ -1,6 +1,29 @@
 from joint_stage import Resource, propose
 
 
+def test_approved_exact_section_expansion_is_limited_by_room():
+    resources={'section:100':Resource(remaining=0,balance_group='EECE 123',occupied=20,capacity=20),
+               'room':Resource(remaining=1)}
+    a=dict(request('a'),submitted_at='2026-04-29 09:00:00')
+    b=dict(request('b'),submitted_at='2026-04-29 09:10:00')
+    opts=[dict(option(x),section_resource='section:100') for x in ('a','b')]
+    result=propose(202710,[a,b],opts,resources,resource_term_code=202710,
+                   approved_section_expansions={'section:100':2})
+    assert [x['request_id'] for x in result['proposals']]==['a']
+    assert 'b' in result['staff_review']
+
+
+def test_approved_expansion_counts_already_occupied_extra():
+    resources={'section:100':Resource(remaining=0,balance_group='EECE 123',occupied=21,capacity=20),
+               'room':Resource(remaining=2)}
+    a=dict(request('a'),submitted_at='2026-04-29 09:00:00')
+    b=dict(request('b'),submitted_at='2026-04-29 09:10:00')
+    opts=[dict(option(x),section_resource='section:100') for x in ('a','b')]
+    result=propose(202710,[a,b],opts,resources,resource_term_code=202710,
+                   approved_section_expansions={'section:100':2})
+    assert [x['request_id'] for x in result['proposals']]==['a']
+
+
 def request(rid, prediction="requested section", level="E4", elective=False):
     return {"request_id": rid, "term_code": 202710, "semester_type": "spring",
             "class_level": level, "technical_elective": elective,
@@ -107,3 +130,4 @@ def test_joint_expansion_is_provisional_and_respects_room():
     assert scenario['staff_approval_required']
     assert len(scenario['proposals'])==1
     assert scenario['additional_seats_by_section']['section:100']==1
+
