@@ -21,6 +21,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - If the tree predicts the requested section, use the requested CRN or the explicitly stated set of acceptable sections. A documented request for any section permits any candidate for the same course. Missing preferences remain unknown.
 - If the tree predicts another section, suggest an actual feasible alternative. If none is available, explain and send for review. If the student asked for any section, a candidate in that course is acceptable without inventing a preferred CRN.
 - A same-course section switch is an advisory proposal; do not silently drop or register anyone. If the timetable already contains the requested section, verify the record and timing instead of automatically declaring the request resolved.
+- User preference for labs: usually honor the requested section. Consider a different section of the same lab when it improves balance and avoids opening a new section, subject to actual section and room feasibility. This preference is not yet implemented as an automatic override of the tree or tested; identify the evidence that a new section would otherwise be needed. A user-directed decision for one request remains a separate instruction.
 - A new-section prediction identifies the course and demand; staff confirm CRN, time, room, instructor and capacity. A rejection prediction goes to staff review rather than automatically rejecting the student.
 
 ## Capacities and rooms
