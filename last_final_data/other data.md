@@ -41,3 +41,5 @@ The estimates are not clipped: negative starting enrollment flags contradictory 
 ## Seven-section review
 
 See `other data/seven section override investigation.md` and `other data/seven section override audit.csv`. The investigation confirms that simple subtraction is not sufficient to resolve these seven cases. Retain their review flags.
+
+Student-level evidence for the seven sections is in `other data/seven section student review.csv`. It uses pseudonymous identifiers and keeps later schedules and the supplied Fall request-time timetable separate. Missing schedule evidence remains unknown.

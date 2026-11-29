@@ -23,3 +23,13 @@ Each section's "used_students" is a count of distinct students with one or more 
 - The pipeline notes describe the Fall 202710 department schedule export as 28 August 2026 and its override workbook as 8 September 2026. For the Fall EECE 380 and EECE 435L sections, respectively 1 and 3 distinct override holders have an activity date after 28 August. This supports checking the dates of the various snapshots, but does not establish the date of the separate archived RESIS section table or prove a particular discrepancy's cause.
 
 The user confirmed overrides were given during the request period. That does not by itself establish whether each student was included in the archived enrollment snapshot. Do not replace negative estimates with zero or present the matched-export calculation as a verified starting enrollment. All seven remain flagged for review.
+
+## Student-by-student review
+
+The companion `seven section student review.csv` records all 154 distinct term/section/student combinations with used overrides in these seven sections. Each row includes pseudonym, used codes and dates, later student schedule evidence, request and decision evidence where found, and separate evidence from the supplied Fall request-time timetable. An empty request or decision field means none was found in the supplied cleaned records, not that a request or decision never existed.
+
+Across the 154 records, the available later schedules show 62 in the same section, four in a different section of the same course, and one student whose schedule does not list that course; 87 students are absent from those exports. Schedules are not complete class rosters. The 62 matches alone do not prove that every person was present in the RESIS enrollment snapshot.
+
+For the 47 Fall override holders, the supplied Fall request-time timetable shows 10 with the same section listed, one with a different section of the same course, and six whose timetable does not list the course; 30 are absent from that timetable. This is additional timing evidence, not proof that a particular override had already been used when the timetable was recorded; the exact timing relative to each student and the RESIS snapshot needs verification.
+
+The review does not resolve the starting enrollment of the seven sections. Keep the existing flags and do not automatically set starting enrollment to zero.
