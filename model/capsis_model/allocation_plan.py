@@ -24,6 +24,8 @@ class AllocationConfig:
     objective_policy: str = "course_access"
     balance_tolerance_pp: float = 0
     time_limit: float = 60
+    allow_reconstructed_evidence: bool = False
+    use_category_preference: bool = False
 
 
 def _review_roster(snapshot, candidate_requests):
@@ -82,7 +84,12 @@ def solve_snapshot(snapshot, config=None):
     if snapshot.get("schema_version") != 1:
         raise AllocationError("Expected allocation snapshot schema_version 1")
     evidence = snapshot.get("evidence_status")
-    if evidence not in ("synthetic", "verified_request_time"):
+    if type(config.allow_reconstructed_evidence) is not bool:
+        raise AllocationError("allow_reconstructed_evidence must be a boolean")
+    accepted = ("synthetic", "verified_request_time")
+    if evidence not in accepted and not (
+        evidence == "reconstructed" and config.allow_reconstructed_evidence
+    ):
         raise AllocationError("Unknown/reconstructed evidence is pending; use a verified snapshot")
     if (
         not isinstance(snapshot.get("evidence_reference"), str)
@@ -144,7 +151,13 @@ def solve_snapshot(snapshot, config=None):
     enrolled_requests = set()
     for row in snapshot["candidates"]:
         for flag in ("eligibility_verified", "timetable_verified"):
-            if row.get(flag) is not True:
+            assessed = flag.replace("_verified", "_assessed_in_reconstruction")
+            reconstruction_assessed = (
+                evidence == "reconstructed"
+                and row.get(flag) is None
+                and row.get(assessed) is True
+            )
+            if row.get(flag) is not True and not reconstruction_assessed:
                 raise AllocationError(f"Candidate evidence is pending: {flag}")
         if any(
             not isinstance(row.get(k), str) or not row[k].strip()
@@ -199,6 +212,7 @@ def solve_snapshot(snapshot, config=None):
                 allowed_majors=() if retains else row.get("allowed_majors", ()),
                 major_exception_approved=row.get("major_exception_approved", False),
                 senior_access=enrolled_flag is True and row.get("verified_class_level") == "E4",
+                category_preference=row.get("category_preference", 0),
             )
         )
         identifiers.append(row["id"])
@@ -234,6 +248,7 @@ def solve_snapshot(snapshot, config=None):
         balance_tolerance_pp=config.balance_tolerance_pp,
         department_section_grants=benchmark,
         required_requests=held_options,
+        use_category_preference=config.use_category_preference,
     )
     start = monotonic()
     result = allocate(
@@ -285,9 +300,10 @@ def solve_snapshot(snapshot, config=None):
         "schema_version": 1,
         "input_evidence_status": evidence,
         "evidence_reference": snapshot["evidence_reference"],
-        "interpretation": "synthetic experiment"
-        if evidence == "synthetic"
-        else "conditional on the supplied evidence; parser does not certify it",
+        "interpretation": ("synthetic experiment" if evidence == "synthetic" else
+                           "retrospective reconstruction; not verified request-time evidence"
+                           if evidence == "reconstructed" else
+                           "conditional on the supplied evidence; parser does not certify it"),
         "configuration": asdict(config),
         "new_course_access_count": len(proposed_requests - held_options.keys()),
         "selected_candidate_ids": [identifiers[i] for i in result.chosen],
@@ -328,3 +344,5 @@ def run_snapshot(facts, out, config=None):
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     return result
+
+

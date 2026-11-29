@@ -1,0 +1,146 @@
+{
+  "feature_rows": [
+    {
+      "student": "synthetic-student",
+      "course": "EXAMPLE 101",
+      "features": {
+        "major": "",
+        "error_type": "",
+        "class_level": "",
+        "has_petition": "",
+        "n_submissions": "",
+        "submit_rank": "",
+        "requests_this_term": "",
+        "student_overrides_before": "",
+        "student_registered_sections": "",
+        "is_lab": "",
+        "course_level": "",
+        "sections_of_course": 3,
+        "n_clash_free_options": 2,
+        "course_total_requests_per_seat": "",
+        "coreq_pair_requested": "",
+        "rule_n_prerequisites": "",
+        "rule_has_corequisite": "",
+        "rule_needs_senior": "",
+        "rule_below_standing": "",
+        "rule_counts_for_major": "",
+        "rule_required_for_major": "",
+        "rule_plan_year_gap": "",
+        "rule_focus_area": "",
+        "asked_clash_minutes": "",
+        "asked_n_clash_free_alternatives": "",
+        "asked_time_rank": "",
+        "asked_fill_rank": 0.9,
+        "asked_section_requests_per_seat": "",
+        "asked_room_slack": "",
+        "asked_free_seats_at_open": "",
+        "asked_room_seats_left_at_open": 2,
+        "asked_fill_at_open": "",
+        "asked_section_registered_requesters": 10,
+        "course_unmet_room": 10
+      }
+    }
+  ],
+  "snapshot": {
+    "schema_version": 1,
+    "evidence_status": "synthetic",
+    "evidence_reference": "synthetic example",
+    "complete_section_inventory": true,
+    "request_kind": "new_course",
+    "request_roster": [
+      {
+        "student": "synthetic-student",
+        "course": "EXAMPLE 101",
+        "preference_type": "specific",
+        "requested_crn": "10001"
+      }
+    ],
+    "resources": [
+      {
+        "id": "10001",
+        "remaining": 1,
+        "extra_limit": 0,
+        "balance_group": "EXAMPLE 101",
+        "occupied": 9,
+        "capacity": 10
+      },
+      {
+        "id": "10002",
+        "remaining": 1,
+        "extra_limit": 0,
+        "balance_group": "EXAMPLE 101",
+        "occupied": 9,
+        "capacity": 10
+      },
+      {
+        "id": "10003",
+        "remaining": 0,
+        "extra_limit": 0,
+        "balance_group": "EXAMPLE 101",
+        "occupied": 10,
+        "capacity": 10
+      },
+      {
+        "id": "pending-new-example",
+        "remaining": 0,
+        "extra_limit": 1,
+        "extra_unit": 10,
+        "balance_group": "EXAMPLE 101",
+        "occupied": 0,
+        "capacity": 10,
+        "opening": true
+      }
+    ],
+    "candidates": [
+      {
+        "id": "option-requested",
+        "student": "synthetic-student",
+        "course": "EXAMPLE 101",
+        "resources": {
+          "10001": 1
+        },
+        "eligibility_verified": true,
+        "timetable_verified": true,
+        "not_already_enrolled": true,
+        "priority": 0,
+        "value": 0,
+        "allowed": true,
+        "requested": true
+      },
+      {
+        "id": "option-alternative",
+        "student": "synthetic-student",
+        "course": "EXAMPLE 101",
+        "resources": {
+          "10002": 1
+        },
+        "eligibility_verified": true,
+        "timetable_verified": true,
+        "not_already_enrolled": true,
+        "priority": 0,
+        "value": 0,
+        "allowed": true,
+        "requested": false
+      },
+      {
+        "id": "pending-option",
+        "student": "synthetic-student",
+        "course": "EXAMPLE 101",
+        "resources": {
+          "pending-new-example": 1
+        },
+        "eligibility_verified": false,
+        "timetable_verified": false,
+        "not_already_enrolled": true,
+        "priority": 0,
+        "value": 0,
+        "allowed": true,
+        "requested": false
+      }
+    ],
+    "conflicts": [],
+    "expansion_limits": {},
+    "term_code": "synthetic-term"
+  }
+}
+

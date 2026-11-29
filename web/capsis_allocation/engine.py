@@ -39,6 +39,7 @@ class Candidate:
     requested: bool = False
     disruption: float = 0
     senior_access: bool = False
+    category_preference: float = 0
 
 
 @dataclass(frozen=True)
@@ -123,6 +124,7 @@ def allocate(
     department_section_grants=None,
     required_requests=(),
     senior_preference=None,
+    use_category_preference=False,
 ):
     """Allocate facts supplied by an adapter, without inferring missing evidence.
 
@@ -155,6 +157,8 @@ def allocate(
     if balance_tolerance_pp > 100 or (objective_policy == "legacy" and balance_tolerance_pp):
         raise AllocationError("Balance tolerance must be 0..100 and requires course_access policy")
     research = objective_policy == "course_access"
+    if not isinstance(use_category_preference, bool) or (use_category_preference and not research):
+        raise AllocationError("Category preference requires the course_access policy")
     nx = len(candidates)
     for candidate in candidates:
         if any(
@@ -176,6 +180,9 @@ def allocate(
         _finite(candidate.priority, "priority")
         _finite(candidate.value, "score")
         _finite(candidate.disruption, "disruption", 0)
+        _finite(candidate.category_preference, "category preference", 0)
+        if candidate.category_preference > 1:
+            raise AllocationError("Category preference must be between zero and one")
         for key, amount in candidate.resources.items():
             if key not in resources:
                 raise AllocationError(f"Unknown resource: {key}")
@@ -460,6 +467,14 @@ def allocate(
             [requested, *balance_stages]
             if benchmark and not senior_preference else [*balance_stages, requested]
         )
+        if use_category_preference:
+            category = ("tree_category", candidate_objective(
+                [c.category_preference for c in candidates]
+            ))
+            # Never trade away course access or the applicable balance stages.
+            position = next(i for i, stage in enumerate(preference_stages)
+                            if stage[0] == "balance_spread") + 1
+            preference_stages.insert(position, category)
         objectives.extend(preference_stages)
         objectives.extend([("disruption", costs), ("score", score)])
     else:
@@ -639,3 +654,4 @@ def allocate(
         balance_report(chosen, balance_reference),
         stage_results,
     )
+
