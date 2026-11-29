@@ -1,27 +1,31 @@
 # Other data — last and final system
 
-This file documents how the data in this folder is intended to be used.
+## Data files and cohorts
 
-## Files
+- `34 input clean data.csv`: approved original reference, 930 training requests from 470 students, with the original 34 predictors and recorded decision.
+- `training data time tables.csv`: 930 request-level partial reconstructions from schedules recorded after decisions. These are not verified request-time snapshots.
+- `testing data timetables.csv`: the selected 188 Fall requests from 145 students, matched to the user-confirmed request-time timetable. Request 202710-0185 was excluded at the user's instruction because its timetable was unavailable. Use the Request ID column as the cohort inclusion list; do not use the old 189-request reports or pickles as the active cohort without filtering.
+- `real department data.zip`: 22 original department workbooks organized by semester with a SHA-256 manifest.
+- `other data/resis capacity by course.csv` and `other data/resis capacity by section.csv`: historical RESIS counts, by semester and course or CRN. Preserve the course-and-section relationship when aggregating.
 
-- `34 input clean data.csv`: the approved preserved original reference, containing 930 training requests, the 34 predictors, request/semester metadata and the recorded decision label.
-- `training data time tables.csv`: one row for each of those 930 training requests. These are partial reconstructions from later schedules with identified granted sections removed; they are not independently verified request-time snapshots.
-- `testing data timetables.csv`: 189 Fall test requests matched to the supplied request-time timetable. One request has no matched timetable; some listed courses have no usable meeting time.
-- `real department data.zip`: department workbook bundle containing 22 uploaded Excel workbooks, organized by semester. The ZIP includes a SHA-256 manifest; original workbooks and sheets are preserved.
+## RESIS historical capacity interpretation
 
-## Cohorts
+The connector documents the displayed numerator as enrolled and denominator as the published student-facing capacity. Following the user's instruction, section over-capacity is max(0, enrolled minus published capacity); the signed difference is also kept. Course totals sum positive section differences, rather than netting them against unfilled sections.
 
-The training set has 930 requests from 470 students in the first three semesters. The Fall test set has 189 requests from 146 students. A student may appear in more than one semester. The other 51 requests in the Fall archive are outside the selected decision-matching test.
+These figures describe historical counts above published capacity and are a guide to prior practice, not independently verified approvals or remaining places. The archive snapshot timing relative to requests has not been established. Do not treat historical enrollment as verified request-time occupancy or as a new seat budget without a separately documented decision. In particular, do not use held-out Fall outcomes to set a budget for the same Fall test and then call the result an independent prospective evaluation. Training-semester historical data may inform a separately specified prospective scenario, and retrospective results must say what was used.
+
+Zero-published-capacity sections may have been added late or populated by override; their contributions are separately recorded and require review. A zero historical over-capacity observation does not prove that expansion is forbidden. Physical room size, shared rooms, and all meetings must still be checked, and proposed increases need staff approval. Room capacities and timing evidence can be missing.
+
+For 202710 EECE 210 CRN 11335, the archive lists 18 but the user confirmed a published capacity of 20. The section file keeps both values and calculates using 20. It does not interpret the 60-seat lecture room as permission to enroll 60 students.
 
 ## Agreed experimental rules
 
-- Disable prerequisite checking for the present experiment; a skipped check is not proof of eligibility.
-- Keep semester-specific section limits and physical room capacities separate. Propose increases for staff approval rather than treating room size as automatic authorization.
-- Report timetable clashes as warnings and lower priority when a clash is known.
-- Prioritize Spring E4 requests at the priority stage of the selected joint optimizer. Same-priority competition is for staff review.
-- Treat the 21 training requests of 20 E1 students with no source timetable as assumed clash-free for the agreed experiment. This is an assumption, not a verified empty timetable.
-- Preserve both 34-input and 11-input model versions for comparison. The actual tree-plus-allocator evaluation on the 189 requests remains outstanding.
+- No prerequisite check in the present experiment; a skipped check is not proof of eligibility.
+- Report timetable clashes as warnings and lower priority when a clash is known. Missing training schedules remain unknown under the user's latest instruction; do not report them as clash-free, including E1. Previous assumed-clash-free E1 model artifacts and metrics are historical scenarios and must not be treated as current.
+- Spring E4 requests receive priority at the priority stage of PR #53. Ties between equally prioritized students are for staff review.
+- Recommend a capacity increase for staff approval rather than automatically granting it. A predicted alternative with no feasible section or a predicted rejection goes to staff review; a new section requires staff to confirm its details.
+- Compare 34-input and 11-input versions. No real-data allocator comparison on the 188 requests has been completed.
 
 ## Scope
 
-This folder is a data reference. The 11-input retrained model and the new integrated precheck/tree/PR #53 allocator prototype have not yet been committed as a completed system. The source workbooks and their semester labels must be checked before building allocations; do not equate final enrollment with verified request-time occupancy.
+This folder is a data reference; the new integrated optimizer/tree/allocator prototype and retrained models are not yet committed as a completed system. Some listed courses in the Fall timetable lack usable meeting times (59 requests affected); a capacity calculation cannot establish their meeting times, so clashes involving them remain unknown.
