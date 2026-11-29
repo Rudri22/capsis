@@ -1,0 +1,100 @@
+"""Term-aware PR #53 feasibility checker with the user-confirmed Fall timetable."""
+from dataclasses import replace
+from pathlib import Path
+
+import pandas as pd
+
+from capsis_model.feasibility.tables import Checker
+from capsis_model.feasibility.types import Meeting, Section
+
+
+class ConfirmedFallChecker(Checker):
+    confirmed_fall_timetable = True
+
+    def __init__(self, tables, config=None, *, timetable_dir, historical_dir=None, **kwargs):
+        super().__init__(tables, config=config, **kwargs)
+        root = Path(timetable_dir)
+        self.fall_enrollments = pd.read_csv(root/'fall_user_request_time_enrollments.csv', dtype=str)
+        self.fall_meetings = pd.read_csv(root/'fall_user_request_time_meetings.csv', dtype=str)
+        if set(self.fall_enrollments.term_code) != {'202710'} or set(self.fall_meetings.term_code) != {'202710'}:
+            raise ValueError('Fall timetable has another semester')
+        if self.fall_enrollments.duplicated(['student','crn']).any():
+            raise ValueError('Duplicate Fall student/section rows')
+        strict_file = root/'fall_strict_option_clashes.csv'
+        self.strict_fall_clashes = None
+        if strict_file.exists():
+            strict = pd.read_csv(strict_file,dtype={'request_id':str,'option_id':str})
+            if strict.duplicated(['request_id','option_id']).any():
+                raise ValueError('Conflicting Fall clash checks')
+            self.strict_fall_clashes = strict.set_index(['request_id','option_id'])['clash_minutes']
+        self.historical_schedules = self.historical_meetings = None
+        if historical_dir is not None:
+            root = Path(historical_dir)
+            self.historical_schedules = pd.read_csv(root/'schedules_without_granted_sections.csv', dtype=str)
+            self.historical_meetings = pd.read_csv(root/'meetings_without_granted_sections.csv', dtype=str)
+
+    def _student(self, row, term):
+        student = super()._student(row, term)
+        if int(row['term_code']) != 202710:
+            if self.historical_schedules is None:
+                return student
+            term_code = str(int(row['term_code']))
+            rows = self.historical_schedules[
+                self.historical_schedules.term_code.eq(term_code) &
+                self.historical_schedules.student.eq(student.id)]
+            if rows.empty:
+                return replace(student, registrations=(), registrations_source='unknown')
+            registrations = []
+            for rec in rows.itertuples():
+                raw = self.historical_meetings[
+                    self.historical_meetings.term_code.eq(term_code) &
+                    self.historical_meetings.student.eq(student.id) &
+                    self.historical_meetings.crn.eq(rec.crn)]
+                slots = []
+                for meeting in raw.itertuples():
+                    try:
+                        start, end = int(float(meeting.start_minute)), int(float(meeting.end_minute))
+                    except (TypeError, ValueError):
+                        start, end = None, None
+                    slots.append(Meeting(days=meeting.days if pd.notna(meeting.days) else '', start=start, end=end))
+                section = term.sections.get(rec.crn) or Section(crn=rec.crn, course=rec.course)
+                registrations.append(replace(section, meetings=tuple(slots)))
+            return replace(student, registrations=tuple(registrations),
+                           registrations_source='partial_reconstruction_from_final')
+        rows = self.fall_enrollments[self.fall_enrollments.student.eq(student.id)]
+        if rows.empty:
+            return replace(student, registrations=(), registrations_source='unknown')
+        registrations = []
+        for rec in rows.itertuples():
+            meetings = self.fall_meetings[self.fall_meetings.student.eq(student.id) &
+                                          self.fall_meetings.crn.eq(rec.crn)]
+            slots = tuple(Meeting(days=m.days, start=int(m.start_minute), end=int(m.end_minute))
+                          for m in meetings.itertuples())
+            section = term.sections.get(rec.crn) or Section(crn=rec.crn, course=rec.course)
+            registrations.append(replace(section, meetings=slots))
+        return replace(student, registrations=tuple(registrations), registrations_source='request_time')
+
+    def check(self, request_id, option_id, *, stop_on_fail=False):
+        results = super().check(request_id, option_id, stop_on_fail=stop_on_fail)
+        # A supplied timetable shows listed registrations; absence of a course is
+        # not proof of a complete record unless completeness is verified separately.
+        if int(self._requests[str(request_id)]['term_code']) == 202710:
+            results = [replace(r, status='WARN', detail='Registration-list completeness is not verified',
+                               missing=('complete request-time registration list',))
+                       if r.rule == 'R2' and r.status == 'PASS' else r for r in results]
+            checked = None
+            if self.strict_fall_clashes is not None:
+                checked = self.strict_fall_clashes.get((str(request_id),str(option_id)))
+            results = [replace(r, status='WARN', violated=False,
+                               detail='Timetable completeness or meeting consistency requires review',
+                               missing=('verified meeting times',))
+                       if r.rule == 'R5' and (
+                           (r.status == 'PASS' and (checked is None or pd.isna(checked) or float(checked) != 0))
+                           or (r.violated and checked is not None and not pd.isna(checked) and float(checked) == 0))
+                       else r for r in results]
+        elif self.historical_schedules is not None:
+            results = [replace(r, status='WARN', violated=False,
+                               detail='Historical timetable is reconstructed; '+r.detail,
+                               missing=('verified request-time timetable',))
+                       if r.rule == 'R5' and r.status in ('PASS','WARN') else r for r in results]
+        return results

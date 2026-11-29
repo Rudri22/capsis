@@ -27,11 +27,11 @@ For 202710 EECE 210 CRN 11335, the archive lists 18 but the user confirmed a pub
 - Report timetable clashes as warnings and lower priority when a clash is known. Missing training schedules remain unknown under the user's latest instruction; do not report them as clash-free, including E1. Previous assumed-clash-free E1 model artifacts and metrics are historical scenarios and must not be treated as current.
 - Spring E4 requests receive priority at the priority stage of PR #53. Ties between equally prioritized students are for staff review.
 - Recommend a capacity increase for staff approval rather than automatically granting it. A predicted alternative with no feasible section or a predicted rejection goes to staff review; a new section requires staff to confirm its details.
-- Compare 34-input and 11-input versions. No real-data allocator comparison on the 188 requests has been completed.
+- Compare 34-input and 11-input versions. A retrospective real-data comparison on 188 requests is available in `other data/Fall replay - summary.md`; many cases still require staff review.
 
 ## Scope
 
-This folder is a data reference; the new integrated optimizer/tree/allocator prototype and retrained models are not yet committed as a completed system. Some listed courses in the Fall timetable lack usable meeting times (59 requests affected); a capacity calculation cannot establish their meeting times, so clashes involving them remain unknown.
+The research replay prototype is in `../last-and-final-system`; it is not a completed production system. Some listed courses in the Fall timetable lack usable meeting times (59 requests affected); a capacity calculation cannot establish their meeting times, so clashes involving them remain unknown.
 
 ## Reconstructed starting enrollment from override records
 

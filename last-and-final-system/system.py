@@ -1,0 +1,66 @@
+"""Feasibility -> approved tree -> PR #53 joint proposals.
+
+Requires an explicitly prepared, term-scoped evidence snapshot. It does not
+register students, open sections, or infer missing request-time evidence.
+"""
+from feasibility_stage import check_options
+from joint_stage import propose
+from predict_stage import predict
+from candidate_evidence import SeatEvidence, assess_seat
+
+
+def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None):
+    requests = [dict(r) for r in requests]
+    options = [dict(o) for o in options]
+    ids = {r["request_id"] for r in requests}
+    if len(ids) != len(requests) or set(features.index) != ids:
+        raise ValueError("Requests and tree feature rows must match one to one")
+    if checker.config is None or checker.config.mode("R5") != "warn":
+        raise ValueError("Time clashes must be reported as warnings under the approved policy")
+    if checker.config.mode("R3") != "off":
+        raise ValueError("Prerequisite checking is disabled for this experiment")
+    if str(term_code) == "202710" and not getattr(checker, "confirmed_fall_timetable", False):
+        raise ValueError("Fall allocations require the user-confirmed request-time timetable")
+    if str(term_code) != "202710" and getattr(checker, "historical_schedules", None) is None:
+        raise ValueError("Training terms require an explicitly sourced historical timetable reconstruction")
+    checks = check_options(checker, term_code, [(o["request_id"], o["crn"]) for o in options])
+    request_map = {r['request_id']: r for r in requests}
+    checked_options = []
+    for option, checked in zip(options, checks):
+        r5 = next(r for r in checked["rules"] if r["rule"] == "R5")
+        clash = True if r5["violated"] else False if r5["status"] == "PASS" else None
+        option.update({"hard_failure": checked["hard_failure"], "clash": clash,
+                       "clash_evidence": 'as_checked',
+                       "feasibility_rules": checked["rules"]})
+        checked_options.append(option)
+    tree_decisions = predict(features, artifact_path=model_artifact) if model_artifact is not None else predict(features)
+    for request in requests:
+        request["prediction"] = tree_decisions.loc[request["request_id"]]
+    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits)
+    result["tree_predictions"] = tree_decisions.to_dict()
+    from collections import Counter
+    new_demand = Counter(r.get('course') for r in requests if r['prediction'] == 'new section')
+    result["new_section_recommendations"] = [
+        {"request_id": r["request_id"], "course": r.get("course"),
+         "unmet_demand": new_demand[r.get("course")],
+         "staff_confirmation_required": True}
+        for r in requests if r["prediction"] == "new section"
+    ]
+    selected_ids = {o["request_id"] for o in result["proposals"]}
+    request_map = {r["request_id"]: r for r in requests}
+    increases = []
+    for option in checked_options:
+        rid = option["request_id"]
+        request = request_map[rid]
+        evidence = option.get("seat_evidence")
+        if rid in selected_ids or option["hard_failure"] or not isinstance(evidence, SeatEvidence):
+            continue
+        requested = str(option["crn"]) == str(request["requested_crn"])
+        if request["prediction"] not in ("requested section", "another section") or requested != (request["prediction"] == "requested section"):
+            continue
+        assessment = assess_seat(evidence)
+        if assessment["status"] in ("capacity_increase_needs_review", "authorized_expansion_possible"):
+            increases.append({"request_id": rid, "course": request.get("course"), "crn": option["crn"],
+                              "reason": assessment["reason"], "staff_approval_required": True})
+    result["capacity_increase_requests"] = increases
+    return result
