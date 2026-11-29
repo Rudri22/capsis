@@ -48,3 +48,8 @@ Student-level evidence for the seven sections is in `other data/seven section st
 ## Allocator policy and next evaluation
 
 The full user-approved policy is recorded in `../last-and-final-system/ALLOCATOR_RULES.md`. Prior Fall features and results predate the updated timetable and must not be reused. Rebuild test features, candidate checks, clash evidence and resources from the organized source files before a new evaluation. The entry points intentionally stop until that work is completed. No new test results are stored on this branch.
+
+
+## Fall request correction
+
+See `other data/request corrections.csv`. The user confirmed that request 202710-0041 is for the EECE 310 lecture and that submitted CRN 11365 was an error. Preserve the original submitted text; do not infer a specific requested lecture section from the later department decision. Use `../last-and-final-system/apply_request_corrections.py` to create a validated corrected clean-data copy. Rebuild Fall model features and allocator candidates against that corrected copy before evaluating; the replay does not automatically load this file.
