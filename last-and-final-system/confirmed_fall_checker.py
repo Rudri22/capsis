@@ -18,6 +18,9 @@ class ConfirmedFallChecker(Checker):
         root = Path(timetable_dir)
         self.fall_enrollments = pd.read_csv(root/'fall_user_request_time_enrollments.csv', dtype=str)
         self.fall_meetings = pd.read_csv(root/'fall_user_request_time_meetings.csv', dtype=str)
+        policy = pd.read_csv(Path(__file__).with_name('fall_no_fixed_meetings.csv'), dtype=str, keep_default_na=False)
+        self.confirmed_no_fixed = {(r.term_code, r.course, r.crn) for r in policy.itertuples()
+                                   if r.meeting_mode == 'online_no_fixed_meeting' and r.evidence == 'user_confirmed'}
         if set(self.fall_enrollments.term_code) != {'202710'} or set(self.fall_meetings.term_code) != {'202710'}:
             raise ValueError('Fall timetable has another semester')
         if self.fall_enrollments.duplicated(['student','crn']).any():
@@ -135,6 +138,17 @@ class ConfirmedFallChecker(Checker):
                            or (r.violated and self.strict_fall_clashes is not None and
                                (checked is None or pd.isna(checked) or float(checked) == 0)))
                        else r for r in results]
+            # The PR #53 checker does not understand user-confirmed no-fixed-time
+            # meetings. Trust a separately computed zero only for its exact
+            # missing-meeting warning and an exact term/course/CRN policy match.
+            if checked is not None and pd.notna(checked) and float(checked) == 0:
+                def known_no_fixed_warning(rule):
+                    if rule.rule != 'R5' or rule.status != 'WARN' or rule.violated:
+                        return False
+                    return any(str(rule.detail) == f'Meeting times unknown for {course} ({crn})'
+                               for term, course, crn in self.confirmed_no_fixed if term == '202710')
+                results = [replace(r, status='PASS', detail='No observed overlap; confirmed course has no fixed meeting', missing=())
+                           if known_no_fixed_warning(r) else r for r in results]
             if (str(request_id),str(option_id)) in self.robust_fall_no_overlap:
                 results = [replace(r, status='PASS',
                                    detail='No observed overlap across available timetable versions', missing=())
@@ -150,3 +164,4 @@ class ConfirmedFallChecker(Checker):
                                missing=('verified request-time timetable',))
                        if r.rule == 'R5' and r.status in ('PASS','WARN') else r for r in results]
         return results
+
