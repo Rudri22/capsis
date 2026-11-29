@@ -53,3 +53,5 @@ The full user-approved policy is recorded in `../last-and-final-system/ALLOCATOR
 ## Fall request correction
 
 See `other data/request corrections.csv`. The user reported that the department confirmed request 202710-0041 was for EECE 310 lecture section 11362. The originally submitted CRN 11365 is retained as raw provenance. Use `../last-and-final-system/apply_request_corrections.py` to create a validated corrected clean-data copy. Rebuild Fall options, model inputs and evaluation decision categories from it; the replay does not automatically load this file. Preserve the original recorded department outcome separately.
+
+For request 202710-0223, the user instructed treating CRN 11436 as the requested EECE 455 section. This instruction is recorded separately from the original blank request field.

@@ -1,3 +1,4 @@
 request_id,term_code,course,field,original_value,corrected_value,reason,authority
 202710-0041,202710,EECE 310,requested_crn,11365,11362,Department confirmed that 11362 was the intended lecture section as reported by user,department confirmation reported by user
+202710-0223,202710,EECE 455,requested_crn,,11436,User instructed treating 11436 as the requested section,user instructed
 
