@@ -22,7 +22,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Begin with the tree's requested or alternative section category. If jointly considering other feasible sections increases the number of placements, allow the alternative and record the departure from the tree recommendation. A documented request for any section permits any candidate for the same course; missing preferences remain unknown.
 - If the tree predicts another section, suggest a feasible alternative; the requested section may be considered when it is the only feasible listed section or the joint fallback yields more placements. Explain every departure.
 - A same-course section switch is an advisory proposal; do not silently drop or register anyone. If the timetable already contains the requested section, verify the record and timing instead of automatically declaring the request resolved.
-- For labs, prefer the requested section when its starting occupancy rate is no higher than that of available alternatives. Permit a different section when the joint fallback increases placements, subject to known resource constraints, and report the departure. This placement improvement is not proof a new section would otherwise have opened; actual group scheduling remains unverified.
+- For labs, prefer the requested section when its starting occupancy rate is no higher than that of available alternatives. Permit a different section when the joint fallback increases placements, subject to known resource constraints, and report the departure. This placement improvement is not proof a new section would otherwise have opened; room capacity and other meeting evidence remain relevant.
 - A new-section prediction identifies the course and demand; staff confirm CRN, time, room, instructor and capacity. A rejection prediction goes to staff review rather than automatically rejecting the student.
 
 ## Capacities and rooms
@@ -30,7 +30,6 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Keep the student-facing published section capacity separate from physical room capacity and course-level extra-seat policy. Check each required room and any shared-room constraint; balance sections by occupancy rate.
 - The user approves increases supported by the recorded extra seats for the same section. In a retrospective test, the section's recorded enrollment above its known, positive published capacity is the maximum supported increase. Count any existing enrollment above capacity against that allowance, and still enforce all room and shared-room limits. A missing or zero published capacity does not establish an increase; the pooled course total must not be treated as approval for an individual section. Such end-of-period evidence is retrospective and is not a verified prospective authorization for future semesters.
 - The user confirmed Fall 202710 EECE 210 CRN 11335's published capacity is 20. Do not replace it with the 60-seat lecture room size; other meetings also constrain it.
-- The user confirmed students attend the Fall EECE 425, EECE 470L, and EECE 655L labs in smaller groups. Section enrollment is therefore not necessarily simultaneous room occupancy. Group schedules, membership, and group size remain unverified; room capacity applies to each simultaneous group, and unknown group arrangements must be identified in recommendations.
 - Preserve the seven negative starting-enrollment figures as flagged data. Never use a negative enrollment as an actual student count or derive new available seats from it without review.
 
 ## Timetables and cohort
@@ -48,4 +47,5 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Do not commit updated test results to the final branch unless the user explicitly asks. User-confirmed policies and system code may be preserved without saving results.
 
 
-- For lab pairing, flag odd estimated section enrollment for checking; actual group membership and pairings are not verified, so this is advisory.
+
+- The user says labs often work in pairs but not always. Do not enforce pair counts or assume smaller groups; apply the documented room evidence and flag contradictions.

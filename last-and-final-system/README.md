@@ -15,8 +15,8 @@ The starting timetable and department forms are in `last_final_data/real departm
 For a future run, use only the organized source data and verify exact file versions, cohort membership, request/section joins and outcome exclusions. Missing schedules and restrictions remain unknown. Apply the user-approved section-specific increase policy and require any further authority where evidence is missing; staff confirm new sections. No registration changes happen automatically.
 
 
-## Approved choices and smaller-group labs
+## Approved choices and room evidence
 
-The allocator interface accepts explicit `manual_choices` and keeps the tree prediction separate. It raises an error if the supplied resources cannot accommodate all choices. Smaller-group lab evidence is term- and course-scoped in `confirmed_grouped_labs.csv`; `lab_group_policy.py` identifies those records. Group schedules and sizes remain unknown. A scenario that relaxes simultaneous lab-room occupancy is provisional and cannot certify room feasibility.
+The allocator interface accepts explicit `manual_choices` and keeps the tree prediction separate. It raises an error if the supplied resources cannot accommodate all choices. Respect documented room constraints and flag contradictory evidence; do not assume labs meet in smaller groups or require pairs.
 
-An experimental local rerun applied corrected inputs and user choices. The guarded branch replay has not been converted into a self-contained runner and does not automatically read those local decisions or the confirmed group evidence. Rebuild all affected features and resources before a future run; do not silently substitute earlier local snapshots.
+An experimental local rerun applied corrected inputs and user choices. The guarded branch replay has not been converted into a self-contained runner and does not automatically read those local decisions or any unverified assumptions. Rebuild all affected features and resources before a future run; do not silently substitute earlier local snapshots.
