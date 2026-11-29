@@ -30,13 +30,14 @@ class ConfirmedFallChecker(Checker):
                 raise ValueError('Conflicting Fall clash checks')
             self.strict_fall_clashes = strict.set_index(['request_id','option_id'])['clash_minutes']
         self.robust_fall_no_overlap = set()
+        self.robust_fall_known_overlap = set()
         robust_file = root/'fall_robust_clash_diagnostic.csv'
         manifest_file = root/'fall_robust_clash_manifest.json'
         if robust_file.exists() and manifest_file.exists():
             manifest = json.loads(manifest_file.read_text(encoding='utf8'))
             required = {'sources/clean/requests.csv', 'sources/clean/meetings.csv', 'sources/resis/meetings.csv',
                         'last_final/fall_user_request_time_enrollments.csv', 'last_final/fall_user_request_time_meetings.csv',
-                        'last_final/fall_strict_option_clashes.csv', 'features/fall_option_frame.pkl',
+                        'last_final/fall_strict_option_clashes.csv', 'last_final/fall_confirmed_no_fixed_meetings.csv', 'features/fall_option_frame.pkl',
                         'last_final/fall_robust_clash_diagnostic.csv'}
             if set(manifest) != required:
                 raise ValueError('Incomplete robust clash evidence manifest')
@@ -52,6 +53,8 @@ class ConfirmedFallChecker(Checker):
                 raise ValueError('Conflicting robust clash evidence')
             no_overlap = robust[robust.diagnostic_status.eq('proven_no_overlap_all_observed_versions')]
             self.robust_fall_no_overlap = set(zip(no_overlap.request_id,no_overlap.option_id))
+            known_overlap = robust[robust.diagnostic_status.eq('proven_overlap_all_observed_candidate_versions')]
+            self.robust_fall_known_overlap = set(zip(known_overlap.request_id,known_overlap.option_id))
         self.historical_schedules = self.historical_meetings = None
         if historical_dir is not None:
             root = Path(historical_dir)
@@ -99,6 +102,20 @@ class ConfirmedFallChecker(Checker):
             registrations.append(replace(section, meetings=slots))
         return replace(student, registrations=tuple(registrations), registrations_source='request_time')
 
+    def option(self, request, term, option_id):
+        """Represent a possible move within the same course as a section switch.
+
+        The returned option is advisory; it does not drop or register a student.
+        Multiple existing same-course registrations remain unresolved.
+        """
+        option = super().option(request, term, option_id)
+        if request.student.registrations_source != 'request_time' or option.section.crn is None:
+            return option
+        held = [s for s in request.student.registrations if s.codes & request.codes]
+        if len(held) == 1 and held[0].crn and held[0].crn != option.section.crn:
+            return replace(option, replaces=held[0].crn)
+        return option
+
     def check(self, request_id, option_id, *, stop_on_fail=False):
         results = super().check(request_id, option_id, stop_on_fail=stop_on_fail)
         # A supplied timetable shows listed registrations; absence of a course is
@@ -115,17 +132,21 @@ class ConfirmedFallChecker(Checker):
                                missing=('verified meeting times',))
                        if r.rule == 'R5' and (
                            (r.status == 'PASS' and (checked is None or pd.isna(checked) or float(checked) != 0))
-                           or (r.violated and checked is not None and not pd.isna(checked) and float(checked) == 0))
+                           or (r.violated and self.strict_fall_clashes is not None and
+                               (checked is None or pd.isna(checked) or float(checked) == 0)))
                        else r for r in results]
             if (str(request_id),str(option_id)) in self.robust_fall_no_overlap:
                 results = [replace(r, status='PASS',
                                    detail='No observed overlap across available timetable versions', missing=())
                            if r.rule == 'R5' and r.status == 'WARN' and not r.violated
                            else r for r in results]
+            if (str(request_id),str(option_id)) in self.robust_fall_known_overlap:
+                results = [replace(r, status='WARN', violated=True,
+                                   detail='Observed conflict across available candidate timetable versions', missing=())
+                           if r.rule == 'R5' else r for r in results]
         elif self.historical_schedules is not None:
             results = [replace(r, status='WARN', violated=False,
                                detail='Historical timetable is reconstructed; '+r.detail,
                                missing=('verified request-time timetable',))
                        if r.rule == 'R5' and r.status in ('PASS','WARN') else r for r in results]
         return results
-

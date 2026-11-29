@@ -46,7 +46,7 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
          "staff_confirmation_required": True}
         for r in requests if r["prediction"] == "new section"
     ]
-    selected_ids = {o["request_id"] for o in result["proposals"]}
+    selected_ids = {o["request_id"] for o in result["proposals"]} | set(result['requested_section_in_timetable'])
     request_map = {r["request_id"]: r for r in requests}
     increases = []
     for option in checked_options:
@@ -55,8 +55,12 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
         evidence = option.get("seat_evidence")
         if rid in selected_ids or option["hard_failure"] or not isinstance(evidence, SeatEvidence):
             continue
-        requested = str(option["crn"]) == str(request["requested_crn"])
-        if request["prediction"] not in ("requested section", "another section") or requested != (request["prediction"] == "requested section"):
+        requested_set={str(x) for x in request.get('requested_crns',[]) if x}
+        if not requested_set and request.get('requested_crn'):
+            requested_set={str(request['requested_crn'])}
+        requested = bool(request.get('any_section')) or str(option['crn']) in requested_set
+        if (request["prediction"] not in ("requested section", "another section") or
+                (not request.get('any_section') and requested != (request["prediction"] == "requested section"))):
             continue
         assessment = assess_seat(evidence)
         if assessment["status"] in ("capacity_increase_needs_review", "authorized_expansion_possible"):

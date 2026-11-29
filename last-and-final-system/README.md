@@ -1,18 +1,15 @@
-# Last and final system: research prototype
+# Last and final system
 
-This branch contains the PR #53 joint allocation engine and feasibility rule files, the tree/allocator adapter, replay code, and tests.
+The agreed policy is in [ALLOCATOR_RULES.md](ALLOCATOR_RULES.md). This folder contains the research prototype, selected PR #53 engine and feasibility files, and focused tests.
 
-Approved stage order: non-allocating PR #53 checks, approved 34- or 11-input decision tree, then PR #53 joint allocation. Prerequisites are disabled; known clashes are advisory and affect priority. Unknown clash/priority evidence currently triggers staff review. The robust clash diagnostic checks all available timed versions and only recovers no-overlap cases when every observed version agrees; missing or potentially conflicting meetings remain unknown. Spring E4 priority, review of tied cases, and proposals for capacity increase are modeled. Rejection and new-section predictions go to staff review. Historical course counts are used only for a tentative capacity-expansion scenario.
+## Current data state
 
-## Running locally
+The organized Fall test timetable was replaced with the source timetable after removing identified granted sections for the selected 188 requests. The original department workbook is retained in the organized department-data ZIP. The timetable file contains request IDs, pseudonyms and retained schedules, not decision labels or a removal audit. A matching CRN is removed for the same student across all selected requests.
 
-The replay scripts currently require the separate local `work/fall_private` clean tables, archived section data, reconstructed timetables and fitted models as well as `work/capsis_allocator/model/released/selected_tree.json`. These support inputs are not all committed in this branch. On the original workspace with those files present, Python 3.12 with numpy 2.2.6, pandas 2.2.3, scipy 1.15.2, scikit-learn 1.6.1, PyYAML 6.0.3 and joblib 1.6.0 ran:
+The old Fall features, clash checks, predictions and allocator outputs were calculated against the previous timetable and must not be reused. The replay, Fall clash builder and combined train/evaluate script intentionally stop until the new organized timetable is connected, the feature and candidate inputs are rebuilt, and their provenance is validated. Do that work before the next evaluation; no new results were saved to this branch.
 
-```powershell
-python last-and-final-system/audit_training_prechecks.py
-python last-and-final-system/train_final_models.py
-python last-and-final-system/build_robust_clashes.py
-python last-and-final-system/run_fall_replay.py
-```
+## Source and limitations
 
-Results are saved under the local `work/fall_private/last_final` directory. This research prototype is not a production deployment.
+The starting timetable and department forms are in `last_final_data/real department data.zip`. The local decision index is generated from those department records; recorded placement CRNs include both staff-recorded and schedule-derived labels. Removal is by exact student and CRN, with no guessed sections. Unknown grants, later additions, drops and discrepancies cannot be settled just by removing identified CRNs. The two confirmed no-fixed-meeting Fall sections are listed in `fall_no_fixed_meetings.csv`.
+
+For a future run, use only the organized source data and verify exact file versions, cohort membership, request/section joins and outcome exclusions. Missing schedules and restrictions remain unknown. Staff must approve capacity increases and confirm new sections; no registration changes happen automatically.

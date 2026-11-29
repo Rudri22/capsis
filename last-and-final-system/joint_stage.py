@@ -6,11 +6,60 @@ Resources are the PR #53 engine's explicit seat and room resources.
 import sys
 from pathlib import Path
 from dataclasses import replace
+from datetime import datetime, timezone
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "pr53" / "web"))
 from capsis_allocation import Candidate, Resource, allocate
 import capsis_allocation
 from priority_context import priority_context, priority_score
+
+
+def _submission_time(value):
+    if not value or not isinstance(value,str):
+        return None
+    try:
+        dt=datetime.fromisoformat(value.strip().replace('Z','+00:00'))
+    except ValueError:
+        return None
+    return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt
+
+
+def _allocate_first_come(candidates, resources, timestamps, expansion_limits=None):
+    """Apply first-come lexicographically after PR #53's access and priority objectives.
+
+    Each lock is accepted only if an optimal solution still attains the original
+    placement and priority totals. Missing/equal times are not ordered here.
+    """
+    result=allocate(candidates,resources,expansion_limits=expansion_limits)
+    if not result.optimal or not candidates:
+        return result, bool(result.optimal)
+    requests={c.request for c in candidates}; n=len(requests); multiplier=n+1
+    target_count=len(result.chosen)
+    target_priority=sum(candidates[i].priority for i in result.chosen)
+    counts={}
+    for rid in requests:
+        stamp=timestamps[rid]
+        if stamp is not None:counts[stamp]=counts.get(stamp,0)+1
+    ordered=sorted((timestamps[rid],rid) for rid in requests
+                   if timestamps[rid] is not None and counts[timestamps[rid]]==1)
+    forced=set();current=result
+    for _,rid in ordered:
+        if len(forced)>=target_count:break
+        selected={candidates[i].request for i in current.chosen}
+        if rid in selected:
+            forced.add(rid);continue
+        targets=forced|{rid}
+        adjusted=[replace(c,priority=c.priority*multiplier+(1 if c.request in targets else 0))
+                  for c in candidates]
+        trial=allocate(adjusted,resources,expansion_limits=expansion_limits)
+        if not trial.optimal:return current,False
+        picked={candidates[i].request for i in trial.chosen}
+        original_priority=sum(candidates[i].priority for i in trial.chosen)
+        if len(trial.chosen)==target_count and original_priority==target_priority and targets<=picked:
+            forced=targets;current=trial
+    objectives=dict(current.objective_values)
+    if 'priority' in objectives:objectives['priority']=target_priority
+    return replace(current,objective_values=objectives),True
 
 if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve().parent / "pr53" / "web" / "capsis_allocation"):
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
@@ -31,9 +80,15 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     for row in [*requests, *options]:
         if str(row.get("term_code")) != str(term_code):
             raise ValueError("All requests and options must belong to the declared semester")
-    candidates, source_options, review = [], [], {}
+    timestamps={rid:_submission_time(r.get('submitted_at')) for rid,r in request_map.items()}
+    ordered=sorted({t for t in timestamps.values() if t is not None})
+    first_score={t:1-(i/(len(ordered)+1)) for i,t in enumerate(ordered)}
+    candidates, source_options, review, requested_section_in_timetable = [], [], {}, {}
     for r in requests:
-        if r["prediction"] == "new section":
+        if r['prediction']=='requested section' and r.get('already_registered_crn'):
+            requested_section_in_timetable[r['request_id']]=str(r['already_registered_crn'])
+            review[r['request_id']]='Requested section appears in supplied timetable; verify timing and whether the request still needs placement.'
+        elif r["prediction"] == "new section":
             review[r["request_id"]] = "New section recommended; staff must confirm details."
         elif r["prediction"] == "rejected":
             review[r["request_id"]] = "Rejection prediction requires staff review."
@@ -50,8 +105,11 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             raise ValueError("Each option needs an explicit feasibility result")
         if o["hard_failure"]:
             continue
-        requested = str(o["crn"]) == str(r["requested_crn"])
-        if requested != (r["prediction"] == "requested section"):
+        requested_set={str(x) for x in r.get('requested_crns',[]) if x}
+        if not requested_set and r.get('requested_crn'):
+            requested_set={str(r['requested_crn'])}
+        requested = bool(r.get('any_section')) or str(o['crn']) in requested_set
+        if not r.get('any_section') and requested != (r["prediction"] == "requested section"):
             continue
         if o.get("resource_evidence_missing"):
             continue
@@ -67,14 +125,14 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             review[rid] = "Semester, class level, or clash status needs review."
             continue
         candidates.append(Candidate(request=rid, resources={k: 1 for k in resource_keys},
-                                    priority=priority, value=0.0))
+                                    priority=priority, value=first_score.get(timestamps[rid],0.0)))
         source_options.append(o)
     # If one option for a request lacks priority evidence, no option for that
     # request is automatically chosen until staff resolve the missing fact.
     filtered = [(c, o) for c, o in zip(candidates, source_options) if c.request not in review]
     candidates = [c for c, _ in filtered]
     source_options = [o for _, o in filtered]
-    result = allocate(candidates, resources)
+    result, first_come_verified = _allocate_first_come(candidates, resources, timestamps)
     chosen = [source_options[i] for i in result.chosen]
     selected = {o["request_id"] for o in chosen}
     for r in requests:
@@ -90,14 +148,23 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             if key in c.resources:
                 by_priority.setdefault(c.priority, set()).add(c.request)
         for priority, ids in by_priority.items():
-            if len(ids) > resource.remaining and any(rid in selected for rid in ids) and any(rid not in selected for rid in ids):
+            times=[timestamps[rid] for rid in ids]
+            unresolved_order=(not first_come_verified or any(t is None for t in times) or len(set(times))<len(times))
+            if unresolved_order and len(ids) > resource.remaining and any(rid in selected for rid in ids) and any(rid not in selected for rid in ids):
                 tie_reviews.append({"resource": key, "priority": priority,
                                     "request_ids": sorted(ids), "reason": "Staff review of same-priority competition"})
     tied_ids = {rid for tie in tie_reviews for rid in tie["request_ids"]}
     pending_tie_proposals = [o for o in chosen if o["request_id"] in tied_ids]
     chosen = [o for o in chosen if o["request_id"] not in tied_ids]
     for rid in tied_ids:
-        review[rid] = "Same-priority competition: staff must decide before allocation."
+        review[rid] = "Same-priority competition with missing or identical submission times: staff must decide."
+    graduating_e4_competitions=[]
+    for key,resource in resources.items():
+        ids={c.request for c in candidates if key in c.resources and request_map[c.request].get('class_level')=='E4'
+             and request_map[c.request].get('graduating_this_term') is True}
+        if len(ids)>resource.remaining and len(ids)>1:
+            graduating_e4_competitions.append({'resource':key,'request_ids':sorted(ids),
+                'reason':'Try a staff-approved capacity increase or a new section for graduating E4 students.'})
     expansion_scenario = None
     if historical_course_limits is not None:
         limits = {str(k): int(v) for k, v in historical_course_limits.items() if int(v) > 0}
@@ -109,16 +176,20 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
                 scenario_resources[key] = replace(resource, extra_limit=limits[course], expansion_group=course)
             else:
                 scenario_resources[key] = resource
-        planned = allocate(candidates, scenario_resources, expansion_limits=limits)
+        planned, scenario_first_come_verified = _allocate_first_come(candidates, scenario_resources, timestamps, expansion_limits=limits)
         expansion_scenario = {
             'staff_approval_required': True,
             'basis': 'Retrospective course-level historical over-capacity used as a scenario limit, not an authorization.',
             'proposals': [source_options[i] for i in planned.chosen],
             'additional_seats_by_section': planned.additions,
+            'submission_priority_verified': scenario_first_come_verified,
             'optimizer_diagnostics': planned.diagnostics,
         }
     return {"proposals": chosen, "pending_tie_proposals": pending_tie_proposals,
             "staff_review": review, "priority_ties": tie_reviews,
+            "requested_section_in_timetable": requested_section_in_timetable,
+            "graduating_e4_competitions": graduating_e4_competitions,
             "rerun_after_tie_decision": bool(tie_reviews),
+            "submission_priority_verified": first_come_verified,
             "historical_expansion_scenario": expansion_scenario,
             "optimizer_diagnostics": result.diagnostics}

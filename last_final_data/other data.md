@@ -4,7 +4,7 @@
 
 - `34 input clean data.csv`: approved original reference, 930 training requests from 470 students, with the original 34 predictors and recorded decision.
 - `training data time tables.csv`: 930 request-level partial reconstructions from schedules recorded after decisions. These are not verified request-time snapshots.
-- `testing data timetables.csv`: the selected 188 Fall requests from 145 students, matched to the user-confirmed request-time timetable. Request 202710-0185 was excluded at the user's instruction because its timetable was unavailable. Use the Request ID column as the cohort inclusion list; do not use the old 189-request reports or pickles as the active cohort without filtering.
+- `testing data timetables.csv`: 188 Fall requests from 145 students. It is built from the Fall timetable workbook in the organized department bundle, after removing exact sections identified as granted for each student's selected requests. Original source workbook remains intact in the ZIP. Request 202710-0185 remains excluded. This subtraction does not establish a complete snapshot or reveal unknown later drops and changes. Use the Request ID column as the selected cohort.
 - `real department data.zip`: 22 original department workbooks organized by semester with a SHA-256 manifest.
 - `other data/resis capacity by course.csv` and `other data/resis capacity by section.csv`: historical RESIS counts, by semester and course or CRN. Preserve the course-and-section relationship when aggregating.
 
@@ -31,7 +31,7 @@ For 202710 EECE 210 CRN 11335, the archive lists 18 but the user confirmed a pub
 
 ## Scope
 
-The research replay prototype is in `../last-and-final-system`; it is not a completed production system. Some listed courses in the Fall timetable lack usable meeting times (59 requests affected); a capacity calculation cannot establish their meeting times, so clashes involving them remain unknown.
+The research replay prototype is in `../last-and-final-system`; it is not a completed production system. In the updated Fall timetable, 3 request rows have at least one retained course with an unavailable meeting time. PHIL 200A CRN 12828 and EECE 499 CRN 11455 are confirmed by the user to have no fixed meeting time. Other unavailable meeting times remain unknown.
 
 ## Reconstructed starting enrollment from override records
 
@@ -44,3 +44,7 @@ The estimates are not clipped: negative starting enrollment flags contradictory 
 See `other data/seven section override investigation.md` and `other data/seven section override audit.csv`. The investigation confirms that simple subtraction is not sufficient to resolve these seven cases. Retain their review flags.
 
 Student-level evidence for the seven sections is in `other data/seven section student review.csv`. It uses pseudonymous identifiers and keeps later schedules and the supplied Fall request-time timetable separate. Missing schedule evidence remains unknown.
+
+## Allocator policy and next evaluation
+
+The full user-approved policy is recorded in `../last-and-final-system/ALLOCATOR_RULES.md`. Prior Fall features and results predate the updated timetable and must not be reused. Rebuild test features, candidate checks, clash evidence and resources from the organized source files before a new evaluation. The entry points intentionally stop until that work is completed. No new test results are stored on this branch.

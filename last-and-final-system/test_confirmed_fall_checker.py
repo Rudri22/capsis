@@ -31,6 +31,13 @@ def test_user_timetable_used_without_claiming_unverified_completeness(tmp_path):
     checker.robust_fall_no_overlap.add(('r1','100'))
     rule=next(r for r in checker.check('r1','100') if r.rule=='R5')
     assert rule.status=='WARN' and rule.violated
+    checker.robust_fall_no_overlap.clear()
+    checker.strict_fall_clashes=pd.Series([float('nan')],index=pd.MultiIndex.from_tuples([('r1','100')]))
+    rule=next(r for r in checker.check('r1','100') if r.rule=='R5')
+    assert rule.status=='WARN' and not rule.violated
+    checker.robust_fall_known_overlap.add(('r1','100'))
+    rule=next(r for r in checker.check('r1','100') if r.rule=='R5')
+    assert rule.status=='WARN' and rule.violated
 
 
 def test_training_reconstruction_cannot_be_claimed_as_confirmed_clash(tmp_path):
@@ -95,3 +102,26 @@ def test_robust_evidence_requires_complete_manifest(tmp_path):
     with pytest.raises(ValueError,match='Incomplete robust clash evidence manifest'):
         ConfirmedFallChecker(tables,config=load_config().with_modes(R3='off',R5='warn'),timetable_dir=tmp_path)
 
+
+def test_existing_section_can_be_proposed_as_advisory_course_switch(tmp_path):
+    pd.DataFrame([{'term_code':'202710','student':'S1','crn':'200','course':'EECE 210'}]).to_csv(
+        tmp_path/'fall_user_request_time_enrollments.csv',index=False)
+    pd.DataFrame([{'term_code':'202710','student':'S1','crn':'200','course':'EECE 210',
+                   'days':'M','start_minute':600,'end_minute':660}]).to_csv(
+        tmp_path/'fall_user_request_time_meetings.csv',index=False)
+    requests=pd.DataFrame([{'request_id':'r1','term_code':202710,'student':'S1','course':'EECE 210',
+                            'requested_crn':'100','has_petition':False}])
+    sections=pd.DataFrame([{'term_code':202710,'crn':'100','course':'EECE 210',
+                            'days':'T','start_minute':630,'end_minute':690},
+                           {'term_code':202710,'crn':'200','course':'EECE 210',
+                            'days':'M','start_minute':600,'end_minute':660}])
+    tables={'requests':requests,'sections':sections,'meetings':None,'enrollments':None,
+            'enrollment_meetings':None,'overrides':None}
+    checker=ConfirmedFallChecker(tables,config=load_config().with_modes(R3='off',R5='warn'),timetable_dir=tmp_path)
+    req,term=checker.request('r1')
+    proposed=checker.option(req,term,'100')
+    assert proposed.replaces=='200'
+    r2=next(r for r in checker.check('r1','100') if r.rule=='R2')
+    assert r2.status=='WARN' and not r2.violated
+    same=next(r for r in checker.check('r1','200') if r.rule=='R2')
+    assert same.status=='FAIL' and same.violated

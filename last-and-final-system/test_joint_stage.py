@@ -19,7 +19,7 @@ def test_clash_is_advisory_but_lowers_priority():
     assert [o["request_id"] for o in result["proposals"]] == ["b"]
 
 
-def test_elective_does_not_break_e4_tie_and_staff_review_is_flagged():
+def test_missing_submission_times_in_equal_priority_are_flagged():
     resources = {"sec": Resource(remaining=1), "room": Resource(remaining=1)}
     result = propose(202710, [request("a", elective=True), request("b")],
                      [option("a"), option("b")], resources, resource_term_code=202710)
@@ -27,6 +27,59 @@ def test_elective_does_not_break_e4_tie_and_staff_review_is_flagged():
     assert len(result["pending_tie_proposals"]) == 1
     assert result["rerun_after_tie_decision"]
     assert result["priority_ties"][0]["request_ids"] == ["a", "b"]
+
+
+def test_earlier_submission_wins_equal_priority_and_later_remains_reviewed():
+    resources={'sec':Resource(remaining=1),'room':Resource(remaining=1)}
+    first=dict(request('a'),submitted_at='2026-04-29 09:00:00')
+    second=dict(request('b'),submitted_at='2026-04-29 09:10:00')
+    result=propose(202710,[second,first],[option('b'),option('a')],resources,resource_term_code=202710)
+    assert [o['request_id'] for o in result['proposals']]==['a']
+    assert 'b' in result['staff_review'] and not result['priority_ties']
+
+
+def test_earliest_equal_priority_wins_when_joint_allocations_tie():
+    resources={x:Resource(remaining=1) for x in ['sa','sb','sc','sd','ab','ac','db','dc']}
+    requests=[dict(request(x),submitted_at=f'2026-04-29 09:{i:02}:00')
+              for i,x in enumerate(['a','b','c','d'])]
+    mappings={'a':('sa',['ab','ac']),'b':('sb',['ab','db']),
+              'c':('sc',['ac','dc']),'d':('sd',['db','dc'])}
+    options=[dict(option(x),section_resource=mappings[x][0],room_resources=mappings[x][1])
+             for x in ['b','c','a','d']]
+    result=propose(202710,requests,options,resources,resource_term_code=202710)
+    assert {o['request_id'] for o in result['proposals']}=={'a','d'}
+
+
+def test_explicit_any_section_accepts_available_course_option():
+    r=dict(request('a'),requested_crn='',any_section=True,submitted_at='2026-04-29 09:00:00')
+    result=propose(202710,[r],[option('a')],{'sec':Resource(remaining=1),'room':Resource(remaining=1)},resource_term_code=202710)
+    assert [o['crn'] for o in result['proposals']]==['100']
+
+
+def test_multiple_requested_sections_accept_any_listed_choice():
+    r=dict(request('a'),requested_crn='',requested_crns=['100','101'],submitted_at='2026-04-29 09:00:00')
+    result=propose(202710,[r],[option('a')],{'sec':Resource(remaining=1),'room':Resource(remaining=1)},resource_term_code=202710)
+    assert [o['crn'] for o in result['proposals']]==['100']
+
+
+def test_any_section_remains_acceptable_if_tree_predicts_alternative():
+    r=dict(request('a',prediction='another section'),requested_crn='',any_section=True)
+    result=propose(202710,[r],[option('a')],{'sec':Resource(remaining=1),'room':Resource(remaining=1)},resource_term_code=202710)
+    assert [o['crn'] for o in result['proposals']]==['100']
+
+
+def test_graduating_e4_competition_prompts_consideration_of_capacity():
+    a=dict(request('a'),graduating_this_term=True,submitted_at='2026-04-29 09:00:00')
+    b=dict(request('b'),graduating_this_term=True,submitted_at='2026-04-29 09:10:00')
+    result=propose(202710,[a,b],[option('a'),option('b')],{'sec':Resource(remaining=1),'room':Resource(remaining=1)},resource_term_code=202710)
+    assert any(t['request_ids']==['a','b'] for t in result['graduating_e4_competitions'])
+
+
+def test_requested_section_in_timetable_requires_status_review():
+    r=dict(request('a'),already_registered_crn='100')
+    result=propose(202710,[r],[option('a')],{'sec':Resource(remaining=0),'room':Resource(remaining=0)},resource_term_code=202710)
+    assert result['requested_section_in_timetable']=={'a':'100'}
+    assert not result['proposals'] and 'a' in result['staff_review']
 
 
 def test_new_and_rejected_decisions_are_not_allocated():

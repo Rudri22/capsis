@@ -5,6 +5,7 @@ import joblib
 import pandas as pd
 
 root=Path(__file__).resolve().parent.parent; work=root/'work'; private=work/'fall_private'
+raise RuntimeError('Fall timetable was updated: rebuild test features from the current organized timetable before training/evaluation.')
 sys.path[:0]=[str(private/'pinned/model'),str(private/'pinned/pipeline')]
 from capsis_model import trees
 
