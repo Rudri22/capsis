@@ -165,9 +165,12 @@ def inspect_branch(root):
     expected_archive = '2416734808f1a8538608ea0e85c320ecf1aa18514dde7c90062b8474df05c007'
     archive_ok = archive_path.is_file() and hashlib.sha256(archive_path.read_bytes()).hexdigest() == expected_archive
     report['archived_meeting_and_shared_room_tables_on_branch'] = archive_ok
-    # Input availability alone does not mean the replay is runnable: its
-    # features and allocation inputs still have to be generated from scratch.
-    report['ready_for_exact_fall_replay'] = False
+    # Input availability alone does not verify that the code executes.
+    report['retrospective_replay_entrypoint_present'] = (
+        root/'last-and-final-system'/'run_fall_replay_from_branch.py').is_file()
+    # The approved training and test feature updates following preliminary
+    # optimization still need to be built and validated.
+    report['approved_final_feature_pipeline_complete'] = False
     return report, mapping
 
 

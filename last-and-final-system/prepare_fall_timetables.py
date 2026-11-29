@@ -4,6 +4,8 @@ Only a local output directory is written. The reference has already had the
 identified departmental grants removed. Unknown meeting times remain unknown.
 """
 import argparse
+import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -78,6 +80,19 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     enrollments.to_csv(args.output/'fall_no_grants_enrollments.csv', index=False)
     meetings.to_csv(args.output/'fall_no_grants_meetings.csv', index=False)
+    counts = meetings.groupby(['student','crn']).size().to_dict()
+    checker_enrollments = enrollments.copy()
+    checker_enrollments['timed_meetings'] = [counts.get((r.student, r.crn), 0)
+                                               for r in enrollments.itertuples()]
+    checker_enrollments['untimed_components'] = enrollments.meeting_status.eq('meeting time unavailable').astype(int)
+    checker_enrollments.to_csv(args.output/'fall_user_request_time_enrollments.csv', index=False)
+    meetings.to_csv(args.output/'fall_user_request_time_meetings.csv', index=False)
+    digest = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    manifest = {'reference_sha256':digest(args.reference), 'no_fixed_sha256':digest(args.no_fixed),
+                'outputs':{name:digest(args.output/name) for name in
+                           ('fall_no_grants_enrollments.csv','fall_no_grants_meetings.csv',
+                            'fall_user_request_time_enrollments.csv','fall_user_request_time_meetings.csv')}}
+    (args.output/'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     print(f'Prepared {len(reference)} requests, {reference["Student pseudonym"].nunique()} students, '
           f'{len(enrollments)} retained sections and {len(meetings)} timed meetings.')
 
