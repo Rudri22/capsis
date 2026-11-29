@@ -28,3 +28,10 @@ def test_unknown_priority_facts_are_not_assumed():
     with pytest.raises(ValueError):
         priority_context(semester_type="spring", class_level="E4",
                          technical_elective="yes", clash=False)
+
+
+def test_unknown_fall_class_does_not_invent_an_e4_priority():
+    context=priority_context(semester_type='fall',class_level=None,technical_elective=None,clash=False)
+    assert context['spring_e4'] is False
+    assert priority_score(context,10)==1
+

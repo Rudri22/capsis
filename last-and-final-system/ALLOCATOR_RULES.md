@@ -7,6 +7,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Use PR #53's feasibility rules without allocating first, then the decision tree, then the PR #53 joint optimizer. Compare separately trained 34-input and 11-input trees.
 - Use the organized data and the correct semester's sections, rooms and limits. Semester scopes the allocator; it is not an additional tree feature.
 - This experiment skips prerequisite checks because completed-course histories are unavailable. Skipped is not verified eligibility. A future form may capture prerequisite evidence.
+- The user confirmed students outside the major may take engineering courses; do not reject solely for being outside the major. The Fall 202710 request 202710-0226 also has a staff note stating Dr. Ammar approved its major restriction. Other missing section-specific evidence remains unknown.
 - The proposed department checklist records graduation/progression need, repeats, class, major, restrictions, petitions, existing registrations, schedules, capacity and balance. Use supported evidence; blank or unverified remains unknown. Major alone is not a priority rank, and a petition is not an approved exception.
 
 ## Priorities and competition

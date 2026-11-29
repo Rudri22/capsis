@@ -1,6 +1,14 @@
 from joint_stage import Resource, propose
 
 
+def test_missing_requested_section_is_not_treated_as_any_section():
+    r=dict(request('a',prediction='another section'),requested_crn='')
+    result=propose(202710,[r],[option('a')],{'sec':Resource(remaining=1),'room':Resource(remaining=1)},
+                   resource_term_code=202710)
+    assert not result['proposals']
+    assert 'unknown' in result['staff_review']['a'].lower()
+
+
 def test_explicit_manual_choice_can_select_alternative_without_changing_tree():
     r=dict(request('a'),submitted_at='2026-04-29 09:00:00')
     alternative=dict(option('a'),crn='101')

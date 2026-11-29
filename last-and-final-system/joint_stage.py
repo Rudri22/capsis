@@ -106,6 +106,9 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             review[r["request_id"]] = "New section recommended; staff must confirm details."
         elif r["prediction"] == "rejected":
             review[r["request_id"]] = "Rejection prediction requires staff review."
+        elif (r['prediction'] == 'another section' and not r.get('any_section') and
+              not r.get('requested_crn') and not any(r.get('requested_crns', []))):
+            review[r['request_id']] = 'Requested section unknown; cannot identify another section.'
         elif r["prediction"] not in ("requested section", "another section"):
             raise ValueError("Unrecognized tree decision")
     for o in options:
