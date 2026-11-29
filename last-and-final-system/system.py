@@ -39,6 +39,21 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
         request["prediction"] = tree_decisions.loc[request["request_id"]]
     result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits, approved_section_expansions=approved_section_expansions, manual_choices=manual_choices)
     result["tree_predictions"] = tree_decisions.to_dict()
+    result['student_actions'] = []
+    result['group_scheduling_reviews'] = []
+    for option in result['proposals']:
+        r5 = next(rule for rule in option['feasibility_rules'] if rule['rule'] == 'R5')
+        if r5['violated']:
+            result['student_actions'].append({
+                'request_id': option['request_id'], 'crn': option['crn'],
+                'action': 'Ask the student to resolve the conflicting registration; staff can help if needed.',
+                'evidence': r5.get('detail', ''),
+            })
+        if any(str(key).startswith('unverified-lab-groups:') for key in option.get('room_resources', [])):
+            result['group_scheduling_reviews'].append({
+                'request_id': option['request_id'], 'crn': option['crn'],
+                'reason': 'Smaller groups confirmed; group sizes and meeting times are not verified.',
+            })
     from collections import Counter
     new_demand = Counter(r.get('course') for r in requests if r['prediction'] == 'new section')
     result["new_section_recommendations"] = [

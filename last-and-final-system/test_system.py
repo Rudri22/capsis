@@ -62,6 +62,19 @@ def test_full_section_proposes_increase_without_allocating(monkeypatch):
     assert result["capacity_increase_requests"][0]["staff_approval_required"]
 
 
+def test_advisory_clash_and_unverified_groups_are_reported(monkeypatch):
+    monkeypatch.setattr(system, 'predict', lambda f: pd.Series(['requested section'], index=f.index))
+    requests=[{'request_id':'a','term_code':202710,'requested_crn':'100','semester_type':'fall',
+               'class_level':'E4','technical_elective':False}]
+    options=[{'request_id':'a','term_code':202710,'crn':'100','section_resource':'sec',
+              'room_resources':['unverified-lab-groups:100:0']}]
+    out=system.run_system(term_code=202710,checker=Checker(),features=pd.DataFrame(index=['a']),
+        requests=requests,options=options,resources={'sec':Resource(remaining=1),
+        'unverified-lab-groups:100:0':Resource(remaining=1)},resource_term_code=202710)
+    assert out['student_actions'][0]['request_id']=='a'
+    assert out['group_scheduling_reviews'][0]['request_id']=='a'
+
+
 def test_explicit_model_artifact_is_passed_to_predictor(monkeypatch):
     seen = []
     def tree(features, artifact_path):
@@ -89,3 +102,4 @@ def test_missing_e1_timetable_stays_unknown(monkeypatch):
         resource_term_code=202710)
     assert not result['proposals']
     assert 'a' in result['staff_review']
+
