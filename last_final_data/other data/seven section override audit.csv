@@ -1,0 +1,8 @@
+term,course,crn,archived_enrolled,used_students,capacity_override_students,in_student_export,registered_section,registered_other_course_section,in_export_but_not_in_course,not_in_export,decision_placed_unique,decision_placed_with_override,requests_for_section,start_if_cap_only,start_if_registered_match,override_codes,override_students_activity_after_2026_08_28
+202520,EECE 290,23102,18,22,22,11,10,1,0,11,17,15,0,-4,8,EA_CAP,
+202610,EECE 230,13555,19,20,20,0,0,0,0,20,0,0,0,-1,19,EA_CAP,
+202610,EECE 455,13293,41,44,44,36,34,2,0,8,35,30,0,-3,7,EA_CAP,
+202620,EECE 480L,23300,16,17,17,15,14,1,0,2,21,15,0,-1,2,EA_CAP,
+202620,EECE 698,21334,3,4,0,1,0,0,1,3,1,1,1,3,3,EA_REQ,
+202710,EECE 380,13462,25,26,26,1,1,0,0,25,1,0,0,-1,24,"EA_CAP,EA_CLS,EA_REQ",1
+202710,EECE 435L,13506,20,21,21,3,3,0,0,18,7,7,0,-1,17,EA_CAP,3
