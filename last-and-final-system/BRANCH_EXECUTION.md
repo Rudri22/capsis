@@ -1,15 +1,15 @@
 # Running the approved tree training from this branch
 
-From the repository root, with Python 3.11 available:
+From the repository root, with Python 3.12 available (the version used for verification):
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r last-and-final-system/requirements-reproducible.txt
 .\.venv\Scripts\python.exe last-and-final-system/audit_branch_inputs.py
 .\.venv\Scripts\python.exe last-and-final-system/train_from_organized.py --output local-output/models
 ```
 
-On macOS or Linux, use `python3.11 -m venv .venv` and `.venv/bin/python` instead. The output directory must not already exist: choose a new path for each run. This step reads the approved 930-request file, selects tree depth using student-grouped folds, and retrains both the 34-input and 11-input models. It does not use Fall outcomes for training. The files it generates are local outputs; do not commit generated student-level results.
+On macOS or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` instead. The output directory must not already exist: choose a new path for each run. This step reads the approved 930-request file, selects tree depth using student-grouped folds, and retrains both the 34-input and 11-input models. It does not use Fall outcomes for training. The files it generates are local outputs; do not commit generated student-level results.
 
 The audit matches the 188 organized Fall requests to their original forms in memory and checks their fingerprint against the separately supplied request file. It does not export the identity mapping. The RESIS archive under `last_final_data/other data/` contains course, section, meeting and room metadata from the historical source snapshot, not student-level data.
 
