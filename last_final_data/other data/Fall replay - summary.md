@@ -18,21 +18,25 @@ The Fall section starting enrollments and course expansion figures use retrospec
 
 Predicting requested section for every request would match 127/188 (67.6%). This baseline is not a complete allocation system. These results do not establish that the tree improves placement outcomes.
 
-## Joint allocation
+## Joint allocation after clash-evidence investigation
+
+The checker now treats a section as having no observed clash when all available timed versions show no overlap. It never selects one conflicting time as authoritative; if any observed version could clash, or a required meeting is untimed, the outcome stays unknown. Evidence is tied to source hashes and stale evidence is rejected. The tree predictions did not change.
 
 | Measure | 34 inputs | 11 inputs |
 |---|---:|---:|
-| Section proposals within existing reconstructed limits | 38 | 44 |
-| Requests requiring staff review in that run | 150 | 144 |
-| Of the section proposals, CRN matches the recorded placement | 28 of 38 | 27 of 44 |
-| Proposed placements in a separate historical-expansion scenario | 44 | 47 |
+| Section proposals within existing reconstructed limits | 51 | 61 |
+| Requests requiring staff review | 137 | 127 |
+| Of the section proposals, CRN matches the recorded placement | 39 of 51 | 31 of 61 |
+| Tentative proposals in historical-expansion scenario | 92 | 101 |
 
-The expansion scenario is a separate tentative plan; it uses course-level historical over-capacity as a scenario ceiling and checks available physical/shared-room resources. It is not authorization. All its proposals require staff review and capacity increases require explicit approval. Course totals can include zero-published-capacity sections and therefore require particular scrutiny.
+The prior run produced 38 and 44 section proposals and 150 and 144 reviews, respectively. After the correction, 34 requests per model remain in the incomplete-priority-evidence category. Each model also flags 31 requests for same-priority competition; these ties are included in its review count. Rejection predictions and new-section recommendations go to staff as previously approved.
 
-The 28/38 and 27/44 figures concern the subset with a proposed section, not accuracy over all 188 requests. Review includes 87 and 88 requests respectively where priority evidence is incomplete, including unknown clash information; 19 and 15 rejection predictions; 3 new-section predictions each; and remaining no-proposal cases. Categories are detailed in the JSON report.
+The expansion scenario is a separate tentative plan; it uses course-level historical over-capacity as a scenario ceiling and checks available physical/shared-room resources. It is not authorization. All its proposals require staff review and capacity increases require explicit approval. Course totals can include zero-published-capacity sections and therefore require particular scrutiny. These are scenarios, not full-system accuracy; the recorded-section matches above apply only to proposed sections.
+
+In the original review set of 87 cases for the 34-input model, overlapping contributors included 59 with held-section source conflicts or incomplete source information, 33 with an untimed held course, and 26 with conflicting candidate-section times. EECE 501 CRN 11456 appeared in 44 of the 59 held-section source issues: the Fall department schedule ends it at 18:30 while the archived RESIS and supplied student timetable show 18:15. PHIL 200A CRN 12828 has no usable meeting time in the supplied student records for 30 of these requests. These are overlapping request counts, not unique students or additive totals.
 
 ## Checks and remaining work
 
-PR #53 preliminary checks covered 3,312 training options for 930 requests: 0 hard failures and 3,312 with warnings. Unknown timetables were not declared clash-free. Prerequisite checks were disabled. Feasibility rules were checked against the pinned PR #53 source; both the feasibility engine (75 tests) and the joint engine (22 tests) passed their tests, as did 20 prototype tests. Replay outputs were reproduced in a separate local workspace.
+PR #53 preliminary checks covered 3,312 training options for 930 requests: 0 hard failures and 3,312 with warnings. Unknown timetables were not declared clash-free. Prerequisite checks were disabled. Feasibility rules were checked against the pinned PR #53 source; both the feasibility engine (75 tests) and the joint engine (22 tests) passed their tests, as did 21 prototype tests. Replay outputs were reproduced in a separate local workspace.
 
 This is a research replay, not a deployed staff interface or a completed production system. Unknown clash priority currently sends requests to review even though known clashes are advisory, so the review count is a property of this implementation and its evidence. The historical candidate inventory omits later-added sections not present in the archived options. The checklist's full graduation, progression, repeat and eligibility factors are not yet implemented as verified priority rules. The seven negative reconstructed enrollment values remain flagged. A full comparison with a rule-only joint allocator is still outstanding. The original data and current local runtime are required to reproduce this run.

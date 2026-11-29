@@ -1,5 +1,7 @@
 """Term-aware PR #53 feasibility checker with the user-confirmed Fall timetable."""
 from dataclasses import replace
+import hashlib
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -27,6 +29,29 @@ class ConfirmedFallChecker(Checker):
             if strict.duplicated(['request_id','option_id']).any():
                 raise ValueError('Conflicting Fall clash checks')
             self.strict_fall_clashes = strict.set_index(['request_id','option_id'])['clash_minutes']
+        self.robust_fall_no_overlap = set()
+        robust_file = root/'fall_robust_clash_diagnostic.csv'
+        manifest_file = root/'fall_robust_clash_manifest.json'
+        if robust_file.exists() and manifest_file.exists():
+            manifest = json.loads(manifest_file.read_text(encoding='utf8'))
+            required = {'sources/clean/requests.csv', 'sources/clean/meetings.csv', 'sources/resis/meetings.csv',
+                        'last_final/fall_user_request_time_enrollments.csv', 'last_final/fall_user_request_time_meetings.csv',
+                        'last_final/fall_strict_option_clashes.csv', 'features/fall_option_frame.pkl',
+                        'last_final/fall_robust_clash_diagnostic.csv'}
+            if set(manifest) != required:
+                raise ValueError('Incomplete robust clash evidence manifest')
+            private_root = root.parent
+            for name, expected in manifest.items():
+                path = (private_root/name).resolve()
+                if not path.is_relative_to(private_root.resolve()) or not path.is_file():
+                    raise ValueError('Invalid robust clash evidence source')
+                if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                    raise ValueError('Robust clash evidence is stale; regenerate the diagnostic')
+            robust = pd.read_csv(robust_file,dtype={'request_id':str,'option_id':str})
+            if robust.duplicated(['request_id','option_id']).any():
+                raise ValueError('Conflicting robust clash evidence')
+            no_overlap = robust[robust.diagnostic_status.eq('proven_no_overlap_all_observed_versions')]
+            self.robust_fall_no_overlap = set(zip(no_overlap.request_id,no_overlap.option_id))
         self.historical_schedules = self.historical_meetings = None
         if historical_dir is not None:
             root = Path(historical_dir)
@@ -92,9 +117,15 @@ class ConfirmedFallChecker(Checker):
                            (r.status == 'PASS' and (checked is None or pd.isna(checked) or float(checked) != 0))
                            or (r.violated and checked is not None and not pd.isna(checked) and float(checked) == 0))
                        else r for r in results]
+            if (str(request_id),str(option_id)) in self.robust_fall_no_overlap:
+                results = [replace(r, status='PASS',
+                                   detail='No observed overlap across available timetable versions', missing=())
+                           if r.rule == 'R5' and r.status == 'WARN' and not r.violated
+                           else r for r in results]
         elif self.historical_schedules is not None:
             results = [replace(r, status='WARN', violated=False,
                                detail='Historical timetable is reconstructed; '+r.detail,
                                missing=('verified request-time timetable',))
                        if r.rule == 'R5' and r.status in ('PASS','WARN') else r for r in results]
         return results
+

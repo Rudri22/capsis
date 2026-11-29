@@ -28,6 +28,9 @@ def test_user_timetable_used_without_claiming_unverified_completeness(tmp_path):
     assert results['R3'].status == 'SKIP'
     assert results['R2'].status == 'WARN'
     assert results['R5'].status == 'WARN' and results['R5'].violated
+    checker.robust_fall_no_overlap.add(('r1','100'))
+    rule=next(r for r in checker.check('r1','100') if r.rule=='R5')
+    assert rule.status=='WARN' and rule.violated
 
 
 def test_training_reconstruction_cannot_be_claimed_as_confirmed_clash(tmp_path):
@@ -71,3 +74,24 @@ def test_no_clash_cannot_be_confirmed_without_strict_meeting_check(tmp_path):
     checker=ConfirmedFallChecker(tables,config=load_config().with_modes(R3='off',R5='warn'),timetable_dir=tmp_path)
     rule=next(r for r in checker.check('r1','100') if r.rule=='R5')
     assert rule.status=='WARN' and not rule.violated
+    checker.robust_fall_no_overlap.add(('r1','100'))
+    rule=next(r for r in checker.check('r1','100') if r.rule=='R5')
+    assert rule.status=='PASS' and not rule.violated
+    assert 'available timetable versions' in rule.detail
+
+
+def test_robust_evidence_requires_complete_manifest(tmp_path):
+    import pytest
+    pd.DataFrame([{'term_code':'202710','student':'S1','crn':'200','course':'MATH 201'}]).to_csv(
+        tmp_path/'fall_user_request_time_enrollments.csv',index=False)
+    pd.DataFrame([{'term_code':'202710','student':'S1','crn':'200','course':'MATH 201',
+                   'days':'T','start_minute':600,'end_minute':660}]).to_csv(
+        tmp_path/'fall_user_request_time_meetings.csv',index=False)
+    (tmp_path/'fall_robust_clash_diagnostic.csv').write_text('request_id,option_id,diagnostic_status\n')
+    (tmp_path/'fall_robust_clash_manifest.json').write_text('{}')
+    requests=pd.DataFrame([{'request_id':'r1','term_code':202710,'student':'S1','course':'EECE 210'}])
+    tables={'requests':requests,'sections':pd.DataFrame(),'meetings':None,'enrollments':None,
+            'enrollment_meetings':None,'overrides':None}
+    with pytest.raises(ValueError,match='Incomplete robust clash evidence manifest'):
+        ConfirmedFallChecker(tables,config=load_config().with_modes(R3='off',R5='warn'),timetable_dir=tmp_path)
+
