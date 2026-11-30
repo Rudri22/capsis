@@ -8,6 +8,7 @@ from joint_stage import propose
 from predict_stage import predict
 from candidate_evidence import SeatEvidence, assess_seat
 from dataclasses import replace
+from proposal_timetables import prepare as prepare_proposal_timetables, report as proposal_timetable_report
 
 
 def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None, approved_section_expansions=None, manual_choices=None):
@@ -37,7 +38,8 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
     tree_decisions = predict(features, artifact_path=model_artifact) if model_artifact is not None else predict(features)
     for request in requests:
         request["prediction"] = tree_decisions.loc[request["request_id"]]
-    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits, approved_section_expansions=approved_section_expansions, manual_choices=manual_choices)
+    proposal_conflicts=prepare_proposal_timetables(checker,requests,checked_options)
+    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits, approved_section_expansions=approved_section_expansions, manual_choices=manual_choices, proposal_conflicts=proposal_conflicts)
     result["tree_predictions"] = tree_decisions.to_dict()
     result['student_actions'] = []
     for option in result['proposals']:
@@ -48,6 +50,25 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
                 'action': 'Ask the student to resolve the conflicting registration; staff can help if needed.',
                 'evidence': r5.get('detail', ''),
             })
+    result['combined_timetable']=proposal_timetable_report(result['proposals'],proposal_conflicts)
+    result['combined_timetable']['requests_with_unknown_student']=[r['request_id'] for r in requests if not r.get('student')]
+    for key,message in [('requests_with_overlaps','Combined proposed timetable contains an advisory overlap; staff and student must review the conflicting suggestions.'),
+                        ('requests_with_unknown_pairs','Combined proposed timetable has unknown meeting comparisons; staff must verify timing.')]:
+        for rid in result['combined_timetable'][key]:
+            previous=result['staff_review'].get(rid,'')
+            result['staff_review'][rid]=(previous+' '+message).strip()
+            result['student_actions'].append(dict(request_id=rid,action=message,evidence='Combined proposed timetable'))
+    conflicting=set(result['combined_timetable']['requests_with_overlaps'])
+    unknown=set(result['combined_timetable']['requests_with_unknown_pairs'])
+    unknown.update(result['combined_timetable']['requests_with_unknown_student'])
+    for option in result['proposals']:
+        rid=option['request_id']
+        option['combined_proposal_clash']=True if rid in conflicting else None if rid in unknown else False
+        option['effective_clash']=True if option['clash'] is True or rid in conflicting else None if option['clash'] is None or rid in unknown else False
+    scenario=result.get('historical_expansion_scenario')
+    if scenario is not None:
+        scenario['combined_timetable']=proposal_timetable_report(scenario['proposals'],proposal_conflicts)
+    result['pending_tie_combined_timetable']=proposal_timetable_report([*result['proposals'],*result['pending_tie_proposals']],proposal_conflicts)
     from collections import Counter
     new_demand = Counter(r.get('course') for r in requests if r['prediction'] == 'new section')
     result["new_section_recommendations"] = [

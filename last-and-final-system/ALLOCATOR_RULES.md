@@ -14,6 +14,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 
 - Prioritize E4 requests in both semesters, with the Spring E4 priority higher. The PR #53 objective first maximizes placements, then applies priority and further objectives. An unknown class is not evidence of E4.
 - A known timetable clash is advisory, not a placement blocker, and reduces priority. Students manage any changes to other registrations. A missing clash status stays unknown.
+- This includes overlaps between two new proposals for the same known student. After maximum access and academic priority, minimize the number of affected requests before submission order and balancing. Count a request once even when it has multiple clashes; keep unavoidable overlaps advisory and visible for staff review. Missing or conflicting meeting versions remain unknown.
 - Among otherwise equal priorities, earlier submission receives priority. Missing or equal submission times require review; do not fabricate a time. Preserve this preference after the optimizer's higher-level objectives.
 - If two E4 students are both known to be graduating and compete for a seat, consider extra capacity or a new section for staff approval so both may be accommodated. E4 alone is not proof of graduation in a particular semester. A technical-elective designation does not decide between otherwise equal Spring E4 students.
 
@@ -22,6 +23,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 - Begin with the tree's requested or alternative section category. If jointly considering other feasible sections increases the number of placements, allow the alternative and record the departure from the tree recommendation. A documented request for any section permits any candidate for the same course; missing preferences remain unknown.
 - If the tree predicts another section, suggest a feasible alternative; the requested section may be considered when it is the only feasible listed section or the joint fallback yields more placements. Explain every departure.
 - A same-course section switch is an advisory proposal; do not silently drop or register anyone. If the timetable already contains the requested section, verify the record and timing instead of automatically declaring the request resolved.
+- The already-held requested-section check applies regardless of tree category. A failed, full or resource-unverified alternative does not count as a feasible escape from a requested-seat priority contest.
 - For labs, prefer the requested section when its starting occupancy rate is no higher than that of available alternatives. Permit a different section when the joint fallback increases placements, subject to known resource constraints, and report the departure. This placement improvement is not proof a new section would otherwise have opened; room capacity and other meeting evidence remain relevant.
 - A new-section prediction identifies the course and demand; staff confirm CRN, time, room, instructor and capacity. A rejection prediction goes to staff review rather than automatically rejecting the student.
 

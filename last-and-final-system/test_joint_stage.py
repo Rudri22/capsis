@@ -194,6 +194,49 @@ def test_requested_section_in_timetable_requires_status_review():
     assert not result['proposals'] and 'a' in result['staff_review']
 
 
+def test_infeasible_alternative_does_not_hide_e4_priority_for_sole_feasible_seat():
+    rows = [dict(request('e4', prediction='another section'), semester_type='fall',
+                 submitted_at='2026-04-29 09:10:00'),
+            dict(request('e1', level='E1'), semester_type='fall',
+                 submitted_at='2026-04-29 09:00:00')]
+    options = [option('e4'), dict(option('e4'), crn='101', hard_failure=True), option('e1')]
+    result = propose(202710, rows, options,
+                     {'sec': Resource(remaining=1), 'room': Resource(remaining=1)},
+                     resource_term_code=202710)
+    assert [o['request_id'] for o in result['proposals']] == ['e4']
+    assert 'e1' in result['staff_review']
+    assert result['tree_category_departures'][0]['reason'] == 'Requested section is the only feasible section'
+
+
+def test_alternative_prediction_still_checks_already_held_requested_section():
+    row = dict(request('a', prediction='another section'), already_registered_crn='100')
+    options = [option('a'), dict(option('a'), crn='101')]
+    result = propose(202710, [row], options,
+                     {'sec': Resource(remaining=2), 'room': Resource(remaining=2)},
+                     resource_term_code=202710)
+    assert result['requested_section_in_timetable'] == {'a': '100'}
+    assert not result['proposals']
+    assert 'verify timing' in result['staff_review']['a']
+
+
+def test_full_alternative_is_not_counted_as_a_feasible_escape_from_priority():
+    rows=[dict(request('e4',prediction='another section'),semester_type='fall',submitted_at='2026-04-29 09:10:00'),
+          dict(request('e1',level='E1'),semester_type='fall',submitted_at='2026-04-29 09:00:00')]
+    options=[option('e4'),dict(option('e4'),crn='101',section_resource='full',room_resources=['full-room']),option('e1')]
+    resources={'sec':Resource(remaining=1),'room':Resource(remaining=1),
+               'full':Resource(remaining=0),'full-room':Resource(remaining=1)}
+    result=propose(202710,rows,options,resources,resource_term_code=202710)
+    assert [o['request_id'] for o in result['proposals']]==['e4']
+
+
+def test_alternative_with_missing_resource_evidence_does_not_hide_priority():
+    rows=[dict(request('e4',prediction='another section'),semester_type='fall',submitted_at='2026-04-29 09:10:00'),
+          dict(request('e1',level='E1'),semester_type='fall',submitted_at='2026-04-29 09:00:00')]
+    options=[option('e4'),dict(option('e4'),crn='101',resource_evidence_missing='room evidence unknown'),option('e1')]
+    result=propose(202710,rows,options,{'sec':Resource(remaining=1),'room':Resource(remaining=1)},resource_term_code=202710)
+    assert [o['request_id'] for o in result['proposals']]==['e4']
+
+
 def test_new_and_rejected_decisions_are_not_allocated():
     result = propose(202710, [request("a", "new section"), request("b", "rejected")], [], {}, resource_term_code=202710)
     assert not result["proposals"]

@@ -1,5 +1,6 @@
 {
   "source_sha256": {
+    "allocator-review-fixes/report/allocator-review-summary.json": "5ae1742a4eecc3f7f1449a4c7727da350f635714514965e5b24617792c94f7a0",
     "category-audit-v3/category_audit.json": "a91752a8270baafad138a4b058032e1fc643fd32cf17d52cc7c9d0e59765b662",
     "depth-five-comparison/report-v2/depth_comparison.json": "4062dfc0fe6955472cbba396b654d4fa90462bad9a285de4257c5b773fc1b0be",
     "tree-improvement/study_summary.json": "657bcdedf31f19199870aedad57e75d363a13df6547535009b5c58abd41d9a5e",

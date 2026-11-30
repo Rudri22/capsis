@@ -4,6 +4,19 @@ Rudy can use this page to assess the model before Karen chooses the final config
 
 **No final replacement has been selected.** All experiments use the approved 930 training requests and the same 188 Fall requests from 145 students. Fall was previously examined, so these are retrospective development comparisons. Karen confirmed with staff that the supplied data is available at request time (30 November 2026).
 
+## Latest allocator review rerun
+
+**Start with the [allocator-fix report](docs/ALLOCATOR_REVIEW.md).** It addresses the three department blockers and reruns the same four frozen models on the same 188 requests. All four main plans have zero observed overlaps between new proposals, with no individual course-suggestion gains or losses. Staff review of the corrected allocator is pending; no model is selected.
+
+| Updated inputs | Course suggestions | Room gap in points | Requested-section suggestions | Students with combined new-proposal overlaps |
+| --- | ---: | ---: | ---: | ---: |
+| before/updated-34 | 150 | 17.88 | 111 | 3 |
+| before/updated-11 | 153 | 17.56 | 85 | 4 |
+| after/updated-34 | 150 | 17.88 | 110 | 0 |
+| after/updated-11 | 153 | 17.70 | 91 | 0 |
+
+[Aggregate fix/rerun evidence](analysis/allocator-review-summary.json). Room gaps use the same 21-course inventory. The earlier allocation studies below are retained as **pre-fix research history**; their model predictions remain unchanged. New student-level review sheets remain local.
+
 ## Reading guide
 
 - [Four configurations and reference scores](analysis/four-configurations.json)
@@ -29,7 +42,7 @@ Rudy can use this page to assess the model before Karen chooses the final config
 
 The reference always predicts requested section, selected from training labels only. It does not allocate or approve seats. The 34-input baselines use depth four; the 11-input baselines use depth five, so their difference cannot be attributed to input count alone. The updated 34 tree groups 43 of the 46 alternative cases in one leaf dominated by requested-section training labels. All seven recorded new-section cases concern EECE 435L; its 37 training examples contain no new-section decisions. These facts explain observed behavior without proving a replacement.
 
-## Fixed-depth full-system comparison
+## Earlier fixed-depth full-system comparison before allocator fixes
 
 Only maximum depth changes from four to five for the 34-input candidates. Leaf size, weighting, threshold and allocator rules remain fixed. Both 11-input controls reproduced their saved categories, section suggestions and review explanations.
 
@@ -93,6 +106,8 @@ Individual request predictions, review sheets, identity mappings and fitted expe
 | [audit_category_performance.py](scripts/audit_category_performance.py) | Frozen-tree category/leaf investigation. |
 | [train_fixed_depth.py](scripts/train_fixed_depth.py) | Fit the fixed depth-five diagnostic. |
 | [evaluate_depth_comparison.py](scripts/evaluate_depth_comparison.py) | Full-system depth tradeoff and individual transitions. |
+| [evaluate_allocator_review.py](scripts/evaluate_allocator_review.py) | Same-model rerun after the department allocator review. |
+| [run_allocator_review.py](scripts/run_allocator_review.py) | Reproduce the review rerun from preserved local evidence and frozen models. |
 | [publish_aggregate_analysis.py](scripts/publish_aggregate_analysis.py) | Publish aggregate evidence without student-level rows. |
 | [category_evaluation.py](scripts/category_evaluation.py) | Shared category metrics and training-majority reference. |
 

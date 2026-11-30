@@ -45,6 +45,15 @@ def publish(evidence, destination):
         (destination/name).parent.mkdir(parents=True, exist_ok=True)
         (destination/name).write_text(json.dumps(value, indent=2)+'\n', encoding='utf-8', newline='\n')
 
+    latest_relative='allocator-review-fixes/report/allocator-review-summary.json'
+    latest=None
+    if (evidence/latest_relative).exists():
+        latest=load(latest_relative)
+        save('allocator-review-summary.json',latest)
+        review_text=(evidence/'allocator-review-fixes/report/ALLOCATOR_REVIEW.md').read_text(encoding='utf-8')
+        if PRIVATE_ID.search(review_text):raise ValueError('Review note contains an individual identifier')
+        (destination.parent/'docs/ALLOCATOR_REVIEW.md').write_text(review_text,encoding='utf-8',newline='\n')
+
     category = load('category-audit-v3/category_audit.json')
     category = {k: category[k] for k in ('training_requests', 'fall_requests', 'request_time_confirmation',
         'reference', 'training_by_term', 'focus_courses', 'course_history', 'models', 'limitations')}
@@ -139,7 +148,7 @@ def publish(evidence, destination):
         'cases in one leaf dominated by requested-section training labels. All seven recorded new-section cases '
         'concern EECE 435L; its 37 training examples contain no new-section decisions. These facts explain observed '
         'behavior without proving a replacement.', '',
-        '## Fixed-depth full-system comparison', '',
+        '## Earlier fixed-depth full-system comparison before allocator fixes', '',
         'Only maximum depth changes from four to five for the 34-input candidates. Leaf size, weighting, '
         'threshold and allocator rules remain fixed. Both 11-input controls reproduced their saved categories, '
         'section suggestions and review explanations.', '',
@@ -195,6 +204,8 @@ def publish(evidence, destination):
         '| [audit_category_performance.py](scripts/audit_category_performance.py) | Frozen-tree category/leaf investigation. |',
         '| [train_fixed_depth.py](scripts/train_fixed_depth.py) | Fit the fixed depth-five diagnostic. |',
         '| [evaluate_depth_comparison.py](scripts/evaluate_depth_comparison.py) | Full-system depth tradeoff and individual transitions. |',
+        '| [evaluate_allocator_review.py](scripts/evaluate_allocator_review.py) | Same-model rerun after the department allocator review. |',
+        '| [run_allocator_review.py](scripts/run_allocator_review.py) | Reproduce the review rerun from preserved local evidence and frozen models. |',
         '| [publish_aggregate_analysis.py](scripts/publish_aggregate_analysis.py) | Publish aggregate evidence without student-level rows. |',
         '| [category_evaluation.py](scripts/category_evaluation.py) | Shared category metrics and training-majority reference. |', '',
         'See [training instructions](docs/MODEL_TUNING.md), [category/depth instructions](docs/CATEGORY_EVALUATION.md) '
@@ -206,6 +217,23 @@ def publish(evidence, destination):
         '```', '',
         'After model selection, retain the chosen configuration in the system and remove this optional folder. '
         'Do not delete source data or change model paths merely to clean the repository.', '']
+    if latest is not None:
+        section=['## Latest allocator review rerun','',
+            '**Start with the [allocator-fix report](docs/ALLOCATOR_REVIEW.md).** It addresses the three '
+            'department blockers and reruns the same four frozen models on the same 188 requests. '
+            'All four main plans have zero observed overlaps between new proposals, with no individual '
+            'course-suggestion gains or losses. Staff review of the corrected allocator is pending; no model is selected.','',
+            '| Updated inputs | Course suggestions | Room gap in points | Requested-section suggestions | Students with combined new-proposal overlaps |',
+            '| --- | ---: | ---: | ---: | ---: |']
+        for phase in ('before','after'):
+            for n in ('34','11'):
+                key=f'{phase}/updated-{n}';v=latest['summary'][key]
+                section.append(f'| {key} | {v["course_suggestions"]} | {v["balance"]["physical_room_gap"]*100:.2f} | {v["requested_section_suggestions"]} | {v["combined_timetable"]["students_with_overlaps"]} |')
+        section += ['', '[Aggregate fix/rerun evidence](analysis/allocator-review-summary.json). '
+            'Room gaps use the same 21-course inventory. The earlier allocation studies below are retained '
+            'as **pre-fix research history**; their model predictions remain unchanged. New student-level '
+            'review sheets remain local.','']
+        lines[6:6]=section
     text = '\n'.join(lines)
     if PRIVATE_ID.search(text):
         raise ValueError('Review page contains an individual identifier')

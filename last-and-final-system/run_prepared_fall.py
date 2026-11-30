@@ -95,7 +95,7 @@ for rid in table.index:
  held=fall_enrollments[fall_enrollments.student.eq(r.student)&fall_enrollments.course.eq(r.course)].crn.unique()
  wanted=set(requested_crns)|({sid(r.requested_crn)} if r.requested_crn else set())
  already=held[0] if len(held)==1 and (any_section or held[0] in wanted) else None
- raw_requests.append({'request_id':rid,'term_code':term,'course':r.course,'is_lab':str(r.is_lab).lower()=='true','requested_crn':sid(r.requested_crn),
+ raw_requests.append({'request_id':rid,'student':str(r.student),'term_code':term,'course':r.course,'is_lab':str(r.is_lab).lower()=='true','requested_crn':sid(r.requested_crn),
   'requested_crns':requested_crns,'any_section':any_section,'semester_type':'fall','class_level':level,
   'already_registered_crn':already,
   'class_level_source':level_source,
@@ -144,10 +144,14 @@ def cached_checker_request(rid):
  return checker_request_cache[rid]
 checker.request=cached_checker_request
 
+from proposal_timetables import load_versions
+meeting_versions=load_versions(source/'clean',source/'resis',term,checker.confirmed_no_fixed)
+
 options=[]
 for r in frame.itertuples():
  crn=sid(r.option_id);section_resource(crn)
- option={'request_id':str(r.request_id),'term_code':term,'crn':crn}
+ option={'request_id':str(r.request_id),'term_code':term,'crn':crn,
+         'proposal_meeting_versions':meeting_versions.get(crn,[None])}
  checked_request,checked_term=checker.request(str(r.request_id))
  switch=checker.option(checked_request,checked_term,crn).replaces
  if switch:option['switch_from_crn']=str(switch)
@@ -166,6 +170,10 @@ for model in ('34','11'):
  capacity_audit=verify_proposals(result['proposals'],capacity_snapshot,room_limits,rooms_by_section)
  scenario_audit=verify_proposals(result['historical_expansion_scenario']['proposals'],capacity_snapshot,room_limits,rooms_by_section)
  (results_output/f'capacity_audit_{model}.json').write_text(json.dumps({'main':capacity_audit,'historical_expansion_scenario':scenario_audit},indent=2),encoding='utf-8')
+ (results_output/f'combined_timetable_{model}.json').write_text(json.dumps({
+  'main':result['combined_timetable'],
+  'historical_expansion_scenario':result['historical_expansion_scenario']['combined_timetable'],
+  'main_plus_pending_ties':result['pending_tie_combined_timetable']},indent=2),encoding='utf-8')
  proposals={o['request_id']:o for o in result['proposals']};pending={o['request_id']:o for o in result['pending_tie_proposals']};inc={}
  scenario=result['historical_expansion_scenario'];planned={o['request_id']:o for o in scenario['proposals']}
  for x in result['capacity_increase_requests']:inc.setdefault(x['request_id'],[]).append(x['crn'])
@@ -175,8 +183,14 @@ for model in ('34','11'):
   checked_request,_=checker.request(rid)
   held=sorted(s.crn for s in checked_request.student.registrations if s.crn and s.codes & checked_request.codes)
   records.append({'request_id':rid,'student':r.student,'course':r.course,'requested_crn':r.requested_crn,'recorded_tree_label':table.loc[rid,'decision'],'recorded_outcome':d.outcome,'recorded_placed_crn':d.placed_crn,'tree_prediction':predictions[rid],'proposed_crn':o['crn'] if o else '', 'requested_section_in_timetable':result['requested_section_in_timetable'].get(rid,''),'switch_from_crn':o.get('switch_from_crn','') if o else '', 'existing_course_crns_in_timetable':'|'.join(held),'tentative_crn_pending_tie':p['crn'] if p else '', 'staff_review':result['staff_review'].get(rid,''),'capacity_increase_crns_for_review':'|'.join(inc.get(rid,[])), 'historical_expansion_scenario_crn':planned[rid]['crn'] if rid in planned else '', 'scenario_requires_staff_approval':rid in planned,'candidate_evidence_gaps':' | '.join(sorted({missing_reasons[sid(v)] for v in frame.loc[frame.request_id.eq(rid),'option_id'] if sid(v) in missing_reasons}))})
+  records[-1].update(combined_proposal_clash=o.get('combined_proposal_clash') if o else None,
+                     effective_clash=o.get('effective_clash') if o else None)
  out=pd.DataFrame(records);out.to_csv(results_output/f'fall_{model}_system_results.csv',index=False)
  summary[model]={'requests':len(out),'tree_correct':int(out.tree_prediction.eq(out.recorded_tree_label).sum()),'tree_prediction_distribution':out.tree_prediction.value_counts().to_dict(),'proposed_sections':len(proposals),'requested_section_in_timetable_needs_review':len(result['requested_section_in_timetable']),'staff_review':len(result['staff_review']),'tie_requests':len({i for x in result['priority_ties'] for i in x['request_ids']}),'capacity_increase_request_count':len(inc),'selected_crn_agrees_recorded':int(((out.proposed_crn!='') & out.proposed_crn.eq(out.recorded_placed_crn)).sum()),'optimizer':result['optimizer_diagnostics'],'historical_expansion_scenario':{'proposals':len(planned),'all_require_staff_review':True,'added_seats':scenario['additional_seats_by_section'],'optimizer':scenario['optimizer_diagnostics']},'review_reasons':out.staff_review[out.staff_review.ne('')].value_counts().to_dict()}
+ summary[model].update(requests_without_suggestion=len(out)-len(proposals),
+  suggestions_requiring_staff_review=int((out.proposed_crn.ne('')&out.staff_review.ne('')).sum()),
+  combined_timetable={k:v for k,v in result['combined_timetable'].items() if k not in ('overlap_pairs','unknown_pairs','requests_with_overlaps','requests_with_unknown_pairs','requests_with_unknown_student')},
+  advisory_clash_priority=result['advisory_clash_priority'])
  print(json.dumps(summary[model],indent=2),flush=True)
 report={'cohort':'188 selected requests; 202710-0185 excluded','warning':'Conditional retrospective replay: selected placements are assumed included in the archive; noncohort seats are protected. No actual registrations changed.','model_role':model_metadata.get('baseline_type','trained decision tree'),'capacity_basis':CAPACITY_BASIS,'capacity_reconciliation':capacity_info,'options_checked':len(options),'resource_sections_complete':len(section_evidence),'resource_sections_incomplete':len(missing_reasons),'models':summary}
 (results_output/'fall_final_system_replay.json').write_text(json.dumps(report,indent=2),encoding='utf8')

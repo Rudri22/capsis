@@ -20,6 +20,12 @@ schemas. `train_from_organized.py` trains the 34-input and 11-input models;
 `system.py` runs checks, prediction and allocation. Older guarded entry points
 remain historical; use the portable commands in the execution guide.
 
+`proposal_timetables.py` checks the combined new suggestions for each known
+student. `advisory_clashes.py` uses internal soft resources with the unchanged
+PR #53 optimizer to reduce clash priority without making clashes a hard blocker.
+Already-held requested sections require review for every tree category, and sole
+feasibility is determined before requested-seat competition applies priority.
+
 ## What stays fixed
 
 - PR #53 preliminary checks run before prediction, followed by the joint allocator.

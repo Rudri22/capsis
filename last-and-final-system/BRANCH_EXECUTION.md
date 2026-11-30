@@ -49,6 +49,14 @@ Original negative estimates remain flagged. Switch releases are not spent
 before confirmation. Historical archived counts and expansion evidence do not
 authorize new seats automatically. See `ALLOCATOR_RULES.md` for policy.
 
+The replay also saves `combined_timetable_34.json` and
+`combined_timetable_11.json` for main, expansion and tentative tie plans. New
+proposals for the same known student are checked together across every supplied
+meeting version. Known clashes remain advisory and reduce priority after access
+and E4 academic priority; unknown comparisons stay unknown. A suggestion can
+therefore also carry a staff-review flag. Reports distinguish review flags from
+requests without any suggestion. The pinned PR #53 engine is unchanged.
+
 ## Verification and audits
 
 ```powershell

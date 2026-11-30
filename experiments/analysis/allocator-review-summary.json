@@ -1,0 +1,2577 @@
+{
+  "summary": {
+    "before/original-34": {
+      "requests": 188,
+      "course_suggestions": 146,
+      "students_with_any_suggestion": 119,
+      "students_with_all_selected_requests_suggested": 107,
+      "requested_section_suggestions": 107,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 42,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.17875291707602087,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.2874899750878682,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.2272727272727273,
+            "published_section_gap": 0.2777777777777779,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.3208333333333334,
+            "published_section_gap": 0.3999999999999999,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.6666666666666667,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 107,
+        "accuracy": 0.5691489361702128,
+        "macro_f1": 0.20213058419243984,
+        "balanced_accuracy": 0.2427455357142857,
+        "erroneous_rejections": 17,
+        "per_category_recall": {
+          "requested section": 0.828125,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            106,
+            4,
+            2,
+            16
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 163,
+          "rejected": 18,
+          "another section": 4,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 163,
+            "correct": 106,
+            "precision": 0.6503067484662577,
+            "recall": 0.828125,
+            "f1": 0.7285223367697594
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 4,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 18,
+            "correct": 1,
+            "precision": 0.05555555555555555,
+            "recall": 0.14285714285714285,
+            "f1": 0.08
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 29,
+        "students_with_overlaps": 1,
+        "affected_requests": 2,
+        "overlap_pairs": 1,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 42,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 146,
+        "placement_upper_bound": 146,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 1.203,
+        "objective_values": {
+          "placements": 146.0,
+          "priority": 11670,
+          "score": 20292.189655172413,
+          "balance": -38.95362476151834,
+          "balance_spread": -17.27772605941726
+        }
+      }
+    },
+    "after/original-34": {
+      "requests": 188,
+      "course_suggestions": 146,
+      "students_with_any_suggestion": 119,
+      "students_with_all_selected_requests_suggested": 107,
+      "requested_section_suggestions": 106,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 42,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.17875291707602087,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.2874899750878682,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.2272727272727273,
+            "published_section_gap": 0.2777777777777779,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.3208333333333334,
+            "published_section_gap": 0.3999999999999999,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.6666666666666667,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 107,
+        "accuracy": 0.5691489361702128,
+        "macro_f1": 0.20213058419243984,
+        "balanced_accuracy": 0.2427455357142857,
+        "erroneous_rejections": 17,
+        "per_category_recall": {
+          "requested section": 0.828125,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            106,
+            4,
+            2,
+            16
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 163,
+          "rejected": 18,
+          "another section": 4,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 163,
+            "correct": 106,
+            "precision": 0.6503067484662577,
+            "recall": 0.828125,
+            "f1": 0.7285223367697594
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 4,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 18,
+            "correct": 1,
+            "precision": 0.05555555555555555,
+            "recall": 0.14285714285714285,
+            "f1": 0.08
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 29,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 42,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 146,
+        "placement_upper_bound": 146,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 4.329,
+        "objective_values": {
+          "placements": 146.0,
+          "priority": 11529,
+          "score": 20103.189655172413,
+          "balance": -38.95362476152754,
+          "balance_spread": -17.277726059340477
+        }
+      },
+      "historical_expansion_combined_timetable": {
+        "checked_pairs": 30,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "advisory_clash_priority": {
+        "active": true,
+        "minimum_clashing_requests": 5,
+        "objective_order": "placements, academic priority, affected requests, submission order, tree preference and balance",
+        "probe": {
+          "status": "Optimal",
+          "optimal": true,
+          "placements": 146,
+          "placement_upper_bound": 146,
+          "completed_objectives": [
+            "placements",
+            "priority",
+            "score",
+            "balance",
+            "balance_spread"
+          ],
+          "stopped_at": null,
+          "elapsed_seconds": 4.328,
+          "objective_values": {
+            "placements": 146.0,
+            "priority": 11529.0,
+            "score": -5.0,
+            "balance": -38.227289291538675,
+            "balance_spread": -17.011829471216412
+          }
+        }
+      }
+    },
+    "before/original-11": {
+      "requests": 188,
+      "course_suggestions": 150,
+      "students_with_any_suggestion": 121,
+      "students_with_all_selected_requests_suggested": 111,
+      "requested_section_suggestions": 82,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 38,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.176390002213106,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.2900032026010957,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.18181818181818177,
+            "published_section_gap": 0.22222222222222232,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.3749999999999999,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.31666666666666665,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2910132581868766,
+        "balanced_accuracy": 0.3126334433229814,
+        "erroneous_rejections": 13,
+        "per_category_recall": {
+          "requested section": 0.5859375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            75,
+            39,
+            2,
+            12
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 101,
+          "rejected": 14,
+          "another section": 70,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 101,
+            "correct": 75,
+            "precision": 0.7425742574257426,
+            "recall": 0.5859375,
+            "f1": 0.6550218340611353
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 70,
+            "correct": 24,
+            "precision": 0.34285714285714286,
+            "recall": 0.5217391304347826,
+            "f1": 0.41379310344827586
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 14,
+            "correct": 1,
+            "precision": 0.07142857142857142,
+            "recall": 0.14285714285714285,
+            "f1": 0.09523809523809523
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 31,
+        "students_with_overlaps": 6,
+        "affected_requests": 12,
+        "overlap_pairs": 6,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 38,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 150,
+        "placement_upper_bound": 150,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 1.234,
+        "objective_values": {
+          "placements": 150.0,
+          "priority": 12052,
+          "score": 24639.982011494252,
+          "balance": -39.07326761867785,
+          "balance_spread": -17.409956745615265
+        }
+      }
+    },
+    "after/original-11": {
+      "requests": 188,
+      "course_suggestions": 150,
+      "students_with_any_suggestion": 121,
+      "students_with_all_selected_requests_suggested": 111,
+      "requested_section_suggestions": 88,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 38,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.17619158951469333,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.28762225022014326,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.18181818181818177,
+            "published_section_gap": 0.22222222222222232,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.3125,
+            "published_section_gap": 0.32499999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2910132581868766,
+        "balanced_accuracy": 0.3126334433229814,
+        "erroneous_rejections": 13,
+        "per_category_recall": {
+          "requested section": 0.5859375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            75,
+            39,
+            2,
+            12
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 101,
+          "rejected": 14,
+          "another section": 70,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 101,
+            "correct": 75,
+            "precision": 0.7425742574257426,
+            "recall": 0.5859375,
+            "f1": 0.6550218340611353
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 70,
+            "correct": 24,
+            "precision": 0.34285714285714286,
+            "recall": 0.5217391304347826,
+            "f1": 0.41379310344827586
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 14,
+            "correct": 1,
+            "precision": 0.07142857142857142,
+            "recall": 0.14285714285714285,
+            "f1": 0.09523809523809523
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 31,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 38,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 150,
+        "placement_upper_bound": 150,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 4.61,
+        "objective_values": {
+          "placements": 150.0,
+          "priority": 11907,
+          "score": 23883.986011494253,
+          "balance": -39.04826761873488,
+          "balance_spread": -17.392456745636338
+        }
+      },
+      "historical_expansion_combined_timetable": {
+        "checked_pairs": 32,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "advisory_clash_priority": {
+        "active": true,
+        "minimum_clashing_requests": 5,
+        "objective_order": "placements, academic priority, affected requests, submission order, tree preference and balance",
+        "probe": {
+          "status": "Optimal",
+          "optimal": true,
+          "placements": 150,
+          "placement_upper_bound": 150,
+          "completed_objectives": [
+            "placements",
+            "priority",
+            "score",
+            "balance",
+            "balance_spread"
+          ],
+          "stopped_at": null,
+          "elapsed_seconds": 4.391,
+          "objective_values": {
+            "placements": 150.0,
+            "priority": 11907.0,
+            "score": -5.0,
+            "balance": -38.34693204868154,
+            "balance_spread": -17.26353546611437
+          }
+        }
+      }
+    },
+    "before/updated-34": {
+      "requests": 188,
+      "course_suggestions": 150,
+      "students_with_any_suggestion": 121,
+      "students_with_all_selected_requests_suggested": 111,
+      "requested_section_suggestions": 111,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 38,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.17875291707602087,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.2874899750878682,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.2272727272727273,
+            "published_section_gap": 0.2777777777777779,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.3208333333333334,
+            "published_section_gap": 0.3999999999999999,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.6666666666666667,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 111,
+        "accuracy": 0.5904255319148937,
+        "macro_f1": 0.20916795069337443,
+        "balanced_accuracy": 0.2505580357142857,
+        "erroneous_rejections": 14,
+        "per_category_recall": {
+          "requested section": 0.859375,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            110,
+            3,
+            2,
+            13
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 167,
+          "rejected": 15,
+          "another section": 3,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 167,
+            "correct": 110,
+            "precision": 0.6586826347305389,
+            "recall": 0.859375,
+            "f1": 0.7457627118644068
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 15,
+            "correct": 1,
+            "precision": 0.06666666666666667,
+            "recall": 0.14285714285714285,
+            "f1": 0.09090909090909091
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 31,
+        "students_with_overlaps": 3,
+        "affected_requests": 6,
+        "overlap_pairs": 3,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 38,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 150,
+        "placement_upper_bound": 150,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 1.219,
+        "objective_values": {
+          "placements": 150.0,
+          "priority": 12052,
+          "score": 21048.97701149425,
+          "balance": -39.073267518700874,
+          "balance_spread": -17.52943205431522
+        }
+      }
+    },
+    "after/updated-34": {
+      "requests": 188,
+      "course_suggestions": 150,
+      "students_with_any_suggestion": 121,
+      "students_with_all_selected_requests_suggested": 111,
+      "requested_section_suggestions": 110,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 38,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.17875291707602087,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.2874899750878682,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.2272727272727273,
+            "published_section_gap": 0.2777777777777779,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.3208333333333334,
+            "published_section_gap": 0.3999999999999999,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.6666666666666667,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 111,
+        "accuracy": 0.5904255319148937,
+        "macro_f1": 0.20916795069337443,
+        "balanced_accuracy": 0.2505580357142857,
+        "erroneous_rejections": 14,
+        "per_category_recall": {
+          "requested section": 0.859375,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            110,
+            3,
+            2,
+            13
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 167,
+          "rejected": 15,
+          "another section": 3,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 167,
+            "correct": 110,
+            "precision": 0.6586826347305389,
+            "recall": 0.859375,
+            "f1": 0.7457627118644068
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 15,
+            "correct": 1,
+            "precision": 0.06666666666666667,
+            "recall": 0.14285714285714285,
+            "f1": 0.09090909090909091
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 31,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 38,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 150,
+        "placement_upper_bound": 150,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 3.969,
+        "objective_values": {
+          "placements": 150.0,
+          "priority": 11907,
+          "score": 20859.97701149425,
+          "balance": -39.07326761864533,
+          "balance_spread": -17.52943205438301
+        }
+      },
+      "historical_expansion_combined_timetable": {
+        "checked_pairs": 32,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "advisory_clash_priority": {
+        "active": true,
+        "minimum_clashing_requests": 5,
+        "objective_order": "placements, academic priority, affected requests, submission order, tree preference and balance",
+        "probe": {
+          "status": "Optimal",
+          "optimal": true,
+          "placements": 150,
+          "placement_upper_bound": 150,
+          "completed_objectives": [
+            "placements",
+            "priority",
+            "score",
+            "balance",
+            "balance_spread"
+          ],
+          "stopped_at": null,
+          "elapsed_seconds": 4.0,
+          "objective_values": {
+            "placements": 150.0,
+            "priority": 11907.0,
+            "score": -5.0,
+            "balance": -38.34693204868154,
+            "balance_spread": -17.26353546611437
+          }
+        }
+      }
+    },
+    "before/updated-11": {
+      "requests": 188,
+      "course_suggestions": 153,
+      "students_with_any_suggestion": 124,
+      "students_with_all_selected_requests_suggested": 114,
+      "requested_section_suggestions": 85,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 35,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.1755963514194552,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.2900032026010957,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.18181818181818177,
+            "published_section_gap": 0.22222222222222232,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.3749999999999999,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2669123065585851,
+        "balanced_accuracy": 0.2788722826086957,
+        "erroneous_rejections": 11,
+        "per_category_recall": {
+          "requested section": 0.59375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            76,
+            40,
+            2,
+            10
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 102,
+          "another section": 72,
+          "new section": 3,
+          "rejected": 11
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 102,
+            "correct": 76,
+            "precision": 0.7450980392156863,
+            "recall": 0.59375,
+            "f1": 0.6608695652173913
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 72,
+            "correct": 24,
+            "precision": 0.3333333333333333,
+            "recall": 0.5217391304347826,
+            "f1": 0.4067796610169492
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 11,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 31,
+        "students_with_overlaps": 4,
+        "affected_requests": 8,
+        "overlap_pairs": 4,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 35,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 153,
+        "placement_upper_bound": 153,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 1.218,
+        "objective_values": {
+          "placements": 153.0,
+          "priority": 12244,
+          "score": 25209.608448275863,
+          "balance": -39.16433904725026,
+          "balance_spread": -17.60661809765609
+        }
+      }
+    },
+    "after/updated-11": {
+      "requests": 188,
+      "course_suggestions": 153,
+      "students_with_any_suggestion": 124,
+      "students_with_all_selected_requests_suggested": 114,
+      "requested_section_suggestions": 91,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 1,
+      "staff_reviews": 35,
+      "new_section_predictions": 3,
+      "balance": {
+        "physical_room_gap": 0.17698524030834412,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.28762225022014326,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.4375,
+            "published_section_gap": 0.4962406015037595,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.18181818181818177,
+            "published_section_gap": 0.22222222222222232,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.3125,
+            "published_section_gap": 0.32499999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.31666666666666665,
+            "published_section_gap": 0.16666666666666674,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18333333333333335,
+            "published_section_gap": 0.10574712643678164,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.375,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3654237288135593,
+            "published_section_gap": 0.15625,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.5046511627906978,
+            "published_section_gap": 0.28205128205128216,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.16386554621848748,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.076485788113695,
+            "published_section_gap": 0.8,
+            "physical_exclusion": ""
+          }
+        }
+      },
+      "category_metrics": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2669123065585851,
+        "balanced_accuracy": 0.2788722826086957,
+        "erroneous_rejections": 11,
+        "per_category_recall": {
+          "requested section": 0.59375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            76,
+            40,
+            2,
+            10
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 102,
+          "another section": 72,
+          "new section": 3,
+          "rejected": 11
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 102,
+            "correct": 76,
+            "precision": 0.7450980392156863,
+            "recall": 0.59375,
+            "f1": 0.6608695652173913
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 72,
+            "correct": 24,
+            "precision": 0.3333333333333333,
+            "recall": 0.5217391304347826,
+            "f1": 0.4067796610169492
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 11,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "combined_timetable": {
+        "checked_pairs": 31,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "requests_without_suggestion": 35,
+      "suggestions_requiring_staff_review": 0,
+      "added_modeled_room_violations": 0,
+      "optimizer": {
+        "status": "Optimal",
+        "optimal": true,
+        "placements": 153,
+        "placement_upper_bound": 153,
+        "completed_objectives": [
+          "placements",
+          "priority",
+          "score",
+          "balance",
+          "balance_spread"
+        ],
+        "stopped_at": null,
+        "elapsed_seconds": 4.375,
+        "objective_values": {
+          "placements": 153.0,
+          "priority": 12096,
+          "score": 24453.61244827586,
+          "balance": -39.13933904727322,
+          "balance_spread": -17.589118097727695
+        }
+      },
+      "historical_expansion_combined_timetable": {
+        "checked_pairs": 32,
+        "students_with_overlaps": 0,
+        "affected_requests": 0,
+        "overlap_pairs": 0,
+        "students_with_unknown_pairs": 0,
+        "unknown_pairs": 0
+      },
+      "advisory_clash_priority": {
+        "active": true,
+        "minimum_clashing_requests": 5,
+        "objective_order": "placements, academic priority, affected requests, submission order, tree preference and balance",
+        "probe": {
+          "status": "Optimal",
+          "optimal": true,
+          "placements": 153,
+          "placement_upper_bound": 153,
+          "completed_objectives": [
+            "placements",
+            "priority",
+            "score",
+            "balance",
+            "balance_spread"
+          ],
+          "stopped_at": null,
+          "elapsed_seconds": 4.063,
+          "objective_values": {
+            "placements": 153.0,
+            "priority": 12096.0,
+            "score": -5.0,
+            "balance": -38.43800347725297,
+            "balance_spread": -17.460196818155186
+          }
+        }
+      }
+    },
+    "department": {
+      "requests": 188,
+      "course_suggestions": 181,
+      "students_with_any_suggestion": 145,
+      "students_with_all_selected_requests_suggested": 138,
+      "requested_section_suggestions": 124,
+      "known_preferences": 180,
+      "unknown_preference_suggestions": 7,
+      "staff_reviews": null,
+      "new_section_predictions": null,
+      "balance": {
+        "physical_room_gap": 0.177223697671358,
+        "physical_balance_courses": 21,
+        "published_section_gap": 0.29864171369293835,
+        "published_balance_courses": 21,
+        "per_course": {
+          "EECE 310": {
+            "sections": 4,
+            "physical_room_gap": 0.45,
+            "published_section_gap": 0.5225563909774437,
+            "physical_exclusion": ""
+          },
+          "EECE 310L": {
+            "sections": 9,
+            "physical_room_gap": 0.2272727272727273,
+            "published_section_gap": 0.2777777777777779,
+            "physical_exclusion": ""
+          },
+          "EECE 320": {
+            "sections": 4,
+            "physical_room_gap": 0.3208333333333334,
+            "published_section_gap": 0.3999999999999999,
+            "physical_exclusion": ""
+          },
+          "EECE 330": {
+            "sections": 9,
+            "physical_room_gap": 0.30000000000000004,
+            "published_section_gap": 0.2666666666666667,
+            "physical_exclusion": ""
+          },
+          "EECE 331": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.3142857142857143,
+            "physical_exclusion": ""
+          },
+          "EECE 332": {
+            "sections": 2,
+            "physical_room_gap": 0.18749999999999994,
+            "published_section_gap": 0.10459770114942535,
+            "physical_exclusion": ""
+          },
+          "EECE 380": {
+            "sections": 4,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13462"
+          },
+          "EECE 430": {
+            "sections": 3,
+            "physical_room_gap": 0.2607142857142857,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 435L": {
+            "sections": 5,
+            "physical_room_gap": null,
+            "published_section_gap": null,
+            "physical_exclusion": "Unresolved section/room evidence: 13506"
+          },
+          "EECE 439": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.33333333333333326,
+            "physical_exclusion": ""
+          },
+          "EECE 442": {
+            "sections": 3,
+            "physical_room_gap": 0.29,
+            "published_section_gap": 0.2857142857142857,
+            "physical_exclusion": ""
+          },
+          "EECE 451L": {
+            "sections": 5,
+            "physical_room_gap": 0.16666666666666663,
+            "published_section_gap": 0.475,
+            "physical_exclusion": ""
+          },
+          "EECE 455": {
+            "sections": 4,
+            "physical_room_gap": 0.3145762711864406,
+            "published_section_gap": 0.21875,
+            "physical_exclusion": ""
+          },
+          "EECE 460L": {
+            "sections": 3,
+            "physical_room_gap": 0.2499999999999999,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 470L": {
+            "sections": 2,
+            "physical_room_gap": 0.11111111111111116,
+            "published_section_gap": 0.14285714285714302,
+            "physical_exclusion": ""
+          },
+          "EECE 480L": {
+            "sections": 2,
+            "physical_room_gap": 0.09999999999999998,
+            "published_section_gap": 0.125,
+            "physical_exclusion": ""
+          },
+          "EECE 490": {
+            "sections": 4,
+            "physical_room_gap": 0.45813953488372094,
+            "published_section_gap": 0.30000000000000004,
+            "physical_exclusion": ""
+          },
+          "EECE 503P": {
+            "sections": 2,
+            "physical_room_gap": 0.10077519379844968,
+            "published_section_gap": 0.09243697478991608,
+            "physical_exclusion": ""
+          },
+          "EECE 648": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.06666666666666665,
+            "physical_exclusion": ""
+          },
+          "EECE 655L": {
+            "sections": 2,
+            "physical_room_gap": 0.08333333333333326,
+            "published_section_gap": 0.0625,
+            "physical_exclusion": ""
+          },
+          "EECE 660": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.6666666666666667,
+            "physical_exclusion": ""
+          },
+          "EECE 675": {
+            "sections": 2,
+            "physical_room_gap": 0.0,
+            "published_section_gap": 0.44999999999999996,
+            "physical_exclusion": ""
+          },
+          "EECE 798S": {
+            "sections": 2,
+            "physical_room_gap": 0.10077519379844968,
+            "published_section_gap": 0.7999999999999999,
+            "physical_exclusion": ""
+          }
+        }
+      }
+    }
+  },
+  "changes": {
+    "original-34": {
+      "course_suggestion_gains": 0,
+      "course_suggestion_losses": 0,
+      "requested_section_gains": 5,
+      "requested_section_losses": 6,
+      "reassigned_with_suggestions_in_both": 15,
+      "category_changes": 0,
+      "new_section_to_other": 0,
+      "other_to_new_section": 0,
+      "model_predictions_changed": 0
+    },
+    "original-11": {
+      "course_suggestion_gains": 0,
+      "course_suggestion_losses": 0,
+      "requested_section_gains": 10,
+      "requested_section_losses": 4,
+      "reassigned_with_suggestions_in_both": 24,
+      "category_changes": 0,
+      "new_section_to_other": 0,
+      "other_to_new_section": 0,
+      "model_predictions_changed": 0
+    },
+    "updated-34": {
+      "course_suggestion_gains": 0,
+      "course_suggestion_losses": 0,
+      "requested_section_gains": 4,
+      "requested_section_losses": 5,
+      "reassigned_with_suggestions_in_both": 14,
+      "category_changes": 0,
+      "new_section_to_other": 0,
+      "other_to_new_section": 0,
+      "model_predictions_changed": 0
+    },
+    "updated-11": {
+      "course_suggestion_gains": 0,
+      "course_suggestion_losses": 0,
+      "requested_section_gains": 10,
+      "requested_section_losses": 4,
+      "reassigned_with_suggestions_in_both": 22,
+      "category_changes": 0,
+      "new_section_to_other": 0,
+      "other_to_new_section": 0,
+      "model_predictions_changed": 0
+    }
+  },
+  "base_commit": "22f67fb34e7899616e530cd0e52e094c709cda51",
+  "same_cohort_and_models": true,
+  "pinned_pr53_unchanged": true,
+  "source_data_unchanged": true,
+  "physical_balance_courses": 21,
+  "review_status": "Department review pending. Approved model defaults remain unchanged; no model selected.",
+  "review_source": "https://github.com/Rudri22/capsis/commit/22f67fb34e7899616e530cd0e52e094c709cda51#commitcomment-212420576",
+  "fixes": [
+    "Compare new proposals for the same known student; preserve all meeting versions and surface uncertain comparisons.",
+    "Clashes remain advisory. Retain maximum access and academic priority, minimize the number of affected requests before submission order, and count an already-clashing request once. The pinned PR53 engine is unchanged.",
+    "Determine sole feasibility using checked options and actual section/room availability before applying primary candidate priority.",
+    "Check a held requested CRN regardless of predicted category, deriving the flag from the supplied registration evidence when available."
+  ],
+  "notes": [
+    "Course access, room balance and requested-section fulfillment are separate measures. All model placements remain suggestions.",
+    "Staff-review counts may include suggested requests with advisory overlaps or unknown pair timing; they are no longer simply the complement of suggestion counts.",
+    "Known combined overlaps are those observed in every available pair of source versions. Missing/disagreeing evidence remains unknown and is surfaced separately.",
+    "The room mean uses the same 21 usable multi-section courses before and after. EECE 380 and EECE 435L remain excluded from that mean because of flagged additional archived sections; all their requests remain in access and preference counts.",
+    "All main and historical-expansion plans passed recorded room constraints. No outgoing switch releases were spent before confirmation.",
+    "Staff-confirmed request-time availability is accepted. Fall was already inspected; this remains a retrospective comparison on the documented capacity reconstruction.",
+    "Model selection and live-use assessment remain on hold for department review of this rerun."
+  ]
+}

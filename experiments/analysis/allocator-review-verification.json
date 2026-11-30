@@ -1,0 +1,18 @@
+{
+  "tests_passed": 100,
+  "system_tests_with_experiment_imports_blocked": 83,
+  "same_188_ordered_requests_and_145_students": true,
+  "four_frozen_model_predictions_unchanged": true,
+  "source_data_and_pinned_pr53_files_unchanged": true,
+  "models_retrained": 0,
+  "models_selected": 0,
+  "main_and_expansion_room_checks_passed": true,
+  "all_optimizers_optimal": true,
+  "combined_new_proposal_overlap_students_after": {
+    "after/original-34": 0,
+    "after/original-11": 0,
+    "after/updated-34": 0,
+    "after/updated-11": 0
+  },
+  "review_status": "Department assessment of the rerun pending; no live-use approval implied."
+}
