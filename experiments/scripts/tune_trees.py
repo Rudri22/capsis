@@ -3,6 +3,8 @@
 No Fall features, outcomes or allocation results are accepted by this command.
 Selected candidates are experimental artifacts; existing fitted models stay intact.
 """
+
+import _paths  # Resolve the independent system without moving its files.
 import argparse
 from collections import Counter
 import hashlib

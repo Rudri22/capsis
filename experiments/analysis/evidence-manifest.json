@@ -1,0 +1,29 @@
+{
+  "source_sha256": {
+    "category-audit-v3/category_audit.json": "a91752a8270baafad138a4b058032e1fc643fd32cf17d52cc7c9d0e59765b662",
+    "depth-five-comparison/report-v2/depth_comparison.json": "4062dfc0fe6955472cbba396b654d4fa90462bad9a285de4257c5b773fc1b0be",
+    "tree-improvement/study_summary.json": "657bcdedf31f19199870aedad57e75d363a13df6547535009b5c58abd41d9a5e",
+    "category-audit-comparison-v1/comparison.json": "74d1f345558554caf89b902e8520493fa2e7078c20c54395e38a16c2d387115e",
+    "tree-improvement/original/models/search_11.json": "3237b510dd86aefea2ba62355ceb9e87c4c3d2aceebe083d4f9201eda2489705",
+    "tree-improvement/original/models/search_34.json": "4f7cc28c70a6122cf15d7045e7a0e0449ae3ff99a89e3b3cad3a10e1ee6d563f",
+    "tree-improvement/original/models/training_metadata.json": "ac7f357124807620be27e68713d6f802c3807885d686b685b0c4f2eea771909e",
+    "tree-improvement/original/models/tuning_protocol.json": "999be3c0d122a73f999eeb242cea541628a6dd3a91384b575fa969ca128a68e2",
+    "tree-improvement/updated/models/search_11.json": "dbcd172234aa2b13fbc258f94729ad7febf1cefe4b1cae8b7f97f1f6a6d19791",
+    "tree-improvement/updated/models/search_34.json": "373cb9335a7b7077287fdde5541e7e01c6cae3370eff3db2bbf901ddfd9cf6aa",
+    "tree-improvement/updated/models/training_metadata.json": "8f85122a96cbf768901957f7f076f9695247209379d4655aa1a6213cd7466032",
+    "tree-improvement/updated/models/tuning_protocol.json": "999be3c0d122a73f999eeb242cea541628a6dd3a91384b575fa969ca128a68e2",
+    "tree-improvement/temporal-original/models/search_11.json": "8aae19d34caa527b893a730f42707f1f6e2548a412c9e36202de3d36f9149677",
+    "tree-improvement/temporal-original/models/search_34.json": "2d9f0f7405b5841ef50612091a524d601d0cf9eaeb1e89dfa3e31af73f730e32",
+    "tree-improvement/temporal-original/models/training_metadata.json": "cbe4e1de33e1ae16da92f5214440531a894b7047479fc555957aff9ac9c1efeb",
+    "tree-improvement/temporal-original/models/tuning_protocol.json": "79b516e8b1151bcef31da0fa3d46e72093d667efac0d85d92fe3802607d5eaa7",
+    "tree-improvement/temporal-updated/models/search_11.json": "180e5f9d9f52bf4210dab1588d1d8682ff7e3cf2d0c4162a20456db6e5741091",
+    "tree-improvement/temporal-updated/models/search_34.json": "78b32927b441d6638a6b2d49b0836c738c82202a501d6b3b5c95efb24dc09bdd",
+    "tree-improvement/temporal-updated/models/training_metadata.json": "850f3b5c5aa8e9527fdd53e966d3e156df21b88821a6d9ab417c8f8b7665b3d4",
+    "tree-improvement/temporal-updated/models/tuning_protocol.json": "79b516e8b1151bcef31da0fa3d46e72093d667efac0d85d92fe3802607d5eaa7",
+    "tree-improvement/forward-audit/temporal_validation.json": "5a0ab9fd4bf809e63f2bf5eb8725e7488a725e6b2732c3a1e2aa859f5f80aff4",
+    "final-comparison/report/comparison.json": "4103aa56b15b89d901c1d920b8f8b0d5a6039fcf92b914e96d07c0a0f3aabcb4",
+    "department-study-verified/department_comparison.json": "82abb5a02171ee7d44cf0836f3b565472f2b360be169135f1fba4a25c8558952"
+  },
+  "publication": "Aggregate summaries only; individual request rows, identity mappings, fitted models and student-level files remain local.",
+  "verification": "System/experiment checks and unchanged-data fingerprints are verified before the organization commit."
+}

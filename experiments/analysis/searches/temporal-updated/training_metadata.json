@@ -1,0 +1,267 @@
+{
+  "training_sha256": "929879ced146a81af0bcf464d04e13986a598ee14ebff451f2e6eabc8a877b79",
+  "training_requests": 930,
+  "training_students": 470,
+  "feature_version": "updated",
+  "updated_manifest_sha256": "ccd17957ba16fd5505eb1329dbe9e4103b4a289526ceda269514c432b37c75a3",
+  "sklearn_version": "1.6.1",
+  "tuning_protocol_sha256": "f91bcff8744fbb3278c13cbff21179a167401335e09062ffbf7481b9fd47fe72",
+  "validation_scheme": "chronological student-purged development selection",
+  "models": {
+    "34": {
+      "inputs": 34,
+      "depth": 3,
+      "parameters": {
+        "depth": 3,
+        "leaf": 10,
+        "weight": "none",
+        "threshold": 0.5
+      },
+      "temporal_development_metrics": {
+        "requests": 748,
+        "correct": 480,
+        "accuracy": 0.6417112299465241,
+        "macro_f1": 0.4025791732876571,
+        "balanced_accuracy": 0.40152571112227853,
+        "erroneous_rejections": 0,
+        "per_category_recall": {
+          "requested section": 0.8708240534521158,
+          "another section": 0.21052631578947367,
+          "new section": 0.5247524752475248,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            391,
+            41,
+            17,
+            0
+          ],
+          [
+            118,
+            36,
+            17,
+            0
+          ],
+          [
+            48,
+            0,
+            53,
+            0
+          ],
+          [
+            25,
+            2,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 582,
+          "new section": 87,
+          "another section": 79
+        }
+      },
+      "temporal_baseline_metrics": {
+        "requests": 748,
+        "correct": 466,
+        "accuracy": 0.6229946524064172,
+        "macro_f1": 0.3864416394258826,
+        "balanced_accuracy": 0.3879752469444576,
+        "erroneous_rejections": 0,
+        "per_category_recall": {
+          "requested section": 0.8463251670378619,
+          "another section": 0.21052631578947367,
+          "new section": 0.49504950495049505,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            380,
+            37,
+            32,
+            0
+          ],
+          [
+            123,
+            36,
+            12,
+            0
+          ],
+          [
+            51,
+            0,
+            50,
+            0
+          ],
+          [
+            27,
+            0,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 581,
+          "new section": 94,
+          "another section": 73
+        }
+      },
+      "temporal_baseline_parameters": {
+        "depth": 4,
+        "leaf": 5,
+        "weight": "none",
+        "threshold": 0.7
+      },
+      "folds": [
+        {
+          "validation_term": 202610,
+          "training_requests": 121,
+          "training_students": 96,
+          "validation_requests": 463,
+          "validation_students": 284,
+          "purged_overlapping_training_requests": 61
+        },
+        {
+          "validation_term": 202620,
+          "training_requests": 441,
+          "training_students": 266,
+          "validation_requests": 285,
+          "validation_students": 204,
+          "purged_overlapping_training_requests": 204
+        }
+      ],
+      "eligible_candidates": 11,
+      "model_file": "tree_34_inputs_final.joblib",
+      "model_sha256": "db4832f58b2fa99bdfe049a1da17a257604f7c2a03d639d295c8b714d162454b"
+    },
+    "11": {
+      "inputs": 11,
+      "depth": 5,
+      "parameters": {
+        "depth": 5,
+        "leaf": 10,
+        "weight": "none",
+        "threshold": 0.7
+      },
+      "temporal_development_metrics": {
+        "requests": 748,
+        "correct": 458,
+        "accuracy": 0.6122994652406417,
+        "macro_f1": 0.41581377791423924,
+        "balanced_accuracy": 0.4119061536912102,
+        "erroneous_rejections": 0,
+        "per_category_recall": {
+          "requested section": 0.7661469933184856,
+          "another section": 0.3567251461988304,
+          "new section": 0.5247524752475248,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            344,
+            71,
+            34,
+            0
+          ],
+          [
+            107,
+            61,
+            3,
+            0
+          ],
+          [
+            48,
+            0,
+            53,
+            0
+          ],
+          [
+            27,
+            0,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 526,
+          "another section": 132,
+          "new section": 90
+        }
+      },
+      "temporal_baseline_metrics": {
+        "requests": 748,
+        "correct": 449,
+        "accuracy": 0.6002673796791443,
+        "macro_f1": 0.3233861609963322,
+        "balanced_accuracy": 0.31871348253099835,
+        "erroneous_rejections": 0,
+        "per_category_recall": {
+          "requested section": 0.8708240534521158,
+          "another section": 0.24561403508771928,
+          "new section": 0.15841584158415842,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            391,
+            48,
+            10,
+            0
+          ],
+          [
+            127,
+            42,
+            2,
+            0
+          ],
+          [
+            85,
+            0,
+            16,
+            0
+          ],
+          [
+            25,
+            2,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 628,
+          "new section": 28,
+          "another section": 92
+        }
+      },
+      "temporal_baseline_parameters": {
+        "depth": 3,
+        "leaf": 5,
+        "weight": "none",
+        "threshold": 0.7
+      },
+      "folds": [
+        {
+          "validation_term": 202610,
+          "training_requests": 121,
+          "training_students": 96,
+          "validation_requests": 463,
+          "validation_students": 284,
+          "purged_overlapping_training_requests": 61
+        },
+        {
+          "validation_term": 202620,
+          "training_requests": 441,
+          "training_students": 266,
+          "validation_requests": 285,
+          "validation_students": 204,
+          "purged_overlapping_training_requests": 204
+        }
+      ],
+      "eligible_candidates": 32,
+      "model_file": "tree_11_inputs_final.joblib",
+      "model_sha256": "6f56c17e14d00b1717b6e165460755177206eddeddc8d4b819c1b8c3902d419c"
+    }
+  },
+  "warning": "Temporal development scores select parameters and are not independent test scores. Later Fall evaluation is retrospective. This phase follows a documented failed deeper-tree experiment; it must not be described as untouched validation."
+}

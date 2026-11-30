@@ -1,0 +1,905 @@
+{
+  "purpose": "Chronological robustness check within the three training terms; no final-model changes or Fall-based selection.",
+  "note": "Students in the later term are purged from the earlier training subset. Source features remain historical reconstructions; this is not a prospective trial.",
+  "evaluations": {
+    "original-34": [
+      {
+        "validation_term": 202610,
+        "training_requests_after_student_purge": 121,
+        "validation_requests": 463,
+        "removed_overlapping_training_requests": 61,
+        "baseline": {
+          "parameters": {
+            "depth": 2,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 292,
+            "accuracy": 0.6306695464362851,
+            "macro_f1": 0.19781424759676888,
+            "balanced_accuracy": 0.2523148148148148,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 1.0,
+              "another section": 0.009259259259259259,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                107,
+                1,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 462,
+              "another section": 1
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 6,
+            "leaf": 3,
+            "weight": "none",
+            "threshold": 0.5
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 246,
+            "accuracy": 0.531317494600432,
+            "macro_f1": 0.343562030075188,
+            "balanced_accuracy": 0.3303818867087906,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.6494845360824743,
+              "another section": 0.3333333333333333,
+              "new section": 0.3387096774193548,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                189,
+                97,
+                5,
+                0
+              ],
+              [
+                62,
+                36,
+                10,
+                0
+              ],
+              [
+                17,
+                24,
+                21,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 269,
+              "another section": 158,
+              "new section": 36
+            }
+          }
+        }
+      },
+      {
+        "validation_term": 202620,
+        "training_requests_after_student_purge": 441,
+        "validation_requests": 285,
+        "removed_overlapping_training_requests": 204,
+        "baseline": {
+          "parameters": {
+            "depth": 5,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 158,
+            "accuracy": 0.5543859649122806,
+            "macro_f1": 0.4421574526923523,
+            "balanced_accuracy": 0.5070922396871764,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.5253164556962026,
+              "another section": 0.6825396825396826,
+              "new section": 0.8205128205128205,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                83,
+                51,
+                24,
+                0
+              ],
+              [
+                16,
+                43,
+                4,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 131,
+              "another section": 94,
+              "new section": 60
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 6,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.5
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 146,
+            "accuracy": 0.512280701754386,
+            "macro_f1": 0.37132878492527616,
+            "balanced_accuracy": 0.3992075083847235,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.6139240506329114,
+              "another section": 0.4444444444444444,
+              "new section": 0.5384615384615384,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                97,
+                33,
+                28,
+                0
+              ],
+              [
+                28,
+                28,
+                7,
+                0
+              ],
+              [
+                17,
+                1,
+                21,
+                0
+              ],
+              [
+                24,
+                1,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 166,
+              "new section": 56,
+              "another section": 63
+            }
+          }
+        }
+      }
+    ],
+    "original-11": [
+      {
+        "validation_term": 202610,
+        "training_requests_after_student_purge": 121,
+        "validation_requests": 463,
+        "removed_overlapping_training_requests": 61,
+        "baseline": {
+          "parameters": {
+            "depth": 2,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 307,
+            "accuracy": 0.6630669546436285,
+            "macro_f1": 0.31047478298063685,
+            "balanced_accuracy": 0.3318375949943958,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.979381443298969,
+              "another section": 0.009259259259259259,
+              "new section": 0.3387096774193548,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                285,
+                0,
+                6,
+                0
+              ],
+              [
+                98,
+                1,
+                9,
+                0
+              ],
+              [
+                41,
+                0,
+                21,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 426,
+              "new section": 36,
+              "another section": 1
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 3,
+            "leaf": 3,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 267,
+            "accuracy": 0.5766738660907127,
+            "macro_f1": 0.26983000802660245,
+            "balanced_accuracy": 0.289065483008782,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.7766323024054983,
+              "another section": 0.37962962962962965,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                226,
+                65,
+                0,
+                0
+              ],
+              [
+                67,
+                41,
+                0,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 355,
+              "another section": 108
+            }
+          }
+        }
+      },
+      {
+        "validation_term": 202620,
+        "training_requests_after_student_purge": 441,
+        "validation_requests": 285,
+        "removed_overlapping_training_requests": 204,
+        "baseline": {
+          "parameters": {
+            "depth": 5,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 177,
+            "accuracy": 0.6210526315789474,
+            "macro_f1": 0.49397971536403495,
+            "balanced_accuracy": 0.5323835798519343,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.6582278481012658,
+              "another section": 0.6507936507936508,
+              "new section": 0.8205128205128205,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                104,
+                47,
+                7,
+                0
+              ],
+              [
+                16,
+                41,
+                6,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 152,
+              "new section": 45,
+              "another section": 88
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 6,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.5
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 149,
+            "accuracy": 0.5228070175438596,
+            "macro_f1": 0.39082305642137594,
+            "balanced_accuracy": 0.42304214772569204,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.5822784810126582,
+              "another section": 0.5714285714285714,
+              "new section": 0.5384615384615384,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                92,
+                42,
+                24,
+                0
+              ],
+              [
+                21,
+                36,
+                6,
+                0
+              ],
+              [
+                18,
+                0,
+                21,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 156,
+              "new section": 51,
+              "another section": 78
+            }
+          }
+        }
+      }
+    ],
+    "updated-34": [
+      {
+        "validation_term": 202610,
+        "training_requests_after_student_purge": 121,
+        "validation_requests": 463,
+        "removed_overlapping_training_requests": 61,
+        "baseline": {
+          "parameters": {
+            "depth": 3,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 306,
+            "accuracy": 0.6609071274298056,
+            "macro_f1": 0.2983471074380165,
+            "balanced_accuracy": 0.32000332557366146,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.9896907216494846,
+              "another section": 0.0,
+              "new section": 0.2903225806451613,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                288,
+                0,
+                3,
+                0
+              ],
+              [
+                101,
+                0,
+                7,
+                0
+              ],
+              [
+                44,
+                0,
+                18,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 435,
+              "new section": 28
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 8,
+            "leaf": 3,
+            "weight": "none",
+            "threshold": 0.5
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 185,
+            "accuracy": 0.39956803455723544,
+            "macro_f1": 0.20824678022434567,
+            "balanced_accuracy": 0.23463153875525009,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.4570446735395189,
+              "another section": 0.48148148148148145,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                133,
+                152,
+                6,
+                0
+              ],
+              [
+                46,
+                52,
+                10,
+                0
+              ],
+              [
+                27,
+                35,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 207,
+              "another section": 240,
+              "new section": 16
+            }
+          }
+        }
+      },
+      {
+        "validation_term": 202620,
+        "training_requests_after_student_purge": 441,
+        "validation_requests": 285,
+        "removed_overlapping_training_requests": 204,
+        "baseline": {
+          "parameters": {
+            "depth": 5,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 157,
+            "accuracy": 0.5508771929824562,
+            "macro_f1": 0.43505241598002664,
+            "balanced_accuracy": 0.5031239857189225,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.5253164556962026,
+              "another section": 0.6666666666666666,
+              "new section": 0.8205128205128205,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                83,
+                46,
+                29,
+                0
+              ],
+              [
+                16,
+                42,
+                5,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 131,
+              "new section": 66,
+              "another section": 88
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 6,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.5
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 176,
+            "accuracy": 0.6175438596491228,
+            "macro_f1": 0.4738318256666881,
+            "balanced_accuracy": 0.5069415464985085,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.7151898734177216,
+              "another section": 0.49206349206349204,
+              "new section": 0.8205128205128205,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                113,
+                34,
+                11,
+                0
+              ],
+              [
+                26,
+                31,
+                6,
+                0
+              ],
+              [
+                6,
+                1,
+                32,
+                0
+              ],
+              [
+                24,
+                1,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 169,
+              "new section": 49,
+              "another section": 67
+            }
+          }
+        }
+      }
+    ],
+    "updated-11": [
+      {
+        "validation_term": 202610,
+        "training_requests_after_student_purge": 121,
+        "validation_requests": 463,
+        "removed_overlapping_training_requests": 61,
+        "baseline": {
+          "parameters": {
+            "depth": 2,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 291,
+            "accuracy": 0.6285097192224622,
+            "macro_f1": 0.19322709163346613,
+            "balanced_accuracy": 0.25,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 1.0,
+              "another section": 0.0,
+              "new section": 0.0,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                291,
+                0,
+                0,
+                0
+              ],
+              [
+                107,
+                0,
+                1,
+                0
+              ],
+              [
+                62,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 462,
+              "new section": 1
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 3,
+            "leaf": 3,
+            "weight": "none",
+            "threshold": 0.5
+          },
+          "metrics": {
+            "requests": 463,
+            "correct": 303,
+            "accuracy": 0.6544276457883369,
+            "macro_f1": 0.3079239726944184,
+            "balanced_accuracy": 0.3269454605919521,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.9690721649484536,
+              "another section": 0.0,
+              "new section": 0.3387096774193548,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                282,
+                0,
+                9,
+                0
+              ],
+              [
+                107,
+                0,
+                1,
+                0
+              ],
+              [
+                41,
+                0,
+                21,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 432,
+              "new section": 31
+            }
+          }
+        }
+      },
+      {
+        "validation_term": 202620,
+        "training_requests_after_student_purge": 441,
+        "validation_requests": 285,
+        "removed_overlapping_training_requests": 204,
+        "baseline": {
+          "parameters": {
+            "depth": 5,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.7
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 182,
+            "accuracy": 0.6385964912280702,
+            "macro_f1": 0.5229223393236591,
+            "balanced_accuracy": 0.5522248496932041,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.6582278481012658,
+              "another section": 0.7301587301587301,
+              "new section": 0.8205128205128205,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                104,
+                50,
+                4,
+                0
+              ],
+              [
+                16,
+                46,
+                1,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 152,
+              "another section": 96,
+              "new section": 37
+            }
+          }
+        },
+        "candidate": {
+          "parameters": {
+            "depth": 6,
+            "leaf": 5,
+            "weight": "none",
+            "threshold": 0.5
+          },
+          "metrics": {
+            "requests": 285,
+            "correct": 179,
+            "accuracy": 0.6280701754385964,
+            "macro_f1": 0.4930496591099214,
+            "balanced_accuracy": 0.5283902103522357,
+            "erroneous_rejections": 0,
+            "per_category_recall": {
+              "requested section": 0.689873417721519,
+              "another section": 0.6031746031746031,
+              "new section": 0.8205128205128205,
+              "rejected": 0.0
+            },
+            "confusion_matrix": [
+              [
+                109,
+                38,
+                11,
+                0
+              ],
+              [
+                21,
+                38,
+                4,
+                0
+              ],
+              [
+                7,
+                0,
+                32,
+                0
+              ],
+              [
+                25,
+                0,
+                0,
+                0
+              ]
+            ],
+            "prediction_distribution": {
+              "requested section": 162,
+              "another section": 76,
+              "new section": 47
+            }
+          }
+        }
+      }
+    ]
+  }
+}

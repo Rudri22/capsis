@@ -1,0 +1,11 @@
+{
+  "role": "Experimental diagnostic; not a model replacement or a recommendation to bypass staff review.",
+  "requests": 188,
+  "additional_suggestions": 13,
+  "lost_suggestions": 0,
+  "changed_sections_with_suggestions_in_both": 9,
+  "additional_suggestions_original_categories": {
+    "rejected": 13
+  },
+  "caveat": "The comparator replaces learned categories, including rejection/new-section review triggers. Extra suggestions require the original staff review. No benefit from changing the role of the tree is established."
+}

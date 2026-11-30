@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "labels": [
+    "requested section",
+    "another section",
+    "new section",
+    "rejected"
+  ],
+  "depths": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+  ],
+  "min_samples_leaf": [
+    3,
+    5,
+    10,
+    20
+  ],
+  "class_weights": [
+    "none",
+    "moderate",
+    "balanced"
+  ],
+  "new_section_thresholds": [
+    0.5,
+    0.7
+  ],
+  "validation": "Outer student-grouped folds evaluate the whole tuning procedure; all parameter selection occurs within inner student-grouped folds.",
+  "selection": "Maximum macro F1 among inner-CV candidates with accuracy at least the original depth-selected baseline and no more erroneous rejection predictions. Ties: fewer erroneous rejections, higher accuracy, shallower tree, larger leaf, less weighting, higher new-section threshold.",
+  "baseline": "Depth selected from 2/3/4/5 by inner-CV accuracy, leaf 5, no weights, new-section threshold .7.",
+  "final_selection": "Apply the same rule to grouped cross-validation of all 930 training rows, then fit the chosen candidate on those rows.",
+  "eligibility_gate": "Nested macro F1 must improve; nested accuracy must not decline; nested erroneous rejection count must not increase. A failed gate does not overwrite or replace the baseline.",
+  "fall": "No Fall features or labels enter parameter selection; prepared-data fingerprints may be checked. Later Fall scoring remains retrospective because those cases were previously inspected.",
+  "unchanged": "Approved input schemas, identities, labels, missing-value handling, PR53 allocation engine, advisory clashes, prerequisite policy and staff-review rules stay unchanged."
+}

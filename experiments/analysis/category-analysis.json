@@ -1,0 +1,4555 @@
+{
+  "training_requests": 930,
+  "fall_requests": 188,
+  "request_time_confirmation": "Karen confirmed with staff that the supplied data is available at request time (30 November 2026).",
+  "reference": {
+    "role": "Category prediction reference only; no section allocation or approval.",
+    "selection": "Most frequent training label; no evaluation-based selection.",
+    "category": "requested section",
+    "training_counts": {
+      "requested section": 536,
+      "another section": 209,
+      "new section": 155,
+      "rejected": 30
+    },
+    "evaluation": {
+      "requests": 188,
+      "correct": 128,
+      "accuracy": 0.6808510638297872,
+      "macro_f1": 0.20253164556962025,
+      "balanced_accuracy": 0.25,
+      "erroneous_rejections": 0,
+      "per_category_recall": {
+        "requested section": 1.0,
+        "another section": 0.0,
+        "new section": 0.0,
+        "rejected": 0.0
+      },
+      "confusion_matrix": [
+        [
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ]
+      ],
+      "prediction_distribution": {
+        "requested section": 188
+      },
+      "labels": [
+        "requested section",
+        "another section",
+        "new section",
+        "rejected"
+      ],
+      "per_category": {
+        "requested section": {
+          "actual": 128,
+          "predicted": 188,
+          "correct": 128,
+          "precision": 0.6808510638297872,
+          "recall": 1.0,
+          "f1": 0.810126582278481
+        },
+        "another section": {
+          "actual": 46,
+          "predicted": 0,
+          "correct": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "new section": {
+          "actual": 7,
+          "predicted": 0,
+          "correct": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "rejected": {
+          "actual": 7,
+          "predicted": 0,
+          "correct": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    }
+  },
+  "training_by_term": {
+    "202520": {
+      "requested section": 87,
+      "another section": 38,
+      "new section": 54,
+      "rejected": 3
+    },
+    "202610": {
+      "requested section": 291,
+      "another section": 108,
+      "new section": 62,
+      "rejected": 2
+    },
+    "202620": {
+      "requested section": 158,
+      "another section": 63,
+      "rejected": 25,
+      "new section": 39
+    }
+  },
+  "focus_courses": {
+    "another section": {
+      "EECE 435L": 19,
+      "EECE 330": 7,
+      "EECE 655L": 1,
+      "EECE 470L": 1,
+      "EECE 380": 1,
+      "EECE 455": 5,
+      "EECE 503P": 1,
+      "EECE 490": 6,
+      "EECE 451L": 1,
+      "EECE 310L": 2,
+      "EECE 320": 1,
+      "EECE 310": 1
+    },
+    "new section": {
+      "EECE 435L": 7
+    }
+  },
+  "course_history": {
+    "EECE 310": {
+      "training_labels": {
+        "requested section": 11,
+        "another section": 3
+      },
+      "training_by_term": {
+        "202610": {
+          "requested section": 11,
+          "another section": 3
+        }
+      },
+      "fall_labels": {
+        "requested section": 4,
+        "another section": 1
+      }
+    },
+    "EECE 310L": {
+      "training_labels": {
+        "requested section": 7,
+        "another section": 9
+      },
+      "training_by_term": {
+        "202610": {
+          "requested section": 7,
+          "another section": 9
+        }
+      },
+      "fall_labels": {
+        "requested section": 11,
+        "another section": 2
+      }
+    },
+    "EECE 320": {
+      "training_labels": {
+        "requested section": 15,
+        "another section": 2,
+        "rejected": 1
+      },
+      "training_by_term": {
+        "202610": {
+          "requested section": 15,
+          "another section": 2,
+          "rejected": 1
+        }
+      },
+      "fall_labels": {
+        "requested section": 3,
+        "another section": 1
+      }
+    },
+    "EECE 330": {
+      "training_labels": {
+        "another section": 19,
+        "requested section": 15
+      },
+      "training_by_term": {
+        "202520": {
+          "another section": 7,
+          "requested section": 9
+        },
+        "202610": {
+          "another section": 12,
+          "requested section": 5
+        },
+        "202620": {
+          "requested section": 1
+        }
+      },
+      "fall_labels": {
+        "requested section": 5,
+        "another section": 7
+      }
+    },
+    "EECE 380": {
+      "training_labels": {
+        "rejected": 1,
+        "requested section": 8,
+        "another section": 10
+      },
+      "training_by_term": {
+        "202520": {
+          "rejected": 1
+        },
+        "202610": {
+          "requested section": 6,
+          "another section": 9
+        },
+        "202620": {
+          "requested section": 2,
+          "another section": 1
+        }
+      },
+      "fall_labels": {
+        "another section": 1
+      }
+    },
+    "EECE 435L": {
+      "training_labels": {
+        "requested section": 30,
+        "another section": 7
+      },
+      "training_by_term": {
+        "202610": {
+          "requested section": 30,
+          "another section": 7
+        }
+      },
+      "fall_labels": {
+        "another section": 19,
+        "requested section": 8,
+        "new section": 7,
+        "rejected": 5
+      }
+    },
+    "EECE 451L": {
+      "training_labels": {
+        "requested section": 15,
+        "another section": 6
+      },
+      "training_by_term": {
+        "202520": {
+          "requested section": 2
+        },
+        "202610": {
+          "requested section": 11,
+          "another section": 5
+        },
+        "202620": {
+          "requested section": 2,
+          "another section": 1
+        }
+      },
+      "fall_labels": {
+        "requested section": 7,
+        "another section": 1
+      }
+    },
+    "EECE 455": {
+      "training_labels": {
+        "requested section": 23,
+        "another section": 11,
+        "new section": 35
+      },
+      "training_by_term": {
+        "202520": {
+          "requested section": 2
+        },
+        "202610": {
+          "new section": 35,
+          "requested section": 21,
+          "another section": 10
+        },
+        "202620": {
+          "another section": 1
+        }
+      },
+      "fall_labels": {
+        "requested section": 8,
+        "another section": 5
+      }
+    },
+    "EECE 470L": {
+      "training_labels": {
+        "requested section": 5
+      },
+      "training_by_term": {
+        "202610": {
+          "requested section": 4
+        },
+        "202620": {
+          "requested section": 1
+        }
+      },
+      "fall_labels": {
+        "another section": 1,
+        "requested section": 4
+      }
+    },
+    "EECE 490": {
+      "training_labels": {
+        "requested section": 36,
+        "another section": 15
+      },
+      "training_by_term": {
+        "202520": {
+          "requested section": 8
+        },
+        "202610": {
+          "another section": 14,
+          "requested section": 23
+        },
+        "202620": {
+          "requested section": 5,
+          "another section": 1
+        }
+      },
+      "fall_labels": {
+        "requested section": 12,
+        "another section": 6
+      }
+    },
+    "EECE 503P": {
+      "training_labels": {
+        "requested section": 3
+      },
+      "training_by_term": {
+        "202610": {
+          "requested section": 3
+        }
+      },
+      "fall_labels": {
+        "another section": 1,
+        "requested section": 1
+      }
+    },
+    "EECE 655L": {
+      "training_labels": {
+        "new section": 11,
+        "requested section": 1
+      },
+      "training_by_term": {
+        "202620": {
+          "new section": 11,
+          "requested section": 1
+        }
+      },
+      "fall_labels": {
+        "requested section": 5,
+        "another section": 1
+      }
+    }
+  },
+  "models": {
+    "original-34": {
+      "depth": 4,
+      "new_section_threshold": 0.7,
+      "training_resubstitution": {
+        "requests": 930,
+        "correct": 648,
+        "accuracy": 0.6967741935483871,
+        "macro_f1": 0.5915977183323626,
+        "balanced_accuracy": 0.6013733568229235,
+        "erroneous_rejections": 14,
+        "per_category_recall": {
+          "requested section": 0.960820895522388,
+          "another section": 0.09090909090909091,
+          "new section": 0.5870967741935483,
+          "rejected": 0.7666666666666667
+        },
+        "confusion_matrix": [
+          [
+            515,
+            9,
+            3,
+            9
+          ],
+          [
+            186,
+            19,
+            0,
+            4
+          ],
+          [
+            33,
+            30,
+            91,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            23
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 741,
+          "rejected": 37,
+          "another section": 58,
+          "new section": 94
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 536,
+            "predicted": 741,
+            "correct": 515,
+            "precision": 0.6950067476383266,
+            "recall": 0.960820895522388,
+            "f1": 0.8065779169929522
+          },
+          "another section": {
+            "actual": 209,
+            "predicted": 58,
+            "correct": 19,
+            "precision": 0.3275862068965517,
+            "recall": 0.09090909090909091,
+            "f1": 0.14232209737827714
+          },
+          "new section": {
+            "actual": 155,
+            "predicted": 94,
+            "correct": 91,
+            "precision": 0.9680851063829787,
+            "recall": 0.5870967741935483,
+            "f1": 0.7309236947791165
+          },
+          "rejected": {
+            "actual": 30,
+            "predicted": 37,
+            "correct": 23,
+            "precision": 0.6216216216216216,
+            "recall": 0.7666666666666667,
+            "f1": 0.6865671641791045
+          }
+        }
+      },
+      "fall": {
+        "requests": 188,
+        "correct": 107,
+        "accuracy": 0.5691489361702128,
+        "macro_f1": 0.20213058419243984,
+        "balanced_accuracy": 0.2427455357142857,
+        "erroneous_rejections": 17,
+        "per_category_recall": {
+          "requested section": 0.828125,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            106,
+            4,
+            2,
+            16
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 163,
+          "rejected": 18,
+          "another section": 4,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 163,
+            "correct": 106,
+            "precision": 0.6503067484662577,
+            "recall": 0.828125,
+            "f1": 0.7285223367697594
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 4,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 18,
+            "correct": 1,
+            "precision": 0.05555555555555555,
+            "recall": 0.14285714285714285,
+            "f1": 0.08
+          }
+        }
+      },
+      "leaves": [
+        {
+          "leaf": 4,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 56.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 14,
+            "requested section": 250,
+            "rejected": 3
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 3,
+              "requested section": 52
+            },
+            "202610": {
+              "requested section": 123,
+              "another section": 7,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 75,
+              "another section": 4,
+              "rejected": 2
+            }
+          },
+          "fall_labels": {
+            "another section": 1,
+            "requested section": 32,
+            "rejected": 1
+          },
+          "fall_predictions": {
+            "requested section": 34
+          }
+        },
+        {
+          "leaf": 5,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 56.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "another section": 14,
+            "requested section": 23
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 14,
+              "requested section": 23
+            }
+          },
+          "fall_labels": {
+            "requested section": 7
+          },
+          "fall_predictions": {
+            "requested section": 7
+          }
+        },
+        {
+          "leaf": 7,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "n_clash_free_options",
+              "operator": "<=",
+              "threshold": 1.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 4,
+            "rejected": 10,
+            "requested section": 9
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 1,
+              "rejected": 1
+            },
+            "202620": {
+              "rejected": 9,
+              "another section": 3,
+              "requested section": 9
+            }
+          },
+          "fall_labels": {
+            "rejected": 1,
+            "requested section": 16,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "rejected": 18
+          }
+        },
+        {
+          "leaf": 8,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "n_clash_free_options",
+              "operator": ">",
+              "threshold": 1.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "another section": 5
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 1
+            },
+            "202620": {
+              "another section": 4
+            }
+          },
+          "fall_labels": {
+            "requested section": 1
+          },
+          "fall_predictions": {
+            "another section": 1
+          }
+        },
+        {
+          "leaf": 12,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": ">",
+              "threshold": 2.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_total_requests_per_seat",
+              "operator": "<=",
+              "threshold": 0.7277777791023254,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_level",
+              "operator": ">",
+              "threshold": 250.0,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "requested section": 216,
+            "another section": 148,
+            "new section": 9,
+            "rejected": 4
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 27,
+              "another section": 28,
+              "new section": 3,
+              "rejected": 2
+            },
+            "202610": {
+              "requested section": 124,
+              "another section": 75,
+              "new section": 6,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 65,
+              "another section": 45,
+              "rejected": 1
+            }
+          },
+          "fall_labels": {
+            "another section": 43,
+            "requested section": 67,
+            "new section": 7,
+            "rejected": 5
+          },
+          "fall_predictions": {
+            "requested section": 122
+          }
+        },
+        {
+          "leaf": 19,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": "<=",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=ECE",
+              "operator": "<=",
+              "threshold": 0.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 3,
+            "new section": 4
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 3,
+              "new section": 4
+            }
+          },
+          "fall_labels": {
+            "requested section": 3
+          },
+          "fall_predictions": {
+            "another section": 3
+          }
+        },
+        {
+          "leaf": 22,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": ">",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "n_clash_free_options",
+              "operator": "<=",
+              "threshold": 3.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "new section": 73,
+            "requested section": 3
+          },
+          "training_terms": {
+            "202520": {
+              "new section": 20,
+              "requested section": 2
+            },
+            "202610": {
+              "new section": 21
+            },
+            "202620": {
+              "new section": 32,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 2,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "new section": 3
+          }
+        }
+      ],
+      "threshold_check": {
+        "another section": {
+          "actual": 46,
+          "correct_with_stored_rule": 0,
+          "correct_with_raw_argmax": 0,
+          "model_probability_min": 0.0,
+          "model_probability_max": 0.3925729442970822
+        },
+        "new section": {
+          "actual": 7,
+          "correct_with_stored_rule": 0,
+          "correct_with_raw_argmax": 0,
+          "model_probability_min": 0.023872679045092837,
+          "model_probability_max": 0.023872679045092837
+        }
+      },
+      "development_by_depth": {
+        "2": {
+          "requests": 930,
+          "correct": 620,
+          "accuracy": 0.6666666666666666,
+          "macro_f1": 0.4855390199852665,
+          "balanced_accuracy": 0.48316783020381965,
+          "erroneous_rejections": 7,
+          "per_category_recall": {
+            "requested section": 0.9832089552238806,
+            "another section": 0.0,
+            "new section": 0.5161290322580645,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              527,
+              0,
+              9,
+              0
+            ],
+            [
+              204,
+              0,
+              5,
+              0
+            ],
+            [
+              68,
+              0,
+              80,
+              7
+            ],
+            [
+              17,
+              0,
+              0,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 816,
+            "new section": 94,
+            "rejected": 20
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 816,
+              "correct": 527,
+              "precision": 0.6458333333333334,
+              "recall": 0.9832089552238806,
+              "f1": 0.7795857988165681
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 0,
+              "correct": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 94,
+              "correct": 80,
+              "precision": 0.851063829787234,
+              "recall": 0.5161290322580645,
+              "f1": 0.642570281124498
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 20,
+              "correct": 13,
+              "precision": 0.65,
+              "recall": 0.43333333333333335,
+              "f1": 0.52
+            }
+          }
+        },
+        "3": {
+          "requests": 930,
+          "correct": 603,
+          "accuracy": 0.6483870967741936,
+          "macro_f1": 0.5252080964552432,
+          "balanced_accuracy": 0.49056546734609097,
+          "erroneous_rejections": 8,
+          "per_category_recall": {
+            "requested section": 0.9048507462686567,
+            "another section": 0.15311004784688995,
+            "new section": 0.47096774193548385,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              485,
+              41,
+              7,
+              3
+            ],
+            [
+              172,
+              32,
+              2,
+              3
+            ],
+            [
+              73,
+              7,
+              73,
+              2
+            ],
+            [
+              13,
+              3,
+              1,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 743,
+            "another section": 83,
+            "rejected": 21,
+            "new section": 83
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 743,
+              "correct": 485,
+              "precision": 0.6527590847913862,
+              "recall": 0.9048507462686567,
+              "f1": 0.7584050039093041
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 83,
+              "correct": 32,
+              "precision": 0.3855421686746988,
+              "recall": 0.15311004784688995,
+              "f1": 0.2191780821917808
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 83,
+              "correct": 73,
+              "precision": 0.8795180722891566,
+              "recall": 0.47096774193548385,
+              "f1": 0.6134453781512605
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 21,
+              "correct": 13,
+              "precision": 0.6190476190476191,
+              "recall": 0.43333333333333335,
+              "f1": 0.5098039215686274
+            }
+          }
+        },
+        "4": {
+          "requests": 930,
+          "correct": 629,
+          "accuracy": 0.6763440860215054,
+          "macro_f1": 0.5905011680445604,
+          "balanced_accuracy": 0.5657430454610726,
+          "erroneous_rejections": 10,
+          "per_category_recall": {
+            "requested section": 0.8843283582089553,
+            "another section": 0.22488038277511962,
+            "new section": 0.5870967741935483,
+            "rejected": 0.5666666666666667
+          },
+          "confusion_matrix": [
+            [
+              474,
+              49,
+              10,
+              3
+            ],
+            [
+              153,
+              47,
+              4,
+              5
+            ],
+            [
+              44,
+              18,
+              91,
+              2
+            ],
+            [
+              10,
+              2,
+              1,
+              17
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 681,
+            "another section": 116,
+            "rejected": 27,
+            "new section": 106
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 681,
+              "correct": 474,
+              "precision": 0.6960352422907489,
+              "recall": 0.8843283582089553,
+              "f1": 0.7789646672144618
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 116,
+              "correct": 47,
+              "precision": 0.4051724137931034,
+              "recall": 0.22488038277511962,
+              "f1": 0.28923076923076924
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 106,
+              "correct": 91,
+              "precision": 0.8584905660377359,
+              "recall": 0.5870967741935483,
+              "f1": 0.6973180076628352
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 27,
+              "correct": 17,
+              "precision": 0.6296296296296297,
+              "recall": 0.5666666666666667,
+              "f1": 0.5964912280701754
+            }
+          }
+        },
+        "5": {
+          "requests": 930,
+          "correct": 624,
+          "accuracy": 0.6709677419354839,
+          "macro_f1": 0.6031612592619279,
+          "balanced_accuracy": 0.5581049020601576,
+          "erroneous_rejections": 6,
+          "per_category_recall": {
+            "requested section": 0.8414179104477612,
+            "another section": 0.3684210526315789,
+            "new section": 0.5225806451612903,
+            "rejected": 0.5
+          },
+          "confusion_matrix": [
+            [
+              451,
+              75,
+              7,
+              3
+            ],
+            [
+              130,
+              77,
+              1,
+              1
+            ],
+            [
+              49,
+              23,
+              81,
+              2
+            ],
+            [
+              8,
+              6,
+              1,
+              15
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 638,
+            "another section": 181,
+            "rejected": 21,
+            "new section": 90
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 638,
+              "correct": 451,
+              "precision": 0.7068965517241379,
+              "recall": 0.8414179104477612,
+              "f1": 0.768313458262351
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 181,
+              "correct": 77,
+              "precision": 0.425414364640884,
+              "recall": 0.3684210526315789,
+              "f1": 0.39487179487179486
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 90,
+              "correct": 81,
+              "precision": 0.9,
+              "recall": 0.5225806451612903,
+              "f1": 0.6612244897959184
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 21,
+              "correct": 15,
+              "precision": 0.7142857142857143,
+              "recall": 0.5,
+              "f1": 0.5882352941176471
+            }
+          }
+        }
+      }
+    },
+    "original-11": {
+      "depth": 5,
+      "new_section_threshold": 0.7,
+      "training_resubstitution": {
+        "requests": 930,
+        "correct": 707,
+        "accuracy": 0.7602150537634409,
+        "macro_f1": 0.7535580502355861,
+        "balanced_accuracy": 0.7266244598891636,
+        "erroneous_rejections": 4,
+        "per_category_recall": {
+          "requested section": 0.8283582089552238,
+          "another section": 0.6028708133971292,
+          "new section": 0.7419354838709677,
+          "rejected": 0.7333333333333333
+        },
+        "confusion_matrix": [
+          [
+            444,
+            88,
+            3,
+            1
+          ],
+          [
+            80,
+            126,
+            1,
+            2
+          ],
+          [
+            26,
+            13,
+            115,
+            1
+          ],
+          [
+            7,
+            1,
+            0,
+            22
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 557,
+          "another section": 228,
+          "rejected": 26,
+          "new section": 119
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 536,
+            "predicted": 557,
+            "correct": 444,
+            "precision": 0.7971274685816876,
+            "recall": 0.8283582089552238,
+            "f1": 0.8124428179322964
+          },
+          "another section": {
+            "actual": 209,
+            "predicted": 228,
+            "correct": 126,
+            "precision": 0.5526315789473685,
+            "recall": 0.6028708133971292,
+            "f1": 0.5766590389016019
+          },
+          "new section": {
+            "actual": 155,
+            "predicted": 119,
+            "correct": 115,
+            "precision": 0.9663865546218487,
+            "recall": 0.7419354838709677,
+            "f1": 0.8394160583941606
+          },
+          "rejected": {
+            "actual": 30,
+            "predicted": 26,
+            "correct": 22,
+            "precision": 0.8461538461538461,
+            "recall": 0.7333333333333333,
+            "f1": 0.7857142857142857
+          }
+        }
+      },
+      "fall": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2910132581868766,
+        "balanced_accuracy": 0.3126334433229814,
+        "erroneous_rejections": 13,
+        "per_category_recall": {
+          "requested section": 0.5859375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            75,
+            39,
+            2,
+            12
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 101,
+          "rejected": 14,
+          "another section": 70,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 101,
+            "correct": 75,
+            "precision": 0.7425742574257426,
+            "recall": 0.5859375,
+            "f1": 0.6550218340611353
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 70,
+            "correct": 24,
+            "precision": 0.34285714285714286,
+            "recall": 0.5217391304347826,
+            "f1": 0.41379310344827586
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 14,
+            "correct": 1,
+            "precision": 0.07142857142857142,
+            "recall": 0.14285714285714285,
+            "f1": 0.09523809523809523
+          }
+        }
+      },
+      "leaves": [
+        {
+          "leaf": 5,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 56.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 1.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 2,
+            "another section": 3
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 1
+            },
+            "202610": {
+              "another section": 2
+            },
+            "202620": {
+              "another section": 1,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 1
+          },
+          "fall_predictions": {
+            "another section": 1
+          }
+        },
+        {
+          "leaf": 6,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 56.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 1.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 11,
+            "requested section": 248,
+            "rejected": 3
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 3,
+              "requested section": 51
+            },
+            "202610": {
+              "requested section": 123,
+              "another section": 5,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 74,
+              "rejected": 2,
+              "another section": 3
+            }
+          },
+          "fall_labels": {
+            "another section": 1,
+            "requested section": 31,
+            "rejected": 1
+          },
+          "fall_predictions": {
+            "requested section": 33
+          }
+        },
+        {
+          "leaf": 8,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 56.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=CSE",
+              "operator": "<=",
+              "threshold": 0.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 14,
+            "requested section": 12
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 14,
+              "requested section": 12
+            }
+          },
+          "fall_labels": {
+            "requested section": 4
+          },
+          "fall_predictions": {
+            "another section": 4
+          }
+        },
+        {
+          "leaf": 9,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 56.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=CSE",
+              "operator": ">",
+              "threshold": 0.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 11
+          },
+          "training_terms": {
+            "202610": {
+              "requested section": 11
+            }
+          },
+          "fall_labels": {
+            "requested section": 3
+          },
+          "fall_predictions": {
+            "requested section": 3
+          }
+        },
+        {
+          "leaf": 12,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "n_clash_free_options",
+              "operator": "<=",
+              "threshold": 1.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": "<=",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 2,
+            "rejected": 9,
+            "requested section": 1
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 1,
+              "rejected": 1
+            },
+            "202620": {
+              "rejected": 8,
+              "another section": 1,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "rejected": 1,
+            "requested section": 12,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "rejected": 14
+          }
+        },
+        {
+          "leaf": 13,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "n_clash_free_options",
+              "operator": "<=",
+              "threshold": 1.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": ">",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 8,
+            "another section": 2,
+            "rejected": 1
+          },
+          "training_terms": {
+            "202620": {
+              "requested section": 8,
+              "another section": 2,
+              "rejected": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 4
+          },
+          "fall_predictions": {
+            "requested section": 4
+          }
+        },
+        {
+          "leaf": 14,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "n_clash_free_options",
+              "operator": ">",
+              "threshold": 1.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "another section": 5
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 1
+            },
+            "202620": {
+              "another section": 4
+            }
+          },
+          "fall_labels": {
+            "requested section": 1
+          },
+          "fall_predictions": {
+            "another section": 1
+          }
+        },
+        {
+          "leaf": 21,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": ">",
+              "threshold": 2.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_total_requests_per_seat",
+              "operator": "<=",
+              "threshold": 0.7277777791023254,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_level",
+              "operator": ">",
+              "threshold": 250.0,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 9.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 60,
+            "another section": 83,
+            "new section": 3,
+            "rejected": 1
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 11,
+              "another section": 19,
+              "new section": 3,
+              "rejected": 1
+            },
+            "202610": {
+              "requested section": 27,
+              "another section": 35
+            },
+            "202620": {
+              "another section": 29,
+              "requested section": 22
+            }
+          },
+          "fall_labels": {
+            "another section": 24,
+            "requested section": 30,
+            "new section": 4,
+            "rejected": 3
+          },
+          "fall_predictions": {
+            "another section": 61
+          }
+        },
+        {
+          "leaf": 22,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": ">",
+              "threshold": 2.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_total_requests_per_seat",
+              "operator": "<=",
+              "threshold": 0.7277777791023254,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_level",
+              "operator": ">",
+              "threshold": 250.0,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 9.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "requested section": 156,
+            "another section": 65,
+            "rejected": 3,
+            "new section": 6
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 16,
+              "another section": 9,
+              "rejected": 1
+            },
+            "202610": {
+              "requested section": 97,
+              "another section": 40,
+              "new section": 6,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 43,
+              "another section": 16,
+              "rejected": 1
+            }
+          },
+          "fall_labels": {
+            "another section": 19,
+            "requested section": 37,
+            "rejected": 2,
+            "new section": 3
+          },
+          "fall_predictions": {
+            "requested section": 61
+          }
+        },
+        {
+          "leaf": 31,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": "<=",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=ECE",
+              "operator": "<=",
+              "threshold": 0.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 3,
+            "new section": 4
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 3,
+              "new section": 4
+            }
+          },
+          "fall_labels": {
+            "requested section": 3
+          },
+          "fall_predictions": {
+            "another section": 3
+          }
+        },
+        {
+          "leaf": 35,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": ">",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "n_clash_free_options",
+              "operator": "<=",
+              "threshold": 3.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_total_requests_per_seat",
+              "operator": "<=",
+              "threshold": 1.2083333134651184,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "new section": 49
+          },
+          "training_terms": {
+            "202520": {
+              "new section": 7
+            },
+            "202610": {
+              "new section": 21
+            },
+            "202620": {
+              "new section": 21
+            }
+          },
+          "fall_labels": {
+            "requested section": 2,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "new section": 3
+          }
+        }
+      ],
+      "threshold_check": {
+        "another section": {
+          "actual": 46,
+          "correct_with_stored_rule": 24,
+          "correct_with_raw_argmax": 24,
+          "model_probability_min": 0.0,
+          "model_probability_max": 0.564625850340136
+        },
+        "new section": {
+          "actual": 7,
+          "correct_with_stored_rule": 0,
+          "correct_with_raw_argmax": 0,
+          "model_probability_min": 0.02040816326530612,
+          "model_probability_max": 0.02608695652173913
+        }
+      },
+      "development_by_depth": {
+        "2": {
+          "requests": 930,
+          "correct": 620,
+          "accuracy": 0.6666666666666666,
+          "macro_f1": 0.4855390199852665,
+          "balanced_accuracy": 0.48316783020381965,
+          "erroneous_rejections": 7,
+          "per_category_recall": {
+            "requested section": 0.9832089552238806,
+            "another section": 0.0,
+            "new section": 0.5161290322580645,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              527,
+              0,
+              9,
+              0
+            ],
+            [
+              204,
+              0,
+              5,
+              0
+            ],
+            [
+              68,
+              0,
+              80,
+              7
+            ],
+            [
+              17,
+              0,
+              0,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 816,
+            "new section": 94,
+            "rejected": 20
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 816,
+              "correct": 527,
+              "precision": 0.6458333333333334,
+              "recall": 0.9832089552238806,
+              "f1": 0.7795857988165681
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 0,
+              "correct": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 94,
+              "correct": 80,
+              "precision": 0.851063829787234,
+              "recall": 0.5161290322580645,
+              "f1": 0.642570281124498
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 20,
+              "correct": 13,
+              "precision": 0.65,
+              "recall": 0.43333333333333335,
+              "f1": 0.52
+            }
+          }
+        },
+        "3": {
+          "requests": 930,
+          "correct": 611,
+          "accuracy": 0.656989247311828,
+          "macro_f1": 0.5394667803724298,
+          "balanced_accuracy": 0.5023222078371838,
+          "erroneous_rejections": 7,
+          "per_category_recall": {
+            "requested section": 0.9067164179104478,
+            "another section": 0.15311004784688995,
+            "new section": 0.5161290322580645,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              486,
+              41,
+              6,
+              3
+            ],
+            [
+              172,
+              32,
+              2,
+              3
+            ],
+            [
+              67,
+              7,
+              80,
+              1
+            ],
+            [
+              13,
+              3,
+              1,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 738,
+            "another section": 83,
+            "rejected": 20,
+            "new section": 89
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 738,
+              "correct": 486,
+              "precision": 0.6585365853658537,
+              "recall": 0.9067164179104478,
+              "f1": 0.7629513343799058
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 83,
+              "correct": 32,
+              "precision": 0.3855421686746988,
+              "recall": 0.15311004784688995,
+              "f1": 0.2191780821917808
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 89,
+              "correct": 80,
+              "precision": 0.898876404494382,
+              "recall": 0.5161290322580645,
+              "f1": 0.6557377049180327
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 20,
+              "correct": 13,
+              "precision": 0.65,
+              "recall": 0.43333333333333335,
+              "f1": 0.52
+            }
+          }
+        },
+        "4": {
+          "requests": 930,
+          "correct": 629,
+          "accuracy": 0.6763440860215054,
+          "macro_f1": 0.5705526714862748,
+          "balanced_accuracy": 0.5529694241786898,
+          "erroneous_rejections": 10,
+          "per_category_recall": {
+            "requested section": 0.9309701492537313,
+            "another section": 0.11961722488038277,
+            "new section": 0.5612903225806452,
+            "rejected": 0.6
+          },
+          "confusion_matrix": [
+            [
+              499,
+              29,
+              4,
+              4
+            ],
+            [
+              177,
+              25,
+              2,
+              5
+            ],
+            [
+              55,
+              12,
+              87,
+              1
+            ],
+            [
+              11,
+              0,
+              1,
+              18
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 742,
+            "another section": 66,
+            "rejected": 28,
+            "new section": 94
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 742,
+              "correct": 499,
+              "precision": 0.6725067385444744,
+              "recall": 0.9309701492537313,
+              "f1": 0.7809076682316118
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 66,
+              "correct": 25,
+              "precision": 0.3787878787878788,
+              "recall": 0.11961722488038277,
+              "f1": 0.18181818181818182
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 94,
+              "correct": 87,
+              "precision": 0.925531914893617,
+              "recall": 0.5612903225806452,
+              "f1": 0.6987951807228916
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 28,
+              "correct": 18,
+              "precision": 0.6428571428571429,
+              "recall": 0.6,
+              "f1": 0.6206896551724138
+            }
+          }
+        },
+        "5": {
+          "requests": 930,
+          "correct": 655,
+          "accuracy": 0.7043010752688172,
+          "macro_f1": 0.6591121131828886,
+          "balanced_accuracy": 0.6148272326820904,
+          "erroneous_rejections": 5,
+          "per_category_recall": {
+            "requested section": 0.8339552238805971,
+            "another section": 0.42105263157894735,
+            "new section": 0.6709677419354839,
+            "rejected": 0.5333333333333333
+          },
+          "confusion_matrix": [
+            [
+              447,
+              81,
+              4,
+              4
+            ],
+            [
+              120,
+              88,
+              1,
+              0
+            ],
+            [
+              38,
+              12,
+              104,
+              1
+            ],
+            [
+              9,
+              4,
+              1,
+              16
+            ]
+          ],
+          "prediction_distribution": {
+            "another section": 185,
+            "requested section": 614,
+            "rejected": 21,
+            "new section": 110
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 614,
+              "correct": 447,
+              "precision": 0.7280130293159609,
+              "recall": 0.8339552238805971,
+              "f1": 0.7773913043478261
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 185,
+              "correct": 88,
+              "precision": 0.4756756756756757,
+              "recall": 0.42105263157894735,
+              "f1": 0.4467005076142132
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 110,
+              "correct": 104,
+              "precision": 0.9454545454545454,
+              "recall": 0.6709677419354839,
+              "f1": 0.7849056603773585
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 21,
+              "correct": 16,
+              "precision": 0.7619047619047619,
+              "recall": 0.5333333333333333,
+              "f1": 0.6274509803921569
+            }
+          }
+        }
+      }
+    },
+    "updated-34": {
+      "depth": 4,
+      "new_section_threshold": 0.7,
+      "training_resubstitution": {
+        "requests": 930,
+        "correct": 647,
+        "accuracy": 0.6956989247311828,
+        "macro_f1": 0.587931556524869,
+        "balanced_accuracy": 0.5844922871750217,
+        "erroneous_rejections": 8,
+        "per_category_recall": {
+          "requested section": 0.9794776119402985,
+          "another section": 0.05741626794258373,
+          "new section": 0.567741935483871,
+          "rejected": 0.7333333333333333
+        },
+        "confusion_matrix": [
+          [
+            525,
+            8,
+            2,
+            1
+          ],
+          [
+            190,
+            12,
+            1,
+            6
+          ],
+          [
+            38,
+            28,
+            88,
+            1
+          ],
+          [
+            8,
+            0,
+            0,
+            22
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 761,
+          "rejected": 30,
+          "another section": 48,
+          "new section": 91
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 536,
+            "predicted": 761,
+            "correct": 525,
+            "precision": 0.6898817345597897,
+            "recall": 0.9794776119402985,
+            "f1": 0.8095605242868157
+          },
+          "another section": {
+            "actual": 209,
+            "predicted": 48,
+            "correct": 12,
+            "precision": 0.25,
+            "recall": 0.05741626794258373,
+            "f1": 0.0933852140077821
+          },
+          "new section": {
+            "actual": 155,
+            "predicted": 91,
+            "correct": 88,
+            "precision": 0.967032967032967,
+            "recall": 0.567741935483871,
+            "f1": 0.7154471544715447
+          },
+          "rejected": {
+            "actual": 30,
+            "predicted": 30,
+            "correct": 22,
+            "precision": 0.7333333333333333,
+            "recall": 0.7333333333333333,
+            "f1": 0.7333333333333333
+          }
+        }
+      },
+      "fall": {
+        "requests": 188,
+        "correct": 111,
+        "accuracy": 0.5904255319148937,
+        "macro_f1": 0.20916795069337443,
+        "balanced_accuracy": 0.2505580357142857,
+        "erroneous_rejections": 14,
+        "per_category_recall": {
+          "requested section": 0.859375,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            110,
+            3,
+            2,
+            13
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 167,
+          "rejected": 15,
+          "another section": 3,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 167,
+            "correct": 110,
+            "precision": 0.6586826347305389,
+            "recall": 0.859375,
+            "f1": 0.7457627118644068
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 15,
+            "correct": 1,
+            "precision": 0.06666666666666667,
+            "recall": 0.14285714285714285,
+            "f1": 0.09090909090909091
+          }
+        }
+      },
+      "leaves": [
+        {
+          "leaf": 4,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 56.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 14,
+            "requested section": 250,
+            "rejected": 3
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 3,
+              "requested section": 52
+            },
+            "202610": {
+              "requested section": 123,
+              "another section": 7,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 75,
+              "another section": 4,
+              "rejected": 2
+            }
+          },
+          "fall_labels": {
+            "another section": 1,
+            "requested section": 32,
+            "rejected": 1
+          },
+          "fall_predictions": {
+            "requested section": 34
+          }
+        },
+        {
+          "leaf": 5,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 56.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "another section": 14,
+            "requested section": 23
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 14,
+              "requested section": 23
+            }
+          },
+          "fall_labels": {
+            "requested section": 7
+          },
+          "fall_predictions": {
+            "requested section": 7
+          }
+        },
+        {
+          "leaf": 7,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": "<=",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 6,
+            "rejected": 9,
+            "requested section": 1
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 1,
+              "rejected": 1
+            },
+            "202620": {
+              "rejected": 8,
+              "another section": 5,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "rejected": 1,
+            "requested section": 13,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "rejected": 15
+          }
+        },
+        {
+          "leaf": 8,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": ">",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 8,
+            "another section": 3,
+            "rejected": 1
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 1
+            },
+            "202620": {
+              "requested section": 8,
+              "another section": 2,
+              "rejected": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 4
+          },
+          "fall_predictions": {
+            "requested section": 4
+          }
+        },
+        {
+          "leaf": 12,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": ">",
+              "threshold": 2.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_total_requests_per_seat",
+              "operator": "<=",
+              "threshold": 0.7277777791023254,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_level",
+              "operator": ">",
+              "threshold": 250.0,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "requested section": 216,
+            "another section": 148,
+            "new section": 9,
+            "rejected": 4
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 27,
+              "another section": 28,
+              "new section": 3,
+              "rejected": 2
+            },
+            "202610": {
+              "requested section": 124,
+              "another section": 75,
+              "new section": 6,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 65,
+              "another section": 45,
+              "rejected": 1
+            }
+          },
+          "fall_labels": {
+            "another section": 43,
+            "requested section": 67,
+            "new section": 7,
+            "rejected": 5
+          },
+          "fall_predictions": {
+            "requested section": 122
+          }
+        },
+        {
+          "leaf": 19,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": "<=",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=ECE",
+              "operator": "<=",
+              "threshold": 0.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 3,
+            "new section": 4
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 3,
+              "new section": 4
+            }
+          },
+          "fall_labels": {
+            "requested section": 3
+          },
+          "fall_predictions": {
+            "another section": 3
+          }
+        },
+        {
+          "leaf": 22,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": ">",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_section_requests_per_seat",
+              "operator": "<=",
+              "threshold": 1.8125,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 2,
+            "new section": 70,
+            "another section": 1
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 1,
+              "new section": 17,
+              "another section": 1
+            },
+            "202610": {
+              "new section": 21
+            },
+            "202620": {
+              "new section": 32,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 2,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "new section": 3
+          }
+        }
+      ],
+      "threshold_check": {
+        "another section": {
+          "actual": 46,
+          "correct_with_stored_rule": 0,
+          "correct_with_raw_argmax": 0,
+          "model_probability_min": 0.0136986301369863,
+          "model_probability_max": 0.3925729442970822
+        },
+        "new section": {
+          "actual": 7,
+          "correct_with_stored_rule": 0,
+          "correct_with_raw_argmax": 0,
+          "model_probability_min": 0.023872679045092837,
+          "model_probability_max": 0.023872679045092837
+        }
+      },
+      "development_by_depth": {
+        "2": {
+          "requests": 930,
+          "correct": 620,
+          "accuracy": 0.6666666666666666,
+          "macro_f1": 0.4855390199852665,
+          "balanced_accuracy": 0.48316783020381965,
+          "erroneous_rejections": 7,
+          "per_category_recall": {
+            "requested section": 0.9832089552238806,
+            "another section": 0.0,
+            "new section": 0.5161290322580645,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              527,
+              0,
+              9,
+              0
+            ],
+            [
+              204,
+              0,
+              5,
+              0
+            ],
+            [
+              68,
+              0,
+              80,
+              7
+            ],
+            [
+              17,
+              0,
+              0,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 816,
+            "new section": 94,
+            "rejected": 20
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 816,
+              "correct": 527,
+              "precision": 0.6458333333333334,
+              "recall": 0.9832089552238806,
+              "f1": 0.7795857988165681
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 0,
+              "correct": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 94,
+              "correct": 80,
+              "precision": 0.851063829787234,
+              "recall": 0.5161290322580645,
+              "f1": 0.642570281124498
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 20,
+              "correct": 13,
+              "precision": 0.65,
+              "recall": 0.43333333333333335,
+              "f1": 0.52
+            }
+          }
+        },
+        "3": {
+          "requests": 930,
+          "correct": 605,
+          "accuracy": 0.6505376344086021,
+          "macro_f1": 0.5301405530946535,
+          "balanced_accuracy": 0.4926447884823452,
+          "erroneous_rejections": 7,
+          "per_category_recall": {
+            "requested section": 0.9067164179104478,
+            "another section": 0.15311004784688995,
+            "new section": 0.4774193548387097,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              486,
+              41,
+              6,
+              3
+            ],
+            [
+              172,
+              32,
+              2,
+              3
+            ],
+            [
+              74,
+              6,
+              74,
+              1
+            ],
+            [
+              13,
+              3,
+              1,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 745,
+            "another section": 82,
+            "rejected": 20,
+            "new section": 83
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 745,
+              "correct": 486,
+              "precision": 0.6523489932885906,
+              "recall": 0.9067164179104478,
+              "f1": 0.7587822014051522
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 82,
+              "correct": 32,
+              "precision": 0.3902439024390244,
+              "recall": 0.15311004784688995,
+              "f1": 0.21993127147766323
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 83,
+              "correct": 74,
+              "precision": 0.891566265060241,
+              "recall": 0.4774193548387097,
+              "f1": 0.6218487394957983
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 20,
+              "correct": 13,
+              "precision": 0.65,
+              "recall": 0.43333333333333335,
+              "f1": 0.52
+            }
+          }
+        },
+        "4": {
+          "requests": 930,
+          "correct": 627,
+          "accuracy": 0.6741935483870968,
+          "macro_f1": 0.586217919112656,
+          "balanced_accuracy": 0.5617874846711035,
+          "erroneous_rejections": 10,
+          "per_category_recall": {
+            "requested section": 0.8861940298507462,
+            "another section": 0.22009569377990432,
+            "new section": 0.5741935483870968,
+            "rejected": 0.5666666666666667
+          },
+          "confusion_matrix": [
+            [
+              475,
+              47,
+              11,
+              3
+            ],
+            [
+              153,
+              46,
+              4,
+              6
+            ],
+            [
+              47,
+              18,
+              89,
+              1
+            ],
+            [
+              10,
+              2,
+              1,
+              17
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 685,
+            "another section": 113,
+            "rejected": 27,
+            "new section": 105
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 685,
+              "correct": 475,
+              "precision": 0.6934306569343066,
+              "recall": 0.8861940298507462,
+              "f1": 0.778050778050778
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 113,
+              "correct": 46,
+              "precision": 0.40707964601769914,
+              "recall": 0.22009569377990432,
+              "f1": 0.2857142857142857
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 105,
+              "correct": 89,
+              "precision": 0.8476190476190476,
+              "recall": 0.5741935483870968,
+              "f1": 0.6846153846153846
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 27,
+              "correct": 17,
+              "precision": 0.6296296296296297,
+              "recall": 0.5666666666666667,
+              "f1": 0.5964912280701754
+            }
+          }
+        },
+        "5": {
+          "requests": 930,
+          "correct": 626,
+          "accuracy": 0.6731182795698925,
+          "macro_f1": 0.6100088155155035,
+          "balanced_accuracy": 0.5593507612424066,
+          "erroneous_rejections": 4,
+          "per_category_recall": {
+            "requested section": 0.8432835820895522,
+            "another section": 0.37799043062200954,
+            "new section": 0.5161290322580645,
+            "rejected": 0.5
+          },
+          "confusion_matrix": [
+            [
+              452,
+              74,
+              7,
+              3
+            ],
+            [
+              129,
+              79,
+              1,
+              0
+            ],
+            [
+              49,
+              25,
+              80,
+              1
+            ],
+            [
+              8,
+              6,
+              1,
+              15
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 638,
+            "another section": 184,
+            "new section": 89,
+            "rejected": 19
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 638,
+              "correct": 452,
+              "precision": 0.7084639498432602,
+              "recall": 0.8432835820895522,
+              "f1": 0.7700170357751278
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 184,
+              "correct": 79,
+              "precision": 0.42934782608695654,
+              "recall": 0.37799043062200954,
+              "f1": 0.4020356234096692
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 89,
+              "correct": 80,
+              "precision": 0.898876404494382,
+              "recall": 0.5161290322580645,
+              "f1": 0.6557377049180327
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 19,
+              "correct": 15,
+              "precision": 0.7894736842105263,
+              "recall": 0.5,
+              "f1": 0.6122448979591837
+            }
+          }
+        }
+      }
+    },
+    "updated-11": {
+      "depth": 5,
+      "new_section_threshold": 0.7,
+      "training_resubstitution": {
+        "requests": 930,
+        "correct": 704,
+        "accuracy": 0.7569892473118279,
+        "macro_f1": 0.7449298402220594,
+        "balanced_accuracy": 0.7007909979351582,
+        "erroneous_rejections": 1,
+        "per_category_recall": {
+          "requested section": 0.8283582089552238,
+          "another section": 0.6124401913875598,
+          "new section": 0.7290322580645161,
+          "rejected": 0.6333333333333333
+        },
+        "confusion_matrix": [
+          [
+            444,
+            90,
+            2,
+            0
+          ],
+          [
+            79,
+            128,
+            2,
+            0
+          ],
+          [
+            30,
+            11,
+            113,
+            1
+          ],
+          [
+            6,
+            5,
+            0,
+            19
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 559,
+          "another section": 234,
+          "rejected": 20,
+          "new section": 117
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 536,
+            "predicted": 559,
+            "correct": 444,
+            "precision": 0.7942754919499105,
+            "recall": 0.8283582089552238,
+            "f1": 0.810958904109589
+          },
+          "another section": {
+            "actual": 209,
+            "predicted": 234,
+            "correct": 128,
+            "precision": 0.5470085470085471,
+            "recall": 0.6124401913875598,
+            "f1": 0.5778781038374717
+          },
+          "new section": {
+            "actual": 155,
+            "predicted": 117,
+            "correct": 113,
+            "precision": 0.9658119658119658,
+            "recall": 0.7290322580645161,
+            "f1": 0.8308823529411765
+          },
+          "rejected": {
+            "actual": 30,
+            "predicted": 20,
+            "correct": 19,
+            "precision": 0.95,
+            "recall": 0.6333333333333333,
+            "f1": 0.76
+          }
+        }
+      },
+      "fall": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2669123065585851,
+        "balanced_accuracy": 0.2788722826086957,
+        "erroneous_rejections": 11,
+        "per_category_recall": {
+          "requested section": 0.59375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            76,
+            40,
+            2,
+            10
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 102,
+          "another section": 72,
+          "new section": 3,
+          "rejected": 11
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 102,
+            "correct": 76,
+            "precision": 0.7450980392156863,
+            "recall": 0.59375,
+            "f1": 0.6608695652173913
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 72,
+            "correct": 24,
+            "precision": 0.3333333333333333,
+            "recall": 0.5217391304347826,
+            "f1": 0.4067796610169492
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 11,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "leaves": [
+        {
+          "leaf": 5,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 56.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 1.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 2,
+            "another section": 3
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 1
+            },
+            "202610": {
+              "another section": 2
+            },
+            "202620": {
+              "another section": 1,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 1
+          },
+          "fall_predictions": {
+            "another section": 1
+          }
+        },
+        {
+          "leaf": 6,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 56.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 1.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 11,
+            "requested section": 248,
+            "rejected": 3
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 3,
+              "requested section": 51
+            },
+            "202610": {
+              "requested section": 123,
+              "another section": 5,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 74,
+              "rejected": 2,
+              "another section": 3
+            }
+          },
+          "fall_labels": {
+            "another section": 1,
+            "requested section": 31,
+            "rejected": 1
+          },
+          "fall_predictions": {
+            "requested section": 33
+          }
+        },
+        {
+          "leaf": 8,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 56.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=CSE",
+              "operator": "<=",
+              "threshold": 0.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 14,
+            "requested section": 12
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 14,
+              "requested section": 12
+            }
+          },
+          "fall_labels": {
+            "requested section": 4
+          },
+          "fall_predictions": {
+            "another section": 4
+          }
+        },
+        {
+          "leaf": 9,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 56.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=CSE",
+              "operator": ">",
+              "threshold": 0.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 11
+          },
+          "training_terms": {
+            "202610": {
+              "requested section": 11
+            }
+          },
+          "fall_labels": {
+            "requested section": 3
+          },
+          "fall_predictions": {
+            "requested section": 3
+          }
+        },
+        {
+          "leaf": 12,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": "<=",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": "<=",
+              "threshold": 0.23020920157432556,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "another section": 6,
+            "rejected": 3,
+            "requested section": 1
+          },
+          "training_terms": {
+            "202520": {
+              "another section": 1
+            },
+            "202620": {
+              "rejected": 3,
+              "another section": 5,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "rejected": 1,
+            "requested section": 3
+          },
+          "fall_predictions": {
+            "another section": 4
+          }
+        },
+        {
+          "leaf": 13,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": "<=",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": ">",
+              "threshold": 0.23020920157432556,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "rejected": 6
+          },
+          "training_terms": {
+            "202520": {
+              "rejected": 1
+            },
+            "202620": {
+              "rejected": 5
+            }
+          },
+          "fall_labels": {
+            "requested section": 10,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "rejected": 11
+          }
+        },
+        {
+          "leaf": 15,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": ">",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "class_level",
+              "operator": "<=",
+              "threshold": 3.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 2,
+            "another section": 3,
+            "rejected": 1
+          },
+          "training_terms": {
+            "202610": {
+              "another section": 1
+            },
+            "202620": {
+              "requested section": 2,
+              "another section": 2,
+              "rejected": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 2
+          },
+          "fall_predictions": {
+            "another section": 2
+          }
+        },
+        {
+          "leaf": 16,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": "<=",
+              "threshold": 2.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": ">",
+              "threshold": 6.619689464569092,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "submit_rank",
+              "operator": ">",
+              "threshold": 0.5130719244480133,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "class_level",
+              "operator": ">",
+              "threshold": 3.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "requested section": 6
+          },
+          "training_terms": {
+            "202620": {
+              "requested section": 6
+            }
+          },
+          "fall_labels": {
+            "requested section": 2
+          },
+          "fall_predictions": {
+            "requested section": 2
+          }
+        },
+        {
+          "leaf": 23,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": ">",
+              "threshold": 2.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_total_requests_per_seat",
+              "operator": "<=",
+              "threshold": 0.7277777791023254,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_level",
+              "operator": ">",
+              "threshold": 250.0,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 9.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 60,
+            "another section": 83,
+            "new section": 3,
+            "rejected": 1
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 11,
+              "another section": 19,
+              "new section": 3,
+              "rejected": 1
+            },
+            "202610": {
+              "requested section": 27,
+              "another section": 35
+            },
+            "202620": {
+              "another section": 29,
+              "requested section": 22
+            }
+          },
+          "fall_labels": {
+            "another section": 24,
+            "requested section": 30,
+            "new section": 4,
+            "rejected": 3
+          },
+          "fall_predictions": {
+            "another section": 61
+          }
+        },
+        {
+          "leaf": 24,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": "<=",
+              "threshold": 7.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "sections_of_course",
+              "operator": ">",
+              "threshold": 2.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_total_requests_per_seat",
+              "operator": "<=",
+              "threshold": 0.7277777791023254,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "course_level",
+              "operator": ">",
+              "threshold": 250.0,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": ">",
+              "threshold": 9.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "requested section": 156,
+            "another section": 65,
+            "rejected": 3,
+            "new section": 6
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 16,
+              "another section": 9,
+              "rejected": 1
+            },
+            "202610": {
+              "requested section": 97,
+              "another section": 40,
+              "new section": 6,
+              "rejected": 1
+            },
+            "202620": {
+              "requested section": 43,
+              "another section": 16,
+              "rejected": 1
+            }
+          },
+          "fall_labels": {
+            "another section": 19,
+            "requested section": 37,
+            "rejected": 2,
+            "new section": 3
+          },
+          "fall_predictions": {
+            "requested section": 61
+          }
+        },
+        {
+          "leaf": 33,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": "<=",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "major=CCE",
+              "operator": "<=",
+              "threshold": 0.5,
+              "missing_follows_this_branch": false
+            }
+          ],
+          "training_labels": {
+            "requested section": 5,
+            "new section": 1
+          },
+          "training_terms": {
+            "202520": {
+              "requested section": 5,
+              "new section": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 3
+          },
+          "fall_predictions": {
+            "requested section": 3
+          }
+        },
+        {
+          "leaf": 37,
+          "path": [
+            {
+              "feature": "course_unmet_room",
+              "operator": ">",
+              "threshold": 7.5,
+              "missing_follows_this_branch": false
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 6.5,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_fill_rank",
+              "operator": ">",
+              "threshold": 0.7249999940395355,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_section_registered_requesters",
+              "operator": "<=",
+              "threshold": 0.42553192377090454,
+              "missing_follows_this_branch": true
+            },
+            {
+              "feature": "asked_room_seats_left_at_open",
+              "operator": "<=",
+              "threshold": 1.5,
+              "missing_follows_this_branch": true
+            }
+          ],
+          "training_labels": {
+            "new section": 17,
+            "another section": 1,
+            "requested section": 1
+          },
+          "training_terms": {
+            "202520": {
+              "new section": 6,
+              "another section": 1
+            },
+            "202620": {
+              "new section": 11,
+              "requested section": 1
+            }
+          },
+          "fall_labels": {
+            "requested section": 2,
+            "another section": 1
+          },
+          "fall_predictions": {
+            "new section": 3
+          }
+        }
+      ],
+      "threshold_check": {
+        "another section": {
+          "actual": 46,
+          "correct_with_stored_rule": 24,
+          "correct_with_raw_argmax": 24,
+          "model_probability_min": 0.0,
+          "model_probability_max": 0.564625850340136
+        },
+        "new section": {
+          "actual": 7,
+          "correct_with_stored_rule": 0,
+          "correct_with_raw_argmax": 0,
+          "model_probability_min": 0.02040816326530612,
+          "model_probability_max": 0.02608695652173913
+        }
+      },
+      "development_by_depth": {
+        "2": {
+          "requests": 930,
+          "correct": 620,
+          "accuracy": 0.6666666666666666,
+          "macro_f1": 0.4855390199852665,
+          "balanced_accuracy": 0.48316783020381965,
+          "erroneous_rejections": 7,
+          "per_category_recall": {
+            "requested section": 0.9832089552238806,
+            "another section": 0.0,
+            "new section": 0.5161290322580645,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              527,
+              0,
+              9,
+              0
+            ],
+            [
+              204,
+              0,
+              5,
+              0
+            ],
+            [
+              68,
+              0,
+              80,
+              7
+            ],
+            [
+              17,
+              0,
+              0,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 816,
+            "new section": 94,
+            "rejected": 20
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 816,
+              "correct": 527,
+              "precision": 0.6458333333333334,
+              "recall": 0.9832089552238806,
+              "f1": 0.7795857988165681
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 0,
+              "correct": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 94,
+              "correct": 80,
+              "precision": 0.851063829787234,
+              "recall": 0.5161290322580645,
+              "f1": 0.642570281124498
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 20,
+              "correct": 13,
+              "precision": 0.65,
+              "recall": 0.43333333333333335,
+              "f1": 0.52
+            }
+          }
+        },
+        "3": {
+          "requests": 930,
+          "correct": 612,
+          "accuracy": 0.6580645161290323,
+          "macro_f1": 0.5404225923704931,
+          "balanced_accuracy": 0.5027886257476317,
+          "erroneous_rejections": 7,
+          "per_category_recall": {
+            "requested section": 0.9085820895522388,
+            "another section": 0.15311004784688995,
+            "new section": 0.5161290322580645,
+            "rejected": 0.43333333333333335
+          },
+          "confusion_matrix": [
+            [
+              487,
+              41,
+              5,
+              3
+            ],
+            [
+              172,
+              32,
+              2,
+              3
+            ],
+            [
+              68,
+              6,
+              80,
+              1
+            ],
+            [
+              13,
+              3,
+              1,
+              13
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 740,
+            "another section": 82,
+            "rejected": 20,
+            "new section": 88
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 740,
+              "correct": 487,
+              "precision": 0.6581081081081082,
+              "recall": 0.9085820895522388,
+              "f1": 0.7633228840125392
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 82,
+              "correct": 32,
+              "precision": 0.3902439024390244,
+              "recall": 0.15311004784688995,
+              "f1": 0.21993127147766323
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 88,
+              "correct": 80,
+              "precision": 0.9090909090909091,
+              "recall": 0.5161290322580645,
+              "f1": 0.6584362139917695
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 20,
+              "correct": 13,
+              "precision": 0.65,
+              "recall": 0.43333333333333335,
+              "f1": 0.52
+            }
+          }
+        },
+        "4": {
+          "requests": 930,
+          "correct": 630,
+          "accuracy": 0.6774193548387096,
+          "macro_f1": 0.5714856814194287,
+          "balanced_accuracy": 0.5545823274044963,
+          "erroneous_rejections": 10,
+          "per_category_recall": {
+            "requested section": 0.9309701492537313,
+            "another section": 0.11961722488038277,
+            "new section": 0.567741935483871,
+            "rejected": 0.6
+          },
+          "confusion_matrix": [
+            [
+              499,
+              28,
+              5,
+              4
+            ],
+            [
+              177,
+              25,
+              2,
+              5
+            ],
+            [
+              55,
+              11,
+              88,
+              1
+            ],
+            [
+              11,
+              0,
+              1,
+              18
+            ]
+          ],
+          "prediction_distribution": {
+            "requested section": 742,
+            "another section": 64,
+            "rejected": 28,
+            "new section": 96
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 742,
+              "correct": 499,
+              "precision": 0.6725067385444744,
+              "recall": 0.9309701492537313,
+              "f1": 0.7809076682316118
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 64,
+              "correct": 25,
+              "precision": 0.390625,
+              "recall": 0.11961722488038277,
+              "f1": 0.18315018315018314
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 96,
+              "correct": 88,
+              "precision": 0.9166666666666666,
+              "recall": 0.567741935483871,
+              "f1": 0.701195219123506
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 28,
+              "correct": 18,
+              "precision": 0.6428571428571429,
+              "recall": 0.6,
+              "f1": 0.6206896551724138
+            }
+          }
+        },
+        "5": {
+          "requests": 930,
+          "correct": 656,
+          "accuracy": 0.7053763440860215,
+          "macro_f1": 0.6590192147893639,
+          "balanced_accuracy": 0.6160234049308942,
+          "erroneous_rejections": 5,
+          "per_category_recall": {
+            "requested section": 0.8339552238805971,
+            "another section": 0.4258373205741627,
+            "new section": 0.6709677419354839,
+            "rejected": 0.5333333333333333
+          },
+          "confusion_matrix": [
+            [
+              447,
+              81,
+              4,
+              4
+            ],
+            [
+              117,
+              89,
+              3,
+              0
+            ],
+            [
+              38,
+              12,
+              104,
+              1
+            ],
+            [
+              8,
+              5,
+              1,
+              16
+            ]
+          ],
+          "prediction_distribution": {
+            "another section": 187,
+            "requested section": 610,
+            "rejected": 21,
+            "new section": 112
+          },
+          "labels": [
+            "requested section",
+            "another section",
+            "new section",
+            "rejected"
+          ],
+          "per_category": {
+            "requested section": {
+              "actual": 536,
+              "predicted": 610,
+              "correct": 447,
+              "precision": 0.7327868852459016,
+              "recall": 0.8339552238805971,
+              "f1": 0.7801047120418848
+            },
+            "another section": {
+              "actual": 209,
+              "predicted": 187,
+              "correct": 89,
+              "precision": 0.47593582887700536,
+              "recall": 0.4258373205741627,
+              "f1": 0.4494949494949495
+            },
+            "new section": {
+              "actual": 155,
+              "predicted": 112,
+              "correct": 104,
+              "precision": 0.9285714285714286,
+              "recall": 0.6709677419354839,
+              "f1": 0.7790262172284644
+            },
+            "rejected": {
+              "actual": 30,
+              "predicted": 21,
+              "correct": 16,
+              "precision": 0.7619047619047619,
+              "recall": 0.5333333333333333,
+              "f1": 0.6274509803921569
+            }
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Fall was previously examined; this audit is explanatory and is not an untouched test.",
+    "Development folds below were used in the original depth selection; their scores are not independent test estimates.",
+    "Request-time availability is staff-confirmed. Missing entries, incomplete schedules and the two unresolved source identities remain unknown.",
+    "Training-leaf label fractions are model outputs, not calibrated probabilities of staff acceptance.",
+    "Historical category agreement is distinct from placement quality, room balance and staff acceptance.",
+    "No conclusion about changing the role of the tree is made."
+  ]
+}

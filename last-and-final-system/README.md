@@ -1,28 +1,43 @@
-# Last and final system
+# CAP-SIS system before model selection
 
-For the runnable original/updated 34/11-input comparison, read
-[BRANCH_EXECUTION.md](BRANCH_EXECUTION.md) and
-[INPUT_VERSION_PROGRESS.md](INPUT_VERSION_PROGRESS.md). The notes below are
-historical context from before the portable replay was added; guarded legacy
-scripts remain guarded. Use the documented runner rather than those scripts.
+This folder holds the current system: preliminary checks, an approved decision
+tree and the pinned PR #53 joint allocator. The final model has not yet been
+selected. Experimental analysis and model-selection tools are separated into
+[experiments](../experiments/README.md), where Rudy can review their results.
 
-The agreed policy is in [ALLOCATOR_RULES.md](ALLOCATOR_RULES.md). This folder contains the research prototype, selected PR #53 engine and feasibility files, and focused tests.
+## Run the system
 
-## Current data state
+Read [BRANCH_EXECUTION.md](BRANCH_EXECUTION.md) for preparation, training and
+replay commands. [ALLOCATOR_RULES.md](ALLOCATOR_RULES.md) records the approved
+department policy; [INPUT_VERSION_PROGRESS.md](INPUT_VERSION_PROGRESS.md)
+describes supported input preparation and remaining source gaps.
 
-The organized Fall test timetable was replaced with the source timetable after removing identified granted sections for the selected 188 requests. The original department workbook is retained in the organized department-data ZIP. The timetable file contains request IDs, pseudonyms and retained schedules, not decision labels or a removal audit. A matching CRN is removed for the same student across all selected requests.
+The active portable entry point is `run_fall_replay_from_branch.py`. It rebuilds
+the prepared Fall evidence from organized branch inputs and runs both approved
+schemas. `train_from_organized.py` trains the 34-input and 11-input models;
+`prepare_updated_inputs.py` prepares the optional updated inputs.
+`run_prepared_fall.py` accepts an explicit model directory and matching inputs.
+`system.py` runs checks, prediction and allocation. Older guarded entry points
+remain historical; use the portable commands in the execution guide.
 
-The old Fall features, clash checks, predictions and allocator outputs were calculated against the previous timetable and must not be reused. The replay, Fall clash builder and combined train/evaluate script intentionally stop until the new organized timetable is connected, the feature and candidate inputs are rebuilt, and their provenance is validated. Do that work before the next evaluation; no new results were saved to this branch.
+## What stays fixed
 
-## Source and limitations
+- PR #53 preliminary checks run before prediction, followed by the joint allocator.
+- The approved 34/11 input schemas, labels, 930 training requests and 188 Fall requests remain unchanged.
+- Prerequisite checks remain off; known clashes remain advisory and reduce priority.
+- E4 priorities and section-specific historical expansion rules follow the policy file.
+- Rejection and new-section predictions require staff review. No registration or section opening is executed automatically.
+- `replay_capacity.py` protects noncohort seats, conserves archived section counts and checks every modeled overlapping room resource.
+- Missing values and unresolved identities remain unknown. No smaller lab groups or inferred identity matches are introduced.
 
-The starting timetable and department forms are in `last_final_data/real department data.zip`. The local decision index is generated from those department records; recorded placement CRNs include both staff-recorded and schedule-derived labels. Removal is by exact student and CRN, with no guessed sections. Unknown grants, later additions, drops and discrepancies cannot be settled just by removing identified CRNs. The two confirmed no-fixed-meeting Fall sections are listed in `fall_no_fixed_meetings.csv`.
+Staff-confirmed request-time data availability was recorded on 30 November
+2026. Source data remains in [last_final_data](../last_final_data/README.md).
+Generated models and student-level results stay in ignored `local-output/`.
 
-For a future run, use only the organized source data and verify exact file versions, cohort membership, request/section joins and outcome exclusions. Missing schedules and restrictions remain unknown. Apply the user-approved section-specific increase policy and require any further authority where evidence is missing; staff confirm new sections. No registration changes happen automatically.
+## Independence from experiments
 
-
-## Approved choices and room evidence
-
-The allocator interface accepts explicit `manual_choices` and keeps the tree prediction separate. It raises an error if the supplied resources cannot accommodate all choices. Respect documented room constraints and flag contradictory evidence; do not assume labs meet in smaller groups or require pairs.
-
-An experimental local rerun applied corrected inputs and user choices. The guarded branch replay has not been converted into a self-contained runner and does not automatically read those local decisions or any unverified assumptions. Rebuild all affected features and resources before a future run; do not silently substitute earlier local snapshots.
+System modules do not import the optional `experiments/` folder. Run system
+checks with `python -m pytest last-and-final-system -q`. Run optional experiment
+checks with `python -m pytest experiments -q`. Both may be tested together.
+After a model is chosen, the selected artifact and preparation/configuration
+can be retained while the experiments folder is removed.

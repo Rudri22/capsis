@@ -48,12 +48,12 @@ unknown eligibility or permission to bypass staff review in the real system.
 With an existing verified original replay and updated preparation:
 
 ```powershell
-.\.venv\Scripts\python.exe last-and-final-system/tune_trees.py --feature-version original --output local-output/new-study/original/models
-.\.venv\Scripts\python.exe last-and-final-system/tune_trees.py --feature-version updated --updated-inputs <updated-preparation> --output local-output/new-study/updated/models
-.\.venv\Scripts\python.exe last-and-final-system/audit_tree_transfer.py --updated-inputs <updated-preparation> --output local-output/new-study/forward-audit
-.\.venv\Scripts\python.exe last-and-final-system/tune_temporal_trees.py --feature-version original --output local-output/new-study/temporal-original/models
-.\.venv\Scripts\python.exe last-and-final-system/tune_temporal_trees.py --feature-version updated --updated-inputs <updated-preparation> --output local-output/new-study/temporal-updated/models
-.\.venv\Scripts\python.exe last-and-final-system/build_allocator_baseline.py --output local-output/new-study/allocator-baseline/models
+.\.venv\Scripts\python.exe experiments/scripts/tune_trees.py --feature-version original --output local-output/new-study/original/models
+.\.venv\Scripts\python.exe experiments/scripts/tune_trees.py --feature-version updated --updated-inputs <updated-preparation> --output local-output/new-study/updated/models
+.\.venv\Scripts\python.exe experiments/scripts/audit_tree_transfer.py --updated-inputs <updated-preparation> --output local-output/new-study/forward-audit
+.\.venv\Scripts\python.exe experiments/scripts/tune_temporal_trees.py --feature-version original --output local-output/new-study/temporal-original/models
+.\.venv\Scripts\python.exe experiments/scripts/tune_temporal_trees.py --feature-version updated --updated-inputs <updated-preparation> --output local-output/new-study/temporal-updated/models
+.\.venv\Scripts\python.exe experiments/scripts/build_allocator_baseline.py --output local-output/new-study/allocator-baseline/models
 ```
 
 Replay any selected artifact directory using `run_prepared_fall.py --run

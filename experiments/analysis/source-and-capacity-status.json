@@ -1,0 +1,14 @@
+{
+  "training_requests": 930,
+  "training_students": 470,
+  "fall_requests": 188,
+  "fall_students": 145,
+  "original_unresolved_source_matches": 24,
+  "additional_resolved": 22,
+  "matched_training_requests": 928,
+  "remaining_ambiguous": 2,
+  "policy": "No source identity is guessed. All approved rows remain in training; unavailable fields remain unknown.",
+  "request_time_confirmation": "Karen confirmed with staff that the supplied data is available at request time (30 November 2026).",
+  "capacity_correction": "Archived enrollment minus only distinct selected-cohort recorded seats; protect all other students, preserve negative-estimate flags and check overlapping rooms.",
+  "earlier_allocations": "The all-override-subtraction replay was superseded after the capacity-population correction."
+}

@@ -1,0 +1,23 @@
+# CAP-SIS organized data
+
+This folder retains the existing source files in their existing locations so
+the system and data-fingerprint checks continue to use the same inputs. No
+dataset was moved or rewritten during the repository organization.
+
+| File | Purpose |
+| --- | --- |
+| `34 input clean data.csv` | Approved 930-request training set used by the 34-input and selected 11-input trees. |
+| `training data time tables.csv` | Organized training timetable evidence. Missing entries remain unknown. |
+| `testing data timetables.csv` | Organized timetables for the selected 188 Fall requests. |
+| `allocator data.csv` / `allocator data.xlsx` | Historical section enrollment, published capacities and section-specific evidence. |
+| `real department data.zip` | Existing department source workbooks. |
+| `other data/` | Supporting tables, archive, corrections and related evidence. |
+
+Karen confirmed with staff on 30 November 2026 that the supplied data is
+available at request time. That confirmation does not fill missing fields or
+resolve the two ambiguous training identities. The existing 930 training and
+188 Fall request scopes and approved policies remain unchanged.
+
+This is a private repository. Generated models, intermediate checks and
+student-level evaluation results are saved to ignored `local-output/`.
+Aggregate comparisons for model selection are in [experiments](../experiments/README.md).

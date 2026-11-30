@@ -1,0 +1,335 @@
+{
+  "status": "SUPERSEDED allocation and capacity counts; historical diagnostic only. Do not use to choose the model.",
+  "reason": "Earlier subtraction removed all used override holders, while proposals covered only the selected cohort.",
+  "configurations": {
+    "original-34": {
+      "requests": 188,
+      "tree_correct": 107,
+      "tree_accuracy": 0.5691489361702128,
+      "balanced_accuracy": 0.2427455357142857,
+      "macro_f1": 0.20213058419243984,
+      "confusion_matrix": [
+        [
+          106,
+          4,
+          2,
+          16
+        ],
+        [
+          44,
+          0,
+          1,
+          1
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          1
+        ]
+      ],
+      "proposed_sections": 157,
+      "staff_review": 31,
+      "section_matches_recorded": 113,
+      "proposed_section_switches": 16,
+      "proposal_clash_evidence": {
+        "no observed clash": 150,
+        "known clash": 7
+      },
+      "estimated_occupancy_rate": 0.9458204334365325,
+      "mean_course_occupancy_spread": 0.26110468922999386,
+      "baseline_mean_course_occupancy_spread": 0.19879419239644314,
+      "estimated_seats_above_published_limits": 56,
+      "review_reasons": {
+        "Rejection prediction requires staff review.": 18,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 5,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2,
+        "Requested section unknown; cannot identify another section.": 1
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 4,
+      "grouped_development_accuracy": 0.6763440860215054,
+      "historical_expansion_scenario": {
+        "proposals": 157,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 11,
+          "section:11421": 18,
+          "section:11422": 2,
+          "section:11437": 2,
+          "section:11439": 3,
+          "section:11450": 1,
+          "section:11391": 5,
+          "section:11392": 2,
+          "section:11365": 3,
+          "section:11367": 3,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11452": 5,
+          "section:11474": 1,
+          "section:11424": 1
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 5
+      }
+    },
+    "original-11": {
+      "requests": 188,
+      "tree_correct": 100,
+      "tree_accuracy": 0.5319148936170213,
+      "balanced_accuracy": 0.3126334433229814,
+      "macro_f1": 0.2910132581868766,
+      "confusion_matrix": [
+        [
+          75,
+          39,
+          2,
+          12
+        ],
+        [
+          20,
+          24,
+          1,
+          1
+        ],
+        [
+          3,
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          0,
+          1
+        ]
+      ],
+      "proposed_sections": 161,
+      "staff_review": 27,
+      "section_matches_recorded": 94,
+      "proposed_section_switches": 16,
+      "proposal_clash_evidence": {
+        "no observed clash": 154,
+        "known clash": 7
+      },
+      "estimated_occupancy_rate": 0.9478844169246646,
+      "mean_course_occupancy_spread": 0.255901797262396,
+      "baseline_mean_course_occupancy_spread": 0.19879419239644314,
+      "estimated_seats_above_published_limits": 51,
+      "review_reasons": {
+        "Rejection prediction requires staff review.": 14,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 5,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2,
+        "Requested section unknown; cannot identify another section.": 1
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 5,
+      "grouped_development_accuracy": 0.7043010752688172,
+      "historical_expansion_scenario": {
+        "proposals": 161,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 11,
+          "section:11421": 18,
+          "section:11422": 2,
+          "section:11437": 2,
+          "section:11439": 3,
+          "section:11450": 1,
+          "section:11391": 5,
+          "section:11397": 2,
+          "section:11367": 1,
+          "section:11371": 1,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11442": 1,
+          "section:11452": 5,
+          "section:11474": 1,
+          "section:11424": 1
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 20
+      }
+    },
+    "updated-34": {
+      "requests": 188,
+      "tree_correct": 111,
+      "tree_accuracy": 0.5904255319148937,
+      "balanced_accuracy": 0.2505580357142857,
+      "macro_f1": 0.20916795069337443,
+      "confusion_matrix": [
+        [
+          110,
+          3,
+          2,
+          13
+        ],
+        [
+          44,
+          0,
+          1,
+          1
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          1
+        ]
+      ],
+      "proposed_sections": 161,
+      "staff_review": 27,
+      "section_matches_recorded": 113,
+      "proposed_section_switches": 16,
+      "proposal_clash_evidence": {
+        "no observed clash": 154,
+        "known clash": 7
+      },
+      "estimated_occupancy_rate": 0.9478844169246646,
+      "mean_course_occupancy_spread": 0.26110468922999386,
+      "baseline_mean_course_occupancy_spread": 0.19879419239644314,
+      "estimated_seats_above_published_limits": 56,
+      "review_reasons": {
+        "Rejection prediction requires staff review.": 15,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 5,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 4,
+      "grouped_development_accuracy": 0.6741935483870968,
+      "historical_expansion_scenario": {
+        "proposals": 161,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 11,
+          "section:11421": 18,
+          "section:11422": 2,
+          "section:11437": 2,
+          "section:11439": 3,
+          "section:11450": 1,
+          "section:11391": 5,
+          "section:11392": 2,
+          "section:11365": 3,
+          "section:11367": 3,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11452": 5,
+          "section:11474": 1,
+          "section:11424": 1
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 9
+      }
+    },
+    "updated-11": {
+      "requests": 188,
+      "tree_correct": 100,
+      "tree_accuracy": 0.5319148936170213,
+      "balanced_accuracy": 0.2788722826086957,
+      "macro_f1": 0.2669123065585851,
+      "confusion_matrix": [
+        [
+          76,
+          40,
+          2,
+          10
+        ],
+        [
+          20,
+          24,
+          1,
+          1
+        ],
+        [
+          3,
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          4,
+          0,
+          0
+        ]
+      ],
+      "proposed_sections": 165,
+      "staff_review": 23,
+      "section_matches_recorded": 97,
+      "proposed_section_switches": 16,
+      "proposal_clash_evidence": {
+        "no observed clash": 157,
+        "known clash": 8
+      },
+      "estimated_occupancy_rate": 0.9499484004127967,
+      "mean_course_occupancy_spread": 0.25318440595804814,
+      "baseline_mean_course_occupancy_spread": 0.19879419239644314,
+      "estimated_seats_above_published_limits": 52,
+      "review_reasons": {
+        "Rejection prediction requires staff review.": 11,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 5,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 5,
+      "grouped_development_accuracy": 0.7053763440860215,
+      "historical_expansion_scenario": {
+        "proposals": 165,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 11,
+          "section:11421": 18,
+          "section:11422": 2,
+          "section:11437": 2,
+          "section:11439": 3,
+          "section:11450": 1,
+          "section:11391": 5,
+          "section:11397": 2,
+          "section:11459": 1,
+          "section:11369": 1,
+          "section:11371": 1,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11442": 1,
+          "section:11452": 5,
+          "section:11474": 1,
+          "section:11424": 1
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 19
+      }
+    }
+  }
+}

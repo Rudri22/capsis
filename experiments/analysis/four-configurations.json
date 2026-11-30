@@ -1,0 +1,902 @@
+{
+  "configurations": {
+    "original-34": {
+      "requests": 188,
+      "tree_correct": 107,
+      "tree_accuracy": 0.5691489361702128,
+      "balanced_accuracy": 0.2427455357142857,
+      "macro_f1": 0.20213058419243984,
+      "confusion_matrix": [
+        [
+          106,
+          4,
+          2,
+          16
+        ],
+        [
+          44,
+          0,
+          1,
+          1
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          1
+        ]
+      ],
+      "category_metrics": {
+        "requests": 188,
+        "correct": 107,
+        "accuracy": 0.5691489361702128,
+        "macro_f1": 0.20213058419243984,
+        "balanced_accuracy": 0.2427455357142857,
+        "erroneous_rejections": 17,
+        "per_category_recall": {
+          "requested section": 0.828125,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            106,
+            4,
+            2,
+            16
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 163,
+          "rejected": 18,
+          "another section": 4,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 163,
+            "correct": 106,
+            "precision": 0.6503067484662577,
+            "recall": 0.828125,
+            "f1": 0.7285223367697594
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 4,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 18,
+            "correct": 1,
+            "precision": 0.05555555555555555,
+            "recall": 0.14285714285714285,
+            "f1": 0.08
+          }
+        }
+      },
+      "proposed_sections": 146,
+      "staff_review": 42,
+      "section_matches_recorded": 113,
+      "proposed_section_switches": 13,
+      "proposal_clash_evidence": {
+        "no observed clash": 141,
+        "known clash": 5
+      },
+      "estimated_occupancy_rate": 1.0521155830753355,
+      "mean_course_occupancy_spread": 0.2952863538277585,
+      "baseline_mean_course_occupancy_spread": 0.2796078657833152,
+      "estimated_seats_above_published_limits": 196,
+      "review_reasons": {
+        "Rejection prediction requires staff review.": 18,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 16,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2,
+        "Requested section unknown; cannot identify another section.": 1
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 4,
+      "grouped_development_accuracy": 0.6763440860215054,
+      "historical_expansion_scenario": {
+        "proposals": 147,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 6,
+          "section:11421": 16,
+          "section:11422": 2,
+          "section:11437": 4,
+          "section:11438": 3,
+          "section:11439": 3,
+          "section:11450": 2,
+          "section:11391": 2,
+          "section:11392": 2,
+          "section:11397": 3,
+          "section:11398": 1,
+          "section:11365": 4,
+          "section:11366": 1,
+          "section:11367": 3,
+          "section:11369": 1,
+          "section:11371": 1,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11443": 1,
+          "section:11452": 8,
+          "section:11453": 4,
+          "section:11454": 3,
+          "section:11362": 1,
+          "section:11363": 1,
+          "section:11448": 3,
+          "section:11432": 1,
+          "section:11433": 1,
+          "section:11388": 1,
+          "section:11462": 1,
+          "section:11412": 2,
+          "section:11413": 2,
+          "section:11414": 1,
+          "section:11474": 1,
+          "section:11447": 2,
+          "section:11424": 3
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 20
+      }
+    },
+    "original-11": {
+      "requests": 188,
+      "tree_correct": 100,
+      "tree_accuracy": 0.5319148936170213,
+      "balanced_accuracy": 0.3126334433229814,
+      "macro_f1": 0.2910132581868766,
+      "confusion_matrix": [
+        [
+          75,
+          39,
+          2,
+          12
+        ],
+        [
+          20,
+          24,
+          1,
+          1
+        ],
+        [
+          3,
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          0,
+          1
+        ]
+      ],
+      "category_metrics": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2910132581868766,
+        "balanced_accuracy": 0.3126334433229814,
+        "erroneous_rejections": 13,
+        "per_category_recall": {
+          "requested section": 0.5859375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            75,
+            39,
+            2,
+            12
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 101,
+          "rejected": 14,
+          "another section": 70,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 101,
+            "correct": 75,
+            "precision": 0.7425742574257426,
+            "recall": 0.5859375,
+            "f1": 0.6550218340611353
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 70,
+            "correct": 24,
+            "precision": 0.34285714285714286,
+            "recall": 0.5217391304347826,
+            "f1": 0.41379310344827586
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 14,
+            "correct": 1,
+            "precision": 0.07142857142857142,
+            "recall": 0.14285714285714285,
+            "f1": 0.09523809523809523
+          }
+        }
+      },
+      "proposed_sections": 150,
+      "staff_review": 38,
+      "section_matches_recorded": 90,
+      "proposed_section_switches": 13,
+      "proposal_clash_evidence": {
+        "no observed clash": 145,
+        "known clash": 5
+      },
+      "estimated_occupancy_rate": 1.0541795665634675,
+      "mean_course_occupancy_spread": 0.2975810398180966,
+      "baseline_mean_course_occupancy_spread": 0.2796078657833152,
+      "estimated_seats_above_published_limits": 197,
+      "review_reasons": {
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 16,
+        "Rejection prediction requires staff review.": 14,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2,
+        "Requested section unknown; cannot identify another section.": 1
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 5,
+      "grouped_development_accuracy": 0.7043010752688172,
+      "historical_expansion_scenario": {
+        "proposals": 151,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 6,
+          "section:11421": 16,
+          "section:11422": 2,
+          "section:11437": 4,
+          "section:11438": 3,
+          "section:11439": 3,
+          "section:11450": 2,
+          "section:11391": 2,
+          "section:11397": 3,
+          "section:11459": 2,
+          "section:11365": 2,
+          "section:11367": 1,
+          "section:11369": 2,
+          "section:11371": 3,
+          "section:11372": 1,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11441": 1,
+          "section:11452": 8,
+          "section:11453": 4,
+          "section:11454": 3,
+          "section:11362": 1,
+          "section:11363": 1,
+          "section:11448": 3,
+          "section:11430": 1,
+          "section:11431": 1,
+          "section:11434": 1,
+          "section:11388": 1,
+          "section:11462": 1,
+          "section:11412": 2,
+          "section:11413": 2,
+          "section:11414": 1,
+          "section:11474": 1,
+          "section:11447": 2,
+          "section:11424": 3
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 32
+      }
+    },
+    "updated-34": {
+      "requests": 188,
+      "tree_correct": 111,
+      "tree_accuracy": 0.5904255319148937,
+      "balanced_accuracy": 0.2505580357142857,
+      "macro_f1": 0.20916795069337443,
+      "confusion_matrix": [
+        [
+          110,
+          3,
+          2,
+          13
+        ],
+        [
+          44,
+          0,
+          1,
+          1
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          1
+        ]
+      ],
+      "category_metrics": {
+        "requests": 188,
+        "correct": 111,
+        "accuracy": 0.5904255319148937,
+        "macro_f1": 0.20916795069337443,
+        "balanced_accuracy": 0.2505580357142857,
+        "erroneous_rejections": 14,
+        "per_category_recall": {
+          "requested section": 0.859375,
+          "another section": 0.0,
+          "new section": 0.0,
+          "rejected": 0.14285714285714285
+        },
+        "confusion_matrix": [
+          [
+            110,
+            3,
+            2,
+            13
+          ],
+          [
+            44,
+            0,
+            1,
+            1
+          ],
+          [
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            1
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 167,
+          "rejected": 15,
+          "another section": 3,
+          "new section": 3
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 167,
+            "correct": 110,
+            "precision": 0.6586826347305389,
+            "recall": 0.859375,
+            "f1": 0.7457627118644068
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 15,
+            "correct": 1,
+            "precision": 0.06666666666666667,
+            "recall": 0.14285714285714285,
+            "f1": 0.09090909090909091
+          }
+        }
+      },
+      "proposed_sections": 150,
+      "staff_review": 38,
+      "section_matches_recorded": 117,
+      "proposed_section_switches": 13,
+      "proposal_clash_evidence": {
+        "no observed clash": 145,
+        "known clash": 5
+      },
+      "estimated_occupancy_rate": 1.0541795665634675,
+      "mean_course_occupancy_spread": 0.2952863538277585,
+      "baseline_mean_course_occupancy_spread": 0.2796078657833152,
+      "estimated_seats_above_published_limits": 198,
+      "review_reasons": {
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 16,
+        "Rejection prediction requires staff review.": 15,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 4,
+      "grouped_development_accuracy": 0.6741935483870968,
+      "historical_expansion_scenario": {
+        "proposals": 151,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 6,
+          "section:11421": 16,
+          "section:11422": 2,
+          "section:11437": 4,
+          "section:11438": 3,
+          "section:11439": 3,
+          "section:11450": 2,
+          "section:11391": 2,
+          "section:11392": 2,
+          "section:11397": 3,
+          "section:11398": 1,
+          "section:11459": 2,
+          "section:11365": 4,
+          "section:11366": 1,
+          "section:11367": 3,
+          "section:11369": 1,
+          "section:11371": 1,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11443": 1,
+          "section:11452": 8,
+          "section:11453": 4,
+          "section:11454": 3,
+          "section:11362": 1,
+          "section:11363": 1,
+          "section:11448": 3,
+          "section:11432": 1,
+          "section:11433": 1,
+          "section:11388": 1,
+          "section:11462": 1,
+          "section:11412": 2,
+          "section:11413": 2,
+          "section:11414": 1,
+          "section:11474": 1,
+          "section:11447": 2,
+          "section:11424": 3
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 21
+      }
+    },
+    "updated-11": {
+      "requests": 188,
+      "tree_correct": 100,
+      "tree_accuracy": 0.5319148936170213,
+      "balanced_accuracy": 0.2788722826086957,
+      "macro_f1": 0.2669123065585851,
+      "confusion_matrix": [
+        [
+          76,
+          40,
+          2,
+          10
+        ],
+        [
+          20,
+          24,
+          1,
+          1
+        ],
+        [
+          3,
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          4,
+          0,
+          0
+        ]
+      ],
+      "category_metrics": {
+        "requests": 188,
+        "correct": 100,
+        "accuracy": 0.5319148936170213,
+        "macro_f1": 0.2669123065585851,
+        "balanced_accuracy": 0.2788722826086957,
+        "erroneous_rejections": 11,
+        "per_category_recall": {
+          "requested section": 0.59375,
+          "another section": 0.5217391304347826,
+          "new section": 0.0,
+          "rejected": 0.0
+        },
+        "confusion_matrix": [
+          [
+            76,
+            40,
+            2,
+            10
+          ],
+          [
+            20,
+            24,
+            1,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ],
+          [
+            3,
+            4,
+            0,
+            0
+          ]
+        ],
+        "prediction_distribution": {
+          "requested section": 102,
+          "another section": 72,
+          "new section": 3,
+          "rejected": 11
+        },
+        "labels": [
+          "requested section",
+          "another section",
+          "new section",
+          "rejected"
+        ],
+        "per_category": {
+          "requested section": {
+            "actual": 128,
+            "predicted": 102,
+            "correct": 76,
+            "precision": 0.7450980392156863,
+            "recall": 0.59375,
+            "f1": 0.6608695652173913
+          },
+          "another section": {
+            "actual": 46,
+            "predicted": 72,
+            "correct": 24,
+            "precision": 0.3333333333333333,
+            "recall": 0.5217391304347826,
+            "f1": 0.4067796610169492
+          },
+          "new section": {
+            "actual": 7,
+            "predicted": 3,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "rejected": {
+            "actual": 7,
+            "predicted": 11,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "proposed_sections": 153,
+      "staff_review": 35,
+      "section_matches_recorded": 95,
+      "proposed_section_switches": 13,
+      "proposal_clash_evidence": {
+        "no observed clash": 148,
+        "known clash": 5
+      },
+      "estimated_occupancy_rate": 1.0557275541795665,
+      "mean_course_occupancy_spread": 0.2975810398180966,
+      "baseline_mean_course_occupancy_spread": 0.2796078657833152,
+      "estimated_seats_above_published_limits": 200,
+      "review_reasons": {
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 17,
+        "Rejection prediction requires staff review.": 11,
+        "New section recommended; staff must confirm details.": 3,
+        "Requested section appears in supplied timetable; verify timing and whether the request still needs placement.": 2,
+        "Semester, class level, or clash status needs review.": 2
+      },
+      "optimizer_optimal": true,
+      "new_section_demand": {
+        "EECE 655L": 3
+      },
+      "tree_depth": 5,
+      "grouped_development_accuracy": 0.7053763440860215,
+      "historical_expansion_scenario": {
+        "proposals": 154,
+        "additional_seats_by_section": {
+          "section:11419": 2,
+          "section:11420": 6,
+          "section:11421": 16,
+          "section:11422": 2,
+          "section:11437": 4,
+          "section:11438": 3,
+          "section:11439": 3,
+          "section:11450": 2,
+          "section:11391": 2,
+          "section:11397": 3,
+          "section:11459": 3,
+          "section:11365": 2,
+          "section:11367": 1,
+          "section:11369": 2,
+          "section:11371": 3,
+          "section:11372": 1,
+          "section:11444": 1,
+          "section:11445": 2,
+          "section:11441": 1,
+          "section:11452": 8,
+          "section:11453": 4,
+          "section:11454": 3,
+          "section:11457": 2,
+          "section:11362": 1,
+          "section:11363": 1,
+          "section:11448": 3,
+          "section:11430": 1,
+          "section:11431": 1,
+          "section:11434": 1,
+          "section:11388": 1,
+          "section:11462": 1,
+          "section:11412": 2,
+          "section:11413": 2,
+          "section:11414": 1,
+          "section:11474": 1,
+          "section:11447": 2,
+          "section:11424": 3
+        },
+        "all_require_staff_review": true,
+        "crn_changes_from_main": 27
+      }
+    }
+  },
+  "category_reference": {
+    "role": "Category prediction reference only; no section allocation or approval.",
+    "selection": "Most frequent training label; no evaluation-based selection.",
+    "category": "requested section",
+    "training_counts": {
+      "requested section": 536,
+      "another section": 209,
+      "new section": 155,
+      "rejected": 30
+    },
+    "evaluation": {
+      "requests": 188,
+      "correct": 128,
+      "accuracy": 0.6808510638297872,
+      "macro_f1": 0.20253164556962025,
+      "balanced_accuracy": 0.25,
+      "erroneous_rejections": 0,
+      "per_category_recall": {
+        "requested section": 1.0,
+        "another section": 0.0,
+        "new section": 0.0,
+        "rejected": 0.0
+      },
+      "confusion_matrix": [
+        [
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ]
+      ],
+      "prediction_distribution": {
+        "requested section": 188
+      },
+      "labels": [
+        "requested section",
+        "another section",
+        "new section",
+        "rejected"
+      ],
+      "per_category": {
+        "requested section": {
+          "actual": 128,
+          "predicted": 188,
+          "correct": 128,
+          "precision": 0.6808510638297872,
+          "recall": 1.0,
+          "f1": 0.810126582278481
+        },
+        "another section": {
+          "actual": 46,
+          "predicted": 0,
+          "correct": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "new section": {
+          "actual": 7,
+          "predicted": 0,
+          "correct": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "rejected": {
+          "actual": 7,
+          "predicted": 0,
+          "correct": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    }
+  },
+  "request_time_confirmation": "Karen confirmed with staff that the supplied data is available at request time (30 November 2026).",
+  "changes": {
+    "34": {
+      "tree_categories_changed": 5,
+      "section_proposals_changed": 19,
+      "staff_review_status_changed": 4,
+      "staff_review_explanation_changed": 5
+    },
+    "11": {
+      "tree_categories_changed": 10,
+      "section_proposals_changed": 19,
+      "staff_review_status_changed": 3,
+      "staff_review_explanation_changed": 5
+    }
+  },
+  "capacity_basis": "archived_counts_minus_selected_cohort_v1",
+  "capacity_reconciliation": {
+    "selected_requests": 188,
+    "selected_placement_records": 181,
+    "distinct_selected_seats": 181,
+    "basis": "archived_counts_minus_selected_cohort_v1",
+    "assumption": "Selected recorded placements are included in archived enrollment; archive timing is unverified.",
+    "usable_sections": 212,
+    "sections_requiring_review": [
+      "13462",
+      "13506"
+    ],
+    "snapshot_sha256": "160a1ecc7f9bddd4fde2fdc56d134c15591f94e6ac8ab70507f253a02c1da863",
+    "room_inventory_sha256": "7b5c6339e280ff6dbdeb6e4716b6c6ce5cbe546d3db297c36fe06ff3d364ea4b",
+    "allocator_input_sha256": "22a7de6c00fa35c6f88ac29ce7a6c866bac7340e374b6f341a11bcc7fea15d67",
+    "selected_recorded_outcomes_sha256": "921dcdc08f4a2b47087fb9906f465fca4255843b45a7490c5288f0ebd8542cc7"
+  },
+  "feature_changes": {
+    "training": {
+      "n_clash_free_options": 543,
+      "asked_n_clash_free_alternatives": 463,
+      "asked_clash_minutes": 530
+    },
+    "fall": {
+      "n_clash_free_options": 117,
+      "asked_n_clash_free_alternatives": 113,
+      "asked_clash_minutes": 99
+    }
+  },
+  "balance_scope": {
+    "sections": 86,
+    "candidate_sections": 87,
+    "missing_inventory_sections": 0,
+    "excluded_unknown_or_negative": 1,
+    "baseline_occupancy_rate": 0.9767801857585139,
+    "baseline_spread": 0.2796078657833152
+  }
+}

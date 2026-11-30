@@ -3,6 +3,8 @@
 This is development selection, not an independent performance estimate. The
 three training terms are used; no 202710 features, labels or results are loaded.
 """
+
+import _paths  # Resolve the independent system without moving its files.
 import argparse
 import hashlib
 import json

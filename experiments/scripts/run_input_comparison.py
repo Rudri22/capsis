@@ -1,4 +1,6 @@
 """Run the four-configuration retrospective comparison from organized branch data."""
+
+import _paths  # Resolve the independent system without moving its files.
 import argparse
 from pathlib import Path
 from run_fall_replay_from_branch import invoke
@@ -15,7 +17,7 @@ def main():
     invoke('train_from_organized.py','--output',updated/'models','--updated-inputs',updated)
     invoke('run_prepared_fall.py','--run',original,'--models',updated/'models',
            '--updated-inputs',updated,'--results-output',updated/'results')
-    invoke('compare_input_versions.py','--run',original,'--updated-inputs',updated,'--output',output/'report')
+    invoke(Path(__file__).resolve().with_name('compare_input_versions.py'),'--run',original,'--updated-inputs',updated,'--output',output/'report')
     print(f'Local private comparison: {output/"report/CAP-SIS-comparison.html"}')
 
 

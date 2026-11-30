@@ -1,5 +1,19 @@
 # CAP-SIS
 
+## Start here on last-and-final
+
+| Area | Contents |
+| --- | --- |
+| [System](last-and-final-system/README.md) | Preliminary checks, approved 34/11-input training and prediction, PR #53 allocator, capacity handling and system tests. Model choice remains pending. |
+| [Experimental analysis and code](experiments/README.md) | Rudy's review page, aggregate results, tuning, comparisons and experiment tests. This folder is optional and can be removed after model selection. |
+| [Data](last_final_data/README.md) | The existing organized training, Fall, timetable, section and source data. Paths and source files are preserved. |
+
+The system does not import from `experiments/`. Generated models and
+student-level results belong in ignored `local-output/`, not in the branch.
+The web application and supporting `model/`, `pipeline/` and `docs/` folders
+remain in place. This organization does not select a model or change deployment
+behavior.
+
 Course request review for the AUB EECE department: staff upload student course requests,
 the system suggests sections (scored by a model, then a joint optimizer), and staff approve,
 revise or reject each one with a full audit log.

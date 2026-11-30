@@ -1,0 +1,872 @@
+{
+  "version": 1,
+  "design": "Same previously declared 144-candidate grid. Earlier-to-later training terms 202520 -> 202610 and 202520+202610 -> 202620. Students in each validation term are removed from its earlier training data.",
+  "selection": "Same macro-F1 selection and accuracy/erroneous-rejection guardrails as tune_trees.select, using temporal development predictions.",
+  "warning": "Temporal development scores select parameters and are not independent test scores. Later Fall evaluation is retrospective. This phase follows a documented failed deeper-tree experiment; it must not be described as untouched validation.",
+  "candidates": [
+    {
+      "depth": 2,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 2,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 2,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 3,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 3,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 4,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 4,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 5,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 5,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 6,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 6,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 3,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 3,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 3,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 5,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 5,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 5,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 10,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 10,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 10,
+      "weight": "balanced",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 20,
+      "weight": "none",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 20,
+      "weight": "moderate",
+      "threshold": 0.7
+    },
+    {
+      "depth": 8,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.5
+    },
+    {
+      "depth": 8,
+      "leaf": 20,
+      "weight": "balanced",
+      "threshold": 0.7
+    }
+  ]
+}

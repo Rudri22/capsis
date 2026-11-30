@@ -4,6 +4,8 @@ The constant category offers every request to the same constrained PR #53
 allocator. It does not assert eligibility, change recorded labels or register
 students. Missing evidence and capacity constraints still apply.
 """
+
+import _paths  # Resolve the independent system without moving its files.
 import argparse
 import hashlib
 import json

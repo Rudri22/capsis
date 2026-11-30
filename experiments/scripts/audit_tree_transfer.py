@@ -1,4 +1,6 @@
 """Earlier-to-later training-term checks; no Fall 202710 data or labels loaded."""
+
+import _paths  # Resolve the independent system without moving its files.
 import argparse
 import json
 from pathlib import Path
