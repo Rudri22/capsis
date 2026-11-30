@@ -11,6 +11,7 @@ dataset was moved or rewritten during the repository organization.
 | `testing data timetables.csv` | Organized timetables for the selected 188 Fall requests. |
 | `allocator data.csv` / `allocator data.xlsx` | Historical section enrollment, published capacities and section-specific evidence. |
 | `real department data.zip` | Existing department source workbooks. |
+| `18 input model data.xlsx` | Experimental revised model: the 18 inputs for the 930 training and 188 Fall requests, the RESIS-vs-override check for estimated openings, and per-request evidence (free-text notes left out). Selected 11-input model unchanged. |
 | `other data/` | Supporting tables, archive, corrections and related evidence. |
 
 Karen confirmed with staff on 30 November 2026 that the supplied data is
