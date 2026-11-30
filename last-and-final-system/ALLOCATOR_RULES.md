@@ -20,11 +20,10 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 
 ## Section recommendations
 
-- Begin with the tree's requested or alternative section category. If jointly considering other feasible sections increases the number of placements, allow the alternative and record the departure from the tree recommendation. A documented request for any section permits any candidate for the same course; missing preferences remain unknown.
-- If the tree predicts another section, suggest a feasible alternative; the requested section may be considered when it is the only feasible listed section or the joint fallback yields more placements. Explain every departure.
-- A same-course section switch is an advisory proposal; do not silently drop or register anyone. If the timetable already contains the requested section, verify the record and timing instead of automatically declaring the request resolved.
-- The already-held requested-section check applies regardless of tree category. A failed, full or resource-unverified alternative does not count as a feasible escape from a requested-seat priority contest.
-- For labs, prefer the requested section when its starting occupancy rate is no higher than that of available alternatives. Permit a different section when the joint fallback increases placements, subject to known resource constraints, and report the departure. This placement improvement is not proof a new section would otherwise have opened; room capacity and other meeting evidence remain relevant.
+- The tree fixes the recommendation category. For a requested-section recommendation, check the one requested CRN against the shared seat, room and timetable constraints. Staff review requests without a single fixed CRN or without a feasible placement.
+- For another-section recommendations, choose from other sections of the same course. A documented request for any section permits any candidate for this route. If there is no feasible alternative, send the request to staff review. This rule includes labs and the historical capacity scenario.
+- A same-course section switch is an advisory proposal. Staff verify the record and timing if the timetable already contains the requested section, regardless of tree category.
+- Staff can explicitly override a section recommendation. The override still goes through the same feasibility and resource checks.
 - A new-section prediction identifies the course and demand; staff confirm CRN, time, room, instructor and capacity. A rejection prediction goes to staff review rather than automatically rejecting the student.
 
 ## Capacities and rooms

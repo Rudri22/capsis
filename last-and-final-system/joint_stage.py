@@ -84,6 +84,23 @@ if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve(
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
 
 
+def requested_sections(request):
+    """Return the CRNs the student explicitly requested."""
+    sections = {str(crn) for crn in request.get("requested_crns", []) if crn}
+    if request.get("requested_crn"):
+        sections.add(str(request["requested_crn"]))
+    return sections
+
+
+def matches_tree_route(request, crn, requested):
+    """Limit automatic proposals to the section category chosen by the tree."""
+    if request["prediction"] == "requested section":
+        return len(requested) == 1 and str(crn) in requested and not request.get("any_section")
+    if request["prediction"] == "another section":
+        return bool(request.get("any_section") or (requested and str(crn) not in requested))
+    return False
+
+
 def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, proposal_conflicts=()):
     if term_code is None or not str(term_code).strip():
         raise ValueError("A semester code is required")
@@ -114,41 +131,8 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     timestamps={rid:_submission_time(r.get('submitted_at')) for rid,r in request_map.items()}
     ordered=sorted({t for t in timestamps.values() if t is not None})
     first_score={t:1-(i/(len(ordered)+1)) for i,t in enumerate(ordered)}
-    candidates, source_options, primary_flags, review, requested_section_in_timetable = [], [], [], {}, {}
-    lab_requested_ties = set()
-    only_requested_option = set()
-    only_listed_requested_option = set()
-    for r in requests:
-        if r.get('prediction') != 'another section':
-            continue
-        rid=r['request_id']; requested={str(x) for x in r.get('requested_crns',[]) if x}
-        if not requested and r.get('requested_crn'):requested={str(r['requested_crn'])}
-        opts=[o for o in options if o['request_id']==rid and not o.get('hard_failure') and
-              not o.get('resource_evidence_missing') and o.get('section_resource') in resources]
-        all_options=[o for o in options if o['request_id']==rid]
-        if requested and all_options and not any(str(o['crn']) not in requested for o in all_options):
-            only_listed_requested_option.add(rid)
-        # Determine sole feasibility before the primary pool applies priority.
-        # A failed or resource-infeasible alternative must not hide the requested
-        # candidate and leave a lower-priority student as the only primary choice.
-        feasible=[]
-        for o in opts:
-            keys=[o.get('section_resource'), *o.get('room_resources', [])]
-            if (o.get('room_resources') and all(k in resources for k in keys) and
-                    all(resources[k].remaining + resources[k].extra_limit * resources[k].extra_unit >= 1
-                        for k in keys)):
-                feasible.append(o)
-        if requested and feasible and all(str(o['crn']) in requested for o in feasible):
-            only_requested_option.add(rid)
-        if not r.get('is_lab'):
-            continue
-        def occupancy(o):
-            resource=resources[o['section_resource']]
-            return resource.occupied/resource.capacity if resource.capacity else None
-        requested_rates=[occupancy(o) for o in opts if str(o['crn']) in requested and occupancy(o) is not None]
-        other_rates=[occupancy(o) for o in opts if str(o['crn']) not in requested and occupancy(o) is not None]
-        if requested_rates and (not other_rates or min(requested_rates)<=min(other_rates)):
-            lab_requested_ties.add(rid)
+    candidates, source_options, review, requested_section_in_timetable = [], [], {}, {}
+    requested_by_id = {rid: requested_sections(request) for rid, request in request_map.items()}
     for r in requests:
         if r['request_id'] in manual_choices:
             continue
@@ -159,9 +143,13 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             review[r["request_id"]] = "New section recommended; staff must confirm details."
         elif r["prediction"] == "rejected":
             review[r["request_id"]] = "Rejection prediction requires staff review."
-        elif (r['prediction'] == 'another section' and not r.get('any_section') and
-              not r.get('requested_crn') and not any(r.get('requested_crns', []))):
-            review[r['request_id']] = 'Requested section unknown; cannot identify another section.'
+        elif r["prediction"] == "requested section" and (
+            r.get("any_section") or len(requested_by_id[r["request_id"]]) != 1
+        ):
+            review[r["request_id"]] = "No single requested CRN is fixed; staff must confirm the section."
+        elif (r["prediction"] == "another section" and not r.get("any_section")
+              and not requested_by_id[r["request_id"]]):
+            review[r["request_id"]] = "Requested section unknown; cannot identify another section."
         elif r["prediction"] not in ("requested section", "another section"):
             raise ValueError("Unrecognized tree decision")
     for o in options:
@@ -175,17 +163,13 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             raise ValueError("Each option needs an explicit feasibility result")
         if o["hard_failure"]:
             continue
-        requested_set={str(x) for x in r.get('requested_crns',[]) if x}
-        if not requested_set and r.get('requested_crn'):
-            requested_set={str(r['requested_crn'])}
-        requested = bool(r.get('any_section')) or str(o['crn']) in requested_set
-        primary = True
-        if rid in manual_choices:
-            choice = manual_choices[rid]
-            if choice is not None and str(o['crn']) != str(choice):
+        follows_tree = matches_tree_route(r, o["crn"], requested_by_id[rid])
+        choice = manual_choices.get(rid)
+        if choice is None:
+            if not follows_tree:
                 continue
-        elif not r.get('any_section') and requested != (r["prediction"] == "requested section"):
-            primary = requested and (rid in lab_requested_ties or rid in only_requested_option)
+        elif str(o["crn"]) != str(choice):
+            continue
         if o.get("resource_evidence_missing"):
             continue
         if not o.get("section_resource") or not o.get("room_resources"):
@@ -201,43 +185,27 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         elif priority is None:
             review[rid] = "Semester, class level, or clash status needs review."
             continue
-        # Once maximum placements and priority are fixed, avoid departures from
-        # the tree/preferred lab path unless they are needed for that outcome.
-        # One primary choice outweighs the sum of all submission score terms.
-        score=first_score.get(timestamps[rid],0.0)+(len(requests)+1 if primary else 0)
-        if rid in lab_requested_ties and requested:score+=0.001
         candidates.append(Candidate(request=rid, resources={k: 1 for k in resource_keys},
-                                    priority=priority, value=score))
-        source_options.append(dict(o, tree_category_departure=(not r.get('any_section') and requested != (r['prediction']=='requested section'))))
-        primary_flags.append(primary)
-    # If one option for a request lacks priority evidence, no option for that
-    # request is automatically chosen until staff resolve the missing fact.
-    filtered = [(c, o, p) for c, o, p in zip(candidates, source_options, primary_flags) if c.request not in review]
-    candidates = [c for c, _, _ in filtered]
-    source_options = [o for _, o, _ in filtered]
-    primary_flags = [p for _, _, p in filtered]
+                                    priority=priority, value=first_score.get(timestamps[rid], 0.0)))
+        source_options.append(dict(o, tree_category_departure=not follows_tree))
+    # If one eligible option lacks priority evidence, staff must resolve it
+    # before an automatic proposal is made for that request.
+    eligible = [(c, o) for c, o in zip(candidates, source_options) if c.request not in review]
+    candidates = [c for c, _ in eligible]
+    source_options = [o for _, o in eligible]
     if manual_choices:
         # User-confirmed individual choices take precedence over ordinary priority,
         # while the PR #53 engine still enforces all supplied resource constraints.
         bonus = (len(requests)+1) ** 4
         candidates = [replace(c, priority=c.priority+bonus) if c.request in manual_choices else c for c in candidates]
-    primary_indices=[i for i,p in enumerate(primary_flags) if p]
-    primary_candidates=[candidates[i] for i in primary_indices]
-    primary_options=[source_options[i] for i in primary_indices]
-    pc,pr,pl,primary_advisory=prepare_advisory(primary_candidates,primary_options,resources,proposal_conflicts)
-    fc,fr,fl,fallback_advisory=prepare_advisory(candidates,source_options,resources,proposal_conflicts)
-    primary_result = allocate(pc, pr, expansion_limits=pl, stable_order=False)
-    fallback_probe = allocate(fc, fr, expansion_limits=fl, stable_order=False)
-    fallback_diagnostics = fallback_probe.diagnostics
-    using_fallback = bool(_priority_proven(fallback_probe) and _priority_proven(primary_result) and
-                          len(fallback_probe.chosen)>len(primary_result.chosen))
-    if using_fallback:
-        result, first_come_verified = _allocate_first_come(fc, fr, timestamps, expansion_limits=fl)
-        main_advisory=fallback_advisory
-    else:
-        result, first_come_verified = _allocate_first_come(pc, pr, timestamps, expansion_limits=pl)
-        result=replace(result,chosen=tuple(primary_indices[i] for i in result.chosen))
-        main_advisory=primary_advisory
+    # A requested-section candidate has a fixed CRN. Include it in the same
+    # feasibility solve so its seat and timetable still constrain alternatives.
+    prepared, prepared_resources, limits, main_advisory = prepare_advisory(
+        candidates, source_options, resources, proposal_conflicts
+    )
+    result, first_come_verified = _allocate_first_come(
+        prepared, prepared_resources, timestamps, expansion_limits=limits
+    )
     result=public_result(result)
     chosen = [source_options[i] for i in result.chosen]
     selected = {o["request_id"] for o in chosen}
@@ -253,9 +221,7 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     conflict_graph=adjacency(source_options,proposal_conflicts)
     for key, resource in resources.items():
         by_priority = {}
-        active=range(len(candidates)) if using_fallback else primary_indices
-        for i in active:
-            c,o=candidates[i],source_options[i]
+        for i, c in enumerate(candidates):
             if key in c.resources:
                 priority=effective_priority(i,candidates,source_options,conflict_graph,result.chosen)
                 by_priority.setdefault(priority, set()).add(c.request)
@@ -302,17 +268,14 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         }
     return {"proposals": chosen, "pending_tie_proposals": pending_tie_proposals,
             "staff_review": review, "priority_ties": tie_reviews,
-            "primary_optimizer_diagnostics": primary_result.diagnostics,
-            "fallback_optimizer_diagnostics": fallback_diagnostics,
-            "fallback_used": using_fallback,
+            "primary_optimizer_diagnostics": result.diagnostics,
+            "fallback_optimizer_diagnostics": None,
+            "fallback_used": False,
             "advisory_clash_priority": main_advisory,
-            "tree_category_departures": [{"request_id":o['request_id'],"crn":o['crn'],
-                 "reason":"Explicit user choice" if o['request_id'] in manual_choices else
-                          "Requested section is the only listed section" if o['request_id'] in only_listed_requested_option else
-                          "Requested section is the only feasible section" if o['request_id'] in only_requested_option else
-                          "Requested lab preferred at equal or lower occupancy" if o['request_id'] in lab_requested_ties and not using_fallback
-                          else "Alternative chosen in a joint solution with more placements"}
-                for o in chosen if o.get('tree_category_departure')],
+            "tree_category_departures": [
+                {"request_id": o["request_id"], "crn": o["crn"], "reason": "Explicit user choice"}
+                for o in chosen if o["tree_category_departure"]
+            ],
             "requested_section_in_timetable": requested_section_in_timetable,
             "graduating_e4_competitions": graduating_e4_competitions,
             "rerun_after_tie_decision": bool(tie_reviews),
