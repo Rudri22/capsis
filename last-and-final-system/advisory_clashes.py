@@ -70,7 +70,7 @@ def prepare(candidates,options,resources,pairs,expansion_limits=None):
     resources={k:replace(v,extra_cost=0) if str(k).startswith(PREFIX) else v
                for k,v in resources.items()}
     return adjusted,resources,limits,dict(active=True,minimum_clashing_requests=minimum,
-        objective_order='placements, academic priority, affected requests, submission order, tree preference and balance',
+        objective_order='placements, academic priority, affected requests, submission order and section balance',
         probe=probe.diagnostics)
 
 

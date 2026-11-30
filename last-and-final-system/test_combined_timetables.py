@@ -79,7 +79,8 @@ def test_individually_clear_options_that_overlap_each_other_are_advisory_and_vis
 def test_joint_clash_priority_can_select_a_nonoverlapping_allowed_alternative(monkeypatch):
     rows=[request('a','same','100'),dict(request('b','same','200',minute=1),any_section=True)]
     sections={'100':section('100',540,600),'200':section('200',570,630),'201':section('201',630,690)}
-    out=run(monkeypatch,rows,sections,{'b':['200','201']})
+    out=run(monkeypatch,rows,sections,{'b':['200','201']},
+            prediction={'a':'requested section','b':'another section'})
     assert {o['request_id']:o['crn'] for o in out['proposals']}=={'a':'100','b':'201'}
     assert out['combined_timetable']['students_with_overlaps']==0
 

@@ -4,7 +4,7 @@ Requires an explicitly prepared, term-scoped evidence snapshot. It does not
 register students, open sections, or infer missing request-time evidence.
 """
 from feasibility_stage import check_options
-from joint_stage import propose
+from joint_stage import matches_tree_route, propose, requested_sections
 from predict_stage import predict
 from candidate_evidence import SeatEvidence, assess_seat
 from dataclasses import replace
@@ -86,12 +86,7 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
         evidence = option.get("seat_evidence")
         if rid in selected_ids or option["hard_failure"] or not isinstance(evidence, SeatEvidence):
             continue
-        requested_set={str(x) for x in request.get('requested_crns',[]) if x}
-        if not requested_set and request.get('requested_crn'):
-            requested_set={str(request['requested_crn'])}
-        requested = bool(request.get('any_section')) or str(option['crn']) in requested_set
-        if (request["prediction"] not in ("requested section", "another section") or
-                (not request.get('any_section') and requested != (request["prediction"] == "requested section"))):
+        if not matches_tree_route(request, option["crn"], requested_sections(request)):
             continue
         extra = (approved_section_expansions or {}).get(option.get('section_resource'))
         if extra is not None and evidence.capacity is not None:
