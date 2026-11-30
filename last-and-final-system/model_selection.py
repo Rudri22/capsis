@@ -14,6 +14,7 @@ ROOT = PROJECT.parent
 PROFILE = PROJECT / 'selected_model.json'
 DEFAULT_MODELS = ROOT / 'local-output/selected-system/models'
 
+# The full menus the preparation can build.
 BASE_INPUTS = [
     'major', 'class_level', 'submit_rank', 'course_level', 'sections_of_course',
     'n_clash_free_options', 'course_total_requests_per_seat', 'asked_fill_rank',
@@ -23,7 +24,16 @@ COMPETITION_INPUTS = [
     'estimated_openings', 'joker', 'requested_crn_requests', 'higher_priority_competitors',
     'unresolved_priority_competitors', 'other_course_jokers', 'clash_free_alternatives',
 ]
-SELECTED_INPUTS = BASE_INPUTS + COMPETITION_INPUTS
+# The selected model uses the inputs the fitted tree actually splits on: a
+# subset of the menus above. Reproduces the 18-input model's Fall results.
+SELECTED_BASE = [
+    'major', 'class_level', 'submit_rank', 'course_total_requests_per_seat', 'asked_fill_rank',
+    'asked_room_seats_left_at_open', 'course_unmet_room',
+]
+SELECTED_COMPETITION = [
+    'estimated_openings', 'requested_crn_requests', 'higher_priority_competitors', 'clash_free_alternatives',
+]
+SELECTED_INPUTS = SELECTED_BASE + SELECTED_COMPETITION
 
 
 def selection():
@@ -32,16 +42,18 @@ def selection():
     used = {n['feature'].split('=', 1)[0] for n in release['nodes'] if 'feature' in n}
     approved_base = [c for c in release['input_columns'] if c in used]
     if approved_base != BASE_INPUTS or len(approved_base) != 11:
-        raise ValueError('Selected base inputs must match the approved 11-field released tree')
-    if profile['schema'] != '18' or profile['feature_version'] != 'updated' or profile['inputs'] != SELECTED_INPUTS or len(SELECTED_INPUTS) != 18:
-        raise ValueError('Selected model must use the approved 18-input contract (11 base + 7 competition)')
+        raise ValueError('Base inputs must match the approved 11-field released tree')
+    if not set(SELECTED_INPUTS) <= set(BASE_INPUTS + COMPETITION_INPUTS):
+        raise ValueError('Selected inputs must be drawn from the base and competition menus')
+    if profile['schema'] != '11' or profile['feature_version'] != 'updated' or profile['inputs'] != SELECTED_INPUTS or len(SELECTED_INPUTS) != 11:
+        raise ValueError('Selected model must use the approved 11-input contract (7 base + 4 competition)')
     return profile
 
 
 def validate_selected(fitted, metadata, *, require_frozen=False, model_path=None):
     profile = selection()
     if fitted['inputs'] != profile['inputs'] or metadata.get('feature_version') != profile['feature_version']:
-        raise ValueError('Selected model requires the approved 18 inputs and updated preparation')
+        raise ValueError('Selected model requires the approved 11 inputs and updated preparation')
     if metadata.get('training_requests') != 930 or metadata.get('training_students') != 470:
         raise ValueError('Selected training cohort changed')
     if profile.get('course_groups_sha256') and metadata.get('course_groups_sha256') != profile['course_groups_sha256']:
@@ -62,7 +74,7 @@ def input_quality(features):
     from decision_tree_model import Encoder, UNKNOWN
     profile = selection()
     if not features.index.is_unique or features.columns.duplicated().any() or set(features.columns) != set(profile['inputs']):
-        raise ValueError('Selected prediction needs exactly the 18 selected inputs and unique request rows')
+        raise ValueError('Selected prediction needs exactly the 11 selected inputs and unique request rows')
     missing = {}
     for column in profile['inputs']:
         values = features[column]

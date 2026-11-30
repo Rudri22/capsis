@@ -25,7 +25,7 @@ def predict(features, artifact_path=None):
     used = {n["feature"].split("=", 1)[0] for n in release["nodes"] if "feature" in n}
     allowed_11 = [column for column in all_columns if column in used]
     if columns not in (all_columns, allowed_11, SELECTED_INPUTS) or set(features.columns) != set(columns):
-        raise ValueError("Provide exactly the approved 11, 34, or selected 18 tree inputs")
+        raise ValueError("Provide exactly the approved 11, 34, or the selected tree inputs")
     if len(features.columns) != len(columns):
         raise ValueError("Duplicate tree inputs are not allowed")
     encoded = fitted["encoder"].transform(features[columns])

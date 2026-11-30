@@ -1,6 +1,6 @@
-"""Train the selected 18-input model inside the system.
+"""Train the selected 11-input model inside the system.
 
-Fits the 11 selected inputs plus the seven competition inputs on the approved
+Fits the 7 base plus 4 competition inputs (the inputs the tree uses) on the approved
 930 training requests, using the selected recipe (depth 5, min leaf 5, no class
 weighting, seed 0, 0.70 new-section threshold). Writes the model artifact and a
 training_metadata.json compatible with run_prepared_fall. No Fall data is used.
@@ -55,8 +55,8 @@ def run(*, updated_inputs, competition, output):
         raise ValueError('Competition features do not match the selected contract or cohort')
     table = pd.concat([base.drop(columns=COMPETITION_INPUTS, errors='ignore'), extra], axis=1)
     inputs = profile['inputs']
-    if len(table) != 930 or table.student.nunique() != 470 or len(inputs) != 18:
-        raise ValueError('Selected 18-input training cohort or contract changed')
+    if len(table) != 930 or table.student.nunique() != 470 or len(inputs) != 11:
+        raise ValueError('Selected 11-input training cohort or contract changed')
     model = fit(table, inputs, profile['recipe'])
     metadata = dict(feature_version='updated', training_requests=930, training_students=470,
                     course_groups_sha256=profile.get('course_groups_sha256'))
@@ -70,8 +70,8 @@ def run(*, updated_inputs, competition, output):
                   course_groups_sha256=profile.get('course_groups_sha256'),
                   competition_manifest_sha256=digest(competition / 'manifest.json'),
                   competition_fall_sha256=comp_manifest['outputs']['fall'],
-                  baseline_type='selected 18-input decision tree',
-                  models={'selected': dict(inputs=18, model_file=artifact.name,
+                  baseline_type='selected 11-input decision tree',
+                  models={'selected': dict(inputs=11, model_file=artifact.name,
                                            model_sha256=digest(artifact))})
     (output / 'training_metadata.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     print(json.dumps({k: report[k] for k in ('training_requests', 'feature_version', 'models')}, indent=2))

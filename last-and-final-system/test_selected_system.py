@@ -2,15 +2,17 @@ import pandas as pd
 
 import competition_inputs as f
 import request_notes as rn
-from model_selection import BASE_INPUTS, COMPETITION_INPUTS, SELECTED_INPUTS
+from model_selection import BASE_INPUTS, COMPETITION_INPUTS, SELECTED_INPUTS, SELECTED_BASE, SELECTED_COMPETITION
 
 
 def facts(level, minute):
     return dict(level=level, time=pd.Timestamp('2026-04-29 08:00') + pd.Timedelta(minutes=minute))
 
 
-def test_selected_contract_is_base_plus_competition():
-    assert SELECTED_INPUTS == BASE_INPUTS + COMPETITION_INPUTS
+def test_selected_contract_is_chosen_subset():
+    assert SELECTED_INPUTS == SELECTED_BASE + SELECTED_COMPETITION
+    assert len(SELECTED_INPUTS) == 11
+    assert set(SELECTED_INPUTS) <= set(BASE_INPUTS + COMPETITION_INPUTS)
     assert f.EXTRA_INPUTS == COMPETITION_INPUTS
 
 

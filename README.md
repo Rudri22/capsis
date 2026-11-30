@@ -4,7 +4,7 @@
 
 | Area | Contents |
 | --- | --- |
-| [System](last-and-final-system/README.md) | Selected 18-input model (11 base + 7 competition inputs), preliminary checks, PR #53 allocator, capacity handling and system tests. One command: `run_selected_from_branch.py`. Historical 34/11 comparison commands remain available. |
+| [System](last-and-final-system/README.md) | Selected 11-input model (7 base + 4 competition inputs), preliminary checks, PR #53 allocator, capacity handling and system tests. One command: `run_selected_from_branch.py`. Historical 34/11 comparison commands remain available. |
 | [Experimental analysis and code](experiments/README.md) | Rudy's review page, aggregate results, tuning, comparisons and experiment tests. This folder is optional and can be removed after model selection. |
 | [Data](last_final_data/README.md) | The existing organized training, Fall, timetable, section and source data. Paths and source files are preserved. |
 

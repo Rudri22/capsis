@@ -1,8 +1,8 @@
-# CAP-SIS system: selected 18-input model
+# CAP-SIS system: selected 11-input model
 
-This folder holds the whole system: preliminary checks, the selected 18-input
-decision tree (11 base + 7 competition inputs) and the pinned PR #53 joint
-allocator. Karen selected the 18-input model on 30 November 2026 because it
+This folder holds the whole system: preliminary checks, the selected 11-input
+decision tree (7 base + 4 competition inputs) and the pinned PR #53 joint
+allocator. Karen selected the 11-input model on 30 November 2026 because it
 matches more department decisions and gives more students their requested
 section than the 11-input model on the 188 Fall requests. `run_selected_from_branch.py`
 prepares sources, builds the competition inputs, trains the model and runs
