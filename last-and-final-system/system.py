@@ -9,9 +9,10 @@ from predict_stage import predict
 from candidate_evidence import SeatEvidence, assess_seat
 from dataclasses import replace
 from proposal_timetables import prepare as prepare_proposal_timetables, report as proposal_timetable_report
+from tree_extension import extend_tree
 
 
-def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None, approved_section_expansions=None, manual_choices=None):
+def run_system(*, term_code, checker, features, requests, options, resources, resource_term_code, model_artifact=None, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, section_course_groups=None,allocation_policy='tree_extension'):
     requests = [dict(r) for r in requests]
     options = [dict(o) for o in options]
     ids = {r["request_id"] for r in requests}
@@ -39,7 +40,15 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
     for request in requests:
         request["prediction"] = tree_decisions.loc[request["request_id"]]
     proposal_conflicts=prepare_proposal_timetables(checker,requests,checked_options)
-    result = propose(term_code, requests, checked_options, resources, resource_term_code=resource_term_code, historical_course_limits=historical_course_limits, approved_section_expansions=approved_section_expansions, manual_choices=manual_choices, proposal_conflicts=proposal_conflicts)
+    kwargs=dict(resource_term_code=resource_term_code,historical_course_limits=historical_course_limits,
+        approved_section_expansions=approved_section_expansions,manual_choices=manual_choices,
+        proposal_conflicts=proposal_conflicts,section_course_groups=section_course_groups)
+    if allocation_policy=='tree_extension':
+        result=extend_tree(term_code,requests,checked_options,resources,allocator=propose,**kwargs)
+    elif allocation_policy=='legacy_joint':
+        result=propose(term_code,requests,checked_options,resources,**kwargs)
+    else:
+        raise ValueError('Unknown allocation policy')
     result["tree_predictions"] = tree_decisions.to_dict()
     result['student_actions'] = []
     for option in result['proposals']:
@@ -70,12 +79,12 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
         scenario['combined_timetable']=proposal_timetable_report(scenario['proposals'],proposal_conflicts)
     result['pending_tie_combined_timetable']=proposal_timetable_report([*result['proposals'],*result['pending_tie_proposals']],proposal_conflicts)
     from collections import Counter
-    new_demand = Counter(r.get('course') for r in requests if r['prediction'] == 'new section')
+    new_demand = Counter(r.get('course_group',r.get('course')) for r in requests if r['prediction'] == 'new section' and not r.get('any_section'))
     result["new_section_recommendations"] = [
-        {"request_id": r["request_id"], "course": r.get("course"),
-         "unmet_demand": new_demand[r.get("course")],
+        {"request_id": r["request_id"], "course": r.get('course_group',r.get("course")),
+         "unmet_demand": new_demand[r.get('course_group',r.get("course"))],
          "staff_confirmation_required": True}
-        for r in requests if r["prediction"] == "new section"
+        for r in requests if r["prediction"] == "new section" and not r.get('any_section')
     ]
     selected_ids = {o["request_id"] for o in result["proposals"]} | set(result['requested_section_in_timetable'])
     request_map = {r["request_id"]: r for r in requests}
@@ -90,7 +99,12 @@ def run_system(*, term_code, checker, features, requests, options, resources, re
         if not requested_set and request.get('requested_crn'):
             requested_set={str(request['requested_crn'])}
         requested = bool(request.get('any_section')) or str(option['crn']) in requested_set
-        if (request["prediction"] not in ("requested section", "another section") or
+        if allocation_policy=='tree_extension':
+            from tree_routes import allowed_by_route
+            route=result['tree_extension']['routes'][rid]
+            if not allowed_by_route(request,option,route):
+                continue
+        elif (request["prediction"] not in ("requested section", "another section") or
                 (not request.get('any_section') and requested != (request["prediction"] == "requested section"))):
             continue
         extra = (approved_section_expansions or {}).get(option.get('section_resource'))

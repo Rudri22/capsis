@@ -84,7 +84,18 @@ if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve(
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
 
 
-def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, proposal_conflicts=()):
+def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, proposal_conflicts=(), use_tree_decisions=True, review_holds=None, section_course_groups=None,fixed_proposals=()):
+    """Propose under the selected tree policy by default.
+
+    ``use_tree_decisions=False`` is an explicit research ablation: every checked
+    feasible option enters the main pool, with known requested sections preferred
+    after access, academic/clash priority and submission order. Independent checks
+    remain active. ``review_holds`` makes externally supplied review holds explicit;
+    experiments can retain tree-origin holds to isolate section routing alone.
+    Neither option changes the selected system's default policy.
+    """
+    if type(use_tree_decisions) is not bool:
+        raise ValueError('Tree decision policy must be explicit')
     if term_code is None or not str(term_code).strip():
         raise ValueError("A semester code is required")
     if resource_term_code is None or str(resource_term_code) != str(term_code):
@@ -103,6 +114,9 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         already_extra = max(0, int(resource.occupied - resource.capacity))
         resources[key] = replace(resource, extra_limit=max(0, total_extra - already_extra))
     request_map = {r["request_id"]: r for r in requests}
+    review_holds = dict(review_holds or {})
+    if set(review_holds) - set(request_map) or any(not isinstance(v, str) or not v.strip() for v in review_holds.values()):
+        raise ValueError('Review holds need known requests and explicit reasons')
     manual_choices = dict(manual_choices or {})
     if set(manual_choices) - set(request_map):
         raise ValueError('Manual choice references an unknown request')
@@ -155,14 +169,16 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         if r.get('already_registered_crn'):
             requested_section_in_timetable[r['request_id']]=str(r['already_registered_crn'])
             review[r['request_id']]='Requested section appears in supplied timetable; verify timing and whether the request still needs placement.'
-        elif r["prediction"] == "new section":
+        elif r['request_id'] in review_holds:
+            review[r['request_id']] = review_holds[r['request_id']]
+        elif use_tree_decisions and r["prediction"] == "new section":
             review[r["request_id"]] = "New section recommended; staff must confirm details."
-        elif r["prediction"] == "rejected":
+        elif use_tree_decisions and r["prediction"] == "rejected":
             review[r["request_id"]] = "Rejection prediction requires staff review."
-        elif (r['prediction'] == 'another section' and not r.get('any_section') and
+        elif (use_tree_decisions and r['prediction'] == 'another section' and not r.get('any_section') and
               not r.get('requested_crn') and not any(r.get('requested_crns', []))):
             review[r['request_id']] = 'Requested section unknown; cannot identify another section.'
-        elif r["prediction"] not in ("requested section", "another section"):
+        elif use_tree_decisions and r["prediction"] not in ("requested section", "another section"):
             raise ValueError("Unrecognized tree decision")
     for o in options:
         rid = o["request_id"]
@@ -184,7 +200,7 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             choice = manual_choices[rid]
             if choice is not None and str(o['crn']) != str(choice):
                 continue
-        elif not r.get('any_section') and requested != (r["prediction"] == "requested section"):
+        elif use_tree_decisions and not r.get('any_section') and requested != (r["prediction"] == "requested section"):
             primary = requested and (rid in lab_requested_ties or rid in only_requested_option)
         if o.get("resource_evidence_missing"):
             continue
@@ -204,11 +220,12 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         # Once maximum placements and priority are fixed, avoid departures from
         # the tree/preferred lab path unless they are needed for that outcome.
         # One primary choice outweighs the sum of all submission score terms.
-        score=first_score.get(timestamps[rid],0.0)+(len(requests)+1 if primary else 0)
+        preferred = primary if use_tree_decisions else requested
+        score=first_score.get(timestamps[rid],0.0)+(len(requests)+1 if preferred else 0)
         if rid in lab_requested_ties and requested:score+=0.001
         candidates.append(Candidate(request=rid, resources={k: 1 for k in resource_keys},
                                     priority=priority, value=score))
-        source_options.append(dict(o, tree_category_departure=(not r.get('any_section') and requested != (r['prediction']=='requested section'))))
+        source_options.append(dict(o, tree_category_departure=(use_tree_decisions and not r.get('any_section') and requested != (r['prediction']=='requested section'))))
         primary_flags.append(primary)
     # If one option for a request lacks priority evidence, no option for that
     # request is automatically chosen until staff resolve the missing fact.
@@ -224,8 +241,8 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     primary_indices=[i for i,p in enumerate(primary_flags) if p]
     primary_candidates=[candidates[i] for i in primary_indices]
     primary_options=[source_options[i] for i in primary_indices]
-    pc,pr,pl,primary_advisory=prepare_advisory(primary_candidates,primary_options,resources,proposal_conflicts)
-    fc,fr,fl,fallback_advisory=prepare_advisory(candidates,source_options,resources,proposal_conflicts)
+    pc,pr,pl,primary_advisory=prepare_advisory(primary_candidates,primary_options,resources,proposal_conflicts,fixed_proposals=fixed_proposals)
+    fc,fr,fl,fallback_advisory=prepare_advisory(candidates,source_options,resources,proposal_conflicts,fixed_proposals=fixed_proposals)
     primary_result = allocate(pc, pr, expansion_limits=pl, stable_order=False)
     fallback_probe = allocate(fc, fr, expansion_limits=fl, stable_order=False)
     fallback_diagnostics = fallback_probe.diagnostics
@@ -282,13 +299,13 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         limits = {str(k): int(v) for k, v in historical_course_limits.items() if int(v) > 0}
         scenario_resources = {}
         for key, resource in resources.items():
-            course = resource.balance_group
+            course = (section_course_groups or {}).get(key,resource.balance_group)
             if (str(key).startswith('section:') and course in limits and
                     resource.capacity is not None and resource.occupied <= resource.capacity):
                 scenario_resources[key] = replace(resource, extra_limit=limits[course], expansion_group=course)
             else:
                 scenario_resources[key] = resource
-        sc,sr,sl,scenario_advisory=prepare_advisory(candidates,source_options,scenario_resources,proposal_conflicts,limits)
+        sc,sr,sl,scenario_advisory=prepare_advisory(candidates,source_options,scenario_resources,proposal_conflicts,limits,fixed_proposals=fixed_proposals)
         planned, scenario_first_come_verified = _allocate_first_come(sc, sr, timestamps, expansion_limits=sl)
         planned=public_result(planned)
         expansion_scenario = {

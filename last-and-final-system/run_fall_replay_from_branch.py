@@ -22,12 +22,15 @@ def invoke(name, *args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', type=Path, required=True, help='A new local output directory')
+    p.add_argument('--prepare-only', action='store_true',
+                   help='Prepare shared source evidence without fitting or allocating either tree')
     args = p.parse_args()
     run = args.output.resolve()
     run.mkdir(parents=True, exist_ok=False)
     sources, data, features, models = run/'sources', run/'last_final', run/'features', run/'models'
     sources.mkdir()
-    invoke('train_from_organized.py', '--output', models)
+    if not args.prepare_only:
+        invoke('train_from_organized.py', '--output', models)
     invoke('prepare_fall_source_tables.py', '--output', sources/'clean')
     invoke('prepare_fall_timetables.py', '--output', data)
     resis = sources/'resis'
@@ -38,8 +41,9 @@ def main():
     invoke('prepare_fall_tree_inputs.py', '--source', sources/'clean', '--timetable', data, '--output', features)
     shutil.copyfile(features/'fall_strict_option_clashes.csv', data/'fall_strict_option_clashes.csv')
     invoke('build_current_fall_clashes.py', '--run', run)
-    invoke('run_prepared_fall.py', '--run', run, '--models', models)
-    print(f'Local retrospective results: {data}')
+    if not args.prepare_only:
+        invoke('run_prepared_fall.py', '--run', run, '--models', models)
+    print(f'Local prepared evidence: {run}' if args.prepare_only else f'Local retrospective results: {data}')
 
 
 if __name__ == '__main__':

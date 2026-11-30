@@ -4,15 +4,16 @@
 
 | Area | Contents |
 | --- | --- |
-| [System](last-and-final-system/README.md) | Preliminary checks, approved 34/11-input training and prediction, PR #53 allocator, capacity handling and system tests. Model choice remains pending. |
+| [System](last-and-final-system/README.md) | Selected 18-input model (11 base + 7 competition inputs), preliminary checks, PR #53 allocator, capacity handling and system tests. One command: `run_selected_from_branch.py`. Historical 34/11 comparison commands remain available. |
 | [Experimental analysis and code](experiments/README.md) | Rudy's review page, aggregate results, tuning, comparisons and experiment tests. This folder is optional and can be removed after model selection. |
 | [Data](last_final_data/README.md) | The existing organized training, Fall, timetable, section and source data. Paths and source files are preserved. |
 
 The system does not import from `experiments/`. Generated models and
 student-level results belong in ignored `local-output/`, not in the branch.
 The web application and supporting `model/`, `pipeline/` and `docs/` folders
-remain in place. This organization does not select a model or change deployment
-behavior.
+remain in place. Website deployment behavior is unchanged. Karen selected the current updated 11-input model
+for refinement on 30 November 2026 because the department prefers less input
+preparation. See the [selected model and eleven-input contract](last-and-final-system/SELECTED_MODEL.md).
 
 Course request review for the AUB EECE department: staff upload student course requests,
 the system suggests sections (scored by a model, then a joint optimizer), and staff approve,

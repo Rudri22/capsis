@@ -12,12 +12,19 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-parser = argparse.ArgumentParser(description="Run both trees and the joint allocator on prepared Fall data")
+parser = argparse.ArgumentParser(description="Run approved trees and the joint allocator on prepared Fall data; --schema 11 runs only the smaller tree")
 parser.add_argument("--run", type=Path, required=True)
 parser.add_argument("--models", type=Path, required=True)
 parser.add_argument("--updated-inputs", type=Path)
 parser.add_argument("--results-output", type=Path, help="New directory for results, keeping prepared data intact")
+parser.add_argument('--schema', choices=('both', '11', '34', 'selected'), default='both',
+                    help='Run just one tree; both retains the historical comparison behavior; selected runs the 18-input model')
+parser.add_argument('--competition', type=Path,
+                    help='Competition-input directory (required for --schema selected)')
 args = parser.parse_args()
+if args.schema == 'selected' and not args.competition:
+    parser.error('--schema selected requires --competition')
+schemas = ('34', '11') if args.schema == 'both' else (args.schema,)
 project=Path(__file__).resolve().parent; root=project.parent; private=args.run.resolve(); source=private/'sources'; data=private/'last_final'
 sys.path[:0]=[str(project),str(project/'pr53/web'),str(project/'replay_model'),str(root/'model')]
 from prepare_fall_tree_inputs import validate, digest, ARCHIVE_SHA256
@@ -35,7 +42,7 @@ if digest(data/'fall_strict_option_clashes.csv') != manifest['outputs']['fall_st
 model_metadata=json.loads((args.models/'training_metadata.json').read_text(encoding='utf-8'))
 if model_metadata.get('training_sha256') != digest(root/'last_final_data/34 input clean data.csv'):
  raise ValueError('Models do not match the current approved training data')
-for m in ('34','11'):
+for m in schemas:
  info=model_metadata['models'][m]
  if digest(args.models/info['model_file']) != info['model_sha256']:
   raise ValueError('A trained model has changed; retrain it')
@@ -51,6 +58,7 @@ from joint_stage import Resource
 from candidate_evidence import SeatEvidence,RoomEvidence
 from request_class_evidence import resolve_class_level
 import system
+from course_identity import course_key, group_allocator_resources, config_digest
 
 def read(p):return pd.read_csv(p,dtype=str,keep_default_na=False)
 def num(x):
@@ -75,6 +83,15 @@ if args.updated_inputs:
  table=load_updated(args.updated_inputs,'fall',table,root,run=private)
 elif model_metadata.get('feature_version','original') != 'original':
  raise ValueError('Updated models require updated Fall inputs')
+if 'selected' in schemas:
+ comp=args.competition.resolve()/'fall-competition-features.csv'
+ if digest(comp) != model_metadata.get('competition_fall_sha256'):
+  raise ValueError('Competition features do not match the selected model metadata')
+ extra=pd.read_csv(comp,dtype={'request_id':str}).set_index('request_id')
+ from model_selection import COMPETITION_INPUTS
+ if list(extra.columns)!=COMPETITION_INPUTS or not table.index.equals(extra.index):
+  raise ValueError('Fall competition features do not match the selected 18-input contract or cohort')
+ table=pd.concat([table.drop(columns=COMPETITION_INPUTS,errors='ignore'),extra],axis=1)
 results_output=args.results_output.resolve() if args.results_output else data
 if args.results_output:results_output.mkdir(parents=True,exist_ok=False)
 if any((results_output/name).exists() for name in ('capacity_snapshot.csv','fall_34_system_results.csv','fall_11_system_results.csv')):
@@ -100,6 +117,7 @@ for rid in table.index:
   'already_registered_crn':already,
   'class_level_source':level_source,
   'submitted_at':r.completion_time or None,'graduating_this_term':None,'technical_elective':None})
+ raw_requests[-1]['course_group']=course_key(term,r.course)
 
 resources={}; section_evidence={}; missing_reasons={}
 from replay_capacity import cohort_snapshot,room_inventory,verify_proposals,CAPACITY_BASIS
@@ -162,11 +180,23 @@ for r in frame.itertuples():
 
 approved={key:num(sections.loc[key.removeprefix('section:'),'section_historical_over_capacity']) for key in resources if key.startswith('section:') and key.removeprefix('section:') in sections.index and num(sections.loc[key.removeprefix('section:'),'published_capacity_used']) not in (None,0) and num(sections.loc[key.removeprefix('section:'),'section_historical_over_capacity']) is not None}
 limits={course:int(g.course_historical_over_capacity_total.iloc[0]) for course,g in sections.groupby('course') if num(g.course_historical_over_capacity_total.iloc[0]) is not None}
+grouped_limits={}
+for course,limit in limits.items():
+ key=course_key(term,course);grouped_limits[key]=grouped_limits.get(key,0)+limit
+limits=grouped_limits
+resources,section_course_groups=group_allocator_resources(term,resources,room_limits)
 categories=['requested section','another section','new section','rejected'];summary={}
-for model in ('34','11'):
+for model in schemas:
  artifact=args.models/f'tree_{model}_inputs_final.joblib'; fitted=joblib.load(artifact); features=table[fitted['inputs']]
+ if model == '11' and args.schema == '11':
+  from model_selection import input_quality
+  quality=input_quality(features)
+  (results_output/'input_quality_11.json').write_text(json.dumps(quality,indent=2),encoding='utf-8')
+  features.to_csv(results_output/'tree_inputs_11.csv',index=True,index_label='request_id')
  print('Running real Fall replay:',model,'inputs,',len(table),'requests and',len(options),'options',flush=True)
- result=system.run_system(term_code=term,checker=checker,features=features,requests=raw_requests,options=options,resources=resources,resource_term_code=term,model_artifact=artifact,historical_course_limits=limits,approved_section_expansions=approved,manual_choices={})
+ result=system.run_system(term_code=term,checker=checker,features=features,requests=raw_requests,options=options,resources=resources,resource_term_code=term,model_artifact=artifact,historical_course_limits=limits,approved_section_expansions=approved,manual_choices={},section_course_groups=section_course_groups)
+ if 'tree_extension' in result:
+  (results_output/f'tree_extension_{model}.json').write_text(json.dumps(result['tree_extension'],indent=2),encoding='utf-8')
  capacity_audit=verify_proposals(result['proposals'],capacity_snapshot,room_limits,rooms_by_section)
  scenario_audit=verify_proposals(result['historical_expansion_scenario']['proposals'],capacity_snapshot,room_limits,rooms_by_section)
  (results_output/f'capacity_audit_{model}.json').write_text(json.dumps({'main':capacity_audit,'historical_expansion_scenario':scenario_audit},indent=2),encoding='utf-8')
@@ -185,13 +215,22 @@ for model in ('34','11'):
   records.append({'request_id':rid,'student':r.student,'course':r.course,'requested_crn':r.requested_crn,'recorded_tree_label':table.loc[rid,'decision'],'recorded_outcome':d.outcome,'recorded_placed_crn':d.placed_crn,'tree_prediction':predictions[rid],'proposed_crn':o['crn'] if o else '', 'requested_section_in_timetable':result['requested_section_in_timetable'].get(rid,''),'switch_from_crn':o.get('switch_from_crn','') if o else '', 'existing_course_crns_in_timetable':'|'.join(held),'tentative_crn_pending_tie':p['crn'] if p else '', 'staff_review':result['staff_review'].get(rid,''),'capacity_increase_crns_for_review':'|'.join(inc.get(rid,[])), 'historical_expansion_scenario_crn':planned[rid]['crn'] if rid in planned else '', 'scenario_requires_staff_approval':rid in planned,'candidate_evidence_gaps':' | '.join(sorted({missing_reasons[sid(v)] for v in frame.loc[frame.request_id.eq(rid),'option_id'] if sid(v) in missing_reasons}))})
   records[-1].update(combined_proposal_clash=o.get('combined_proposal_clash') if o else None,
                      effective_clash=o.get('effective_clash') if o else None)
+  records[-1]['course_group']=course_key(term,r.course)
+  records[-1]['pipeline_route']=result.get('tree_extension',{}).get('routes',{}).get(rid,'legacy joint')
+  records[-1]['proposal_origin']=o.get('proposal_origin','') if o else ''
  out=pd.DataFrame(records);out.to_csv(results_output/f'fall_{model}_system_results.csv',index=False)
  summary[model]={'requests':len(out),'tree_correct':int(out.tree_prediction.eq(out.recorded_tree_label).sum()),'tree_prediction_distribution':out.tree_prediction.value_counts().to_dict(),'proposed_sections':len(proposals),'requested_section_in_timetable_needs_review':len(result['requested_section_in_timetable']),'staff_review':len(result['staff_review']),'tie_requests':len({i for x in result['priority_ties'] for i in x['request_ids']}),'capacity_increase_request_count':len(inc),'selected_crn_agrees_recorded':int(((out.proposed_crn!='') & out.proposed_crn.eq(out.recorded_placed_crn)).sum()),'optimizer':result['optimizer_diagnostics'],'historical_expansion_scenario':{'proposals':len(planned),'all_require_staff_review':True,'added_seats':scenario['additional_seats_by_section'],'optimizer':scenario['optimizer_diagnostics']},'review_reasons':out.staff_review[out.staff_review.ne('')].value_counts().to_dict()}
  summary[model].update(requests_without_suggestion=len(out)-len(proposals),
   suggestions_requiring_staff_review=int((out.proposed_crn.ne('')&out.staff_review.ne('')).sum()),
   combined_timetable={k:v for k,v in result['combined_timetable'].items() if k not in ('overlap_pairs','unknown_pairs','requests_with_overlaps','requests_with_unknown_pairs','requests_with_unknown_student')},
   advisory_clash_priority=result['advisory_clash_priority'])
+ if 'tree_extension' in result:
+  ext=result['tree_extension']
+  summary[model]['tree_extension']={k:ext[k] for k in ['route_counts','requested_section_suggestions','staff_override_suggestions','fixed_stage_suggestions','allocator_suggestions','joker_overrides_tree_category','requested_reservations_first']}
+  summary[model]['tree_extension']['allocator_input_requests']=len(ext['allocator_input_request_ids'])
+  summary[model]['tree_extension']['allocator_input_options']=ext['allocator_input_options']
  print(json.dumps(summary[model],indent=2),flush=True)
 report={'cohort':'188 selected requests; 202710-0185 excluded','warning':'Conditional retrospective replay: selected placements are assumed included in the archive; noncohort seats are protected. No actual registrations changed.','model_role':model_metadata.get('baseline_type','trained decision tree'),'capacity_basis':CAPACITY_BASIS,'capacity_reconciliation':capacity_info,'options_checked':len(options),'resource_sections_complete':len(section_evidence),'resource_sections_incomplete':len(missing_reasons),'models':summary}
+report['course_groups_sha256']=config_digest()
 (results_output/'fall_final_system_replay.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 

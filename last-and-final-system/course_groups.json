@@ -1,0 +1,7 @@
+{
+  "confirmed_by": "Karen, 30 November 2026: EECE 503P and EECE 798S are the same course and their paired CRNs are the same sections.",
+  "groups": [
+    {"term_code": "202610", "course": "EECE 503P / EECE 798S", "title": "Agentic Systems", "codes": ["EECE 503P", "EECE 798S"], "sections": {"1": ["13169", "13171"]}},
+    {"term_code": "202710", "course": "EECE 503P / EECE 798S", "title": "Agentic Systems", "codes": ["EECE 503P", "EECE 798S"], "sections": {"1": ["11461", "11506"], "2": ["11462", "11507"]}}
+  ]
+}

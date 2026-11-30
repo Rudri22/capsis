@@ -4,13 +4,15 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 
 ## Order and model
 
-- Use PR #53's feasibility rules without allocating first, then the decision tree, then the PR #53 joint optimizer. Compare separately trained 34-input and 11-input trees.
+- Use PR #53's feasibility rules without allocating first, then the decision tree, then the PR #53 joint optimizer. Karen selected the current updated 11-input model on 30 November 2026 because the department prefers less preparation. Keep 34-input and retrained variants as research comparisons, not silent replacements.
 - Use the organized data and the correct semester's sections, rooms and limits. Semester scopes the allocator; it is not an additional tree feature.
 - This experiment skips prerequisite checks because completed-course histories are unavailable. Skipped is not verified eligibility. A future form may capture prerequisite evidence.
 - The user confirmed students outside the major may take engineering courses; do not reject solely for being outside the major. The Fall 202710 request 202710-0226 also has a staff note stating Dr. Ammar approved its major restriction. Other missing section-specific evidence remains unknown.
 - The proposed department checklist records graduation/progression need, repeats, class, major, restrictions, petitions, existing registrations, schedules, capacity and balance. Use supported evidence; blank or unverified remains unknown. Major alone is not a priority rank, and a petition is not an approved exception.
 
 ## Priorities and competition
+
+- Karen's clarified tree-extension policy reserves valid fixed requested-section recommendations first. The section allocator then applies the department priorities within the remaining another-section/joker pool. Do not silently restore competition across the two stages or claim that the sequential result maximizes all-request placements under the former policy.
 
 - Prioritize E4 requests in both semesters, with the Spring E4 priority higher. The PR #53 objective first maximizes placements, then applies priority and further objectives. An unknown class is not evidence of E4.
 - A known timetable clash is advisory, not a placement blocker, and reduces priority. Students manage any changes to other registrations. A missing clash status stays unknown.
@@ -20,14 +22,18 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 
 ## Section recommendations
 
-- Begin with the tree's requested or alternative section category. If jointly considering other feasible sections increases the number of placements, allow the alternative and record the departure from the tree recommendation. A documented request for any section permits any candidate for the same course; missing preferences remain unknown.
-- If the tree predicts another section, suggest a feasible alternative; the requested section may be considered when it is the only feasible listed section or the joint fallback yields more placements. Explain every departure.
+- Explicit permission for any section makes the request a joker regardless of all four tree categories, including rejected and new-section predictions. Missing preferences and lists of particular CRNs do not establish any-section permission.
+- The section allocator receives only another-section requests and jokers. A nonjoker another-section request may use only sections other than its explicitly requested CRNs; there is no requested-section fallback, including labs and historical scenarios. A joker may use any checked option of the same course under its permitted registration code.
+- Regular requested-section predictions are not section-allocator inputs. Validate their single fixed requested CRN, resolve fixed-seat competition using department priorities/submission evidence, and reserve accepted seats first. Missing/multiple fixed CRNs, infeasibility and unresolved ties go to staff review. Fixed recommendation validation shares the PR53 resource engine but cannot choose a different section.
 - A same-course section switch is an advisory proposal; do not silently drop or register anyone. If the timetable already contains the requested section, verify the record and timing instead of automatically declaring the request resolved.
 - The already-held requested-section check applies regardless of tree category. A failed, full or resource-unverified alternative does not count as a feasible escape from a requested-seat priority contest.
-- For labs, prefer the requested section when its starting occupancy rate is no higher than that of available alternatives. Permit a different section when the joint fallback increases placements, subject to known resource constraints, and report the departure. This placement improvement is not proof a new section would otherwise have opened; room capacity and other meeting evidence remain relevant.
-- A new-section prediction identifies the course and demand; staff confirm CRN, time, room, instructor and capacity. A rejection prediction goes to staff review rather than automatically rejecting the student.
+- Check new proposals against fixed requested recommendations as well as one another. Preserve advisory clash priority and count each affected fixed request once. Reserve unresolved requested-seat tie capacity until staff decide; do not spend a section allowance twice across stages.
+- For nonjokers, new-section predictions identify the course and demand for staff confirmation, and rejection predictions go to staff review. Neither category enters the section allocator. Joker permission overrides these category routes; original tree predictions remain recorded unchanged.
+- An explicit staff CRN override is checked and reserved as a fixed staff decision outside the section allocator; report it separately from automatic tree recommendations.
 
 ## Capacities and rooms
+
+- Karen confirms EECE 503P and EECE 798S are one Agentic Systems course. Use only the term-scoped pairs in `course_groups.json`: CRNs 13169/13171 in 202610, and 11461/11506 plus 11462/11507 in 202710. Count each pair as one physical section in course demand, distribution and room-balance reporting. Preserve code-specific CRNs, input fields, eligibility checks and published quotas; this identity does not automatically transfer a student's registration code or authorize extra seats. Physical room constraints stay shared. Historical expansion scenarios pool the confirmed course only for explicit staff review.
 
 - Keep the student-facing published section capacity separate from physical room capacity and course-level extra-seat policy. Check each required room and any shared-room constraint; balance sections by occupancy rate.
 - The user approves increases supported by the recorded extra seats for the same section. In a retrospective test, the section's recorded enrollment above its known, positive published capacity is the maximum supported increase. Count any existing enrollment above capacity against that allowance, and still enforce all room and shared-room limits. A missing or zero published capacity does not establish an increase; the pooled course total must not be treated as approval for an individual section. Such end-of-period evidence is retrospective and is not a verified prospective authorization for future semesters.

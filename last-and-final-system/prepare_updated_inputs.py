@@ -16,6 +16,7 @@ from feasibility_stage import create_checker
 from prepare_fall_timetables import ENTRY, MEETING
 from updated_inputs import recalculate, check_candidates, audit_records, UPDATED_COLUMNS
 from prepare_fall_tree_inputs import digest, validate
+from course_identity import merge_course_features, archived_sections, config_digest, CONFIG, GROUPED_COLUMNS
 
 
 def training_timetables(reference, output):
@@ -127,6 +128,8 @@ def prepare(root,run,output):
     checks=check_candidates(checker,candidates)
     choices=requested_choices(requests[requests.request_id.isin(original.index)],candidates)
     train=recalculate(original,candidates,checks,choices)
+    inventory=archived_sections(root)
+    train,training_course_groups=merge_course_features(train,requests,inventory)
     train.to_pickle(output/'training_updated.pkl')
     (output/'training_checks.json').write_text(json.dumps(audit_records(checks),indent=2),encoding='utf-8')
     fall=pd.read_pickle(run/'features/fall_tree_inputs.pkl')
@@ -136,23 +139,25 @@ def prepare(root,run,output):
     fall_checks=check_candidates(fall_checker,options)
     fall_requests=pd.read_csv(run/'sources/clean/requests.csv',dtype=str,keep_default_na=False)
     updated=recalculate(fall,options,fall_checks,requested_choices(fall_requests,options))
+    updated,fall_course_groups=merge_course_features(updated,fall_requests,inventory)
     updated.to_pickle(output/'fall_updated.pkl')
     (output/'fall_checks.json').write_text(json.dumps(audit_records(fall_checks),indent=2),encoding='utf-8')
     unresolved=[rid for term in matching.values() for rid in term['unresolved_request_ids']]
     def changes(a,b):
-        return {c:int((~(a[c].eq(b[c]) | (a[c].isna() & b[c].isna()))).sum()) for c in UPDATED_COLUMNS}
+        return {c:int((~(a[c].eq(b[c]) | (a[c].isna() & b[c].isna()))).sum()) for c in (*UPDATED_COLUMNS,*GROUPED_COLUMNS)}
     def stats(checked):
         from collections import Counter
         c=Counter(f'{r.rule}_{r.status}' for rules in checked.values() for r in rules)
         return dict(options=len(checked),hard_failed_options=sum(any(r.status=='FAIL' for r in rules) for rules in checked.values()),rules=dict(c))
     report=dict(training_requests=len(train),fall_requests=len(updated),matched_training_requests=930-len(unresolved),
-        unresolved_source_identities=unresolved,matching=matching,updated_columns=list(UPDATED_COLUMNS),
+        unresolved_source_identities=unresolved,matching=matching,updated_columns=list(UPDATED_COLUMNS)+list(GROUPED_COLUMNS),
+        course_groups_sha256=config_digest(),course_groups=dict(training=training_course_groups,fall=fall_course_groups),
         training_changes=changes(original,train),fall_changes=changes(fall,updated),
         training_checks=stats(checks),fall_checks=stats(fall_checks),
-        note='Retrospective. All 930/188 requests retained. Unresolved source identities use approved request fields only; no borrowed CRN, time, notes or override history. Historical R5 evidence remains unknown. Counts are clash-free options without hard failures, not verified full eligibility. R3 off, R5 warn. All other approved features unchanged.',
-        inputs={str(p.relative_to(root)):digest(p) for p in [root/'last_final_data/34 input clean data.csv',root/'last_final_data/training data time tables.csv',root/'last_final_data/real department data.zip']},
+        note='Retrospective. All 930/188 requests retained. Only the clash inputs and three explicitly confirmed shared-course aggregates change. Registration-code-specific inputs and limits stay separate. Unresolved identities and missing evidence remain unknown. R3 off, R5 warn.',
+        inputs={str(p.relative_to(root)):digest(p) for p in [root/'last_final_data/34 input clean data.csv',root/'last_final_data/training data time tables.csv',root/'last_final_data/real department data.zip',CONFIG,root/'last_final_data/other data/resis source tables.zip']},
         fall_feature_manifest_sha256=digest(run/'features/manifest.json'))
-    report['outputs']={name:digest(output/name) for name in ['training_updated.pkl','fall_updated.pkl','training_checks.json','fall_checks.json','training_candidates.csv']}
+    report['outputs']={name:digest(output/name) for name in ['training_updated.pkl','fall_updated.pkl','training_checks.json','fall_checks.json','training_candidates.csv','training_sources/requests.csv']}
     (output/'manifest.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in report.items() if k not in ('matching','inputs','outputs')},indent=2))
 

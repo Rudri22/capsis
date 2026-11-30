@@ -12,7 +12,22 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install pytest
 ```
 
-## Original-input training and full replay
+## Selected 18-input system (one command)
+
+For the selected 18-input model, use:
+
+```powershell
+.\.venv\Scripts\python.exe last-and-final-system/run_selected_from_branch.py --output local-output/selected-system-run
+```
+
+This prepares shared sources, builds the updated inputs, builds the seven
+competition inputs, trains the 18-input model, and runs checks -> tree ->
+allocator on the 188 Fall requests. See [SELECTED_MODEL.md](SELECTED_MODEL.md)
+for the inputs, recipe and per-step commands. It never registers a student or
+opens a section. The commands below retain the historical 34/11 comparison
+workflow.
+
+## Historical 34/11 comparison replay
 
 ```powershell
 .\.venv\Scripts\python.exe last-and-final-system/run_fall_replay_from_branch.py --output local-output/system-run/original
@@ -37,9 +52,17 @@ Using the original run above:
 On macOS/Linux use `.venv/bin/python`. Outputs refuse to overwrite prior runs.
 An updated model must receive the matching verified updated inputs. Passing an
 explicit model directory determines which fitted configuration is evaluated;
-these commands do not select a final model or change inference defaults.
+these comparison commands do not replace the selected updated 11-input model.
 
 ## Capacity and policy checks
+
+The selected [tree-extension policy](TREE_EXTENSION.md) checks and reserves fixed
+requested recommendations first. Only alternatives and explicit any-section
+jokers enter the section allocator; joker permission overrides every original
+tree category. The current cohort yields 73 allocator inputs and 134 full-system
+suggestions across all 188 requests. See the saved `tree_extension_11.json` for
+the complete partition and reservation audit. These totals describe different
+stages and must not be added together.
 
 The replay retains noncohort seats and saves `capacity_snapshot.csv`,
 `room_resource_inventory.json` and audits for both model schemas. It checks

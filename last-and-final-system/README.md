@@ -1,8 +1,17 @@
-# CAP-SIS system before model selection
+# CAP-SIS system: selected 18-input model
 
-This folder holds the current system: preliminary checks, an approved decision
-tree and the pinned PR #53 joint allocator. The final model has not yet been
-selected. Experimental analysis and model-selection tools are separated into
+This folder holds the whole system: preliminary checks, the selected 18-input
+decision tree (11 base + 7 competition inputs) and the pinned PR #53 joint
+allocator. Karen selected the 18-input model on 30 November 2026 because it
+matches more department decisions and gives more students their requested
+section than the 11-input model on the 188 Fall requests. `run_selected_from_branch.py`
+prepares sources, builds the competition inputs, trains the model and runs
+checks -> tree -> allocator in one command. Read [the selected model contract](SELECTED_MODEL.md).
+The current [tree-extension routing](TREE_EXTENSION.md) sends only another-section
+requests and explicit any-section jokers to the section allocator. Fixed
+requested recommendations are checked and reserved first. Nonjoker rejection
+and new-section categories remain staff-review paths.
+Experimental analysis and model-selection tools are separated into
 [experiments](../experiments/README.md), where Rudy can review their results.
 
 ## Run the system
@@ -12,7 +21,9 @@ replay commands. [ALLOCATOR_RULES.md](ALLOCATOR_RULES.md) records the approved
 department policy; [INPUT_VERSION_PROGRESS.md](INPUT_VERSION_PROGRESS.md)
 describes supported input preparation and remaining source gaps.
 
-The active portable entry point is `run_fall_replay_from_branch.py`. It rebuilds
+The selected entry point is `run_selected_from_branch.py`. It prepares sources,
+trains only the updated 11-input model and runs only that tree through the
+allocator. The historical comparison entry point is `run_fall_replay_from_branch.py`. It rebuilds
 the prepared Fall evidence from organized branch inputs and runs both approved
 schemas. `train_from_organized.py` trains the 34-input and 11-input models;
 `prepare_updated_inputs.py` prepares the optional updated inputs.
@@ -23,8 +34,9 @@ remain historical; use the portable commands in the execution guide.
 `proposal_timetables.py` checks the combined new suggestions for each known
 student. `advisory_clashes.py` uses internal soft resources with the unchanged
 PR #53 optimizer to reduce clash priority without making clashes a hard blocker.
-Already-held requested sections require review for every tree category, and sole
-feasibility is determined before requested-seat competition applies priority.
+Already-held requested sections require review for every tree category. Fixed
+requested recommendations reserve capacity first. The section allocator receives
+only alternatives and jokers; it cannot move a regular requested recommendation.
 
 ## What stays fixed
 
@@ -45,5 +57,6 @@ Generated models and student-level results stay in ignored `local-output/`.
 System modules do not import the optional `experiments/` folder. Run system
 checks with `python -m pytest last-and-final-system -q`. Run optional experiment
 checks with `python -m pytest experiments -q`. Both may be tested together.
-After a model is chosen, the selected artifact and preparation/configuration
-can be retained while the experiments folder is removed.
+The selected artifact and preparation/configuration do not depend on experiments.
+Keep that optional folder while refinements and their comparisons are still being
+reviewed; choosing the model does not require deleting the research history.
