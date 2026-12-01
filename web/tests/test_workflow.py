@@ -1291,6 +1291,7 @@ def test_reserve_labels_replace_expansion_and_authorization(client, ready, admin
         reverse("workflow:requests"), {"term": ready.term_id, "course": ready.course.code}
     )
     assert b"Course budget remaining" not in response.content
+    assert b"Assignable now" not in response.content
     assert b"Public registration limit" in response.content
     for label in (
         b"Room to expand",

@@ -92,9 +92,9 @@ def capacity_context(request, term):
     balances = services.seat_balances(term)
     plan = services.latest_plan(term)
     replay = not plan and demo_tree.available(term)
-    replay_balances, replay_pools = {}, None
+    replay_balances = {}
     if replay:
-        replay_balances, replay_pools = demo_tree.section_balances(
+        replay_balances, _ = demo_tree.section_balances(
             term, demo_tree.results(term), demo_tree.review_records(term)
         )
     sections = list(
@@ -146,12 +146,6 @@ def capacity_context(request, term):
         "setup_locked": services.setup_locked(term),
         "has_headroom_source": services.SeatHeadroom.objects.filter(section__term=term).exists(),
         "replay_seat_baseline": replay,
-        "assignable": services.assignable_capacity(
-            term,
-            [s for s in sections if not s.issues and not s.closed],
-            replay_balances if replay else balances,
-            remaining_pools=replay_pools,
-        ),
         "course_sections": sections,
         "reserve_remaining": reserve_remaining,
         "reserve_total": reserve_total,
