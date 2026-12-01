@@ -18,4 +18,6 @@ for (const action of ["pair", "sync"]) {
     finally { button.disabled = false; }
   });
 }
-display();
+display().catch(() => {
+  document.getElementById("status").textContent = "Chrome could not read the connector settings. Reload the extension and try again.";
+});
