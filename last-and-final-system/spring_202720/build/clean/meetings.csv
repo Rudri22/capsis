@@ -1,0 +1,279 @@
+term_code,academic_year,term_type,crn,component,days,start_minute,end_minute,room
+202720,2026-27,spring,21259,lecture,M,540.0,590.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21259,lecture,M,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21259,lecture,WF,540.0,590.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21260,lecture,M,480.0,530.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21260,lecture,WF,480.0,530.0,Ray Irani Oxy Eng'g Complex 224B
+202720,2026-27,spring,21260,lecture,W,1020.0,1125.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21261,lecture,MW,480.0,530.0,Bechtel Engineering Building 111
+202720,2026-27,spring,21261,lecture,M,1020.0,1125.0,Bechtel Engineering Building 107
+202720,2026-27,spring,21261,lecture,F,480.0,530.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21262,lecture,MW,480.0,530.0,Bechtel Engineering Building 111
+202720,2026-27,spring,21262,lecture,M,1020.0,1125.0,Bechtel Engineering Building 107
+202720,2026-27,spring,21262,lecture,F,480.0,530.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21263,lecture,M,600.0,650.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21263,lecture,WF,600.0,650.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21263,lecture,W,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21264,lecture,M,600.0,650.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21264,lecture,WF,600.0,650.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21264,lecture,W,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21265,lecture,MW,600.0,650.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21265,lecture,M,1020.0,1125.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21265,lecture,F,600.0,650.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21266,lecture,MW,600.0,650.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21266,lecture,M,1020.0,1125.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21266,lecture,F,600.0,650.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21267,lecture,M,540.0,590.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21267,lecture,M,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21267,lecture,WF,540.0,590.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21268,lecture,MF,480.0,530.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21268,lecture,T,1020.0,1125.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21268,lecture,W,480.0,530.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21269,lecture,MF,480.0,530.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21269,lecture,T,1020.0,1125.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21269,lecture,W,480.0,530.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21270,lecture,MW,540.0,590.0,Ray Irani Oxy Eng'g Complex 224C
+202720,2026-27,spring,21270,lecture,R,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21270,lecture,F,540.0,590.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21271,lecture,MW,540.0,590.0,Ray Irani Oxy Eng'g Complex 224C
+202720,2026-27,spring,21271,lecture,R,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21271,lecture,F,540.0,590.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21272,lecture,MF,540.0,590.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21272,lecture,T,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21272,lecture,W,540.0,590.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21273,lecture,MF,540.0,590.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21273,lecture,T,1020.0,1125.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21273,lecture,W,540.0,590.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21274,lecture,M,480.0,530.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21274,lecture,WF,480.0,530.0,Ray Irani Oxy Eng'g Complex 224B
+202720,2026-27,spring,21274,lecture,W,1020.0,1125.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21275,lecture,MWF,480.0,530.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21275,lecture,M,840.0,945.0,CCC Science Research Blg.(SRB) 201
+202720,2026-27,spring,21276,lecture,TR,570.0,645.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21276,lecture,T,840.0,945.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21277,lecture,MWF,480.0,530.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21277,lecture,T,840.0,945.0,CCC Science Research Blg.(SRB) 203
+202720,2026-27,spring,21278,lecture,MWF,480.0,530.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21278,lecture,W,840.0,945.0,CCC Science Research Blg.(SRB) 201
+202720,2026-27,spring,21279,lecture,MWF,480.0,530.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21279,lecture,M,840.0,945.0,CCC Science Research Blg.(SRB) 217
+202720,2026-27,spring,21280,lecture,MWF,480.0,530.0,Bechtel Engineering Building 211
+202720,2026-27,spring,21280,lecture,R,840.0,945.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21281,lecture,MWF,480.0,530.0,Bechtel Engineering Building 211
+202720,2026-27,spring,21281,lecture,F,840.0,945.0,CCC Science Research Blg.(SRB) 201
+202720,2026-27,spring,21282,lecture,TR,480.0,555.0,Bechtel Engineering Building 209
+202720,2026-27,spring,21282,lecture,W,840.0,945.0,CCC Science Research Blg.(SRB) 203
+202720,2026-27,spring,21283,lecture,TR,480.0,555.0,Bechtel Engineering Building 209
+202720,2026-27,spring,21283,lecture,R,840.0,945.0,CCC Science Research Blg.(SRB) 203
+202720,2026-27,spring,21284,lecture,TR,570.0,645.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21284,lecture,F,840.0,945.0,CCC Science Research Blg.(SRB) 203
+202720,2026-27,spring,21285,lecture,M,840.0,945.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21285,lecture,TR,480.0,555.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21286,lecture,TR,480.0,555.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21286,lecture,T,840.0,945.0,CCC Science Research Blg.(SRB) 217
+202720,2026-27,spring,21287,lecture,TR,480.0,555.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21287,lecture,W,840.0,945.0,CCC Science Research Blg.(SRB) 207
+202720,2026-27,spring,21288,lecture,TR,480.0,555.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21288,lecture,R,840.0,945.0,CCC Science Research Blg.(SRB) 215
+202720,2026-27,spring,21289,lecture,TR,480.0,555.0,Bechtel Engineering Building 202
+202720,2026-27,spring,21289,lecture,F,840.0,945.0,CCC Science Research Blg.(SRB) 217
+202720,2026-27,spring,21290,lecture,TR,480.0,555.0,Bechtel Engineering Building 202
+202720,2026-27,spring,21290,lecture,T,840.0,945.0,CCC Science Research Blg.(SRB) 205
+202720,2026-27,spring,21291,lecture,TR,480.0,555.0,Ray Irani Oxy Eng'g Complex 210-B
+202720,2026-27,spring,21291,lecture,W,840.0,945.0,CCC Science Research Blg.(SRB) 217
+202720,2026-27,spring,21292,lecture,TR,480.0,555.0,Ray Irani Oxy Eng'g Complex 210-B
+202720,2026-27,spring,21292,lecture,R,840.0,945.0,CCC Science Research Blg.(SRB) 205
+202720,2026-27,spring,21293,lecture,MWF,540.0,590.0,Bechtel Engineering Building 107
+202720,2026-27,spring,21293,lecture,M,1020.0,1125.0,Bechtel Engineering Building 205
+202720,2026-27,spring,21294,lecture,MWF,540.0,590.0,Bechtel Engineering Building 111
+202720,2026-27,spring,21294,lecture,W,1020.0,1125.0,Ray Irani Oxy Eng'g Complex 210-A
+202720,2026-27,spring,21295,lecture,MWF,540.0,590.0,Ray Irani Oxy Eng'g Complex 224B
+202720,2026-27,spring,21295,lecture,T,1020.0,1125.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21296,lecture,MWF,600.0,650.0,Ray Irani Oxy Eng'g Complex 224A
+202720,2026-27,spring,21296,lecture,M,1020.0,1125.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21297,lecture,MWF,600.0,650.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21297,lecture,W,1020.0,1125.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21298,lecture,MWF,480.0,530.0,Bechtel Engineering Building 107
+202720,2026-27,spring,21299,lecture,MWF,480.0,530.0,Bechtel Engineering Building 212
+202720,2026-27,spring,21300,lecture,MWF,660.0,710.0,Bechtel Engineering Building 203
+202720,2026-27,spring,21301,lecture,MWF,660.0,710.0,Ray Irani Oxy Eng'g Complex 224B
+202720,2026-27,spring,21302,lecture,MWF,840.0,890.0,Ray Irani Oxy Eng'g Complex 224A
+202720,2026-27,spring,21303,lecture,MWF,540.0,590.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21304,lecture,MWF,540.0,590.0,Bechtel Engineering Building 212
+202720,2026-27,spring,21305,lecture,MWF,540.0,590.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21306,lecture,TR,570.0,645.0,Bechtel Engineering Building 212
+202720,2026-27,spring,21307,lecture,TR,570.0,645.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,21308,lecture,TR,570.0,645.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21309,lecture,M,660.0,825.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21310,lecture,F,840.0,1005.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21311,lecture,M,840.0,1005.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21312,lecture,T,840.0,1005.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21313,lecture,R,840.0,1005.0,Ray Irani Oxy Eng'g Complex 521
+202720,2026-27,spring,21314,lecture,M,840.0,1005.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21315,lecture,T,660.0,825.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21316,lecture,T,840.0,1005.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21317,lecture,W,660.0,825.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21318,lecture,W,840.0,1005.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21319,lecture,R,660.0,825.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21320,lecture,R,840.0,1005.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21321,lecture,F,660.0,825.0,Ray Irani Oxy Eng'g Complex 511
+202720,2026-27,spring,21322,lecture,MWF,600.0,650.0,Ray Irani Oxy Eng'g Complex 210-A
+202720,2026-27,spring,21322,lecture,T,840.0,1005.0,CCC Science Research Blg.(SRB) 201
+202720,2026-27,spring,21323,lecture,MWF,600.0,650.0,Ray Irani Oxy Eng'g Complex 210-A
+202720,2026-27,spring,21323,lecture,W,840.0,1005.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21324,lecture,MWF,600.0,650.0,Ray Irani Oxy Eng'g Complex 210-A
+202720,2026-27,spring,21324,lecture,R,840.0,1005.0,CCC Science Research Blg.(SRB) 217
+202720,2026-27,spring,21325,lecture,MWF,600.0,650.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21326,lecture,MWF,840.0,890.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21327,lecture,TR,660.0,735.0,Ray Irani Oxy Eng'g Complex 210-A
+202720,2026-27,spring,21328,lecture,MWF,540.0,590.0,Ray Irani Oxy Eng'g Complex 210-A
+202720,2026-27,spring,21329,lecture,MWF,540.0,590.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21330,lecture,TR,570.0,645.0,Bechtel Engineering Building 111
+202720,2026-27,spring,21331,lecture,TR,570.0,645.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21332,lecture,MWF,540.0,590.0,Bechtel Engineering Building 209
+202720,2026-27,spring,21333,lecture,TR,480.0,555.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,21334,lecture,TR,480.0,555.0,Bechtel Engineering Building 111
+202720,2026-27,spring,21335,lecture,MWF,600.0,650.0,Bechtel Engineering Building 203
+202720,2026-27,spring,21336,lecture,MWF,600.0,650.0,Bechtel Engineering Building 211
+202720,2026-27,spring,21336,lecture,M,1020.0,1095.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21337,lecture,MWF,600.0,650.0,Ray Irani Oxy Eng'g Complex 224B
+202720,2026-27,spring,21337,lecture,W,1020.0,1095.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21338,lecture,M,660.0,825.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21339,lecture,M,840.0,1005.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21340,lecture,T,660.0,825.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21341,lecture,T,840.0,1005.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21342,lecture,W,840.0,1005.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21343,lecture,R,660.0,825.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21344,lecture,R,840.0,1005.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21345,lecture,F,660.0,825.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21346,lecture,W,660.0,825.0,Ray Irani Oxy Eng'g Complex 510
+202720,2026-27,spring,21347,lecture,MW,930.0,1005.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21348,lecture,TR,840.0,915.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,21348,lecture,T,960.0,1065.0,Ray Irani Oxy Eng'g Complex 502
+202720,2026-27,spring,21349,lecture,MWF,480.0,530.0,Bechtel Engineering Building 110
+202720,2026-27,spring,21349,lecture,M,1020.0,1095.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21350,lecture,MWF,540.0,590.0,Bechtel Engineering Building 205
+202720,2026-27,spring,21350,lecture,T,1020.0,1095.0,Bechtel Engineering Building 110
+202720,2026-27,spring,21351,lecture,MWF,540.0,590.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21351,lecture,W,1020.0,1095.0,Bechtel Engineering Building 110
+202720,2026-27,spring,21352,lecture,T,930.0,1095.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21353,lecture,R,930.0,1095.0,CCC Science Research Blg.(SRB) 302
+202720,2026-27,spring,21354,lecture,F,930.0,1095.0,Ray Irani Oxy Eng'g Complex 312
+202720,2026-27,spring,21355,lecture,TR,930.0,1005.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21355,lecture,R,660.0,825.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21356,lecture,TR,840.0,915.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21357,lecture,TR,660.0,735.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21358,lecture,M,660.0,825.0,Ray Irani Oxy Eng'g Complex 522
+202720,2026-27,spring,21359,lecture,T,840.0,1005.0,Ray Irani Oxy Eng'g Complex 522
+202720,2026-27,spring,21360,lecture,TR,930.0,1005.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21361,lecture,TR,480.0,555.0,Bechtel Engineering Building 211
+202720,2026-27,spring,21362,lecture,M,840.0,1005.0,Ray Irani Oxy Eng'g Complex 524
+202720,2026-27,spring,21363,lecture,T,660.0,825.0,Ray Irani Oxy Eng'g Complex 524
+202720,2026-27,spring,21364,lecture,W,660.0,825.0,Ray Irani Oxy Eng'g Complex 524
+202720,2026-27,spring,21365,lecture,TR,480.0,555.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21366,lecture,TR,570.0,645.0,Bechtel Engineering Building 211
+202720,2026-27,spring,21367,lecture,T,660.0,825.0,Ray Irani Oxy Eng'g Complex 418
+202720,2026-27,spring,21368,lecture,MW,480.0,530.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21368,lecture,F,840.0,1005.0,Ray Irani Oxy Eng'g Complex 418
+202720,2026-27,spring,21369,lecture,MW,480.0,530.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21369,lecture,F,660.0,825.0,Ray Irani Oxy Eng'g Complex 418
+202720,2026-27,spring,21370,lecture,R,660.0,825.0,Raymond Ghosn Building 207
+202720,2026-27,spring,21371,lecture,MW,840.0,915.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21372,lecture,R,660.0,825.0,Raymond Ghosn Building 105
+202720,2026-27,spring,21373,lecture,T,480.0,645.0,Raymond Ghosn Building 104
+202720,2026-27,spring,21374,lecture,T,660.0,825.0,Raymond Ghosn Building 104
+202720,2026-27,spring,21375,lecture,TR,570.0,645.0,Ray Irani Oxy Eng'g Complex 224B
+202720,2026-27,spring,21376,lecture,MWF,660.0,710.0,Bechtel Engineering Building 111
+202720,2026-27,spring,21377,lecture,MWF,840.0,890.0,Bechtel Engineering Building 203
+202720,2026-27,spring,21378,lecture,M,840.0,1005.0,Ray Irani Oxy Eng'g Complex 502
+202720,2026-27,spring,21379,lecture,TR,660.0,735.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21380,lecture,MWF,660.0,710.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21381,lecture,MWF,600.0,650.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21382,lecture,MWF,600.0,650.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21383,lecture,MW,840.0,915.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21384,lecture,,,,
+202720,2026-27,spring,21385,lecture,M,1020.0,1095.0,Munib &Angela Masri Complex ELH
+202720,2026-27,spring,21386,lecture,TR,840.0,915.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21386,lecture,F,750.0,915.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,21387,lecture,TR,660.0,735.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21387,lecture,R,930.0,1095.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21388,lecture,MWF,660.0,710.0,Ray Irani Oxy Eng'g Complex 224C
+202720,2026-27,spring,21389,lecture,MWF,720.0,770.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21390,lecture,MW,930.0,1005.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21390,lecture,F,840.0,915.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21391,lecture,R,1050.0,1185.0,Bechtel Engineering Building 110
+202720,2026-27,spring,21392,lecture,TR,840.0,915.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21393,lecture,MW,840.0,915.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21394,lecture,MW,930.0,1005.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21395,lecture,TR,840.0,915.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,21395,lecture,T,1080.0,1185.0,Ray Irani Oxy Eng'g Complex 502
+202720,2026-27,spring,21396,lecture,TR,480.0,555.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21397,lecture,TR,570.0,645.0,Bechtel Engineering Building 211
+202720,2026-27,spring,21400,lecture,TR,930.0,1005.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21401,lecture,M,930.0,1095.0,Raymond Ghosn Building 305
+202720,2026-27,spring,21402,lecture,T,930.0,1095.0,Raymond Ghosn Building 305
+202720,2026-27,spring,21403,lecture,TR,930.0,1005.0,Bechtel Engineering Building 205
+202720,2026-27,spring,21403,lecture,T,1020.0,1185.0,Ray Irani Oxy Eng'g Complex 402
+202720,2026-27,spring,21404,lecture,TR,930.0,1005.0,Bechtel Engineering Building 205
+202720,2026-27,spring,21404,lecture,R,1020.0,1185.0,CCC Science Research Blg.(SRB) 205
+202720,2026-27,spring,21405,lecture,MW,930.0,1005.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21406,lecture,MW,930.0,1005.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21407,lecture,MWF,660.0,710.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21408,lecture,MWF,600.0,650.0,Bechtel Engineering Building 109
+202720,2026-27,spring,21409,lecture,MWF,600.0,650.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21410,lecture,MW,840.0,915.0,Bechtel Engineering Building 204
+202720,2026-27,spring,21411,lecture,,,,
+202720,2026-27,spring,21412,lecture,T,750.0,825.0,Dar AlHandasah Shair&P Arch B. 106
+202720,2026-27,spring,21413,lecture,MWF,660.0,710.0,Ray Irani Oxy Eng'g Complex 224C
+202720,2026-27,spring,21414,lecture,MWF,720.0,770.0,Bechtel Engineering Building 208
+202720,2026-27,spring,21415,lecture,MW,930.0,1005.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21415,lecture,F,840.0,915.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21416,lecture,TR,840.0,915.0,Bechtel Engineering Building 201
+202720,2026-27,spring,21416,lecture,F,750.0,915.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,21417,lecture,TR,660.0,735.0,Munib &Angela Masri Complex M207
+202720,2026-27,spring,21417,lecture,R,930.0,1095.0,Ray Irani Oxy Eng'g Complex 518
+202720,2026-27,spring,21418,lecture,,,,
+202720,2026-27,spring,21419,lecture,,,,
+202720,2026-27,spring,21420,lecture,,,,
+202720,2026-27,spring,21421,lecture,,,,
+202720,2026-27,spring,21422,lecture,,,,
+202720,2026-27,spring,21423,lecture,,,,
+202720,2026-27,spring,21424,lecture,,,,
+202720,2026-27,spring,21425,lecture,,,,
+202720,2026-27,spring,21426,lecture,,,,
+202720,2026-27,spring,21427,lecture,,,,
+202720,2026-27,spring,21428,lecture,,,,
+202720,2026-27,spring,21429,lecture,,,,
+202720,2026-27,spring,21430,lecture,,,,
+202720,2026-27,spring,21431,lecture,,,,
+202720,2026-27,spring,21432,lecture,,,,
+202720,2026-27,spring,21433,lecture,,,,
+202720,2026-27,spring,21434,lecture,,,,
+202720,2026-27,spring,21435,lecture,,,,
+202720,2026-27,spring,21436,lecture,,,,
+202720,2026-27,spring,21437,lecture,,,,
+202720,2026-27,spring,21438,lecture,,,,
+202720,2026-27,spring,21439,lecture,,,,
+202720,2026-27,spring,21440,lecture,,,,
+202720,2026-27,spring,21441,lecture,,,,
+202720,2026-27,spring,21442,lecture,,,,
+202720,2026-27,spring,21443,lecture,,,,
+202720,2026-27,spring,23203,lecture,MW,480.0,530.0,Bechtel Engineering Building 204
+202720,2026-27,spring,23203,lecture,W,660.0,825.0,Ray Irani Oxy Eng'g Complex 418
+202720,2026-27,spring,23205,lecture,TR,840.0,915.0,Bechtel Engineering Building 208
+202720,2026-27,spring,23206,lecture,TR,840.0,915.0,Bechtel Engineering Building 208
+202720,2026-27,spring,23208,lecture,,,,
+202720,2026-27,spring,23209,lecture,MWF,540.0,590.0,Ray Irani Oxy Eng'g Complex 216
+202720,2026-27,spring,23210,lecture,MWF,540.0,590.0,Ray Irani Oxy Eng'g Complex 216
+202720,2026-27,spring,23245,lecture,TR,840.0,915.0,Ray Irani Oxy Eng'g Complex 224C
+202720,2026-27,spring,23246,lecture,TR,840.0,915.0,Ray Irani Oxy Eng'g Complex 224C
+202720,2026-27,spring,23247,lecture,TR,930.0,1005.0,Ray Irani Oxy Eng'g Complex 210-B
+202720,2026-27,spring,23248,lecture,TR,930.0,1005.0,Ray Irani Oxy Eng'g Complex 210-B
+202720,2026-27,spring,23380,lecture,,,,
+202720,2026-27,spring,23426,lecture,MW,840.0,915.0,Bechtel Engineering Building 209
+202720,2026-27,spring,23426,lecture,F,930.0,1095.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,23427,lecture,MW,840.0,915.0,Bechtel Engineering Building 209
+202720,2026-27,spring,23427,lecture,F,930.0,1095.0,CCC Science Research Blg.(SRB) 413
+202720,2026-27,spring,23430,lecture,MW,750.0,825.0,Bechtel Engineering Building 203
+202720,2026-27,spring,23433,lecture,,,,
+202720,2026-27,spring,23492,lecture,,,,

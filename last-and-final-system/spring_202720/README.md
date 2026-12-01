@@ -29,14 +29,32 @@ rather than through `run_system` (which requires a retrospective timetable).
    capped at each room's ceiling) rather than maxing one section in one shot.
    Writes `spring_allocation_with_steps.csv` and the capacity plan.
 
+## Self-contained in this branch
+
+The downstream system runs entirely from files committed here — no dependency on
+any path outside the repo:
+
+- `model/tree_selected_inputs_final.joblib` — the trained 10-input tree
+- `standing_floors.csv` — precomputed standing floors (so the guard needs no
+  training pickle at run time)
+- `build/clean/` and `build/features/` — the intermediate tables, **pseudonymous**
+  (student IDs are hashed), so the pipeline reproduces from here
+
+Verified: `predict_spring → standing_guard → run_spring_allocation → action_steps`
+run from this folder with `CAPSIS_ROOT` set to the repo reproduce the committed
+outputs exactly (optimizer solves to optimal).
+
+Only the **upstream** regeneration from raw data stays outside the repo:
+`convert_resis.py` and `prep_spring_*.py` read the raw RESIS export and the raw
+request forms, which are excluded for PII reasons. The committed `build/` tables
+are their pseudonymous outputs.
+
 ## Configuration
 
-Paths default to the workspace layout used for the original run. Override with:
+Paths default to this folder. Override with:
 
 - `CAPSIS_ROOT` — repo checkout (default: the repo this folder lives in)
-- `CAPSIS_SPRING_BUILD` — build dir holding the intermediate `clean/` and
-  `features/` tables (not committed; regenerated from the raw forms, which are
-  excluded for PII reasons)
+- `CAPSIS_SPRING_BUILD` — build dir (default: `./build`)
 
 ## Outputs (in `last_final_data/spring 202720 test/`)
 

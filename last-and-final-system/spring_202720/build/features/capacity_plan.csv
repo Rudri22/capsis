@@ -1,0 +1,53 @@
+Course,CRN,Room,Currently enrolled,Published cap,Recommended new cap,Seats to add,Room ceiling
+EECE 290,21293,Bechtel Engineering Building 107,30,30,34,4,59
+EECE 290,21294,Bechtel Engineering Building 111,30,30,34,4,60
+EECE 290,21295,Ray Irani Oxy Eng'g Complex 224B,30,30,33,3,45
+EECE 290,21296,Ray Irani Oxy Eng'g Complex 224A,29,30,33,3,45
+EECE 290,21297,Bechtel Engineering Building 208,30,30,33,3,42
+EECE 311,21298,Bechtel Engineering Building 107,30,30,35,5,59
+EECE 311,21299,Bechtel Engineering Building 212,30,30,34,4,60
+EECE 311,21300,Bechtel Engineering Building 203,30,30,34,4,48
+EECE 311,21301,Ray Irani Oxy Eng'g Complex 224B,30,30,34,4,45
+EECE 311,21302,Ray Irani Oxy Eng'g Complex 224A,22,30,34,4,45
+EECE 321L,21309,Ray Irani Oxy Eng'g Complex 511,16,16,17,1,22
+EECE 321L,21310,Ray Irani Oxy Eng'g Complex 511,16,16,17,1,22
+EECE 321L,21311,Ray Irani Oxy Eng'g Complex 521,10,10,17,7,22
+EECE 321L,21312,Ray Irani Oxy Eng'g Complex 521,16,16,17,1,22
+EECE 321L,21314,Ray Irani Oxy Eng'g Complex 511,10,10,16,6,22
+EECE 410L,21338,Ray Irani Oxy Eng'g Complex 510,18,18,20,2,22
+EECE 410L,21339,Ray Irani Oxy Eng'g Complex 510,18,18,20,2,22
+EECE 410L,21340,Ray Irani Oxy Eng'g Complex 510,18,18,20,2,22
+EECE 410L,21341,Ray Irani Oxy Eng'g Complex 510,18,18,20,2,22
+EECE 410L,21342,Ray Irani Oxy Eng'g Complex 510,15,16,20,4,22
+EECE 410L,21343,Ray Irani Oxy Eng'g Complex 510,16,16,20,4,22
+EECE 410L,21344,Ray Irani Oxy Eng'g Complex 510,16,16,19,3,22
+EECE 410L,21345,Ray Irani Oxy Eng'g Complex 510,16,16,19,3,22
+EECE 410L,21346,Ray Irani Oxy Eng'g Complex 510,16,16,19,3,22
+EECE 430,21349,Bechtel Engineering Building 110,29,25,33,8,45
+EECE 430,21350,Bechtel Engineering Building 205,31,25,33,8,48
+EECE 430,21351,Bechtel Engineering Building 208,30,25,33,8,42
+EECE 430L,21352,Ray Irani Oxy Eng'g Complex 518,18,18,31,13,47
+EECE 430L,21353,CCC Science Research Blg.(SRB) 302,18,18,20,2,20
+EECE 430L,21354,Ray Irani Oxy Eng'g Complex 312,22,22,31,9,40
+EECE 442L,21358,Ray Irani Oxy Eng'g Complex 522,16,16,20,4,20
+EECE 442L,21359,Ray Irani Oxy Eng'g Complex 522,16,16,20,4,20
+EECE 442L,(new section),,,,,3,open a new section
+EECE 451,21361,Bechtel Engineering Building 211,35,30,45,15,60
+EECE 451L,21362,Ray Irani Oxy Eng'g Complex 524,7,8,12,4,12
+EECE 451L,21363,Ray Irani Oxy Eng'g Complex 524,8,8,11,3,12
+EECE 451L,21364,Ray Irani Oxy Eng'g Complex 524,8,8,11,3,12
+EECE 461,21368,Bechtel Engineering Building 204,8,9,11,2,60
+EECE 461,21369,Bechtel Engineering Building 204,9,9,10,1,60
+EECE 461,23203,Bechtel Engineering Building 204,9,9,10,1,60
+EECE 462L,21370,Raymond Ghosn Building 207,7,7,8,1,9
+EECE 471L,21373,Raymond Ghosn Building 104,7,7,8,1,9
+EECE 480L,21378,Ray Irani Oxy Eng'g Complex 502,16,16,20,4,20
+EECE 481,21379,Bechtel Engineering Building 208,30,30,31,1,42
+EECE 485,21380,Munib &Angela Masri Complex M207,20,20,22,2,50
+EECE 490,21381,Bechtel Engineering Building 109,21,20,32,12,48
+EECE 490,21382,Bechtel Engineering Building 201,29,20,31,11,48
+EECE 490,23209,Ray Irani Oxy Eng'g Complex 216,18,20,31,11,40
+EECE 503J,21387,Munib &Angela Masri Complex M207,25,25,31,6,50
+EECE 503Q,21390,Bechtel Engineering Building 201,25,25,47,22,48
+EECE 503U,23426,Bechtel Engineering Building 209,10,10,25,15,42
+EECE 685,21407,Munib &Angela Masri Complex M207,5,5,6,1,50

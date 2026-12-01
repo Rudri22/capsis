@@ -15,7 +15,7 @@ import pandas as pd
 import os
 # Base paths (override with env vars to run from another layout).
 ROOT = Path(os.environ.get("CAPSIS_ROOT", Path(__file__).resolve().parents[2]))
-SB = Path(os.environ.get("CAPSIS_SPRING_BUILD", "/home/claude/spring-build"))
+SB = Path(os.environ.get("CAPSIS_SPRING_BUILD", Path(__file__).with_name("build")))
 CLEAN = SB / "clean"
 
 # physical room sizes (department table) -- same mapping as the feature build

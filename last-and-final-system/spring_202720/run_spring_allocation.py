@@ -21,12 +21,11 @@ import os
 # Base paths (override with env vars to run from another layout).
 # ROOT = repo checkout; SB = Spring 202720 build dir holding clean/ and features/.
 ROOT = Path(os.environ.get("CAPSIS_ROOT", Path(__file__).resolve().parents[2]))
-SB = Path(os.environ.get("CAPSIS_SPRING_BUILD", "/home/claude/spring-build"))
+SB = Path(os.environ.get("CAPSIS_SPRING_BUILD", Path(__file__).with_name("build")))
 LAF = ROOT / "last-and-final-system"
 CLEAN = SB / "clean"
 TERM = "202720"
 BAD = {"202720-0071", "202720-0197", "202720-0252"}
-MODEL = ROOT / "local-output/verify-refactor/models/tree_selected_inputs_final.joblib"
 
 # PR#53 import order (same as the Fall runner / competition build)
 sys.path[:0] = [str(LAF), str(LAF / "pr53/web"), str(LAF / "replay_model"), str(ROOT / "model")]

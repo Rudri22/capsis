@@ -41,6 +41,16 @@ def build_floors(training_df, min_n=MIN_N):
     return floors
 
 
+def load_floors(path=None):
+    """Load the precomputed standing floors committed alongside this script, so
+    the guard is self-contained and does not need the training pickle at run time.
+    """
+    from pathlib import Path as _P
+    path = path or _P(__file__).with_name("standing_floors.csv")
+    f = pd.read_csv(path)
+    return dict(zip(f["course"], f["standing_floor"]))
+
+
 def apply_guard(pred_df, floors, course_col="Course", std_col="Student year",
                 rec_col="Model recommendation", why_col="Why the model decided this"):
     """Override recommendations for requests below their course's standing floor.
@@ -70,12 +80,15 @@ def apply_guard(pred_df, floors, course_col="Course", std_col="Student year",
 
 if __name__ == "__main__":
     import os
-    ROOT = os.environ.get("CAPSIS_ROOT", "/home/claude/local/capsis")
-    SB = os.environ.get("CAPSIS_SPRING_BUILD", "/home/claude/spring-build")
-    train = pd.read_pickle(
-        f"{ROOT}/local-output/selected-system-11/updated/training_updated.pkl"
-    )
-    floors = build_floors(train)
+    from pathlib import Path as _P
+    SB = os.environ.get("CAPSIS_SPRING_BUILD", str(_P(__file__).with_name("build")))
+    # prefer the committed floors table; fall back to recomputing from training
+    try:
+        floors = load_floors()
+    except FileNotFoundError:
+        ROOT = os.environ.get("CAPSIS_ROOT", "/home/claude/local/capsis")
+        floors = build_floors(pd.read_pickle(
+            f"{ROOT}/local-output/selected-system-11/updated/training_updated.pkl"))
     pred = pd.read_csv(f"{SB}/features/spring_predictions.csv")
     before = pred["Model recommendation"].value_counts().to_dict()
     corrected, rej = apply_guard(pred, floors)
