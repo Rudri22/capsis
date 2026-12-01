@@ -131,7 +131,7 @@ def build(results_dir, models_dir, model='selected'):
     rows = []
     for rid in results.index:
         clauses = _clauses(tree, encoded.loc[rid], names)
-        why = "The model looked at this request and saw that " + "; ".join(clauses) + "."
+        why = "The model saw that:\n" + "\n".join(f"• {c}" for c in clauses)
         level = features.loc[rid, 'class_level'] if 'class_level' in features.columns else None
         rows.append({
             'Request ID': rid,
@@ -193,6 +193,9 @@ def to_excel(frame, output, term_label=''):
         for j, h in enumerate(headers, 1):
             c = ws.cell(r, j, row[h])
             c.alignment = Alignment(vertical='top', wrap_text=True)
+        # size the row to fit the bulleted reason so every line is visible
+        lines = str(row['Why the model decided this']).count('\n') + 1
+        ws.row_dimensions[r].height = max(15 * lines, 30)
     widths = {'Request ID': 14, 'Course': 12, 'Student year': 10, 'Requested section (CRN)': 14,
               'Model recommendation': 18, 'What the system did': 52, 'Why the model decided this': 75}
     for j, h in enumerate(headers, 1):
