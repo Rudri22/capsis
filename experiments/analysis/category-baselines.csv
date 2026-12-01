@@ -1,0 +1,6 @@
+baseline,correct,total,accuracy
+Stratified random by training base rate,85.5,188,0.4548
+"Previous model: 11 base inputs, no competition",97.0,188,0.516
+Most-frequent decision per course (training),101.0,188,0.5372
+Selected 11-input model (decision tree),127.0,188,0.6755
+Always predict requested section (majority),128.0,188,0.6809

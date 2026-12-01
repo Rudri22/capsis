@@ -1,0 +1,90 @@
+{
+  "cohort": {
+    "training_requests": 930,
+    "fall_requests": 188,
+    "fall_class_mix": {
+      "requested section": 128,
+      "another section": 46,
+      "new section": 7,
+      "rejected": 7
+    }
+  },
+  "category_baselines": [
+    {
+      "baseline": "Stratified random by training base rate",
+      "correct": 85.5,
+      "total": 188,
+      "accuracy": 0.4548
+    },
+    {
+      "baseline": "Previous model: 11 base inputs, no competition",
+      "correct": 97.0,
+      "total": 188,
+      "accuracy": 0.516
+    },
+    {
+      "baseline": "Most-frequent decision per course (training)",
+      "correct": 101.0,
+      "total": 188,
+      "accuracy": 0.5372
+    },
+    {
+      "baseline": "Selected 11-input model (decision tree)",
+      "correct": 127.0,
+      "total": 188,
+      "accuracy": 0.6755
+    },
+    {
+      "baseline": "Always predict requested section (majority)",
+      "correct": 128.0,
+      "total": 188,
+      "accuracy": 0.6809
+    }
+  ],
+  "model_comparison": [
+    {
+      "model": "Decision tree (selected, interpretable)",
+      "fall_correct": 127,
+      "fall_total": 188,
+      "fall_accuracy": 0.6755,
+      "grouped_cv_accuracy": 0.6914,
+      "earlier_term_accuracy": 0.5662,
+      "recall_requested": "105/128",
+      "recall_another": "22/46",
+      "recall_new": "0/7",
+      "recall_rejected": "0/7"
+    },
+    {
+      "model": "Gradient boosting (tuned)",
+      "fall_correct": 121,
+      "fall_total": 188,
+      "fall_accuracy": 0.6436,
+      "grouped_cv_accuracy": 0.7419,
+      "earlier_term_accuracy": 0.5709,
+      "recall_requested": "110/128",
+      "recall_another": "11/46",
+      "recall_new": "0/7",
+      "recall_rejected": "0/7"
+    },
+    {
+      "model": "Random forest",
+      "fall_correct": 126,
+      "fall_total": 188,
+      "fall_accuracy": 0.6702,
+      "grouped_cv_accuracy": 0.7376,
+      "earlier_term_accuracy": 0.6263,
+      "recall_requested": "117/128",
+      "recall_another": "9/46",
+      "recall_new": "0/7",
+      "recall_rejected": "0/7"
+    }
+  ],
+  "gradient_boosting_best_params": {
+    "l2_regularization": 1.0,
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 5
+  },
+  "note": "Allocator-only is excluded on purpose: the allocator is a downstream extension (only another-section requests and jokers enter it), not a standalone predictor."
+}
