@@ -226,17 +226,6 @@ def dashboard(request):
     ]
     readiness_checks = [
         {
-            "ready": not term.requests.exclude(
-                course_id__in=services.CourseSeatBudget.objects.filter(term=term).values(
-                    "course_id"
-                )
-            ).exists(),
-            "label": "Course extra-seat budgets",
-            "detail": "Set the department's budget for each course before finding a solution.",
-            "action": url("requests", term),
-            "action_label": "Set course budgets",
-        },
-        {
             "ready": count > 0,
             "label": "Requests loaded" if count else "Requests missing",
             "detail": f"{count} requests" if count else "Load this semester's requests.",
@@ -272,7 +261,6 @@ def dashboard(request):
 
         setup_url = reverse("workflow:semester_setup", args=[term.pk])
         checks = setup_checks(term)
-        readiness_checks[0]["ready"] = checks[1][0]
         for check in readiness_checks:
             if check["action"] == url("section_data", term):
                 check["action"] = setup_url + "?step=rooms"
@@ -369,7 +357,7 @@ def requests_page(request):
     plan = services.latest_plan(term)
     demo_results = demo_tree.results(term) if not plan else {}
     demo_reviews = demo_tree.department_reviews(term) if not plan else {}
-    course_context = capacity_context(request, term, demo_reviews)
+    course_context = capacity_context(request, term)
     course_id = course_context["selected_course"].pk
     course_requests = term.requests.filter(course_id=course_id)
     if params["request_type"] == "capacity":
@@ -552,7 +540,7 @@ def profile_data(student, term, plan):
 def request_detail(request, pk):
     row = get_object_or_404(
         Request.objects.select_related(
-            "term", "student", "course", "requested_section__course"
+            "term", "student", "course", "requested_section__course", "submission"
         ),
         pk=pk,
     )
@@ -608,6 +596,10 @@ def request_detail(request, pk):
     context = {
         "term": term,
         "row": row,
+        "student_request_details": [
+            answer for answer in getattr(getattr(row, "submission", None), "answers", [])
+            if answer.get("id") in {"preferred_sections", "petition_number"} and answer.get("value")
+        ],
         "item": item,
         "form": form,
         "seat_balance": services.seat_balances(term).get(item.section_id) if item else None,
@@ -653,23 +645,17 @@ def request_detail(request, pk):
         if choice and not plan and request.GET.get("drawer") == "1":
             records = demo_tree.review_records(term)
             current = records.get(row.pk, {})
-            family = services.budget_family(term, row.course_id)
-            reviews = {pk: record["agreed"] for pk, record in records.items()}
-            used = demo_tree.agreed_seat_count(term, family, reviews)
             recommendations = demo_run["recommendations"]
             assigned_id = demo_tree.assigned_sections(term, recommendations, records).get(row.pk)
             context["demo_review"] = {
                 "agreed": current.get("agreed"),
                 "drop": current.get("drop") if assigned_id else None,
                 "section": term.sections.filter(pk=assigned_id).first() if assigned_id else None,
-                "budget_left": max(0, services.course_budget(term, row.course_id) - used),
             }
             review = context["demo_review"]
             if assigned_id:
                 options = [(review["section"], review["drop"])] if review["section"] else []
             else:
-                if current.get("agreed"):
-                    review["budget_left"] += 1
                 balances, _ = demo_tree.section_balances(term, recommendations, records)
                 choices = (
                     {}
@@ -785,7 +771,6 @@ def solutions(request):
                 test_scored=Case(When(pk__in=evaluated["predictions"], then=1), default=0),
                 test_timetable=Case(When(student_id__in=evaluated["schedules"], then=1), default=0),
             ).order_by("-test_scored", "-test_timetable", "course__code", "pk")
-        _, _, budgets = services.budget_policy(term)
         page = Paginator(rows, 25).get_page(request.GET.get("page"))
         archive_id_status, _ = replay_identity_coverage(term)
         archived_requests = set(evaluated.get("archive_requests", []))
@@ -811,12 +796,8 @@ def solutions(request):
                     row.review_reason = "ID recovered. Student is missing from this upload."
                 else:
                     row.review_reason = "No verified schedule is linked to this request."
-            elif row.course_id not in budgets:
-                row.review_reason = "The course has no saved extra-seat allowance."
-            elif budgets[row.course_id] == 0:
-                row.review_reason = "This course has an allowance of zero extra seats."
             else:
-                row.review_reason = "Review the timetable, course allowance and room limits."
+                row.review_reason = "Review the timetable and room limits."
         return render(
             request,
             "workflow/solutions.html",

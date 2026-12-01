@@ -41,7 +41,6 @@ HEADERS = {
         "end_time",
     ],
     "Rooms": setup_data.HEADERS["rooms"],
-    "Allowances": setup_data.HEADERS["budgets"],
     "Requests": ["student_id", "major", "class", "course", "requested_crn", "petition"],
     "Registrations": ["student_id", "crn"],
 }
@@ -201,13 +200,6 @@ def import_test(raw, actor):
     setup_data.validate_rows("rooms", sheets["Rooms"], term)
     setup_data.apply_rows("rooms", sheets["Rooms"], term)
     resis.receive(term, catalog_payload(sheets["Catalog"], year, now))
-    budgets = sheets["Allowances"]
-    if {row["course"] for row in budgets} != set(
-        term.sections.values_list("course__code", flat=True)
-    ):
-        raise ValidationError("Allowances must list every EECE course in Catalog exactly once.")
-    setup_data.validate_rows("budgets", budgets, term)
-    setup_data.apply_rows("budgets", budgets, term)
     people = import_requests(term, sheets["Requests"], now)
     registrations = io.StringIO()
     writer = csv.writer(registrations)

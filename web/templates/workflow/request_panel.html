@@ -1,10 +1,18 @@
 <div class="request-review-sheet">
 {% for message in messages %}<p class="alert alert-{{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
 <p class="product-muted">Request #{{ row.pk }} · {{ term.name }}</p>
-<div class="request-review-main{% if demo_recommendation %} request-review-main-with-reason{% endif %}">
+<div class="request-review-main{% if demo_recommendation or row.submission.reason or student_request_details %} request-review-main-with-reason{% endif %}">
 <div>{% include "workflow/request_weekly_timetable.html" %}</div>
-{% if demo_recommendation %}
+{% if demo_recommendation or row.submission.reason or student_request_details %}
 <section class="product-detail-section request-review-reason">
+  {% if row.submission.reason %}
+  <h3>Student note</h3>
+  <p style="overflow-wrap:anywhere">{{ row.submission.reason|linebreaksbr }}</p>
+  {% endif %}
+  {% for answer in student_request_details %}
+  <p><strong>{{ answer.label }}</strong><br>{{ answer.display }}</p>
+  {% endfor %}
+  {% if demo_recommendation %}
   <h3>Why this section was recommended</h3>
   <p><strong>{{ demo_recommendation }}</strong></p>
   <p>{{ demo_recommendation_detail }}</p>
@@ -26,7 +34,7 @@
     <h4>Department decision</h4>
     <p>{% if demo_review.section %}Agreed · Section {{ demo_review.section.number }}, CRN {{ demo_review.section.crn }}{% elif demo_review.agreed == True %}Agreed · Section still needed{% elif demo_review.agreed == False %}Disagreed{% else %}Pending{% endif %}</p>
     {% if demo_review.drop %}<p>Conditional on dropping {{ demo_review.drop.course }} · CRN {{ demo_review.drop.crn }}.</p>{% endif %}
-    {% if not demo_review.section and demo_review.budget_left %}
+    {% if not demo_review.section %}
     {% if demo_review.sections or demo_review.conditional_sections %}
     <form method="post" action="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-post="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-target="#request-drawer-content" hx-swap="innerHTML" class="course-request-actions">
       {% csrf_token %}
@@ -60,8 +68,9 @@
       <button class="btn btn-outline-secondary btn-sm" name="decision" value="disagree">Disagree</button>
     </form>
     {% endif %}
-    <p class="product-muted">{% if demo_review.section %}Disagree returns the seat to the section and course budget.{% elif not demo_review.budget_left %}No extra seats remain in the course budget.{% elif missing_schedule %}Link the student’s timetable to check which sections fit.{% elif not demo_review.sections and not demo_review.conditional_sections %}No sections with available seats fit this timetable.{% else %}Agree adds one seat to the selected section.{% endif %} Walkthrough only.</p>
+    <p class="product-muted">{% if demo_review.section %}Disagree returns the seat to the section.{% elif missing_schedule %}Link the student’s timetable to check which sections fit.{% elif not demo_review.sections and not demo_review.conditional_sections %}No sections with available seats fit this timetable.{% else %}Agree adds one seat to the selected section.{% endif %} Walkthrough only.</p>
   </div>
+  {% endif %}
   {% endif %}
 </section>
 {% endif %}
@@ -71,10 +80,11 @@
 {% elif can_prepare_email and not demo_review %}
   <p class="product-muted">Record the department’s decision to prepare the student email.</p>
 {% endif %}
-{% if row.submission.reason %}<p><strong>Student's explanation</strong><br>{{ row.submission.reason|linebreaksbr }}</p>{% endif %}
 {% for answer in row.submission.answers %}
+{% if answer.id != "petition_number" and answer.id != "preferred_sections" %}
 {% if request.GET.drawer != "1" or answer.id != "replay_source" and answer.id != "replay_reference" %}
 <p><strong>{{ answer.label }}</strong><br>{% if answer.value %}{{ answer.display }}{% else %}No answer{% endif %}</p>
+{% endif %}
 {% endif %}
 {% endfor %}
 <dl class="product-facts"><dt>Request reason</dt><dd>{{ row.get_error_type_display|default:"Not recorded" }}</dd><dt>Submitted</dt><dd>{{ row.submitted_at|date:'M j, Y · H:i'|default:"Not recorded" }}</dd><dt>Other requests</dt><dd>{% for other in student_requests %}{% if other.pk != row.pk %}{{ other.course.code }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</dd></dl>

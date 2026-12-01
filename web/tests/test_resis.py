@@ -357,7 +357,7 @@ def test_all_departments_are_schedule_choices_only_and_upgrade_same_timestamp(te
         "error_type": "capacity",
         "student_id": "202500015",
         "mobile_number": "+961 3 123 456",
-        "major": "CCE",
+        "major": "ECMP",
         "year_level": "SR",
         "request_purpose": "capacity",
         "schedule_status": "listed",

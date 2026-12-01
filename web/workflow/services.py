@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from capsis_allocation import AllocationError, Candidate, Resource, allocate
 from capsis_allocation.eligibility import major_restriction_reason
-from core.models import Section, Student, Term
+from core.models import Request, Section, Student, Term
 
 from .models import (
     Audit,
@@ -57,8 +57,19 @@ def known_time(section):
     )
 
 
+def preferred_section_ids(request):
+    if request.requested_section_id:
+        return {request.requested_section_id}
+    submission = getattr(request, "submission", None)
+    return set(submission.preferred_sections.get("value", [])) if submission else set()
+
+
 def academic_issue(request, section, facts=None):
     """A recorded major restriction is mandatory; a student petition is not an override."""
+    if request.error_type == Request.ErrorType.HOLD and not (
+        facts and facts.eligibility_verified and facts.eligible is True and facts.evidence.strip()
+    ):
+        return "Resolve the reported hold with documented eligibility review."
     approved = bool(
         facts
         and facts.major_exception_approved
@@ -147,37 +158,26 @@ def resource_pools(section):
     return {"legacy:" + room: reserve_budget(section) or 0} if room else {}
 
 
-def budget_policy(term):
-    rules = list(CourseSeatBudget.objects.filter(term=term))
+def course_families(term):
+    """Read cross-listed course groups recorded by older inventory imports."""
     groups = defaultdict(list)
-    for rule in rules:
-        groups[rule.pool_key or str(rule.course_id)].append(rule)
-    families, owners, limits = {}, {}, {}
-    for group in groups.values():
-        ids = [r.course_id for r in group]
-        for course_id in ids:
-            families[course_id] = ids
-            owners[course_id] = min(ids)
-            limits[course_id] = min(r.seats for r in group)
-    return families, owners, limits
+    for key, course_id in (
+        CourseSeatBudget.objects.filter(term=term)
+        .exclude(pool_key="")
+        .order_by("course_id")
+        .values_list("pool_key", "course_id")
+    ):
+        groups[key].append(course_id)
+    return {course_id: group for group in groups.values() for course_id in group}
 
 
-def budget_family(term, course_id):
-    return budget_policy(term)[0].get(course_id, [course_id])
-
-
-def budget_owner(term, course_id):
-    return budget_policy(term)[1].get(course_id, course_id)
-
-
-def course_budget(term, course_id):
-    return budget_policy(term)[2].get(course_id, 0)
+def course_family(term, course_id):
+    return course_families(term).get(course_id, [course_id])
 
 
 def seat_balances(term):
     """Each new approved placement spends one reserve seat, never a regular-registration vacancy."""
     commitments = defaultdict(set)
-    _, owners, course_limits = budget_policy(term)
     plan = latest_plan(term)
     if plan:
         for item in plan.items.filter(approval="approved", section__isnull=False).select_related(
@@ -226,11 +226,10 @@ def seat_balances(term):
             "reserve_remaining": remaining,
             "available": 0 if restriction and restriction.no_additional_students else remaining,
         }
-    course_used, shared_used = defaultdict(int), defaultdict(int)
+    shared_used = defaultdict(int)
     pool_limits = {}
     for section in sections:
         count = balances[section.pk]["approved"]
-        course_used[owners.get(section.course_id, section.course_id)] += count
         for key, limit in resource_pools(section).items():
             shared_used[key] += count
             pool_limits[key] = min(pool_limits.get(key, limit), limit)
@@ -253,22 +252,14 @@ def seat_balances(term):
                     balance["physical_remaining"], max(0, pool_limits[key] - shared_used[key])
                 )
         if balance["available"] is not None:
-            balance["available"] = min(
-                balance["available"],
-                balance["reserve_remaining"],
-                max(
-                    0,
-                    course_limits.get(section.course_id, 0)
-                    - course_used[owners.get(section.course_id, section.course_id)],
-                ),
-            )
+            balance["available"] = min(balance["available"], balance["reserve_remaining"])
     return balances
 
 
 def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
-        "allocation_policy": "shared-lexicographic-v2",
+        "allocation_policy": "section-and-room-capacity-v1",
         "department_schedules": list(term.department_schedules.order_by("pk").values()),
         "custom_google_copies": list(
             term.google_intake.copies.order_by("pk").values("pk", "digest", "state", "request_id")
@@ -282,7 +273,7 @@ def source_digest(term):
         if hasattr(term, "google_form")
         else [],
         "student_roster": list(term.student_roster.order_by("pk").values()),
-        "course_budgets": list(CourseSeatBudget.objects.filter(term=term).order_by("pk").values()),
+        "course_families": course_families(term),
         "headroom": list(SeatHeadroom.objects.filter(section__term=term).order_by("pk").values()),
         "requests": list(term.requests.order_by("pk").values()),
         "sections": list(term.sections.order_by("pk").values()),
@@ -311,12 +302,19 @@ def source_digest(term):
             .values_list("pk", "enrolled_students__pk")
         ),
     }
+    preferences = {
+        row.pk: sorted(ids)
+        for row in term.requests.filter(requested_section__isnull=True).select_related("submission")
+        if (ids := preferred_section_ids(row))
+    }
+    if preferences:
+        data["preferred_sections"] = preferences
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
 
-def assignable_capacity(term, sections, balances, budget_left, *, remaining_pools=None):
+def assignable_capacity(term, sections, balances, *, remaining_pools=None):
     """Maximum additional seats across these sections, respecting every room meeting."""
-    if not sections or not budget_left:
+    if not sections:
         return 0
     limits, used = {}, defaultdict(int)
     if remaining_pools is None:
@@ -330,14 +328,13 @@ def assignable_capacity(term, sections, balances, budget_left, *, remaining_pool
     else:
         for pools in remaining_pools.values():
             limits.update(pools)
-    resources = {("course", term.pk): Resource(budget_left)}
+    resources = {}
     for key, limit in limits.items():
         resources[("room", key)] = Resource(max(0, limit - used[key]))
     candidates = []
     for section in sections:
-        for seat in range(min(budget_left, balances[section.pk]["available"] or 0)):
-            consumption = {("course", term.pk): 1}
-            consumption.update({("room", key): 1 for key in remaining_pools.get(section.pk, {})})
+        for seat in range(balances[section.pk]["available"] or 0):
+            consumption = {("room", key): 1 for key in remaining_pools.get(section.pk, {})}
             candidates.append(Candidate((section.pk, seat), consumption))
     try:
         result = allocate(candidates, resources, time_limit=3, stable_order=False)
@@ -428,25 +425,16 @@ def _generate_locked(term, actor):
                 "Complete the semester setup checklist before generating solutions."
             )
     schedule_cache = resolved_for_term(term)
-    requires_schedules = (
-        hasattr(term, "setup") and term.setup.form_schema.get("department_schedules")
+    requires_schedules = hasattr(term, "setup") and term.setup.form_schema.get(
+        "department_schedules"
     )
     requests = list(
-        term.requests.select_related("student", "course", "requested_section").order_by(
-            "submitted_at", "pk"
-        )
+        term.requests.select_related(
+            "student", "course", "requested_section", "submission"
+        ).order_by("submitted_at", "pk")
     )
     if not requests:
         raise WorkflowError("Load requests before generating a plan.")
-    missing_budgets = sorted(
-        {
-            r.course.code
-            for r in requests
-            if not CourseSeatBudget.objects.filter(term=term, course_id=r.course_id).exists()
-        }
-    )
-    if missing_budgets:
-        raise WorkflowError("Set course extra-seat budgets first: " + ", ".join(missing_budgets))
     from .section_data import section_issues
 
     digest = source_digest(term)
@@ -467,7 +455,7 @@ def _generate_locked(term, actor):
         raise WorkflowError(
             "Complete the data checklist before finding a solution. " + " ".join(problems[:3])
         )
-    families, owners, course_limits = budget_policy(term)
+    families = course_families(term)
     room_limits = {}
     for section in sections:
         for key, limit in resource_pools(section).items():
@@ -481,6 +469,7 @@ def _generate_locked(term, actor):
         f.request_id: f
         for f in ReviewFacts.objects.filter(request__term=term).select_related("drop_section")
     }
+    preferences = {request.pk: preferred_section_ids(request) for request in requests}
     options = []
     schedule_issues = {}
     rejected_clashes = defaultdict(set)
@@ -541,7 +530,7 @@ def _generate_locked(term, actor):
             capacity = section_limit(section)
             resources[("section", section.pk)] = Resource(
                 remaining or 0,
-                balance_group=owners.get(section.course_id, section.course_id)
+                balance_group=families.get(section.course_id, [section.course_id])[0]
                 if capacity and remaining is not None
                 else None,
                 capacity=capacity if capacity else None,
@@ -549,8 +538,6 @@ def _generate_locked(term, actor):
                 if source and source.enrolled is not None
                 else section.enrolled_students.count(),
             )
-        for course, limit in course_limits.items():
-            resources[("course", course)] = Resource(limit)
         for key in room_limits:
             resources[("room", key)] = Resource(room_limits[key])
         candidates = []
@@ -559,9 +546,7 @@ def _generate_locked(term, actor):
         for index, (request, section, drop) in enumerate(options):
             consumption = {}
             if not any(s.pk == request.student_id for s in section.enrolled_students.all()):
-                owner = owners.get(section.course_id, section.course_id)
                 consumption[("section", section.pk)] = 1
-                consumption[("course", owner)] = 1
                 consumption.update({("room", key): 1 for key in resource_pools(section)})
             priority = min(facts[request.pk].priority, 100) if request.pk in facts else 0
             candidates.append(
@@ -569,8 +554,7 @@ def _generate_locked(term, actor):
                     request.pk,
                     consumption,
                     priority=priority,
-                    value=(5 if section.pk == request.requested_section_id else 0)
-                    - (2 if drop else 0),
+                    value=(5 if section.pk in preferences[request.pk] else 0) - (2 if drop else 0),
                     major=request.student.major,
                     allowed_majors=tuple(
                         getattr(
@@ -626,7 +610,7 @@ def _generate_locked(term, actor):
             else Item.Outcome.CONDITIONAL
             if drop
             else Item.Outcome.ACCEPTED
-            if not request.requested_section_id or section.pk == request.requested_section_id
+            if not preferences[request.pk] or section.pk in preferences[request.pk]
             else Item.Outcome.ALTERNATIVE
         )
         reason = (
@@ -635,11 +619,20 @@ def _generate_locked(term, actor):
             else "Placement chosen jointly under shared seat and timetable limits."
         )
         fact = facts.get(request.pk)
-        if not section and course_limits.get(request.course_id) == 0:
-            reason = "The department set this course's extra-seat allowance to zero."
         if not section and rejected_clashes[request.pk]:
             conflicts = ", ".join(sorted(rejected_clashes[request.pk]))
             reason += f" Timetable conflicts ruled out sections because of {conflicts}."
+        if (
+            not section
+            and request.error_type == Request.ErrorType.HOLD
+            and not (
+                fact
+                and fact.eligibility_verified
+                and fact.eligible is True
+                and fact.evidence.strip()
+            )
+        ):
+            reason = "Resolve the reported hold with documented eligibility review."
         if request.pk in schedule_issues:
             reason = schedule_issues[request.pk]
         if not section and fact and fact.eligibility_verified and fact.eligible is False:
@@ -677,8 +670,8 @@ def revalidate(plan):
     from .department_schedules import resolved_for_term, student_sections
 
     schedule_cache = resolved_for_term(plan.term)
-    requires_schedules = (
-        hasattr(plan.term, "setup") and plan.term.setup.form_schema.get("department_schedules")
+    requires_schedules = hasattr(plan.term, "setup") and plan.term.setup.form_schema.get(
+        "department_schedules"
     )
     plan.refresh_from_db()
     setup, _ = Semester.objects.get_or_create(term=plan.term)
@@ -729,7 +722,7 @@ def revalidate(plan):
         if (
             not section
             or section.term_id != plan.term_id
-            or section.course_id not in budget_family(plan.term, item.request.course_id)
+            or section.course_id not in course_family(plan.term, item.request.course_id)
         ):
             errors[item.pk].append("Choose a section of the requested course in this term.")
             continue
@@ -742,11 +735,8 @@ def revalidate(plan):
             errors[item.pk].append("This section is closed to additional students.")
         if not known_time(section):
             errors[item.pk].append("Meeting times are unverified.")
-        if (
-            item.outcome == Item.Outcome.ACCEPTED
-            and item.request.requested_section_id
-            and section.pk != item.request.requested_section_id
-        ):
+        preferences = preferred_section_ids(item.request)
+        if item.outcome == Item.Outcome.ACCEPTED and preferences and section.pk not in preferences:
             errors[item.pk].append("An alternative section must use the Alternative outcome.")
         if item.outcome == Item.Outcome.CONDITIONAL:
             if not item.drop_section_id or not fact or not fact.graduation_checked:
@@ -775,10 +765,9 @@ def revalidate(plan):
         if not section.enrolled_students.filter(pk=item.request.student_id).exists():
             seats[section.pk].append(item)
         students[item.request.student_id].append(item)
-    course_seats, room_seats = defaultdict(list), defaultdict(list)
+    room_seats = defaultdict(list)
     for assignments in seats.values():
         section = assignments[0].section
-        course_seats[budget_owner(plan.term, section.course_id)].extend(assignments)
         for key in resource_pools(section):
             room_seats[key].extend(assignments)
         budget = reserve_budget(section)
@@ -790,10 +779,6 @@ def revalidate(plan):
             continue
         for item in assignments:
             errors[item.pk].append(message)
-    for course_id, assignments in course_seats.items():
-        if len(assignments) > course_budget(plan.term, course_id):
-            for item in assignments:
-                errors[item.pk].append("The plan exceeds this course's extra-seat budget.")
     for room, assignments in room_seats.items():
         limits = [
             resource_pools(s)[room] for s in plan.term.sections.all() if room in resource_pools(s)

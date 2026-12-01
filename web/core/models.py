@@ -121,6 +121,7 @@ class Request(models.Model):
         CLASS = "class", "Class restriction"
         PREREQ = "prereq", "Pre-requisite / test score"
         MAJOR = "major", "Major restriction"
+        HOLD = "hold", "Hold restriction"
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"

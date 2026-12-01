@@ -156,10 +156,14 @@ class StudentRequestForm(forms.Form):
         label="Explain your request (optional)",
     )
 
-    def __init__(self, *args, term, setup, **kwargs):
+    def __init__(self, *args, term, setup, allow_legacy_purpose=False, **kwargs):
         super().__init__(*args, **kwargs)
         inventory = sections_for_form(term)
         choices = question_choices(setup.form_schema)
+        if allow_legacy_purpose:
+            choices["request_purpose"] = [
+                *choices["request_purpose"], ("conflict", "I have a timetable conflict")
+            ]
         for key in NEW_QUESTIONS:
             if key in ("current_section",):
                 field = forms.ModelChoiceField(queryset=inventory, required=False)
@@ -170,7 +174,7 @@ class StudentRequestForm(forms.Form):
                     required=False,
                     widget=forms.SelectMultiple(attrs={"size": 6}),
                 )
-            elif key == "alternative_sections":
+            elif key in ("alternative_sections", "preferred_sections"):
                 field = forms.ModelMultipleChoiceField(
                     queryset=inventory,
                     required=False,
@@ -188,6 +192,8 @@ class StudentRequestForm(forms.Form):
                         "invalid": "Enter a valid mobile number, including country code."
                     },
                 )
+            elif key == "petition_number":
+                field = forms.CharField(max_length=64, required=False)
             elif key == "other_courses":
                 field = forms.CharField(
                     max_length=2000, required=False, widget=forms.Textarea(attrs={"rows": 3})
@@ -216,6 +222,10 @@ class StudentRequestForm(forms.Form):
         ]
         from .intake_schema import apply_schema
 
+        if setup.form_schema.get("department_questionnaire"):
+            self.fields["reason"] = forms.CharField(
+                max_length=500, required=False, widget=forms.Textarea(attrs={"rows": 4})
+            )
         apply_schema(self, setup.form_schema)
         if "any_section" in self.fields and "requested_section" in self.fields:
             self.fields["requested_section"].empty_label = "Choose a section…"
@@ -243,17 +253,24 @@ class StudentRequestForm(forms.Form):
         mobile = data.get("mobile_number")
         if mobile and not 7 <= sum(c in "0123456789" for c in mobile) <= 15:
             self.add_error("mobile_number", "Enter a mobile number with 7–15 digits.")
-        if (
-            data.get("requested_section")
-            and data.get("course")
-            and data["requested_section"].course_id != data["course"].pk
-        ):
-            self.add_error("requested_section", "Choose a section of the selected course.")
         course = data.get("course")
-        if data.get("any_section") == "yes" and data.get("requested_section"):
-            self.add_error("requested_section", "Choose a preferred CRN or accept any section.")
-        elif data.get("any_section") == "no" and not data.get("requested_section"):
-            self.add_error("requested_section", "Choose the CRN of the section you prefer.")
+        preferred = list(data.get("preferred_sections") or ())
+        choice_field = (
+            "preferred_sections" if "preferred_sections" in self.fields else "requested_section"
+        )
+        chosen = preferred or ([data["requested_section"]] if data.get("requested_section") else [])
+        if choice_field in self.fields and choice_field not in self.errors:
+            if course and any(section.course_id != course.pk for section in chosen):
+                self.add_error(choice_field, "Choose a section of the selected course.")
+            elif data.get("any_section") == "yes" and chosen:
+                self.add_error(choice_field, "Choose preferred CRNs or accept any section.")
+            elif data.get("any_section") == "no" and not chosen:
+                self.add_error(choice_field, "Choose at least one preferred CRN.")
+        if "petition_number" in self.fields:
+            if not data.get("has_petition"):
+                data["petition_number"] = ""
+            elif not data.get("petition_number") and "petition_number" not in self.errors:
+                self.add_error("petition_number", "Enter the petition number.")
         if data.get("error_type") == "no_error":
             if data.get("request_purpose") not in ("section_change", "conflict"):
                 self.add_error(
@@ -278,10 +295,10 @@ class StudentRequestForm(forms.Form):
                 self.add_error(
                     None, "For a section change, specify the section you currently hold."
                 )
-            elif current == data.get("requested_section"):
-                self.add_error(
-                    "requested_section", "Choose a different section from the one you hold."
-                )
+            elif current in chosen and choice_field not in self.errors:
+                self.add_error(choice_field, "Choose sections different from the one you hold.")
+        if preferred and choice_field not in self.errors and len(preferred) == 1:
+            data["requested_section"] = preferred[0]
         schedule = data.get("current_schedule")
         if (
             data.get("schedule_status") == "listed"

@@ -9,7 +9,7 @@
   {% elif step.key == 'form' and previous_step %}
   <a class="setup-back-link" href="?step={{ previous_step.key }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to courses</a>
   {% elif step.key == 'review' and previous_step %}
-  <a class="setup-back-link" href="?step={{ previous_step.key }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to seat allowances</a>
+  <a class="setup-back-link" href="?step={{ previous_step.key }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to room limits</a>
   {% elif not previous_step %}
   <a class="setup-back-link" href="{% url 'core:home' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to semesters</a>
   {% endif %}
@@ -45,8 +45,8 @@
     <a class="btn btn-primary" href="{{ form_controls_url }}">{% if student_url %}Update Google form{% else %}Connect Google form{% endif %}</a>
     {% endif %}
   </div>
-{% elif step.key == 'rooms' or step.key == 'capacity' %}
-{% if not editable %}<p class="setup-note">Close collection before editing seat allowances or room limits.</p>{% endif %}{% include 'workflow/setup_capacity.html' %}
+{% elif step.key == 'rooms' %}
+{% if not editable %}<p class="setup-note">Close collection before editing room limits.</p>{% endif %}{% include 'workflow/setup_capacity.html' %}
 {% elif step.key == 'review' %}
   <ul class="setup-finish-checklist" aria-label="Semester setup checks">
     {% for check in initial_checks %}

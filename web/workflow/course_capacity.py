@@ -3,20 +3,14 @@
 from collections import Counter, defaultdict
 from urllib.parse import urlencode
 
-from django.contrib import messages
-from django.core.exceptions import PermissionDenied
-from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
 
-from accounts.decorators import permission_needed
 from core.models import Course
 
 from . import demo_tree, services
-from .models import CourseSeatBudget
 from .section_data import section_issues
 
 
@@ -58,7 +52,7 @@ def course_list(request, term, review):
             and course.review_progress["reviewed"] == course.review_progress["total"]
         )
         course.section_count = term.sections.filter(
-            course_id__in=services.budget_family(term, course.pk)
+            course_id__in=services.course_family(term, course.pk)
         ).count()
     return render(
         request,
@@ -81,11 +75,11 @@ def course_list(request, term, review):
     )
 
 
-def capacity_context(request, term, demo_reviews=None):
+def capacity_context(request, term):
     course = get_object_or_404(Course.objects.all(), code=request.GET.get("course"))
     from .history_models import HistoricalRequest
 
-    family = services.budget_family(term, course.pk)
+    family = services.course_family(term, course.pk)
     if (
         not term.requests.filter(course_id__in=family).exists()
         and not HistoricalRequest.objects.filter(
@@ -104,7 +98,7 @@ def capacity_context(request, term, demo_reviews=None):
             term, demo_tree.results(term), demo_tree.review_records(term)
         )
     sections = list(
-        term.sections.filter(course_id__in=services.budget_family(term, course.pk))
+        term.sections.filter(course_id__in=services.course_family(term, course.pk))
         .select_related("workflow_restriction", "headroom")
         .prefetch_related("meetings", "enrolled_students")
     )
@@ -147,34 +141,16 @@ def capacity_context(request, term, demo_reviews=None):
             reserve_used += section.balance["reserve_used"] or 0
     reserve_remaining += sum(shared_remaining.values())
     request_type = request.GET.get("request_type", "capacity")
-    used = (
-        sum(balances[s.pk]["approved"] for s in sections)
-        if plan
-        else demo_tree.agreed_seat_count(term, family, demo_reviews or {})
-    )
-    budget = CourseSeatBudget.objects.filter(term=term, course=course).first()
-    if budget:
-        budget.seats = services.course_budget(term, course.pk)
-    budget_left = max(0, budget.seats - used) if budget else 0
     return {
         "selected_course": course,
         "setup_locked": services.setup_locked(term),
         "has_headroom_source": services.SeatHeadroom.objects.filter(section__term=term).exists(),
-        "seat_budget": budget,
-        "budget_used": used,
         "replay_seat_baseline": replay,
-        "budget_left": budget_left,
         "assignable": services.assignable_capacity(
             term,
             [s for s in sections if not s.issues and not s.closed],
             replay_balances if replay else balances,
-            budget_left,
             remaining_pools=replay_pools,
-        ),
-        "budget_family_codes": list(
-            Course.objects.filter(pk__in=services.budget_family(term, course.pk)).values_list(
-                "code", flat=True
-            )
         ),
         "course_sections": sections,
         "reserve_remaining": reserve_remaining,
@@ -193,57 +169,3 @@ def capacity_context(request, term, demo_reviews=None):
         "course_list_url": reverse("workflow:requests")
         + f"?term={term.pk}&request_type={request_type}",
     }
-
-
-@permission_needed("core.upload_data")
-@require_POST
-@transaction.atomic
-def save_budget(request):
-    from core.models import Term
-
-    from .views import term_for
-
-    term = term_for(request)
-    if not term:
-        raise Http404
-    term = Term.objects.select_for_update().get(pk=term.pk)
-    if services.setup_locked(term):
-        raise PermissionDenied("Semester setup is complete and locked.")
-    course = get_object_or_404(Course, pk=request.POST.get("course"))
-    if not term.sections.filter(course_id__in=services.budget_family(term, course.pk)).exists():
-        raise Http404
-    value = request.POST.get("seats", "")
-    target = (
-        reverse("workflow:requests") + "?" + urlencode({"term": term.pk, "course": course.code})
-    )
-    plan = services.latest_plan(term)
-    family = services.budget_family(term, course.pk)
-    used = (
-        demo_tree.agreed_seat_count(term, family, demo_tree.department_reviews(term))
-        if not plan
-        else 0
-    )
-    if plan:
-        balances = services.seat_balances(term)
-        used = sum(balances[s.pk]["approved"] for s in term.sections.filter(course_id__in=family))
-    if not value.isdecimal() or int(value) > 32767 or int(value) < used:
-        messages.error(request, f"Enter a budget from {used} to 32767 seats.")
-        return redirect(target)
-    budget, _ = CourseSeatBudget.objects.get_or_create(
-        term=term, course=course, defaults={"seats": 0}
-    )
-    before = budget.seats
-    CourseSeatBudget.objects.filter(
-        term=term, course_id__in=services.budget_family(term, course.pk)
-    ).update(seats=int(value), from_history=False)
-    budget.seats = int(value)
-    services.record(
-        request.user,
-        term,
-        "course_seat_budget",
-        course=course.pk,
-        before=before,
-        seats=budget.seats,
-    )
-    messages.success(request, "Course budget saved. Regenerate any existing solution.")
-    return redirect(target)

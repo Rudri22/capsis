@@ -57,7 +57,7 @@
 {% else %}
 {% if can_generate %}
 <h2 id="current-task">Generate decisions</h2>
-<p>CAP-SIS checks student timetables, course allowances and room limits. Review the proposed placements before approval.</p>
+<p>CAP-SIS checks student timetables and room limits. Review the proposed placements before approval.</p>
 {% if perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating decisions…">{% csrf_token %}<button class="btn btn-primary" name="action" value="generate">Generate decisions</button></form>{% endif %}
 {% elif readiness_attention %}
 {% with check=readiness_attention|first %}

@@ -80,6 +80,7 @@ def definition(term):
         "has_petition": ["Yes", "No"],
         "current_section": ["Not currently registered in this course"] + list(section_ids),
         "alternative_sections": list(section_ids),
+        "preferred_sections": list(section_ids),
         "current_schedule": None,
         **{key: [label for _, label in values] for key, values in supporting_choices.items()},
     }
@@ -119,7 +120,7 @@ def definition(term):
             and not (key == "requested_section" and fields["any_section"]["enabled"]),
             options=options,
             kind="CHECKBOX"
-            if key in ("alternative_sections", "current_schedule")
+            if key in ("alternative_sections", "preferred_sections", "current_schedule")
             else "RADIO"
             if key in ("error_type", "has_petition")
             else "DROP_DOWN",
@@ -305,7 +306,7 @@ def parsed_answers(copy):
         for q in d.get("schema", {}).get("questions", [])
         if q["kind"] == "multiple_choice"
     }
-    multiple.update({"alternative_sections", "current_schedule"})
+    multiple.update({"alternative_sections", "preferred_sections", "current_schedule"})
     yes_no = {
         "answer_" + q["id"]
         for q in d.get("schema", {}).get("questions", [])
@@ -332,7 +333,9 @@ def parsed_answers(copy):
             if any(not re.fullmatch(r"\d{5}", crn) or crn not in lookup for crn in crns):
                 raise GoogleError("A registered CRN is invalid or not in this semester's catalog.")
             values = [lookup[crn] for crn in dict.fromkeys(crns)]
-        elif key in ("current_section", "alternative_sections", "current_schedule"):
+        elif key in (
+            "current_section", "alternative_sections", "preferred_sections", "current_schedule"
+        ):
             section_ids = (
                 d.get("schedule_ids", d.get("section_ids", {}))
                 if key == "current_schedule"
@@ -472,6 +475,7 @@ def load_copy(
         form = StudentRequestForm(
             data,
             term=term,
+            allow_legacy_purpose=True,
             setup=SimpleNamespace(
                 form_schema=copy.definition.get("schema", {}),
                 request_types=copy.definition.get("request_types", []),

@@ -2,10 +2,7 @@
 
 <dl class="course-seat-summary">
   {% if replay_seat_baseline %}<div><dt class="visually-hidden">Enrollment source</dt><dd>Simulated enrollment</dd></div>{% endif %}
-  <div><dt>Course budget remaining</dt><dd>{% if seat_budget %}{{ budget_left }} of {{ seat_budget.seats }} seats{% else %}Not set{% endif %}</dd></div>
-  {% if not seat_budget or assignable != budget_left %}
   <div><dt>Assignable now</dt><dd>{{ assignable }}</dd></div>
-  {% endif %}
   {% if course_progress %}
   <div class="review-progress{% if course_progress.reviewed == course_progress.total %} course-review-complete{% endif %}">
     <dt>Reviewed</dt><dd>{{ course_progress.reviewed }} of {{ course_progress.total }} requests</dd>
@@ -13,9 +10,6 @@
   {% endif %}
 </dl>
 
-{% if perms.core.upload_data and not setup_locked %}<details class="product-surface" {% if not seat_budget %}open{% endif %}><summary>Set course extra-seat budget</summary><p>Set the extra seats to distribute across this course’s sections. The starting value adds up positive extra seats previously given; you can change it. Room limits still apply.</p><form method="post" action="{% url 'workflow:course_budget' %}?term={{ term.pk }}" class="product-form product-actions">{% csrf_token %}<input type="hidden" name="course" value="{{ selected_course.pk }}"><label>Extra seats for this round<input type="number" name="seats" min="{{ budget_used }}" max="32767" required value="{{ seat_budget.seats }}"></label><button class="btn btn-primary">Save course budget</button></form></details>{% endif %}
-
-{% if budget_family_codes|length > 1 %}<p class="product-muted">One shared course budget: {{ budget_family_codes|join:", " }}.</p>{% endif %}
 {% if unchecked_sections %}<p class="product-warning">{{ unchecked_sections }} section{{ unchecked_sections|pluralize }} need{{ unchecked_sections|pluralize:'s,' }} verified seat data. Their seats are excluded from the totals.{% if perms.core.upload_data and not setup_locked and not has_headroom_source %} <a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:section_data' %}?term={{ term.pk }}">Fix section data</a>{% endif %}</p>{% endif %}
 
 <details class="course-section-disclosure">
@@ -65,7 +59,7 @@
 {% endfor %}
 </div>
 
-<p class="product-muted course-capacity-note">{% if replay_seat_baseline %}For the walkthrough, starting enrollment is capped at the public registration limit. Agreements add seats to the approved section. RESIS keeps the original counts.{% else %}Each new approval uses one course-budget seat and one room place.{% endif %} Shared rooms use the imported meeting groups and each lecture or lab room limit. Historical enrollment is a snapshot, not a reconstruction of when seats were approved.</p>
+<p class="product-muted course-capacity-note">{% if replay_seat_baseline %}For the walkthrough, starting enrollment is capped at the public registration limit. Agreements add seats to the approved section. RESIS keeps the original counts.{% else %}Each new approval uses an available place in the section and its rooms.{% endif %} Shared rooms use the imported meeting groups and each lecture or lab room limit. Historical enrollment is a snapshot, not a reconstruction of when seats were approved.</p>
 
 </details>
 

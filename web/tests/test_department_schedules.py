@@ -253,7 +253,7 @@ def test_form_omits_schedule_and_google_copy_joins_department_id_without_an_acco
     answers = {
         "student_id": "202500001",
         "mobile_number": "+961 3 123 456",
-        "major": "CCE",
+        "major": "ECMP",
         "year_level": "JR",
         "course": str(department.sections.get().course_id),
         "request_purpose": "capacity",
@@ -543,6 +543,35 @@ def test_reconstructed_export_links_only_for_demo(department, admin_user, studen
     assert not schedules.readiness(department)[0]
     rows, _ = saved_training_rows(department)
     assert [row[0] for row in rows] == [student.pseudonym]
+
+
+def test_verified_fall_files_survive_reset_without_persisted_upload_approvals(
+    department, admin_user, student, settings
+):
+    from workflow import demo_tree
+
+    department.code = "202710"
+    department.save(update_fields=["code"])
+    digests = schedules.FALL_WALKTHROUGH_SCHEDULE_DIGESTS
+    settings.DEBUG = True
+    assert not schedules.reconstruction_digests(department)
+    Audit.objects.create(
+        term=department,
+        actor=admin_user,
+        action="historical_requests_replayed",
+        data={"source": demo_tree.IMPORT_SOURCE},
+    )
+    assert not schedules.reconstruction_digests(department)
+    Audit.objects.create(
+        term=department,
+        actor=admin_user,
+        action="historical_replay_identity_match",
+        data={"schedule_keys": {student.pseudonym: schedules.student_key("202500001")}},
+    )
+    assert schedules.reconstruction_digests(department) == digests
+    assert "a" * 64 not in schedules.reconstruction_digests(department)
+    settings.DEBUG = False
+    assert not schedules.reconstruction_digests(department)
 
 
 def test_add_one_demo_schedule_rejects_wrong_student_then_links(

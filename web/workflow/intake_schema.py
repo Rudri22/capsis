@@ -70,6 +70,10 @@ def effective_fields(schema):
             fields[key].update(enabled=False, required=False)
     # A required BooleanField would reject a valid "No" answer.
     fields["has_petition"]["required"] = False
+    if schema.get("department_questionnaire"):
+        fields["reason"]["required"] = False
+    fields["petition_number"]["enabled"] &= fields["has_petition"]["enabled"]
+    fields["petition_number"]["required"] = False
     return fields
 
 
@@ -190,6 +194,7 @@ def serialize_schema(core_forms, question_set, base_schema=None):
     return {
         "department_schedules": bool(base_schema.get("department_schedules")),
         "class_standing_codes": bool(base_schema.get("class_standing_codes")),
+        "department_questionnaire": bool(base_schema.get("department_questionnaire")),
         "student_id_range": bounds,
         "fields": fields,
         "questions": [

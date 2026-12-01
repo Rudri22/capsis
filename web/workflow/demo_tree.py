@@ -454,11 +454,6 @@ def section_balances(term, recommendations, records, *, exclude_request=None):
     return balances, pools
 
 
-def agreed_seat_count(term, family, decisions):
-    agreed_ids = [pk for pk, agreed in decisions.items() if agreed]
-    return term.requests.filter(pk__in=agreed_ids, course_id__in=family).count()
-
-
 def section_options(row, current, balances):
     """Find direct fits and allow a single drop only for the requested section."""
     registered_crns = {section.crn for section in current}
@@ -513,10 +508,6 @@ def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
     ):
         return
 
-    family = services.budget_family(term, row.course_id)
-    decisions = {pk: record["agreed"] for pk, record in records.items() if pk != row.pk}
-    if agreed_seat_count(term, family, decisions) >= services.course_budget(term, row.course_id):
-        raise services.WorkflowError("This course has no extra seats left in its budget.")
     balances, _ = section_balances(term, recommendations, records, exclude_request=row.pk)
     if not balances[section_id]["available"]:
         raise services.WorkflowError("That section has no verified room space for another seat.")

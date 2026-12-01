@@ -2,7 +2,6 @@ from django.urls import path
 
 from . import (
     collection_views,
-    course_capacity,
     excel_test,
     google_intake_views,
     google_views,
@@ -68,7 +67,6 @@ urlpatterns = [
     path("semesters/<int:pk>/templates/<str:kind>/", setup_views.template, name="setup_template"),
     path("semesters/<int:pk>/request/", setup_views.student_intake, name="student_intake"),
     path("history/requests/<int:pk>/", history.request_detail, name="history_request"),
-    path("course-budget/", course_capacity.save_budget, name="course_budget"),
     path("section-data/", section_data.workspace, name="section_data"),
     path("section-data/template/<str:extension>/", section_data.template, name="section_template"),
     path("dashboard/", views.dashboard, name="dashboard"),

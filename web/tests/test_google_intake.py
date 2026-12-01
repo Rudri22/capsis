@@ -232,7 +232,8 @@ def test_preview_and_private_package(custom, client, admin_user):
         ]
         assert {field["name"] for field in original["fields"]} == {
             "student_id", "major", "year_level", "course", "request_purpose", "error_type",
-            "current_section", "requested_section", "any_section", "has_petition", "confirmation",
+            "current_section", "preferred_sections", "any_section", "has_petition",
+            "petition_number", "reason", "confirmation",
         }
         assert b"Form preview controls" not in html_source
 

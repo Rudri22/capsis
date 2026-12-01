@@ -13,7 +13,7 @@ from openpyxl import Workbook, load_workbook
 
 from core.models import Term
 from workflow import google_intake
-from workflow.models import CourseSeatBudget, ReviewFacts
+from workflow.models import ReviewFacts
 from workflow.schedule_training import HEADERS
 from workflow.tasks import copy_connected_forms
 
@@ -116,19 +116,17 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
     assert client.get(entry, {"step": "capacity"}).context["step"]["key"] == "rooms"
     course = term.sections.get().course
     import_setup("rooms", [["IOEC 224B", 60, "confirmed"]])
-    budget_page = client.get(entry)
-    assert budget_page.context["step"]["key"] == "capacity"
-    assert b"<h3>Room limits</h3>" not in budget_page.content
-    import_setup("budgets", [[course.code, 8]])
     finish_page = client.get(entry)
     assert finish_page.context["initial_ready"]
     assert [check["step"] for check in finish_page.context["initial_checks"]] == [
         "catalog",
         "form",
         "rooms",
-        "capacity",
     ]
-    assert b'href="?step=capacity"' in finish_page.content
+    assert finish_page.context["step"]["key"] == "review"
+    assert b"Step 4 of 4" in finish_page.content
+    assert b'href="?step=rooms"' in finish_page.content
+    assert b"allowance" not in finish_page.content.lower()
     assert b"Finishing locks the semester settings." in finish_page.content
     assert b"Finish and open Dashboard" in finish_page.content
     assert b'id="preset-name"' not in finish_page.content
@@ -163,7 +161,7 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
             "answers": {
                 "student_id": "202500001",
                 "mobile_number": "+961 3 123 456",
-                "major": "CCE",
+                "major": "ECMP",
                 "year_level": "JR",
                 "course": str(course.pk),
                 "request_purpose": "capacity",
@@ -220,7 +218,6 @@ def test_new_semester_to_google_requests_department_schedules_and_model_input(
         schedules_url, {"action": "confirm", "token": preview["token"], "captured_at": captured}
     )
     assert term.requests.count() == 2 and term.department_schedules.count() == 2
-    assert CourseSeatBudget.objects.get(term=term).seats == 8
     assert client.get(setup_url(term)).url == workspace
     dashboard = client.get(reverse("workflow:dashboard"), {"term": term.pk})
     assert not dashboard.context["can_generate"]

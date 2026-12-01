@@ -20,7 +20,6 @@ def demo_workbook(registration):
             ["MATH 299Z", "99011", "1", 20, 20, "Demo B", "TR", "09:00", "09:50"],
         ],
         "Rooms": [["Demo A", 35, "confirmed"], ["Demo B", 30, "confirmed"]],
-        "Allowances": [["EECE 299Z", 1]],
         "Requests": [["299990001", "CCE", "E3", "EECE 299Z", "99001", "no"]],
         "Registrations": [["299990001", registration]],
     }

@@ -995,7 +995,7 @@ def test_walkthrough_model_upgrade_preserves_reviewed_runs(ready, admin_user, mo
     assert demo_tree.saved_run(term) == old
 
 
-def test_walkthrough_decisions_in_drawer_refresh_course_budget(
+def test_walkthrough_decisions_in_drawer_refresh_section_capacity(
     client, ready, admin_user, monkeypatch, sections
 ):
     from workflow import demo_tree
@@ -1007,7 +1007,6 @@ def test_walkthrough_decisions_in_drawer_refresh_course_budget(
         lambda term: {"recommendations": {str(ready.pk): "another section"}},
     )
     monkeypatch.setattr(services, "replay_review_available", lambda term: True)
-    CourseSeatBudget.objects.filter(term=ready.term, course=ready.course).update(seats=1)
     first, second = sections
     sourced_headroom(first, left=4, enrolled=14, public=18, room=22)
     captured = sourced_headroom(second, left=0, enrolled=22, public=18, room=22)
@@ -1035,7 +1034,7 @@ def test_walkthrough_decisions_in_drawer_refresh_course_budget(
     post_path = reverse("workflow:demo_decision", args=[ready.pk])
 
     results = client.get(course_path, course_params)
-    assert results.context["budget_left"] == 1
+    assert b"Course budget" not in results.content
     counts = {row.pk: row.replay_balance["enrolled"] for row in results.context["course_sections"]}
     assert counts == {first.pk: 14, second.pk: 18, other_clash.pk: 18}
     assert b"Extra seats given" not in results.content
@@ -1069,7 +1068,7 @@ def test_walkthrough_decisions_in_drawer_refresh_course_budget(
     assert b"Choose the section to approve" in client.get(no_section.url).content
     assert b'hx-target="#request-drawer-content"' in drawer.content
 
-    for decision, agreed, seats_left in [("agree", True, 0), ("disagree", False, 1)]:
+    for decision, agreed in [("agree", True), ("disagree", False)]:
         response = client.post(
             post_path,
             {"decision": decision, "section": second.pk},
@@ -1083,7 +1082,6 @@ def test_walkthrough_decisions_in_drawer_refresh_course_budget(
         updated = client.get(response.url)
         assert updated["HX-Trigger"] == "workflowChanged"
         assert updated.context["demo_review"]["agreed"] is agreed
-        assert updated.context["demo_review"]["budget_left"] == seats_left
         assert updated.context["demo_review"]["section"] == (second if agreed else None)
         assert updated.context["email_draft"]["outcome"] == ("Accepted" if agreed else "Rejected")
         if agreed:
@@ -1091,7 +1089,6 @@ def test_walkthrough_decisions_in_drawer_refresh_course_budget(
                 updated.context["email_draft"]["body"]
             )
         refreshed = client.get(course_path, course_params).context
-        assert refreshed["budget_left"] == seats_left
         balances = {row.pk: row.replay_balance for row in refreshed["course_sections"]}
         assert balances[first.pk]["enrolled"] == 14
         assert balances[second.pk]["enrolled"] == (19 if agreed else 18)
@@ -1131,7 +1128,7 @@ def test_walkthrough_rebuilds_confirmed_room_space_as_one_shared_pool(ready, sec
     balances, pools = demo_tree.section_balances(ready.term, recommendations, {})
     assert [balances[section.pk]["available"] for section in sections] == [1, 1]
     assert services.assignable_capacity(
-        ready.term, sections, balances, 2, remaining_pools=pools
+        ready.term, sections, balances, remaining_pools=pools
     ) == 1
 
     records = {ready.pk: {"agreed": True, "section_id": sections[0].pk}}
@@ -1293,7 +1290,7 @@ def test_reserve_labels_replace_expansion_and_authorization(client, ready, admin
     response = client.get(
         reverse("workflow:requests"), {"term": ready.term_id, "course": ready.course.code}
     )
-    assert b"Course budget remaining" in response.content
+    assert b"Course budget remaining" not in response.content
     assert b"Public registration limit" in response.content
     for label in (
         b"Room to expand",
@@ -1373,7 +1370,7 @@ def sourced_headroom(section, *, left=16, enrolled=44, public=40, room=60, note=
     )
 
 
-def test_source_counts_and_course_budget_are_independent(client, ready, sections, admin_user):
+def test_legacy_seat_budget_does_not_limit_verified_capacity(ready, sections, admin_user):
     first, second = sections
     sourced_headroom(first)
     sourced_headroom(second, left=5, enrolled=43, room=48)
@@ -1394,23 +1391,14 @@ def test_source_counts_and_course_budget_are_independent(client, ready, sections
         request=other, eligibility_verified=True, eligible=True, evidence="Test"
     )
     plan = services.generate(ready.term, admin_user)
-    assert plan.items.exclude(section=None).count() == 1
+    assert plan.items.exclude(section=None).count() == 2
     services.approve(plan, admin_user)
     balances = services.seat_balances(ready.term)
     assert balances[first.pk]["enrolled"] == 44
     assert balances[first.pk]["already_given"] == 4
-    assert balances[first.pk]["available"] == balances[second.pk]["available"] == 0
-    client.force_login(admin_user)
-    response = client.post(
-        reverse("workflow:course_budget") + f"?term={ready.term_id}",
-        {"course": ready.course_id, "seats": "0"},
-    )
-    assert response.status_code == 302
-    budget.refresh_from_db()
-    assert budget.seats == 1
-    plan.items.update(section=first, outcome="accepted", approval="pending")
-    errors = services.revalidate(plan)
-    assert any("course's extra-seat budget" in e for values in errors.values() for e in values)
+    assert balances[first.pk]["available"] == 15
+    assert balances[second.pk]["available"] == 4
+    assert not any(services.revalidate(plan).values())
 
 
 def test_shared_headroom_is_not_counted_twice(ready, sections, admin_user):
@@ -1512,16 +1500,15 @@ def test_budget_seed_uses_positive_extras_and_preserves_department_setting(ready
     assert budget.seats == 15 and not budget.from_history
 
 
-def test_missing_course_budget_blocks_generation(client, ready, admin_user):
+def test_generation_works_without_course_budget(client, ready, admin_user):
     CourseSeatBudget.objects.filter(term=ready.term).delete()
-    with pytest.raises(services.WorkflowError, match="course extra-seat budgets"):
-        services.generate(ready.term, admin_user)
+    assert services.generate(ready.term, admin_user).items.exists()
     client.force_login(admin_user)
     response = client.get(reverse("workflow:dashboard"), {"term": ready.term_id})
-    assert not response.context["can_generate"]
+    assert b"Course extra-seat budgets" not in response.content
 
 
-def test_registered_placement_does_not_release_current_course_budget(ready, admin_user):
+def test_registered_placement_does_not_release_section_space(ready, admin_user):
     sourced_headroom(ready.requested_section)
     budget = CourseSeatBudget.objects.get(term=ready.term, course=ready.course)
     budget.seats = 1
@@ -1534,4 +1521,4 @@ def test_registered_placement_does_not_release_current_course_budget(ready, admi
     after = services.seat_balances(ready.term)[section.pk]
     assert before["approved"] == after["approved"] == 1
     assert before["reserve_remaining"] == after["reserve_remaining"]
-    assert after["available"] == 0
+    assert after["available"] == before["available"]

@@ -15,7 +15,6 @@ from core.models import Term
 from . import services
 from .google_client import GoogleError
 from .intake_lifecycle import can_edit_period, save_period
-from .models import CourseSeatBudget
 from .schedule_training import saved_training_rows, workbook_bytes
 from .setup_forms import IntakePeriodForm
 from .setup_views import guard
@@ -58,13 +57,6 @@ def spreadsheet_sources(term):
             "Room limits",
             ("room", "capacity", "status"),
             term.setup_rooms.order_by("room").values_list("room", "capacity", "status"),
-        ),
-        "course-allowances": (
-            "Course allowances",
-            ("course", "extra_seats"),
-            CourseSeatBudget.objects.filter(term=term)
-            .order_by("course__code")
-            .values_list("course__code", "seats"),
         ),
         "student-requests": (
             "Student requests",

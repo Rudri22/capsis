@@ -111,16 +111,14 @@ def progress(term, setup, semester, checks, connection, selected=None):
         (
             "schedules",
             "Match student schedules",
-            bool(checks[3][0]),
-            checks[3][2] if checks[3][0] else "After requests close: upload the department Excel",
+            bool(checks[2][0]),
+            checks[2][2] if checks[2][0] else "After requests close: upload the department Excel",
         ),
         (
-            "capacity",
-            "Set rooms and seat budgets",
-            bool(checks[0][0] and checks[1][0]),
-            "Limits and budgets checked"
-            if checks[0][0] and checks[1][0]
-            else "Confirm room limits and the extra seats allowed for each course",
+            "rooms",
+            "Confirm room limits",
+            bool(checks[0][0]),
+            "Room limits checked" if checks[0][0] else "Confirm room limits and section timetables",
         ),
         (
             "review",
@@ -173,7 +171,6 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
         term.setup_rooms.filter(status="confirmed").values_list("room", flat=True)
     )
     room_ready = not (required_rooms - confirmed_rooms)
-    budget_ready = bool(checks[1][0])
     initial_checks = [
         {
             "ready": state["steps"][0]["complete"],
@@ -193,12 +190,6 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
             "step": "rooms",
             "detail": f"{len(required_rooms - confirmed_rooms)} room limits need confirmation.",
         },
-        {
-            "ready": budget_ready,
-            "title": "Seat allowances set",
-            "step": "capacity",
-            "detail": "Set each course's allowance. Enter zero if no extra seats are allowed.",
-        },
     ]
     ready = all(c["ready"] for c in initial_checks)
     steps = [
@@ -212,14 +203,8 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
             "detail": "Review the physical capacity of each room",
         },
         {
-            **state["steps"][4],
-            "number": 4,
-            "title": "Set course seat allowances",
-            "complete": budget_ready,
-        },
-        {
             "key": "review",
-            "number": 5,
+            "number": 4,
             "title": "Finish setup",
             "complete": setup.onboarding_complete,
             "detail": "Check your settings and open the Dashboard",

@@ -24,6 +24,17 @@ MAX_BYTES = 20 * 1024 * 1024
 MAX_ROWS = 100000
 SCHEDULE_FIELDS = {"schedule_status", "current_schedule", "other_courses"}
 
+# Verified bytes for the Fall rehearsal workbook and its three correction files.
+# Keep recognition stable when resetting the local semester's audit history.
+FALL_WALKTHROUGH_SCHEDULE_DIGESTS = frozenset(
+    {
+        "5b46fa21d6eb597c5bb0e84882dbbcd27c8aed0acdb1911f7bba24543d899014",
+        "113ea9f8a72a20fd8529407646c3b58f1573ac7285b8f39147c73d612122e524",
+        "c13716fa808fe906f3d8ba0a4ce5e0cfdacb7dd2cd52b96860f5768e9d306c52",
+        "9b8cc1fcdf69374493748cb3983b752528d4a3241dd0a8e2c2de5e78d329e4cc",
+    }
+)
+
 
 def student_key(value):
     value = scalar(value)
@@ -538,11 +549,16 @@ def replay_identity_keys(term):
 
 def reconstruction_digests(term):
     """Fingerprints of registration files recorded as reconstructed demo inputs."""
-    return set(
+    from .demo_tree import available
+
+    digests = set(
         term.audit_set.filter(action="historical_demo_registrations").values_list(
             "data__sha256", flat=True
         )
     )
+    if available(term) and replay_identity_keys(term):
+        digests.update(FALL_WALKTHROUGH_SCHEDULE_DIGESTS)
+    return digests
 
 
 def reconstructed_schedules(term):
@@ -696,9 +712,15 @@ def identity_for(copy, term, existing_student=None, answers=None):
         klass, level = levels.get(
             schedule.profile.get("class") or answers.get("year_level", ""), ("", 0)
         )
-        major = {"ECMP": "CCE", "EECE": "ECE", "CCE": "CCE", "ECE": "ECE", "CSE": "CSE"}.get(
-            schedule.profile.get("major") or answers.get("major", "")
-        )
+        major = {
+            "ECMP": "CCE",
+            "EECE": "ECE",
+            "CCE": "CCE",
+            "ECE": "ECE",
+            "CSE": "CSE",
+            "CSEN": "CSE",
+            "ECMP/CSEN": "CSE",
+        }.get(schedule.profile.get("major") or answers.get("major", ""))
         if not klass or not major:
             raise ValidationError(
                 "Review the student's major and class standing in the department file."

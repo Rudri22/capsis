@@ -114,7 +114,7 @@ def workspace(request):
                     request.GET.get("return_to") == "course"
                     and not term.sections.filter(
                         course__code=request.GET.get("course"),
-                        course_id__in=services.budget_family(term, section.course_id),
+                        course_id__in=services.course_family(term, section.course_id),
                     ).exists()
                 ):
                     raise Http404

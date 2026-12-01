@@ -16,6 +16,9 @@
 .extra-question { border-top: 1px solid #e9e4df; padding: 20px 0; max-width: 640px; }
 .extra-question.is-removed { opacity: .6; }
 .editor-actions { margin: 24px 0; }
+.intake-crn-checklist{display:grid;gap:10px;margin-top:10px}
+.intake-crn-checklist label{display:flex;align-items:baseline;gap:10px;font-weight:400;cursor:pointer}
+.student-intake .intake-crn-checklist input{flex:none;width:auto;margin:0}
 .intake-question { margin-bottom: 24px; }
 .student-intake { max-width: 760px; margin: 0 auto; }
 .student-intake .intake-question-group { counter-reset: question; }

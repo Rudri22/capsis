@@ -102,3 +102,10 @@ class StudentSubmission(models.Model):
 
     def __str__(self):
         return f"Student submission for request {self.request_id}"
+
+    @property
+    def preferred_sections(self):
+        return next(
+            (answer for answer in self.answers if answer.get("id") == "preferred_sections"),
+            {},
+        )

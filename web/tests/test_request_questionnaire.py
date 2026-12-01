@@ -4,9 +4,10 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Course, Section, Term
+from core.models import Course, Request, Section, Term
 from workflow.google_client import GoogleError
 from workflow.google_forms import definition, parsed_answers, refresh_course_choices
 from workflow.google_models import GoogleFormConnection, GoogleFormsAccount
@@ -16,7 +17,7 @@ from workflow.intake_schema import serialize_schema, submission_answers
 from workflow.models import Meeting
 from workflow.resis_models import ResisSnapshot
 from workflow.setup_forms import StudentRequestForm
-from workflow.setup_models import SemesterSetup
+from workflow.setup_models import SemesterSetup, StudentSubmission
 
 pytestmark = pytest.mark.django_db
 
@@ -25,6 +26,10 @@ def setup_for(term):
     # Existing Google Forms with student-declared schedules remain readable.
     schema = default_schema()
     schema["department_schedules"] = False
+    schema.pop("department_questionnaire")
+    schema["fields"]["preferred_sections"]["enabled"] = False
+    schema["fields"]["petition_number"]["enabled"] = False
+    schema["fields"]["requested_section"]["enabled"] = True
     schedule_questions = {"current_schedule", "schedule_status", "other_courses"}
     for key in MODEL_INTAKE_OPTIONAL_QUESTIONS | schedule_questions:
         schema["fields"][key]["enabled"] = True
@@ -85,9 +90,9 @@ def test_class_standing_codes_preserve_legacy_form_answers(term, course, section
         ("1234567890", False),
         ("012345678", False),
         ("201400000", True),
-        ("202799999", True),
+        ("202899999", True),
         ("201399999", False),
-        ("202800000", False),
+        ("202900000", False),
     ],
 )
 def test_student_id_requires_exactly_nine_digits(term, course, sections, student_id, valid):
@@ -262,3 +267,72 @@ def test_sync_updates_only_closed_empty_google_draft(term, sections, admin_user)
     with patch("workflow.google_forms.push") as push:
         assert "kept for staff review" in refresh_course_choices(term)
         push.assert_not_called()
+
+
+def test_preferred_crns_petition_and_optional_note(
+    term, course, sections, student, client, admin_user
+):
+    from workflow.services import academic_issue, preferred_section_ids
+
+    schema = default_schema()
+    setup = SemesterSetup.objects.create(
+        term=term, form_schema=schema, request_types=list(Request.ErrorType.values)
+    )
+    data = {
+        "course": course.pk,
+        "student_id": "202899999",
+        "major": "ECMP/CSEN",
+        "year_level": "SR",
+        "request_purpose": "capacity",
+        "error_type": "hold",
+        "any_section": "no",
+        "preferred_sections": [section.pk for section in sections],
+        "has_petition": "True",
+        "petition_number": "00123",
+        "reason": "I can attend either section. <example>",
+        "confirmation": "yes",
+    }
+    form = StudentRequestForm(data, term=term, setup=setup)
+    assert form.is_valid(), form.errors
+    assert form.cleaned_data.get("requested_section") is None
+    assert set(dict(form.fields["major"].choices)) == {"", "ECE", "ECMP", "ECMP/CSEN"}
+    assert "Other" not in dict(form.fields["year_level"].choices)
+    assert tuple(value for value, _ in form.fields["request_purpose"].choices) == (
+        "", "capacity", "section_change", "other"
+    )
+    prior_answer = {**data, "request_purpose": "conflict"}
+    assert "request_purpose" in StudentRequestForm(prior_answer, term=term, setup=setup).errors
+    historical = StudentRequestForm(prior_answer, term=term, setup=setup, allow_legacy_purpose=True)
+    assert historical.is_valid(), historical.errors
+
+    for overrides, field in (
+        ({"preferred_sections": []}, "preferred_sections"),
+        ({"any_section": "yes"}, "preferred_sections"),
+        ({"petition_number": ""}, "petition_number"),
+        ({"reason": "a" * 501}, "reason"),
+        ({"student_id": "202900000"}, "student_id"),
+    ):
+        invalid = StudentRequestForm({**data, **overrides}, term=term, setup=setup)
+        assert field in invalid.errors
+    optional = StudentRequestForm(
+        {**data, "reason": "", "has_petition": "False"}, term=term, setup=setup
+    )
+    assert optional.is_valid(), optional.errors
+    assert optional.cleaned_data["petition_number"] == ""
+
+    row = Request.objects.create(term=term, student=student, course=course, error_type="hold")
+    StudentSubmission.objects.create(
+        request=row, reason=form.cleaned_data["reason"], answers=submission_answers(form, schema)
+    )
+    assert preferred_section_ids(row) == {section.pk for section in sections}
+    assert "hold" in academic_issue(row, sections[0])
+    client.force_login(admin_user)
+    response = client.get(
+        reverse("workflow:request", args=[row.pk]), {"term": term.pk, "drawer": "1"}
+    )
+    assert response.status_code == 200
+    sidebar = response.content.decode().split(
+        'class="product-detail-section request-review-reason"'
+    )[1]
+    for value in ("Student note", "&lt;example&gt;", "00123", *(s.crn for s in sections)):
+        assert value in sidebar.split("</section>")[0]

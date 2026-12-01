@@ -10,7 +10,6 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, OperationalError, transaction
-from django.db.models import Q
 from django.http import FileResponse, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -19,7 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.decorators import permission_needed
-from core.models import Course, Request, Term
+from core.models import Request, Term
 
 from . import services, setup_data
 from .history_models import HistoricalBatch
@@ -55,9 +54,6 @@ def snapshot(term):
         "request_types": setup.request_types if setup else list(Request.ErrorType.values),
         "form_schema": deepcopy(setup.form_schema) if setup else {},
         "rooms": rooms,
-        "budgets": list(
-            CourseSeatBudget.objects.filter(term=term).values("course_id", "seats", "pool_key")
-        ),
     }
 
 
@@ -70,8 +66,12 @@ def draft_details_editable(term, setup, semester):
     ):
         return False
     editable_relations = {
-        "workflow.Semester", "workflow.SemesterSetup", "workflow.SemesterRoom",
-        "workflow.CourseSeatBudget", "workflow.Audit", "workflow.ResisConnection",
+        "workflow.Semester",
+        "workflow.SemesterSetup",
+        "workflow.SemesterRoom",
+        "workflow.CourseSeatBudget",
+        "workflow.Audit",
+        "workflow.ResisConnection",
     }
     return not any(
         relation.related_model.objects.filter(**{relation.field.name: term}).exists()
@@ -101,8 +101,14 @@ def save_draft_details(draft, actor, cleaned):
             or CourseSeatBudget.objects.filter(term=reserved).exists()
         ):
             raise ValidationError("Open the reserved semester directly to keep its existing setup.")
-        for field in ("preset", "form_title", "instructions", "request_types",
-                      "form_schema", "intake_provider"):
+        for field in (
+            "preset",
+            "form_title",
+            "instructions",
+            "request_types",
+            "form_schema",
+            "intake_provider",
+        ):
             setattr(setup, field, deepcopy(getattr(draft.setup, field)))
         setup.save()
         draft.setup_rooms.update(term=reserved)
@@ -146,9 +152,15 @@ def edit_draft(request, pk):
                 request.session["selected_term"] = saved.pk
             messages.success(request, "Semester details saved.")
             return redirect(location(saved, initial=True))
-    return render(request, "workflow/semester_create.html", {
-        "form": form, "semester_selection": True, "draft": term,
-    })
+    return render(
+        request,
+        "workflow/semester_create.html",
+        {
+            "form": form,
+            "semester_selection": True,
+            "draft": term,
+        },
+    )
 
 
 @permission_needed("core.upload_data")
@@ -169,7 +181,6 @@ def create(request):
                     "request_types": list(Request.ErrorType.values),
                     "form_schema": default_schema(),
                     "rooms": [],
-                    "budgets": [],
                 }
                 if source.startswith("p:"):
                     preset = SemesterPreset.objects.select_for_update().get(pk=source[2:])
@@ -221,9 +232,6 @@ def create(request):
                 )
                 for room in values["rooms"]:
                     SemesterRoom.objects.create(term=term, **room)
-                for budget in values["budgets"]:
-                    if Course.objects.filter(pk=budget["course_id"]).exists():
-                        CourseSeatBudget.objects.create(term=term, **budget)
                 services.record(request.user, term, "semester_created", source=source)
             messages.success(
                 request, "Semester created. Review its setup before opening the request form."
@@ -259,7 +267,7 @@ def setup_import_step(kind, initial):
         return "rooms"
     if kind in {"students", "schedules"}:
         return "schedules"
-    return "capacity"
+    return "rooms"
 
 
 @permission_needed("core.upload_data")
@@ -312,8 +320,7 @@ def workspace(request, pk, initial=False):
 
                     mutable(term, semester)
                     rows = [
-                        {**row, "capacity": str(row["capacity"])}
-                        for row in template_rows(term)
+                        {**row, "capacity": str(row["capacity"])} for row in template_rows(term)
                     ]
                     setup_data.validate_rows("rooms", rows, term)
                     setup_data.apply_rows("rooms", rows, term)
@@ -340,8 +347,12 @@ def workspace(request, pk, initial=False):
                     return redirect(location(term, initial) + f"?step={step}&preview=1")
                 elif action == "confirm":
                     mutable(term, semester)
-                    if not preview or not secrets.compare_digest(
-                        request.POST.get("token", ""), preview["token"]
+                    if (
+                        not preview
+                        or preview["kind"] not in setup_data.HEADERS
+                        or not secrets.compare_digest(
+                            request.POST.get("token", ""), preview["token"]
+                        )
                     ):
                         raise ValidationError("Preview the file again before confirming.")
                     if timezone.now() - timezone.datetime.fromisoformat(preview["at"]) > timedelta(
@@ -378,68 +389,6 @@ def workspace(request, pk, initial=False):
                     setup_data.validate_rows("rooms", rows, term)
                     setup_data.apply_rows("rooms", rows, term)
                     services.record(request.user, term, "setup_room", room=room.room)
-                elif action == "budgets":
-                    mutable(term, semester)
-                    courses = list(
-                        Course.objects.filter(
-                            Q(sections__term=term) | Q(courseseatbudget__term=term)
-                        ).distinct()
-                    )
-                    allowed = {f"seats_{course.pk}" for course in courses}
-                    if any(key.startswith("seats_") and key not in allowed for key in request.POST):
-                        raise ValidationError(
-                            "The course list changed. Reload before saving allowances."
-                        )
-                    saved = {b.course_id: b for b in CourseSeatBudget.objects.filter(term=term)}
-                    rows = [
-                        {
-                            "course": course.code,
-                            "extra_seats": request.POST.get(f"seats_{course.pk}", "").strip(),
-                            "budget_group": saved[course.pk].pool_key if course.pk in saved else "",
-                        }
-                        for course in courses
-                        if request.POST.get(f"seats_{course.pk}", "").strip()
-                    ]
-                    if not rows:
-                        raise ValidationError("Enter at least one course allowance before saving.")
-                    setup_data.validate_rows("budgets", rows, term)
-                    setup_data.apply_rows("budgets", rows, term)
-                    services.record(request.user, term, "setup_budgets", courses=len(rows))
-                elif action == "budget":
-                    mutable(term, semester)
-                    course = get_object_or_404(
-                        Course.objects.filter(
-                            Q(sections__term=term) | Q(courseseatbudget__term=term)
-                        ).distinct(),
-                        pk=request.POST.get("course_id"),
-                    )
-                    budget = CourseSeatBudget.objects.filter(term=term, course=course).first()
-                    family = (
-                        CourseSeatBudget.objects.filter(
-                            term=term, pool_key=budget.pool_key
-                        ).select_related("course")
-                        if budget and budget.pool_key
-                        else []
-                    )
-                    rows = [
-                        {
-                            "course": b.course.code,
-                            "extra_seats": request.POST.get("seats", ""),
-                            "budget_group": b.pool_key,
-                        }
-                        for b in family
-                    ]
-                    if not rows:
-                        rows = [
-                            {
-                                "course": course.code,
-                                "extra_seats": request.POST.get("seats", ""),
-                                "budget_group": "",
-                            }
-                        ]
-                    setup_data.validate_rows("budgets", rows, term)
-                    setup_data.apply_rows("budgets", rows, term)
-                    services.record(request.user, term, "setup_budget", course=course.code)
                 elif action == "preset":
                     name = request.POST.get("preset_name", "").strip()
                     if not 1 <= len(name) <= 80:
@@ -531,9 +480,7 @@ def workspace(request, pk, initial=False):
             step = {
                 "room": setup_import_step("rooms", initial),
                 "default_rooms": setup_import_step("rooms", initial),
-                "budget": "capacity",
-                "budgets": "capacity",
-                "preset": "review" if initial else "capacity",
+                "preset": "review" if initial else "rooms",
                 "settings": "form",
                 "open": "collect",
                 "close": "collect",
@@ -571,27 +518,12 @@ def workspace(request, pk, initial=False):
     navigation = build_progress(term, setup, semester, checks, google_connection, selected_step)
     if not (
         preview
+        and preview["kind"] in setup_data.HEADERS
         and request.GET.get("preview") == "1"
         and navigation["step"]["key"] == setup_import_step(preview["kind"], initial)
     ):
         preview = None
 
-    budgets_by_course = {
-        b.course_id: b for b in CourseSeatBudget.objects.filter(term=term).select_related("course")
-    }
-    budget_rows = [
-        {
-            "course": course,
-            "course_id": course.pk,
-            "seats": budgets_by_course[course.pk].seats if course.pk in budgets_by_course else "",
-            "pool_key": budgets_by_course[course.pk].pool_key
-            if course.pk in budgets_by_course
-            else "",
-        }
-        for course in Course.objects.filter(Q(sections__term=term) | Q(courseseatbudget__term=term))
-        .distinct()
-        .order_by("code")
-    ]
     from .room_defaults import identity, inventory
 
     room_source = {identity(row["room"]): row for row in inventory()}
@@ -600,23 +532,6 @@ def workspace(request, pk, initial=False):
         source = room_source.get(identity(room.room), {})
         room.source_note = source.get("notes", "")
         room.room_type = source.get("room_type", "")
-    sections_by_course = {}
-    for section in term.sections.select_related("headroom"):
-        sections_by_course.setdefault(section.course_id, []).append(section)
-    for row in budget_rows:
-        sections = sections_by_course.get(row["course_id"], [])
-        enrollment = [getattr(getattr(s, "headroom", None), "enrolled", None) for s in sections]
-        row["filled"] = (
-            sum(enrollment) if enrollment and all(n is not None for n in enrollment) else None
-        )
-        row["public_limit"] = (
-            sum(s.capacity for s in sections)
-            if sections and all(s.capacity is not None for s in sections)
-            else None
-        )
-        row["section_count"] = len(sections)
-        if request.method == "POST" and request.POST.get("action") == "budgets":
-            row["seats"] = request.POST.get(f"seats_{row['course_id']}", row["seats"])
     return render(
         request,
         "workflow/semester_onboarding.html" if initial else "workflow/semester_setup.html",
@@ -624,7 +539,8 @@ def workspace(request, pk, initial=False):
             **navigation,
             "onboarding": initial,
             "draft_details_editable": (
-                initial and navigation["step"]["key"] == "catalog"
+                initial
+                and navigation["step"]["key"] == "catalog"
                 and draft_details_editable(term, setup, semester)
             ),
             "term": term,
@@ -651,19 +567,24 @@ def workspace(request, pk, initial=False):
             ),
             "rooms": room_rows,
             "rooms_to_confirm": (
-                [room for room in room_rows
-                 if room.status != "confirmed" and room.room in navigation["required_rooms"]]
-                if initial else room_rows
+                [
+                    room
+                    for room in room_rows
+                    if room.status != "confirmed" and room.room in navigation["required_rooms"]
+                ]
+                if initial
+                else room_rows
             ),
             "missing_room_limits": sorted(
                 navigation["required_rooms"] - {room.room for room in room_rows}
-            ) if initial and room_rows else [],
+            )
+            if initial and room_rows
+            else [],
             "room_import_warnings": [
                 row for row in preview["rows"] if row.get("status") == "uncertain"
             ]
             if preview and preview["kind"] == "rooms"
             else [],
-            "budgets": budget_rows,
             "editable": not semester.forms_open and not has_plan,
         },
     )
@@ -722,19 +643,6 @@ def template(request, pk, kind):
             .values_list("room", flat=True)
         )
         write_rows((room, "", "uncertain") for room in sorted(synced - known))
-    elif kind == "budgets":
-        write_rows(
-            CourseSeatBudget.objects.filter(term=term).values_list("course__code", "seats")
-        )
-        existing = CourseSeatBudget.objects.filter(term=term).values_list("course_id", flat=True)
-        write_rows(
-            (code, "")
-            for code in Course.objects.filter(sections__term=term)
-            .exclude(pk__in=existing)
-            .values_list("code", flat=True)
-            .distinct()
-            .order_by("code")
-        )
     elif kind in ("sections", "meetings"):
 
         def clock(value):
@@ -875,7 +783,7 @@ def student_intake(request, pk):
             "semester_selection": True,
             "submissions": Request.objects.filter(
                 term=term, student=roster.access.student
-            ).select_related("course", "requested_section"),
+            ).select_related("course", "requested_section", "submission"),
             "section_options": section_options(term),
         },
     )
