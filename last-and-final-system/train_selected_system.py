@@ -37,7 +37,7 @@ def fit(table, inputs, recipe):
                                   class_weight=recipe['class_weight'], random_state=recipe['random_state'])
     tree.fit(encoder.transform(table[inputs]), table.decision)
     return dict(encoder=encoder, tree=tree, inputs=list(inputs),
-                new_section_threshold=recipe['new_section_threshold'], role='selected_18_input')
+                new_section_threshold=recipe['new_section_threshold'], role='selected_10_input')
 
 
 def run(*, updated_inputs, competition, output):
@@ -70,7 +70,7 @@ def run(*, updated_inputs, competition, output):
                   course_groups_sha256=profile.get('course_groups_sha256'),
                   competition_manifest_sha256=digest(competition / 'manifest.json'),
                   competition_fall_sha256=comp_manifest['outputs']['fall'],
-                  baseline_type='selected 11-input decision tree',
+                  baseline_type='selected 10-input decision tree',
                   models={'selected': dict(inputs=10, model_file=artifact.name,
                                            model_sha256=digest(artifact))})
     (output / 'training_metadata.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
