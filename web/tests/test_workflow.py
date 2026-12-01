@@ -1162,6 +1162,42 @@ def test_course_requests_sort_by_year_in_both_directions(client, a_request, admi
         assert parse_qs(next_url.query)["sort"] == [sort]
 
 
+
+def test_course_requests_cascade_year_and_submission_date(client, a_request, admin_user):
+    client.force_login(admin_user)
+    now = timezone.now()
+    a_request.delete()
+    rows = {}
+    for label, level, age in (
+        ("e4-new", 4, 1),
+        ("e1-old", 1, 4),
+        ("e4-old", 4, 3),
+        ("e4-unknown", 4, None),
+        ("e1-new", 1, 2),
+    ):
+        student = Student.objects.create(pseudonym=f"S-{label}", class_level=level)
+        rows[label] = Request.objects.create(
+            term=a_request.term, course=a_request.course, student=student, error_type="capacity",
+            submitted_at=now - timedelta(days=age) if age is not None else None,
+        )
+
+    course_url = reverse("workflow:requests")
+    params = {"term": a_request.term_id, "course": a_request.course.code, "sort": "year_desc"}
+    for secondary, expected in (
+        ("submitted", ["e4-old", "e4-new", "e4-unknown", "e1-old", "e1-new"]),
+        ("newest", ["e4-new", "e4-old", "e4-unknown", "e1-new", "e1-old"]),
+    ):
+        query = {**params, "then_by": secondary}
+        response = client.get(course_url, query)
+        assert [r.pk for r in response.context["page"]] == [rows[name].pk for name in expected]
+        assert f'value="{secondary}" selected'.encode() in response.content
+        first = reverse("workflow:request", args=[rows[expected[0]].pk])
+        review = client.get(first, {**query, "drawer": "1"})
+        next_url = urlsplit(review.context["next"])
+        assert next_url.path == reverse("workflow:request", args=[rows[expected[1]].pk])
+        assert parse_qs(next_url.query)["then_by"] == [secondary]
+
+
 def test_course_capacity_is_term_scoped_and_refreshes_balances(client, approved, admin_user):
     client.force_login(admin_user)
     route = reverse("workflow:requests")

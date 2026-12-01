@@ -132,16 +132,31 @@ def rows_for(request, term, plan, demo_results=None):
         value = request.GET.get(name, "")
         if value:
             rows = [r for r in rows if getter(r) == value]
-    sort = request.GET.get("sort")
-    if sort == "student":
-        rows.sort(key=lambda r: r.student.pseudonym)
-    elif sort == "course":
-        rows.sort(key=lambda r: r.course.code)
-    elif sort == "priority":
-        rows.sort(key=lambda r: -(facts[r.pk].priority if r.pk in facts else -1))
-    elif sort in ("year_asc", "year_desc"):
-        direction = 1 if sort == "year_asc" else -1
-        rows.sort(key=lambda r: (not r.student.class_level, direction * r.student.class_level))
+    def submitted(row, direction):
+        return (
+            row.submitted_at is None,
+            direction * row.submitted_at.timestamp() if row.submitted_at else 0,
+        )
+
+    ordering = {
+        "submitted": lambda r: submitted(r, 1),
+        "newest": lambda r: submitted(r, -1),
+        "student": lambda r: r.student.pseudonym,
+        "course": lambda r: r.course.code,
+        "priority": lambda r: -(facts[r.pk].priority if r.pk in facts else -1),
+        "year_asc": lambda r: (not r.student.class_level, r.student.class_level),
+        "year_desc": lambda r: (not r.student.class_level, -r.student.class_level),
+    }
+    primary = request.GET.get("sort")
+    if primary not in ordering:
+        primary = "submitted"
+    secondary = request.GET.get("then_by")
+    if secondary not in ordering or secondary == primary:
+        secondary = "submitted"
+    # The stable primary sort keeps the secondary order within each group.
+    rows.sort(key=ordering[secondary])
+    if primary != secondary:
+        rows.sort(key=ordering[primary])
     return rows
 
 
@@ -410,6 +425,17 @@ def requests_page(request):
             "outcome": request.GET.get("outcome", ""),
             "filter_query": params.urlencode(),
             "query": request.GET,
+            "sort_options": [
+                ("submitted", "Submission date (oldest first)"),
+                ("newest", "Submission date (newest first)"),
+                ("year_asc", "Year (E1 to E4)"),
+                ("year_desc", "Year (E4 to E1)"),
+                ("student", "Student reference (A–Z)"),
+            ] + (
+                [("priority", "Review priority (highest first)")]
+                if plan or "priority" in (params.get("sort"), params.get("then_by"))
+                else []
+            ),
             "courses": term.requests.order_by("course__code")
             .values_list("course__code", flat=True)
             .distinct(),

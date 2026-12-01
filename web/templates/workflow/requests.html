@@ -11,8 +11,8 @@
 {% include "workflow/course_capacity_panel.html" %}
 <section class="course-requests" aria-labelledby="course-requests-heading">
 <header class="course-requests-heading"><h2 id="course-requests-heading">Requests <span>{{ page.paginator.count }}</span></h2></header>
-<details class="course-request-filters">
-<summary><i class="bi bi-funnel" aria-hidden="true"></i> {% if query.q or query.approval or query.email or query.registration or query.sort and query.sort != 'submitted' or outcome %}Filters applied{% else %}Filter requests{% endif %}</summary>
+<details class="course-request-filters"{% if query.then_by %} open{% endif %}>
+<summary><i class="bi bi-funnel" aria-hidden="true"></i> {% if query.q or query.approval or query.email or query.registration or query.then_by or query.sort and query.sort != 'submitted' or outcome %}Filters applied{% else %}Filter requests{% endif %}</summary>
 {% if plan %}<nav class="product-tabs" aria-label="Proposed outcomes">{% for tab in tabs %}<a href="{{ tab.url }}" {% if outcome == tab.value %}aria-current="page"{% endif %}>{{ tab.name }}</a>{% endfor %}</nav>{% endif %}
 <form method="get" class="product-filters" aria-label="Filter capacity requests">
   <input type="hidden" name="term" value="{{ term.pk }}"><input type="hidden" name="outcome" value="{{ outcome }}">
@@ -20,13 +20,17 @@
   <input type="hidden" name="course" value="{{ selected_course.code }}"><input type="hidden" name="request_type" value="{{ request_type }}">
   <label>Sort by
     <select name="sort">
-      <option value="submitted">Submission date (oldest first)</option>
-      <option value="year_asc"{% if query.sort == 'year_asc' %} selected{% endif %}>Year (E1 to E4)</option>
-      <option value="year_desc"{% if query.sort == 'year_desc' %} selected{% endif %}>Year (E4 to E1)</option>
-      {% if plan or query.sort == 'priority' %}
-      <option value="priority"{% if query.sort == 'priority' %} selected{% endif %}>Review priority (highest first)</option>
-      {% endif %}
-      <option value="student"{% if query.sort == 'student' %} selected{% endif %}>Student reference (A–Z)</option>
+      {% for value, label in sort_options %}
+      <option value="{{ value }}"{% if query.sort == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Then by
+    <select name="then_by">
+      <option value="">Default (oldest first)</option>
+      {% for value, label in sort_options %}
+      <option value="{{ value }}"{% if query.then_by == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
     </select>
   </label>
   <button class="btn btn-outline-primary">Apply filters</button><a class="btn btn-outline-secondary" href="{% url 'workflow:requests' %}?term={{ term.pk }}&amp;course={{ selected_course.code|urlencode }}&amp;request_type={{ request_type }}">Clear filters</a>
