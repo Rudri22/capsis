@@ -978,6 +978,23 @@ def test_request_timetable_highlights_requested_section_without_changing_registr
     assert b"No fixed meeting time is recorded for the requested section." in response.content
 
 
+def test_walkthrough_model_upgrade_preserves_reviewed_runs(ready, admin_user, monkeypatch):
+    from workflow import demo_tree
+
+    term = ready.term
+    monkeypatch.setattr(demo_tree, "available", lambda term: True)
+    old = {"cohort": {}, "allocator_revision": "older-model", "recommendations": {}}
+    services.record(admin_user, term, demo_tree.ACTION, **old)
+
+    assert not demo_tree.has_generated(term)
+    assert demo_tree.saved_run(term) == {}
+
+    services.record(admin_user, term, demo_tree.REVIEW_ACTION, request_id=ready.pk, agreed=False)
+
+    assert demo_tree.has_generated(term)
+    assert demo_tree.saved_run(term) == old
+
+
 def test_walkthrough_decisions_in_drawer_refresh_course_budget(
     client, ready, admin_user, monkeypatch, sections
 ):

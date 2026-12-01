@@ -9,8 +9,8 @@ Download a fresh deployment ZIP from the semester's Google form controls.
 CAP-SIS generates its private pairing file for that semester.
 
 The archived form requests, filtered student registrations, individual schedule
-corrections, and prepared Selected 11 replay contain student-level records.
+corrections, and prepared Selected 10 replay contain student-level records.
 Use the private walkthrough copies for those steps. The local replay reads
-the matching '.local/fall-demo-selected-11.json' created from the verified
-Selected 11 Fall run on model commit 'ebbd4ea'. The website scores the frozen
-tree and displays the paired allocator proposals for this archived cohort.
+`.local/fall-demo-selected-10.json` from the verified Selected 10 Fall run on
+model commit `af7a1f3`. The website scores the frozen tree and displays the
+paired allocator proposals for this archived cohort.

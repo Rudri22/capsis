@@ -14,12 +14,14 @@ from core.models import Term
 from . import services
 from .department_schedules import reconstructed_schedules, review_schedule
 
-ARTIFACT = Path(__file__).with_name("model_artifacts") / "selected_11_tree.json"
-PREPARED_INPUTS = Path(__file__).resolve().parents[2] / ".local" / "fall-demo-selected-11.json"
-ALLOCATOR_REVISION = "ebbd4ea6d7356c512a66cfe8e300838dd6060526"
+MODEL_NAME = "Selected 10"
+ARTIFACT = Path(__file__).with_name("model_artifacts") / "selected_10_tree.json"
+PREPARED_INPUTS = Path(__file__).resolve().parents[2] / ".local" / "fall-demo-selected-10.json"
+ALLOCATOR_REVISION = "af7a1f3ec9acaeeef5588cfac384dff0aef02394"
 IMPORT_SOURCE = "archived_63_percent_test_cohort"
 SUBMISSION_SOURCE = "Archived Fall test cohort · demo import"
 ACTION = "demo_tree_recommendations"
+REVIEW_ACTION = "demo_tree_department_review"
 LABELS = {
     "requested section": "Requested section",
     "another section": "Another section",
@@ -53,7 +55,6 @@ CHECKS = {
     "asked_fill_rank": ("Demand for the requested section", ""),
     "major": ("Student major", "Recorded as {value}"),
     "submit_rank": ("Submission order", ""),
-    "estimated_openings": ("Estimated additional seats", "{value:g} estimated openings"),
     "requested_crn_requests": ("Demand for the same CRN", "{value:g} other requests for this CRN"),
     "higher_priority_competitors": (
         "Priority for the same section",
@@ -209,8 +210,17 @@ def explain(row, artifact):
     return choice, checks
 
 
+def _usable_run(term, latest):
+    # An upgrade may replace unreviewed suggestions. Once staff act, keep
+    # the paired run because its sections and decisions belong together.
+    return latest is not None and (
+        latest.data.get("allocator_revision") == ALLOCATOR_REVISION
+        or term.audit_set.filter(action=REVIEW_ACTION).exists()
+    )
+
+
 def has_generated(term):
-    return term.audit_set.filter(action=ACTION).exists()
+    return _usable_run(term, term.audit_set.filter(action=ACTION).first())
 
 
 @transaction.atomic
@@ -234,7 +244,7 @@ def generate(term, actor):
             or prepared["allocator_revision"] != ALLOCATOR_REVISION
             or artifact["format_version"] != 1
             or artifact["source_revision"] != ALLOCATOR_REVISION
-            or artifact["model_name"] != "Selected 11"
+            or artifact["model_name"] != MODEL_NAME
         ):
             raise ValueError("Incompatible model inputs")
         inputs = prepared["requests"]
@@ -320,16 +330,13 @@ def saved_run(term):
     if not available(term):
         return {}
     latest = term.audit_set.filter(action=ACTION).first()
-    if latest and latest.data["cohort"] == _cohort(_roster(term)):
+    if _usable_run(term, latest) and latest.data["cohort"] == _cohort(_roster(term)):
         return latest.data
     return {}
 
 
 def results(term):
     return saved_run(term).get("recommendations", {})
-
-
-REVIEW_ACTION = "demo_tree_department_review"
 
 
 def review_records(term):

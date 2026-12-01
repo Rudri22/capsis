@@ -1,8 +1,8 @@
 {
   "format_version": 1,
-  "model_name": "Selected 11",
-  "source_revision": "ebbd4ea6d7356c512a66cfe8e300838dd6060526",
-  "fitted_artifact_sha256": "a3c768a0bd2fcbb62682632d519ef2c506ba59b971b3731517b6543812a8ba34",
+  "model_name": "Selected 10",
+  "source_revision": "af7a1f3ec9acaeeef5588cfac384dff0aef02394",
+  "fitted_artifact_sha256": "3ea745f6581b78718eb89aee6d42114fe1d374350709dccef862ea15fb9ee6d6",
   "input_columns": [
     "major",
     "class_level",
@@ -11,7 +11,6 @@
     "asked_fill_rank",
     "asked_room_seats_left_at_open",
     "course_unmet_room",
-    "estimated_openings",
     "requested_crn_requests",
     "higher_priority_competitors",
     "clash_free_alternatives"
@@ -63,16 +62,16 @@
       "recommendation": "new section"
     },
     {
-      "feature": "estimated_openings",
-      "threshold": 22.5,
-      "missing_goes_left": true,
+      "feature": "asked_fill_rank",
+      "threshold": Infinity,
+      "missing_goes_left": false,
       "left": 5,
       "right": 8
     },
     {
-      "feature": "asked_room_seats_left_at_open",
-      "threshold": 3.5,
-      "missing_goes_left": false,
+      "feature": "course_total_requests_per_seat",
+      "threshold": 0.7277777791023254,
+      "missing_goes_left": true,
       "left": 6,
       "right": 7
     },
@@ -83,14 +82,14 @@
       "recommendation": "requested section"
     },
     {
-      "feature": "asked_fill_rank",
-      "threshold": 0.2500000074505806,
+      "feature": "requested_crn_requests",
+      "threshold": 0.5,
       "missing_goes_left": false,
       "left": 9,
       "right": 10
     },
     {
-      "recommendation": "another section"
+      "recommendation": "requested section"
     },
     {
       "recommendation": "requested section"
@@ -143,8 +142,8 @@
       "right": 23
     },
     {
-      "feature": "asked_fill_rank",
-      "threshold": 0.125,
+      "feature": "requested_crn_requests",
+      "threshold": 18.5,
       "missing_goes_left": false,
       "left": 21,
       "right": 22
@@ -183,17 +182,17 @@
       "right": 31
     },
     {
-      "feature": "major=ECE",
+      "feature": "major=CCE",
       "threshold": 0.5,
-      "missing_goes_left": true,
+      "missing_goes_left": false,
       "left": 29,
       "right": 30
     },
     {
-      "recommendation": "another section"
+      "recommendation": "requested section"
     },
     {
-      "recommendation": "requested section"
+      "recommendation": "another section"
     },
     {
       "feature": "clash_free_alternatives",

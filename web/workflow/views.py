@@ -913,7 +913,7 @@ def action(request):
         else:
             messages.success(
                 request,
-                f"Generated Selected 11 recommendations for {len(recommendations)} requests."
+                f"{demo_tree.MODEL_NAME} generated {len(recommendations)} recommendations."
             )
         return redirect(url("requests", term))
     try:
