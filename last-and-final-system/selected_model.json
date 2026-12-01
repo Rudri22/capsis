@@ -1,20 +1,20 @@
 {
-  "schema": "11",
+  "schema": "10",
   "feature_version": "updated",
   "allocation_policy": "tree_extension",
   "joker_policy": "Explicit any-section permission overrides every tree category at allocation",
   "requested_reservations_first": true,
-  "selection_date": "2026-11-30",
+  "selection_date": "2026-12-01",
   "selected_by": "Karen",
-  "reason": "The 11 inputs the fitted tree actually splits on reproduce the 18-input model's Fall results exactly (145 suggestions, 108 requested-section matches, 127/188 category), with fewer inputs to prepare, which the department prefers. Selected pending a prospective trial and department review.",
+  "reason": "The 10 inputs the fitted tree splits on after removing estimated_openings. estimated_openings was dropped because it was computed from post-decision RESIS enrollment (enrolled minus published limit) and used capacity overrides, which are only known after the department's decisions and would not be available when the model runs before a future term's decisions. It had the lowest importance of the used inputs (0.021, a single split); dropping it leaves Fall results unchanged (127/188 category agreement, 145 suggestions). Selected pending a prospective trial and department review.",
   "inputs": [
     "major", "class_level", "submit_rank", "course_total_requests_per_seat", "asked_fill_rank",
     "asked_room_seats_left_at_open", "course_unmet_room",
-    "estimated_openings", "requested_crn_requests", "higher_priority_competitors", "clash_free_alternatives"
+    "requested_crn_requests", "higher_priority_competitors", "clash_free_alternatives"
   ],
   "base_inputs": 7,
-  "competition_inputs": 4,
-  "reproduces": "the 18-input model (byte-identical Fall predictions and proposals); the other 7 inputs were offered to that model but never used in a split",
+  "competition_inputs": 3,
+  "reproduces": "the earlier 11-input model minus estimated_openings, a post-decision (leaky) feature removed so the model uses only information available before a term's decisions; Fall predictions differ on a single request",
   "recipe": {"max_depth": 5, "min_samples_leaf": 5, "class_weight": null, "random_state": 0, "new_section_threshold": 0.7},
   "course_groups_sha256": "ba36111fb792f99f8e4cab694f8a296040dd0228e9da0840af77e81c37926cf1",
   "preparation_update": "Count EECE 503P / EECE 798S as one course with shared physical sections in verified terms. Build the competition inputs from RESIS and override capacity, request competition, E4-then-submission priority and clash-free alternatives. Fit the same selected recipe.",

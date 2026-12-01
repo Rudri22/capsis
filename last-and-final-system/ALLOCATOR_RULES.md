@@ -4,7 +4,7 @@ This is the user's policy reference. Source records, unknowns and explicit assum
 
 ## Order and model
 
-- Use PR #53's feasibility rules without allocating first, then the decision tree, then the PR #53 joint optimizer. Karen selected the current updated 11-input model on 30 November 2026 because the department prefers less preparation. Keep 34-input and retrained variants as research comparisons, not silent replacements.
+- Use PR #53's feasibility rules without allocating first, then the decision tree, then the PR #53 joint optimizer. Karen selected the current updated 10-input model on 1 December 2026 because the department prefers less preparation. Keep 34-input and retrained variants as research comparisons, not silent replacements.
 - Use the organized data and the correct semester's sections, rooms and limits. Semester scopes the allocator; it is not an additional tree feature.
 - This experiment skips prerequisite checks because completed-course histories are unavailable. Skipped is not verified eligibility. A future form may capture prerequisite evidence.
 - The user confirmed students outside the major may take engineering courses; do not reject solely for being outside the major. The Fall 202710 request 202710-0226 also has a staff note stating Dr. Ammar approved its major restriction. Other missing section-specific evidence remains unknown.

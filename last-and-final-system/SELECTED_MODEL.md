@@ -1,15 +1,16 @@
-# Selected model: 11 inputs (7 base + 4 competition)
+# Selected model: 10 inputs (7 base + 3 competition)
 
-Karen selected the 11-input model on 30 November 2026. These 11 are the inputs
-the fitted tree actually splits on; offering the other seven changes nothing, so
-this model reproduces the fuller model's Fall results exactly: 145 section
-suggestions, 108 requested-section matches and 127/188 category agreement. On the
-188 Fall requests, after the allocator fixes, it matches more recorded
-department decisions (127/188 vs 100/188) and gives more students their
-requested section (108 vs 77) than the earlier updated 11-input model, with
-slightly fewer staff reviews. These results are retrospective development
-evidence, not an untouched future-semester test, and the model still needs a
-prospective trial and department review before live use.
+Karen selected the 10-input model on 1 December 2026. It is the earlier 11-input
+model with `estimated_openings` removed: that feature was computed from
+post-decision RESIS enrollment and used capacity overrides, which are only known
+after the department's decisions and would not be available when the model runs
+before a future term. It was the lowest-importance used input (0.021, a single
+split), and dropping it leaves the Fall results unchanged: 145 section
+suggestions, 107-108 requested-section matches and 127/188 category agreement
+(one of the 188 tree predictions changes, and it was a miss either way). These
+results are retrospective development evidence, not an untouched future-semester
+test, and the model still needs a prospective trial and department review before
+live use.
 
 The machine-readable contract is `selected_model.json`. The selected tree has
 maximum depth five, minimum leaf size five, no class weighting, random seed zero
@@ -25,29 +26,30 @@ permission overrides every original tree category. The EECE 503P / EECE 798S
 identity is applied in both verified terms (one course, shared physical
 sections, separate registration CRNs and quotas).
 
-## The 11 inputs
+## The 10 inputs
 
-The 7 base inputs are released-tree fields; the 4 competition inputs are built
+The 7 base inputs are released-tree fields; the 3 competition inputs are built
 by `competition_inputs.py` from the department's own rules.
 
 Base (7): `major`, `class_level`, `submit_rank`, `course_total_requests_per_seat`,
 `asked_fill_rank`, `asked_room_seats_left_at_open`, `course_unmet_room`.
 
-Competition (4):
+Competition (3):
 
 | Input | Rule |
 | --- | --- |
-| `estimated_openings` | Larger of RESIS extra seats (enrolled minus published limit per section, summed per course and semester) and distinct students with a used `EA_CAP`/`EM_CAP` capacity override. Both numbers are kept for checking in `estimated-openings-resis-vs-overrides.csv`. |
 | `requested_crn_requests` | Other non-joker requests naming this exact CRN. |
 | `higher_priority_competitors` | Other same-section requests that are E4 when this student is not, or equal E4 status and submitted earlier. Clashes are ignored (the student drops the other class). |
 | `clash_free_alternatives` | Other sections with no hard failure and no meeting overlap with the student's other courses; overlap with the requested course itself is ignored. |
 
-All 11 are derived inputs, never questions for students to fill in. The
+All 10 are derived inputs, never questions for students to fill in. The
 reference department decision is never an input.
 
 `prepare_competition_inputs.py` still builds all seven competition inputs; the
-model uses only the four above. The other three (`joker`,
-`unresolved_priority_competitors`, `other_course_jokers`) and four base inputs
+model uses only the three above. `estimated_openings` is still computed but no
+longer selected, because it depends on post-decision enrollment. The other three
+(`joker`, `unresolved_priority_competitors`, `other_course_jokers`) and four base
+inputs
 (`course_level`, `sections_of_course`, `n_clash_free_options`,
 `asked_section_registered_requesters`) were offered to the fuller model but never
 used in a split, so dropping them leaves every Fall prediction unchanged.
@@ -61,7 +63,7 @@ From the repository root, in the reproducible Python 3.12 environment:
 ```
 
 One command: it prepares shared Fall sources, builds the updated inputs, builds
-the competition inputs, trains the 11-input model, and runs checks → tree
+the competition inputs, trains the 10-input model, and runs checks → tree
 → allocator on the 188 Fall requests. It never registers a student or opens a
 section.
 

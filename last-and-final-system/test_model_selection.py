@@ -22,11 +22,11 @@ def metadata():
                 course_groups_sha256=model_selection.selection().get('course_groups_sha256'))
 
 
-def test_selected_contract_is_the_18_input_model():
+def test_selected_contract_is_the_10_input_model():
     profile = model_selection.selection()
-    assert profile['schema'] == '11'
+    assert profile['schema'] == '10'
     assert profile['inputs'] == model_selection.SELECTED_BASE + model_selection.SELECTED_COMPETITION
-    assert len(profile['inputs']) == 11
+    assert len(profile['inputs']) == 10
     assert set(profile['inputs']) <= set(model_selection.BASE_INPUTS + model_selection.COMPETITION_INPUTS)
 
 
@@ -40,7 +40,7 @@ def test_original_or_tuned_model_cannot_silently_replace_selected_baseline():
         model_selection.validate_selected(candidate, metadata())
     smaller = fitted()
     smaller['inputs'] = model_selection.SELECTED_BASE
-    with pytest.raises(ValueError, match='approved 11 inputs'):
+    with pytest.raises(ValueError, match='approved 10 inputs'):
         model_selection.validate_selected(smaller, metadata())
     old_preparation = metadata(); old_preparation.pop('course_groups_sha256')
     with pytest.raises(ValueError, match='shared-course preparation'):
@@ -53,10 +53,10 @@ def test_selected_inputs_preserve_unknowns_without_requiring_extra_fields():
     features['major'] = ['ECE', None]
     before = features.copy(deep=True)
     report = model_selection.input_quality(features)
-    assert report['inputs'] == 11
+    assert report['inputs'] == 10
     assert all(n == 1 for n in report['missing_by_input'].values())
     pd.testing.assert_frame_equal(features, before)
-    with pytest.raises(ValueError, match='exactly the 11'):
+    with pytest.raises(ValueError, match='exactly the 10'):
         model_selection.input_quality(features.assign(decision='requested section'))
 
 

@@ -85,8 +85,22 @@ See `BASELINES.md`, `analysis/category-baselines.csv`,
   vs 67.6%) — overfitting that does not transfer. Random forest behaves the
   same. So the interpretable tree loses no out-of-sample accuracy.
 
+## 11. Removing a leaky feature (estimated_openings)
+`estimated_openings` was computed from RESIS as `enrolled - published limit`
+(and used `EA_CAP`/`EM_CAP` overrides). Both are **post-decision** quantities:
+the over-enrollment and the used overrides only exist after staff decided to
+expand, so they would not be available when the model runs before a future
+term's decisions. Running the model prospectively, the feature collapses to ~0.
+- It was the lowest-importance used input (0.021, a single split).
+- Dropped it and retrained end-to-end (7 base + 3 competition = 10 inputs).
+  Held-out Fall is unchanged: 127/188 category agreement, 145 suggestions; a
+  single tree prediction changes (EECE 470L, a miss either way). Grouped CV dips
+  0.684 → 0.675 — the in-sample inflation the leaky feature had been providing.
+- The 10-input model is now the selected model; the feature is still built in
+  `competition_inputs.py` but no longer selected.
+
 ## Status
-The selected model is the 11-input decision tree (see
+The selected model is the 10-input decision tree (see
 `last-and-final-system/SELECTED_MODEL.md`). Open items: retrospective only, a
 prospective trial is still needed; the tree does not predict rejected or
 new-section; RESIS and override openings disagree in most courses and need

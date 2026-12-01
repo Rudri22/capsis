@@ -1,4 +1,4 @@
-"""Build the seven competition inputs for the selected 18-input system.
+"""Build the seven competition inputs; the selected model uses three of them.
 
 Consumes the system's own prepared artifacts: the verified updated-input
 directory (prepare_updated_inputs.py) and the prepared Fall run
@@ -96,7 +96,7 @@ def prepare(updated, run, output):
             item = dict(input=column, role='COMPETITION INPUT', **FEATURES[column])
         else:
             item = dict(input=column, role='SELECTED BASE INPUT', label=BASE_LABELS[column],
-                        source='Unchanged verified selected 11-input preparation.', unknown='Original missing values remain unknown.')
+                        source='Unchanged verified selected 10-input preparation.', unknown='Original missing values remain unknown.')
         for name in tables:
             item[name + '_missing'] = int(tables[name][column].isna().sum()) if column in tables[name] else 0
         catalog.append(item)

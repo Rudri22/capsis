@@ -11,7 +11,7 @@ def facts(level, minute):
 
 def test_selected_contract_is_chosen_subset():
     assert SELECTED_INPUTS == SELECTED_BASE + SELECTED_COMPETITION
-    assert len(SELECTED_INPUTS) == 11
+    assert len(SELECTED_INPUTS) == 10
     assert set(SELECTED_INPUTS) <= set(BASE_INPUTS + COMPETITION_INPUTS)
     assert f.EXTRA_INPUTS == COMPETITION_INPUTS
 

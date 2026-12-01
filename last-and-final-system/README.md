@@ -1,10 +1,11 @@
-# CAP-SIS system: selected 11-input model
+# CAP-SIS system: selected 10-input model
 
-This folder holds the whole system: preliminary checks, the selected 11-input
-decision tree (7 base + 4 competition inputs) and the pinned PR #53 joint
-allocator. Karen selected the 11-input model on 30 November 2026 because it
-matches more department decisions and gives more students their requested
-section than the 11-input model on the 188 Fall requests. `run_selected_from_branch.py`
+This folder holds the whole system: preliminary checks, the selected 10-input
+decision tree (7 base + 3 competition inputs) and the pinned PR #53 joint
+allocator. Karen selected the 10-input model on 1 December 2026; it is the earlier
+11-input model with the post-decision feature `estimated_openings` removed, and
+reproduces its Fall results (127/188 category agreement) using only inputs
+available before a term's decisions. `run_selected_from_branch.py`
 prepares sources, builds the competition inputs, trains the model and runs
 checks -> tree -> allocator in one command. Read [the selected model contract](SELECTED_MODEL.md).
 The current [tree-extension routing](TREE_EXTENSION.md) sends only another-section
@@ -22,7 +23,7 @@ department policy; [INPUT_VERSION_PROGRESS.md](INPUT_VERSION_PROGRESS.md)
 describes supported input preparation and remaining source gaps.
 
 The selected entry point is `run_selected_from_branch.py`. It prepares sources,
-trains only the updated 11-input model and runs only that tree through the
+trains only the updated 10-input model and runs only that tree through the
 allocator. The historical comparison entry point is `run_fall_replay_from_branch.py`. It rebuilds
 the prepared Fall evidence from organized branch inputs and runs both approved
 schemas. `train_from_organized.py` trains the 34-input and 11-input models;

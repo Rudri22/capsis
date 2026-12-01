@@ -4,14 +4,14 @@
 
 | Area | Contents |
 | --- | --- |
-| [System](last-and-final-system/README.md) | Selected 11-input model (7 base + 4 competition inputs), preliminary checks, PR #53 allocator, capacity handling and system tests. One command: `run_selected_from_branch.py`. Historical 34/11 comparison commands remain available. |
+| [System](last-and-final-system/README.md) | Selected 10-input model (7 base + 3 competition inputs), preliminary checks, PR #53 allocator, capacity handling and system tests. One command: `run_selected_from_branch.py`. Historical 34/11 comparison commands remain available. |
 | [Experimental analysis and code](experiments/README.md) | Rudy's review page, aggregate results, tuning, comparisons and experiment tests. This folder is optional and can be removed after model selection. |
 | [Data](last_final_data/README.md) | The existing organized training, Fall, timetable, section and source data. Paths and source files are preserved. |
 
 The system does not import from `experiments/`. Generated models and
 student-level results belong in ignored `local-output/`, not in the branch.
 The web application and supporting `model/`, `pipeline/` and `docs/` folders
-remain in place. Website deployment behavior is unchanged. Karen selected the current updated 11-input model
+remain in place. Website deployment behavior is unchanged. Karen selected the current updated 10-input model
 for refinement on 30 November 2026 because the department prefers less input
 preparation. See the [selected model and eleven-input contract](last-and-final-system/SELECTED_MODEL.md).
 

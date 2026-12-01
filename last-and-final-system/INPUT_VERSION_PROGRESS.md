@@ -38,7 +38,7 @@ flagged, and proposed switch releases do not create seats before confirmation.
 This is retrospective accounting conditional on selected placements being
 included in the archive. Historical expansion bounds require staff review.
 
-Karen selected the current updated-input 11-input model for refinement on
+Karen selected the current updated-input 10-input model for refinement on
 30 November 2026 because the department prefers less preparation. See
 [SELECTED_MODEL.md](SELECTED_MODEL.md). No tuned candidate has replaced this
 selected model. The selected workflow trains and allocates only that model.

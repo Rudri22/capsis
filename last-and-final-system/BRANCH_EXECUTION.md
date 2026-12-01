@@ -12,16 +12,16 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install pytest
 ```
 
-## Selected 11-input system (one command)
+## Selected 10-input system (one command)
 
-For the selected 11-input model, use:
+For the selected 10-input model, use:
 
 ```powershell
 .\.venv\Scripts\python.exe last-and-final-system/run_selected_from_branch.py --output local-output/selected-system-run
 ```
 
 This prepares shared sources, builds the updated inputs, builds the seven
-competition inputs, trains the 11-input model, and runs checks -> tree ->
+competition inputs, trains the 10-input model, and runs checks -> tree ->
 allocator on the 188 Fall requests. See [SELECTED_MODEL.md](SELECTED_MODEL.md)
 for the inputs, recipe and per-step commands. It never registers a student or
 opens a section. The commands below retain the historical 34/11 comparison
@@ -52,7 +52,7 @@ Using the original run above:
 On macOS/Linux use `.venv/bin/python`. Outputs refuse to overwrite prior runs.
 An updated model must receive the matching verified updated inputs. Passing an
 explicit model directory determines which fitted configuration is evaluated;
-these comparison commands do not replace the selected updated 11-input model.
+these comparison commands do not replace the selected updated 10-input model.
 
 ## Capacity and policy checks
 

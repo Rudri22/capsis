@@ -1,7 +1,7 @@
-"""Prepare, train and run the selected 11-input system from branch inputs.
+"""Prepare, train and run the selected 10-input system from branch inputs.
 
 One command: prepare shared Fall evidence, build updated inputs, build the
-seven competition inputs, train the 11-input model, then run checks -> tree ->
+seven competition inputs, train the 10-input model, then run checks -> tree ->
 allocator on the 188 Fall requests. Proposes decisions only; never registers a
 student or opens a section.
 """
@@ -22,7 +22,7 @@ def run(output):
     invoke('train_selected_system.py', '--updated-inputs', updated, '--competition', competition, '--output', models)
     invoke('run_selected_model.py', '--run', prepared, '--updated-inputs', updated,
            '--competition', competition, '--models', models, '--output', output / 'results')
-    print(f'Selected 11-input system results: {output / "results"}')
+    print(f'Selected 10-input system results: {output / "results"}')
 
 
 def main():

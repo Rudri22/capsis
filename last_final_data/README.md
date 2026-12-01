@@ -6,12 +6,12 @@ dataset was moved or rewritten during the repository organization.
 
 | File | Purpose |
 | --- | --- |
-| `34 input clean data.csv` | Approved 930-request training set used by the 34-input and selected 11-input trees. |
+| `34 input clean data.csv` | Approved 930-request training set used by the 34-input and selected 10-input trees. |
 | `training data time tables.csv` | Organized training timetable evidence. Missing entries remain unknown. |
 | `testing data timetables.csv` | Organized timetables for the selected 188 Fall requests. |
 | `allocator data.csv` / `allocator data.xlsx` | Historical section enrollment, published capacities and section-specific evidence. |
 | `real department data.zip` | Existing department source workbooks. |
-| `selected model inputs.xlsx` | Just the 11 inputs the selected model uses (7 base + 4 competition), with their definitions and the values for the 930 training and 188 Fall requests. |
+| `selected model inputs.xlsx` | Just the 10 inputs the selected model uses (7 base + 3 competition), with their definitions and the values for the 930 training and 188 Fall requests. |
 | `fall decision explanations.xlsx` | A plain-English reason for each of the 188 Fall requests: what the student asked for, the model's recommendation, what the system did, and why the model decided it. The reasons are the decision tree's actual decision path, written for staff without symbols or thresholds. |
 | `other data/` | Supporting tables, archive, corrections and related evidence. |
 

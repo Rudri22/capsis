@@ -1,4 +1,4 @@
-"""Run the selected 11-input model (checks -> tree -> allocator) on a term.
+"""Run the selected 10-input model (checks -> tree -> allocator) on a term.
 
 After the replay, writes a plain-English explanation of every decision
 (decision_explanations.xlsx) so staff can read why the model decided each
@@ -24,10 +24,12 @@ def run(*, prepared_run, updated_inputs, competition, models, output, term_label
     invoke('run_prepared_fall.py', '--run', prepared_run, '--models', models,
            '--updated-inputs', updated_inputs, '--competition', competition,
            '--results-output', output, '--schema', 'selected')
-    frame = explain_decisions.build(output, models, model='selected')
-    frame.to_csv(output / 'decision_explanations.csv', index=False)
-    explain_decisions.to_excel(frame, output / 'decision explanations.xlsx', term_label)
-    print(f"Wrote plain-English explanations for {len(frame)} requests")
+    # Write the plain-English explanations, once the replay produced its outputs.
+    if (output / 'fall_selected_system_results.csv').exists() and (output / 'model_inputs_selected.csv').exists():
+        frame = explain_decisions.build(output, models, model='selected')
+        frame.to_csv(output / 'decision_explanations.csv', index=False)
+        explain_decisions.to_excel(frame, output / 'decision explanations.xlsx', term_label)
+        print(f"Wrote plain-English explanations for {len(frame)} requests")
 
 
 def main():
