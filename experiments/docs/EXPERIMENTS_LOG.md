@@ -63,10 +63,14 @@ matches, 127/188 category agreement.
 - Rejection analysis: 5 of 7 rejections were EECE 435L (a lab); the department's
   pattern was E4 in, E3 out, even after expanding capacity. This is a priority
   rule for over-capacity lab seats, best encoded in the optimizer, not learned.
+  Full breakdown of what the model gave each of the 7 rejections, why eligibility
+  features do not recover them, and why the real error is 3 wrong suggestions
+  rather than 7 missed rejections: see `REJECTION_ANALYSIS.md` and
+  `analysis/rejection-analysis-7.csv`.
 
 ## 9. Section distribution vs the department
 Reproduced the department's Fall section-distribution report with the model's
-allocator output (`analysis/section-distribution-18input.csv`). Department
+allocator output (`analysis/section-distribution.csv`). Department
 columns matched exactly; the model projects at or below department loads in
 82 of 88 sections.
 

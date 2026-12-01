@@ -1,0 +1,8 @@
+request_id,course,student_class,rejection_reason,tree_prediction,system_outcome
+202710-0004,EECE 480L,E2,course over capacity,requested section,staff review (no section)
+202710-0072,EECE 435L,E3,course over capacity,requested section,staff review (no section)
+202710-0076,EECE 435L,E4,course over capacity,another section,suggested CRN 11421
+202710-0085,EECE 435L,E3,course over capacity,another section,staff review (no section)
+202710-0107,EECE 435L,E3,course over capacity,requested section,suggested CRN 11421
+202710-0111,EECE 435L,E3,course over capacity,requested section,staff review (no section)
+202710-0206,EECE 460,E3,prerequisite not met,requested section,suggested CRN 11440
