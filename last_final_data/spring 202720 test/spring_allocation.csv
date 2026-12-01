@@ -1,0 +1,396 @@
+Request ID,Course,Student year,Requested CRN,Tree prediction,Allocated CRN,Outcome,Staff review note
+202720-0001,EECE 430L,E3,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0002,EECE 442L,E4,21359,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0003,EECE 451L,E4,21364,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0004,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0005,EECE 462L,E3,21370,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0006,EECE 321L,E2,21318,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0007,EECE 410L,E3,21338,another section,21342,placed in another section,
+202720-0008,EECE 321L,E3,,requested section,,full - no room to expand (staff review),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0009,EECE 410L,E3,21338,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0010,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0011,EECE 442L,E3,21359,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0012,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0013,EECE 461,E3,23203,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0014,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0015,EECE 410L,E3,21338,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0016,EECE 427,E2,21348,requested section,21348,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0017,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0018,EECE 627,GR,22363,new section,,new section (staff review),New section recommended; staff must confirm details.
+202720-0019,EECE 455,E2,21366,requested section,21365,placed in another section,
+202720-0020,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0021,EECE 430,E4,21350,requested section,21350,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0022,EECE 311,E2,,requested section,21302,placed (any section),
+202720-0023,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0024,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0025,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0026,EECE 334,E4,21325,requested section,21326,placed in another section,
+202720-0027,EECE 311,E2,21299,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0028,EECE 311,E2,21299,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0029,EECE 661,E3,21404,another section,21403,placed in another section,
+202720-0030,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0031,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0032,EECE 290,E1,21293,requested section,21296,placed in another section,
+202720-0033,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0034,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0035,EECE 430L,E3,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0036,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0037,EECE 321,E2,21308,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0038,EECE 230,E1,21275,another section,21281,placed in another section,
+202720-0039,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0040,EECE 350,E2,21335,requested section,21334,placed in another section,
+202720-0041,EECE 661,E3,21404,another section,21403,placed in another section,
+202720-0042,EECE 290,E1,21293,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0043,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0044,EECE 380,E3,,requested section,21337,placed (any section),
+202720-0045,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0046,EECE 490,E1,21382,rejected,,rejected (catalogue),Rejection prediction requires staff review.
+202720-0047,EECE 410L,E3,21338,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0048,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0049,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0050,EECE 430L,E3,21352,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0051,EECE 311,E2,21301,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0052,EECE 455,E3,21366,requested section,21365,placed in another section,
+202720-0053,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0054,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0055,EECE 442L,E4,21359,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0056,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0057,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0058,EECE 455,E3,21366,requested section,21365,placed in another section,
+202720-0059,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0060,EECE 455,E3,21366,requested section,21365,placed in another section,
+202720-0061,EECE 311,E2,,requested section,,full - no room to expand (staff review),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0062,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0063,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0064,EECE 455,E3,21366,requested section,21365,placed in another section,
+202720-0065,EECE 430,E3,21349,requested section,21349,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0066,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0067,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0068,EECE 321L,E2,21318,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0069,EECE 321L,E2,21315,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0070,EECE 485,E2,21380,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0072,EECE 490,E4,21382,another section,23209,placed in another section,
+202720-0073,EECE 334,E2,21325,requested section,21326,placed in another section,
+202720-0074,EECE 321,E2,21303,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0075,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0076,EECE 455,E3,21366,requested section,21365,placed in another section,
+202720-0077,EECE 340,E2,21329,requested section,21332,placed in another section,
+202720-0078,EECE 321,E2,21307,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0079,EECE 471L,E4,21374,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0080,EECE 321,E2,21308,requested section,21305,placed in another section,
+202720-0081,EECE 485,E2,21380,requested section,21380,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0082,EECE 321L,E2,21318,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0083,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0084,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0085,EECE 340,E2,21329,requested section,21332,placed in another section,
+202720-0086,EECE 321L,E3,21320,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0087,EECE 311,E2,21299,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0088,EECE 455,E4,21366,requested section,21365,placed in another section,
+202720-0089,EECE 230,E1,21277,another section,21281,placed in another section,
+202720-0090,EECE 380,E2,21336,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0091,EECE 321L,E2,21317,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0092,EECE 455,E4,21366,requested section,21365,placed in another section,
+202720-0093,EECE 485,E2,21380,requested section,21380,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0094,EECE 311,E2,21301,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0095,EECE 334,E2,21325,requested section,21326,placed in another section,
+202720-0096,EECE 410L,E3,21338,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0097,EECE 503Q,E4,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0098,EECE 311,E2,21300,requested section,21302,placed in another section,
+202720-0099,EECE 334,E2,21325,requested section,21326,placed in another section,
+202720-0100,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0101,EECE 410L,E3,21345,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0102,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0103,EECE 230,E1,21277,another section,21281,placed in another section,
+202720-0104,EECE 455,E3,21366,requested section,21365,placed in another section,
+202720-0105,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0106,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0107,EECE 350,E2,21335,requested section,21334,placed in another section,
+202720-0108,EECE 430L,E3,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0109,EECE 340,E2,,requested section,21332,placed (any section),
+202720-0110,EECE 451,E3,21361,requested section,21361,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0111,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0112,EECE 476,E3,21377,requested section,21377,placed in requested section,
+202720-0113,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0114,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0115,EECE 451L,E4,21364,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0116,EECE 430,E3,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0117,EECE 430,E3,21350,requested section,21350,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0118,EECE 442L,E3,21359,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0119,EECE 627,GR,21395,new section,,new section (staff review),New section recommended; staff must confirm details.
+202720-0120,EECE 798O,GR,23245,requested section,23245,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0121,EECE 340,E2,21329,requested section,21332,placed in another section,
+202720-0122,EECE 474,E3,21376,requested section,21376,placed in requested section,
+202720-0123,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0124,EECE 480L,E4,21378,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0125,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0126,EECE 311,E2,21299,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0127,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0128,EECE 311,E2,21298,requested section,21302,placed in another section,
+202720-0129,EECE 430,E3,21350,requested section,21350,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0130,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0131,EECE 311,E2,21298,requested section,21302,placed in another section,
+202720-0132,EECE 442L,E3,21359,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0133,EECE 350,E2,21335,requested section,21334,placed in another section,
+202720-0134,EECE 311,E2,21300,requested section,21302,placed in another section,
+202720-0135,EECE 490,E2,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0136,EECE 461,E3,23203,another section,21368,placed in another section,
+202720-0137,EECE 641,E4,23206,requested section,23206,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0138,EECE 321L,E2,21309,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0139,EECE 503Q,E4,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0140,EECE 451L,E4,21363,requested section,21362,placed in another section,
+202720-0141,EECE 311,E2,21299,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0142,EECE 490,E2,23209,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0143,EECE 230,E1,21275,another section,21281,placed in another section,
+202720-0144,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0145,EECE 451,E2,21361,rejected,21361,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0146,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0147,EECE 490,E2,23209,requested section,23209,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0148,EECE 350,E2,21335,requested section,21334,placed in another section,
+202720-0149,EECE 427,E3,21348,requested section,21348,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0150,EECE 321,E2,21306,requested section,21305,placed in another section,
+202720-0151,EECE 350,E2,21334,requested section,21334,placed in requested section,
+202720-0152,EECE 290,E1,21293,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0153,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0154,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0155,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0156,EECE 311,E2,21301,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0157,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0158,EECE 410L,E2,21341,requested section,21341,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0159,EECE 503J,E3,21387,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0160,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0161,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0162,EECE 503U,E4,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0163,EECE 311,E2,21299,requested section,21302,placed in another section,
+202720-0164,EECE 451,E3,21361,requested section,21361,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0165,EECE 311,E3,,requested section,21302,placed (any section),
+202720-0166,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0167,EECE 410L,E3,21346,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0168,EECE 350,E3,21334,requested section,21334,placed in requested section,
+202720-0169,EECE 430,E3,21350,requested section,21350,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0170,EECE 321,E2,21307,requested section,21305,placed in another section,
+202720-0171,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0172,EECE 340,E2,21329,requested section,21330,placed in another section,
+202720-0173,EECE 410L,E3,21343,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0174,EECE 290,E1,21293,new section,,new section (staff review),New section recommended; staff must confirm details.
+202720-0175,EECE 311,E2,21298,requested section,21302,placed in another section,
+202720-0176,EECE 442L,E4,21358,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0177,EECE 321L,E2,21315,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0178,EECE 685,GR,21407,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0179,EECE 380,E2,,requested section,21337,placed (any section),
+202720-0180,EECE 290,E1,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0181,EECE 290,E1,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0182,EECE 230,E1,,requested section,21281,placed (any section),
+202720-0183,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0184,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0185,EECE 321L,E2,21319,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0186,EECE 451,E3,21361,requested section,21361,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0187,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0188,EECE 798O,GR,23246,requested section,23246,placed in requested section,
+202720-0189,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0190,EECE 380,E2,21336,requested section,21337,placed in another section,
+202720-0191,EECE 340,E3,21329,requested section,21332,placed in another section,
+202720-0192,EECE 311,E2,21299,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0193,EECE 410L,E3,21346,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0194,EECE 503U,E4,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0195,EECE 460L,E3,21367,requested section,21367,placed in requested section,
+202720-0196,EECE 503Q,E4,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0198,EECE 410L,E3,21338,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0199,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0200,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0201,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0202,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0203,EECE 340,E2,21332,requested section,21332,placed in requested section,
+202720-0204,EECE 430,E3,21349,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0205,EECE 380,E2,21336,requested section,21337,placed in another section,
+202720-0206,EECE 451L,E4,21364,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0207,EECE 350,E3,21335,requested section,21334,placed in another section,
+202720-0208,EECE 451,E3,21361,requested section,21361,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0209,EECE 410L,E3,21345,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0210,EECE 798O,GR,23245,requested section,23245,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0211,EECE 311,E2,,requested section,,full - no room to expand (staff review),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0212,EECE 340,E2,21328,requested section,21330,placed in another section,
+202720-0213,EECE 350,E2,21335,requested section,21334,placed in another section,
+202720-0214,EECE 340,E2,,requested section,21332,placed (any section),
+202720-0215,EECE 321L,E2,21318,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0216,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0217,EECE 693,GR,23247,requested section,23247,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0218,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0219,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0220,EECE 311,E3,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0221,EECE 410L,E3,21339,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0222,EECE 321,E2,21307,requested section,21305,placed in another section,
+202720-0223,EECE 693,GR,23247,requested section,23247,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0224,EECE 798O,GR,23245,requested section,23246,placed in another section,
+202720-0225,EECE 480L,E3,21378,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0226,EECE 321,E2,21307,requested section,21305,placed in another section,
+202720-0227,EECE 321,E2,21304,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0228,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0229,EECE 490,E2,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0230,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0231,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0232,EECE 330,E1,21322,another section,21323,placed in another section,
+202720-0233,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0234,EECE 290,E1,21297,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0235,EECE 340,E2,21329,requested section,21330,placed in another section,
+202720-0236,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0237,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0238,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0239,EECE 230,E1,21276,requested section,21281,placed in another section,
+202720-0240,EECE 461,E2,21368,rejected,,rejected (catalogue),Rejection prediction requires staff review.
+202720-0241,EECE 442L,E4,,requested section,,full - no room to expand (staff review),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0242,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0243,EECE 451L,E4,,requested section,,full - no room to expand (staff review),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0244,EECE 480L,E3,21378,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0245,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0246,EECE 503J,E3,21387,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0247,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0248,EECE 455,E3,21366,requested section,21365,placed in another section,
+202720-0249,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0250,EECE 485,E2,21380,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0251,EECE 340,E2,21329,requested section,21332,placed in another section,
+202720-0253,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0254,EECE 230,E1,21275,another section,21281,placed in another section,
+202720-0255,EECE 290,E1,21297,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0256,EECE 451L,E4,21363,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0257,EECE 290,E1,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0258,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0259,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0260,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0261,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0262,EECE 433,E3,21355,requested section,21355,placed in requested section,
+202720-0263,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0264,EECE 430L,E4,21352,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0265,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0266,EECE 442L,E4,21358,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0267,EECE 290,E1,21297,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0268,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0269,EECE 350,E2,21335,requested section,21334,placed in another section,
+202720-0270,EECE 321L,E2,21319,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0271,EECE 503U,E4,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0272,EECE 290,E1,,new section,,new section (staff review),New section recommended; staff must confirm details.
+202720-0273,EECE 503J,E4,21387,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0274,EECE 290,E1,21293,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0275,EECE 410L,E3,21344,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0276,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0277,EECE 430,E3,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0278,EECE 474,E3,21376,requested section,21376,placed in requested section,
+202720-0279,EECE 476,E3,21377,requested section,21377,placed in requested section,
+202720-0280,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0281,EECE 290,E1,21293,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0282,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0283,EECE 410L,E3,21338,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0284,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0285,EECE 230,E1,21277,another section,21281,placed in another section,
+202720-0286,EECE 290,E1,21297,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0287,EECE 430,E3,21351,requested section,21351,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0288,EECE 451,E3,21361,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0289,EECE 627,GR,21395,new section,21395,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0290,EECE 455,E4,21366,requested section,21365,placed in another section,
+202720-0291,EECE 340,E2,21328,requested section,21332,placed in another section,
+202720-0292,EECE 627,GR,21395,new section,21395,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0293,EECE 321L,E2,21312,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0294,EECE 290,E1,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0295,EECE 798N,GR,21414,requested section,21414,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0296,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0297,EECE 410L,E3,21343,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0298,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0299,EECE 490,E4,21382,another section,23209,placed in another section,
+202720-0300,EECE 627,GR,21395,new section,21395,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0301,EECE 430,E3,21350,requested section,21350,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0302,EECE 473,E3,21375,requested section,21375,placed in requested section,
+202720-0303,EECE 321L,E4,21315,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0304,EECE 474,E3,21376,requested section,21376,placed in requested section,
+202720-0305,EECE 290,E1,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0306,EECE 476,E3,21377,requested section,21377,placed in requested section,
+202720-0307,EECE 503Q,E4,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0308,EECE 503U,E4,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0309,EECE 442L,E4,21358,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0310,EECE 461,E3,23203,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0311,EECE 430,E4,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0312,EECE 490,E3,21382,another section,21382,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0313,EECE 455,E3,21366,requested section,21366,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0314,EECE 480L,E4,21378,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0315,EECE 340,E2,21329,requested section,21330,placed in another section,
+202720-0316,EECE 311,E2,21301,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0317,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0318,EECE 340,E2,21329,requested section,21332,placed in another section,
+202720-0319,EECE 321,E2,21307,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0320,EECE 627,GR,21395,new section,21395,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0321,EECE 311,E2,21298,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0322,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0323,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0324,EECE 503J,E3,21387,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0325,EECE 503J,E3,21387,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0326,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0327,EECE 503U,E3,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0328,EECE 430L,E3,21352,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0329,EECE 430L,E3,21352,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0330,EECE 451L,E3,21364,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0331,EECE 380,E3,21336,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0332,EECE 334,E2,21325,requested section,21326,placed in another section,
+202720-0333,EECE 430,E3,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0334,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0335,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0336,EECE 321L,E2,21318,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0337,EECE 610,PhD,21393,requested section,21393,placed in requested section,
+202720-0338,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0339,EECE 350,E2,21335,requested section,21334,placed in another section,
+202720-0340,EECE 503Q,E3,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0341,EECE 290,E2,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0342,EECE 230,E1,21276,requested section,21281,placed in another section,
+202720-0343,EECE 461,E3,23203,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0344,EECE 410L,E3,21340,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0345,EECE 430,E4,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0346,EECE 442L,E4,21358,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0347,EECE 290,E1,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0348,EECE 461,E3,21369,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0349,EECE 461,E3,23203,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0350,EECE 410L,E3,21338,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0351,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0352,EECE 451L,E4,21364,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0353,EECE 627,GR,21395,new section,21395,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0354,EECE 451L,E4,21363,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0355,EECE 334,E3,21325,requested section,21326,placed in another section,
+202720-0356,EECE 430L,E3,21352,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0357,EECE 321L,E3,21315,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0358,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0359,EECE 290,E1,21295,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0360,EECE 503Q,E4,21390,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0361,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0362,EECE 290,E1,21293,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0363,EECE 311,E2,21300,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0364,EECE 433,E3,21355,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0365,EECE 230,E1,21277,another section,21281,placed in another section,
+202720-0366,EECE 430,E3,21351,requested section,21351,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0367,EECE 430,E3,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0368,EECE 340,E2,21328,requested section,21332,placed in another section,
+202720-0369,EECE 490,E3,21382,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0370,EECE 430,E3,21349,requested section,21349,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0371,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0372,EECE 410L,E3,21345,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0373,EECE 503U,E4,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0374,EECE 503U,E4,23426,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0375,EECE 451,E4,21361,requested section,21361,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0376,EECE 798N,GR,21413,requested section,21413,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0377,EECE 451L,E4,21363,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0378,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0379,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0380,EECE 340,E2,21329,requested section,21332,placed in another section,
+202720-0381,EECE 451L,E3,21364,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0382,EECE 330,E2,21323,requested section,21323,already registered in requested section,Requested section appears in supplied timetable; verify timing and whether the request still needs placement.
+202720-0383,EECE 230,E2,21280,requested section,21281,placed in another section,
+202720-0384,EECE 451L,E3,21364,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0385,EECE 442L,E4,21359,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0386,EECE 451L,E4,21363,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0387,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0388,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0389,EECE 321L,E2,21312,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0390,EECE 430L,E4,21354,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0391,EECE 442L,E4,21359,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0392,EECE 481,GR,21379,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0393,EECE 410L,E3,21343,another section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0394,EECE 290,E1,21293,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0395,EECE 380,E2,21337,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0396,EECE 430,E3,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0397,EECE 503J,E3,21387,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
+202720-0398,EECE 430,E3,21350,requested section,,full - capacity increase (room has space),No proposed section under the supplied constraints; review seat capacity and alternatives.
