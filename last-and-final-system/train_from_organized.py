@@ -2,7 +2,8 @@
 
 Example: python last-and-final-system/train_from_organized.py --output local-output/models
 No test labels or Fall inputs are used for training or depth selection.
-Use --selected with --updated-inputs for only the selected 11-input baseline.
+This trains the 34-input and 11-base-input comparison trees. The selected model
+(7 base + 3 competition inputs) is trained separately by train_selected_system.py.
 """
 import argparse
 import hashlib
@@ -79,12 +80,8 @@ def main():
                         help='Verified prepare_updated_inputs output; same approved cohort and labels')
     parser.add_argument('--schema', choices=('both', '11', '34'), default='both',
                         help='Train only the requested schema; both retains historical comparison behavior')
-    parser.add_argument('--selected', action='store_true',
-                        help='Train only the selected updated 11-input baseline and verify its recipe')
     args = parser.parse_args()
-    if args.selected and (not args.updated_inputs or args.schema == '34'):
-        parser.error('--selected requires --updated-inputs and the 11-input schema')
-    schemas = ('11',) if args.selected else ('34', '11') if args.schema == 'both' else (args.schema,)
+    schemas = ('34', '11') if args.schema == 'both' else (args.schema,)
     raw = args.training.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     # Git on Windows can expand LF to CRLF without changing any CSV values.
@@ -122,12 +119,7 @@ def main():
     for name, columns in [('34', full), ('11', small)]:
         if name not in schemas:
             continue
-        if args.selected:
-            from model_selection import selection
-        model, depth, scores = train_one(table, columns, folds, fixed_depth=selection()['recipe']['max_depth'] if args.selected else None)
-        if args.selected:
-            from model_selection import validate_selected
-            validate_selected(model, report)
+        model, depth, scores = train_one(table, columns, folds)
         model_path = args.output / f'tree_{name}_inputs_final.joblib'
         joblib.dump(model, model_path)
         report['models'][name] = {'inputs': len(columns), 'depth': depth,
