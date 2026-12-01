@@ -79,6 +79,21 @@ checks that the competition features match the trained model. The low-level
 comparison runner still supports `--schema both`, `11` or `34` for research, and
 `--schema selected` with `--competition` for the selected model.
 
+### Plain-English decision explanations
+
+Every selected run also writes `decision explanations.xlsx` (and a matching
+`.csv`) into the results directory: one row per request with the student's
+requested section, the model's recommendation, what the system did, and a
+staff-friendly reason for the recommendation. The reason is the decision
+tree's own root-to-leaf path turned into plain sentences (no symbols or
+thresholds), so it is the model's actual reasoning, and it is produced for
+whatever term the pipeline runs — not just Fall. To regenerate it on its own
+from an existing results directory:
+
+```powershell
+.\.venv\Scripts\python.exe last-and-final-system/explain_decisions.py --results <results> --models <models> --output "<results>/decision explanations.xlsx" --term-label "Fall 2027-2028"
+```
+
 ## Results and open items
 
 On the 188 Fall requests: 145 section suggestions, 108 requested-section

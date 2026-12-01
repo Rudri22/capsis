@@ -188,6 +188,7 @@ resources,section_course_groups=group_allocator_resources(term,resources,room_li
 categories=['requested section','another section','new section','rejected'];summary={}
 for model in schemas:
  artifact=args.models/f'tree_{model}_inputs_final.joblib'; fitted=joblib.load(artifact); features=table[fitted['inputs']]
+ features.to_csv(results_output/f'model_inputs_{model}.csv',index=True,index_label='request_id')
  if model == '11' and args.schema == '11':
   from model_selection import input_quality
   quality=input_quality(features)
