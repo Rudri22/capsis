@@ -2,7 +2,7 @@
 
 Consumes the system's own prepared artifacts: the verified updated-input
 directory (prepare_updated_inputs.py) and the prepared Fall run
-(run_fall_replay_from_branch.py). Produces labeled competition features for
+(prepare_inputs.py). Produces labeled competition features for
 the 930 training and 188 Fall requests, the RESIS-vs-override check behind the
 estimated-openings input, and per-request evidence. Reference department
 decisions are never read into the feature tables.

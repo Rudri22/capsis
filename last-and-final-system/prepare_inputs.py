@@ -1,8 +1,9 @@
-"""Run the reproducible Fall comparison from branch inputs into a new local folder.
+"""Prepare the shared Fall input evidence from branch sources into a new folder.
 
-This reproduces the existing retrospective feature preparation; it does not
-yet retrain on features recalculated by the preliminary joint-optimizer check.
-It proposes decisions only and never registers students or opens sections.
+This only prepares inputs: Fall source tables, timetables, RESIS evidence, tree
+input features and clash evidence. It trains no model and allocates nothing. The
+selected model is trained and run separately by train_selected_system.py and
+run_selected_model.py. The 34/11-input research comparison is a separate study.
 """
 import argparse
 import shutil
@@ -22,15 +23,11 @@ def invoke(name, *args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', type=Path, required=True, help='A new local output directory')
-    p.add_argument('--prepare-only', action='store_true',
-                   help='Prepare shared source evidence without fitting or allocating either tree')
     args = p.parse_args()
     run = args.output.resolve()
     run.mkdir(parents=True, exist_ok=False)
-    sources, data, features, models = run/'sources', run/'last_final', run/'features', run/'models'
+    sources, data, features = run/'sources', run/'last_final', run/'features'
     sources.mkdir()
-    if not args.prepare_only:
-        invoke('train_from_organized.py', '--output', models)
     invoke('prepare_fall_source_tables.py', '--output', sources/'clean')
     invoke('prepare_fall_timetables.py', '--output', data)
     resis = sources/'resis'
@@ -41,11 +38,8 @@ def main():
     invoke('prepare_fall_tree_inputs.py', '--source', sources/'clean', '--timetable', data, '--output', features)
     shutil.copyfile(features/'fall_strict_option_clashes.csv', data/'fall_strict_option_clashes.csv')
     invoke('build_current_fall_clashes.py', '--run', run)
-    if not args.prepare_only:
-        invoke('run_prepared_fall.py', '--run', run, '--models', models)
-    print(f'Local prepared evidence: {run}' if args.prepare_only else f'Local retrospective results: {data}')
+    print(f'Local prepared input evidence: {run}')
 
 
 if __name__ == '__main__':
     main()
-

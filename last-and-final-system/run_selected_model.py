@@ -12,7 +12,7 @@ import joblib
 
 import explain_decisions
 from model_selection import DEFAULT_MODELS, validate_selected
-from run_fall_replay_from_branch import invoke
+from prepare_inputs import invoke
 
 
 def run(*, prepared_run, updated_inputs, competition, models, output, term_label=''):

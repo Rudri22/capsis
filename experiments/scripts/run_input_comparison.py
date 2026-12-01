@@ -3,7 +3,7 @@
 import _paths  # Resolve the independent system without moving its files.
 import argparse
 from pathlib import Path
-from run_fall_replay_from_branch import invoke
+from prepare_inputs import invoke
 
 
 def main():
@@ -12,7 +12,9 @@ def main():
     a=p.parse_args()
     output=a.output.resolve();output.mkdir(parents=True,exist_ok=False)
     original,updated=output/'original',output/'updated'
-    invoke('run_fall_replay_from_branch.py','--output',original)
+    invoke('prepare_inputs.py','--output',original)
+    invoke('train_from_organized.py','--output',original/'models')
+    invoke('run_prepared_fall.py','--run',original,'--models',original/'models')
     invoke('prepare_updated_inputs.py','--run',original,'--output',updated)
     invoke('train_from_organized.py','--output',updated/'models','--updated-inputs',updated)
     invoke('run_prepared_fall.py','--run',original,'--models',updated/'models',

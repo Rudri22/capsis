@@ -22,11 +22,13 @@ replay commands. [ALLOCATOR_RULES.md](ALLOCATOR_RULES.md) records the approved
 department policy; [INPUT_VERSION_PROGRESS.md](INPUT_VERSION_PROGRESS.md)
 describes supported input preparation and remaining source gaps.
 
-The selected entry point is `run_selected_from_branch.py`. It prepares sources,
+The selected entry point is `run_selected_from_branch.py`. It prepares inputs,
 trains only the updated 10-input model and runs only that tree through the
-allocator. The historical comparison entry point is `run_fall_replay_from_branch.py`. It rebuilds
-the prepared Fall evidence from organized branch inputs and runs both approved
-schemas. `train_from_organized.py` trains the 34-input and 11-input models;
+allocator. `prepare_inputs.py` is the shared input-preparation step: it rebuilds
+the Fall evidence (features and clashes) from organized branch inputs and trains
+nothing. The historical 34/11 comparison is a separate study: prepare inputs,
+then `train_from_organized.py` trains the 34-input and 11-input models and
+`run_prepared_fall.py` runs both approved schemas;
 `prepare_updated_inputs.py` prepares the optional updated inputs.
 `run_prepared_fall.py` accepts an explicit model directory and matching inputs.
 `system.py` runs checks, prediction and allocation. Older guarded entry points

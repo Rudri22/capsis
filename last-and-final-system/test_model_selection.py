@@ -83,8 +83,7 @@ def test_selected_workflow_builds_competition_and_trains_the_selected_model(tmp_
     monkeypatch.setattr(run_selected_from_branch, 'invoke', lambda name, *args: calls.append((name, args)))
     run_selected_from_branch.run(tmp_path / 'new-run')
     names = [c[0] for c in calls]
-    assert names == ['run_fall_replay_from_branch.py', 'prepare_updated_inputs.py',
+    assert names == ['prepare_inputs.py', 'prepare_updated_inputs.py',
                      'prepare_competition_inputs.py', 'train_selected_system.py', 'run_selected_model.py']
-    assert '--prepare-only' in calls[0][1]
     with pytest.raises(FileExistsError):
         run_selected_from_branch.run(tmp_path / 'new-run')

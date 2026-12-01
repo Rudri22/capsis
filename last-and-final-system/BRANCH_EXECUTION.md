@@ -30,14 +30,18 @@ workflow.
 ## Historical 34/11 comparison replay
 
 ```powershell
-.\.venv\Scripts\python.exe last-and-final-system/run_fall_replay_from_branch.py --output local-output/system-run/original
+.\.venv\Scripts\python.exe last-and-final-system/prepare_inputs.py --output local-output/system-run/original
+.\.venv\Scripts\python.exe last-and-final-system/train_from_organized.py --output local-output/system-run/original/models
+.\.venv\Scripts\python.exe last-and-final-system/run_prepared_fall.py --run local-output/system-run/original --models local-output/system-run/original/models
 ```
 
-Choose a new output directory. The runner validates source fingerprints,
-rebuilds Fall features and clashes, trains both approved 34/11-input trees on
-930 requests and produces joint allocator proposals on the same 188 Fall
-requests. Fall outcomes were previously examined: this is retrospective replay,
-not an untouched test. No student is registered and no section is opened.
+Choose a new output directory. `prepare_inputs.py` validates source
+fingerprints and rebuilds Fall features and clashes (it trains nothing);
+`train_from_organized.py` then trains both approved 34/11-input comparison trees
+on 930 requests, and `run_prepared_fall.py` produces joint allocator proposals
+on the same 188 Fall requests. Fall outcomes were previously examined: this is
+retrospective replay, not an untouched test. No student is registered and no
+section is opened.
 
 ## Optional updated inputs
 

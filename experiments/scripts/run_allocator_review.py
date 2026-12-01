@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from run_fall_replay_from_branch import invoke
+from prepare_inputs import invoke
 
 ROOT=_paths.ROOT
 

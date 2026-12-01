@@ -167,7 +167,7 @@ def inspect_branch(root):
     report['archived_meeting_and_shared_room_tables_on_branch'] = archive_ok
     # Input availability alone does not verify that the code executes.
     report['retrospective_replay_entrypoint_present'] = (
-        root/'last-and-final-system'/'run_fall_replay_from_branch.py').is_file()
+        root/'last-and-final-system'/'prepare_inputs.py').is_file()
     # The approved training and test feature updates following preliminary
     # optimization still need to be built and validated.
     report['approved_final_feature_pipeline_complete'] = False

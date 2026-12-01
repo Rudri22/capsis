@@ -8,19 +8,19 @@ student or opens a section.
 import argparse
 from pathlib import Path
 
-from run_fall_replay_from_branch import invoke
+from prepare_inputs import invoke
 
 
 def run(output):
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    prepared, updated = output / 'prepared', output / 'updated'
+    input_prep, updated = output / 'input_prep', output / 'updated'
     competition, models = output / 'competition', output / 'models'
-    invoke('run_fall_replay_from_branch.py', '--output', prepared, '--prepare-only')
-    invoke('prepare_updated_inputs.py', '--run', prepared, '--output', updated)
-    invoke('prepare_competition_inputs.py', '--updated-inputs', updated, '--run', prepared, '--output', competition)
+    invoke('prepare_inputs.py', '--output', input_prep)
+    invoke('prepare_updated_inputs.py', '--run', input_prep, '--output', updated)
+    invoke('prepare_competition_inputs.py', '--updated-inputs', updated, '--run', input_prep, '--output', competition)
     invoke('train_selected_system.py', '--updated-inputs', updated, '--competition', competition, '--output', models)
-    invoke('run_selected_model.py', '--run', prepared, '--updated-inputs', updated,
+    invoke('run_selected_model.py', '--run', input_prep, '--updated-inputs', updated,
            '--competition', competition, '--models', models, '--output', output / 'results')
     print(f'Selected 10-input system results: {output / "results"}')
 

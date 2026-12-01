@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--run', type=Path, required=True, help='Existing local run_fall_replay_from_branch output')
+    p.add_argument('--run', type=Path, required=True, help='Existing local prepare_inputs output')
     args = p.parse_args()
     project = ROOT/'last-and-final-system'
     sys.path[:0] = [str(project), str(project/'pr53/web'), str(project/'replay_model'), str(ROOT/'model')]
