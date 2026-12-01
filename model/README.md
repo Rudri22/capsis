@@ -1,8 +1,17 @@
 # CAP-SIS decision tree
 
-The active research model is the **34-input decision tree**. It predicts the
-department's decision type for one request. The allocation engine separately
-checks seats, eligibility and section balance.
+> **Which model is the selected one?** This folder holds the earlier
+> **34-input research tree** — the full-feature lineage the project started
+> from. The model finally selected for the system is the reduced
+> **11-input decision tree** (7 base + 4 competition inputs), which reproduces
+> the 34-input tree's results on the exact inputs it actually splits on. For
+> the selected model and the end-to-end system, see
+> [`last-and-final-system/SELECTED_MODEL.md`](../last-and-final-system/SELECTED_MODEL.md).
+> The files here document the research and evaluation that led to that choice.
+
+The 34-input decision tree predicts the department's decision type for one
+request. The allocation engine separately checks seats, eligibility and section
+balance.
 
 ## Active work
 
