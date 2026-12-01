@@ -11,7 +11,6 @@ dataset was moved or rewritten during the repository organization.
 | `testing data timetables.csv` | Organized timetables for the selected 188 Fall requests. |
 | `allocator data.csv` / `allocator data.xlsx` | Historical section enrollment, published capacities and section-specific evidence. |
 | `real department data.zip` | Existing department source workbooks. |
-| `model input data.xlsx` | The selected 11-input model's inputs (7 base + 4 competition) for the 930 training and 188 Fall requests, plus an "Inputs explained" sheet marking which of the 18 tested inputs the model uses. Free-text notes omitted. |
 | `selected model inputs.xlsx` | Just the 11 inputs the selected model uses (7 base + 4 competition), with their definitions and the values for the 930 training and 188 Fall requests. |
 | `other data/` | Supporting tables, archive, corrections and related evidence. |
 
