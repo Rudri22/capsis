@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><base target="_top"><meta charset="utf-8">
+<!doctype html><html lang="en"><head><base target="_top"><meta charset="utf-8"><title>CAP-SIS student requests</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>/*__FORM_CSS__*/
 body{margin:0;background:#f6f3ed;color:#302a2d;font-family:'Segoe UI',Arial,sans-serif;font-size:15px}*{box-sizing:border-box}
@@ -10,11 +10,13 @@ body{background:linear-gradient(142deg,transparent 0 26%,#42bdb15c 26% 43%,trans
 .student-banner{max-width:940px;margin:0 auto;padding:32px 50px 0;background:#eff8fbeF;color:#314c58;border-radius:8px 8px 0 0;font:13px Arial,sans-serif;letter-spacing:.06em}.student-banner small{display:inline;font:inherit;margin:0 0 0 8px;letter-spacing:0}
 .student-intake{max-width:940px;margin:0 auto;padding:25px 50px 46px;background:#eff8fbef;border-radius:0 0 8px 8px;box-shadow:0 18px 60px #07576b12}.student-intake h1{font-size:27px;font-weight:600;line-height:1.4;margin:0 0 12px}.intake-term{color:#465c64}.intake-intro{font-size:14px;line-height:1.7;margin-bottom:30px}.product-form{border:0;background:transparent;padding:0;margin:26px 0 0;border-radius:0}.student-intake .intake-question{margin-bottom:38px}.student-intake input,.student-intake select,.student-intake textarea,.student-intake input[type=tel]{background:#ffffffd9;border:0;border-bottom:1px solid #aebfc5;border-radius:2px;padding:14px 16px;color:#263b44;font-size:16px}.student-intake input:focus,.student-intake select:focus,.student-intake textarea:focus{outline:2px solid #147a96;outline-offset:2px}.student-intake .intake-label>label{font-weight:400}.student-intake .intake-label small{color:#aa4058}.student-intake .intake-label>label::before{color:inherit}.intake-step-progress,.intake-step-navigation{border-color:#c8dbe0}.student-intake .intake-question-group>h2{font-size:18px}.intake-help{color:#4b626c}.btn-primary{background:#197c94;border-color:#197c94}.btn-outline-primary{color:#21687c;border-color:#a8c1c9;background:#ffffffb0}.btn{border-radius:2px}.btn:disabled{background:#ccd6d9;border-color:#ccd6d9;color:#657a83}.course-search-options{border-color:#aec5cd;box-shadow:0 6px 18px #14455818}.course-search-option:hover,.course-search-option[aria-selected=true]{background:#e8f3f7}.intake-radio-options{display:flex;flex-direction:column;gap:17px;margin-top:20px}.intake-radio-options label{display:flex;align-items:center;gap:12px;font-weight:400}.student-intake .intake-radio-options input{width:auto;margin:0;accent-color:#197c94}.form-message{background:#ffffff90;border-color:#197c94;font-size:14px}.intake-instructions{font-size:14px}.intake-step-navigation{margin-top:36px}.student-intake [hidden]{display:none!important}
 @media(max-width:600px){body{padding:16px 10px}.student-banner{padding:24px 22px 0}.student-intake{padding:22px}.student-intake h1{font-size:23px}.auth-row{display:block}.auth-row button{margin-top:12px}}
-</style></head><body><header class="student-banner">CAP-SIS<small>American University of Beirut</small></header>
+.mobile-number-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem}
+@media(max-width:500px){.mobile-number-controls{grid-template-columns:1fr;gap:.25rem}}
+</style></head><body><!-- staff-preview-toolbar --><header class="student-banner">CAP-SIS<small>American University of Beirut</small></header>
 <main class="student-intake"><div id="loading" role="status"><span class="loading-dot"></span> Loading form…</div>
 <div id="content" hidden><h1 id="title"></h1><p class="intake-term" id="term-name"></p><p class="intake-intro">One course per request. Review your answers before submitting.</p>
 <details class="intake-instructions"><summary>Form instructions</summary><p id="instructions"></p></details>
-<p id="preview-note" class="form-message" hidden>Staff preview · No verification emails or requests will be sent.</p>
+<p id="preview-note" class="form-message" hidden>Staff preview · Use Next and Back to review each page.</p>
 <section id="verify-panel" class="product-form"><h2>Verify your university email</h2><p class="intake-help">We’ll send a code to confirm it’s you.</p>
 <div class="auth-row"><div><label for="student-email">University email</label><input id="student-email" type="email" required autocomplete="email" placeholder="name@mail.aub.edu"></div><button class="btn btn-primary" id="send-code" type="button">Send code</button></div>
 <div id="code-row" hidden><label for="email-code">Verification code</label><div class="auth-row"><div><input id="email-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"></div><button class="btn btn-primary" id="verify-code" type="button">Verify</button></div></div></section>
@@ -25,9 +27,19 @@ body{background:linear-gradient(142deg,transparent 0 26%,#42bdb15c 26% 43%,trans
 const TERM = '<?= term ?>';
 let config, verifiedToken = '', verifiedEmail = '', nonce = '', receipt = '';
 const preview = window.CAPSIS_PREVIEW_CONFIG;
+const callingCodes = JSON.parse('/*__CALLING_CODES__*/');
+
 const $ = id => document.getElementById(id);
 function rpc(name, ...args) {
   if (preview) return name === 'getPublicConfig' ? Promise.resolve(preview) : Promise.reject(new Error('This is a staff preview. Nothing was sent.'));
+  if (window.CAPSIS_PUBLIC_TRANSPORT) return fetch('/api/student', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({method:name,args})
+  }).then(async response => {
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'The form service is unavailable. Please try again.');
+    return data.result;
+  });
   return new Promise((resolve,reject) => google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args));
 }
 function message(text) { $('message').textContent = text; }
@@ -37,26 +49,83 @@ async function busy(button, action) {
   finally {button.disabled = false;button.textContent = old;}
 }
 const node = (tag,text) => {const n=document.createElement(tag);if(text)n.textContent=text;return n;};
+function mobileInput(input) {
+  const controls = node('div');
+  controls.className = 'mobile-number-controls';
+  const country = node('select');
+  country.setAttribute('aria-label', 'Country or region');
+  const regionNames = new Intl.DisplayNames(['en'], {type: 'region'});
+  const regions = Object.entries(callingCodes).map(([region, [code]]) => [
+    region, regionNames.of(region), code
+  ]).sort((a, b) => a[1].localeCompare(b[1], 'en'));
+  for (const [region, name, code] of regions) {
+    const option = node('option', name + ' (+' + code + ')');
+    option.value = region;
+    country.append(option);
+  }
+  country.value = 'LB';
+  input.type = 'tel';
+  input.autocomplete = 'tel-national';
+  const normalize = () => {
+    const raw = input.value.trim();
+    const [code, trunk, hasTransform] = callingCodes[country.value];
+    if (!raw) {
+      input.setCustomValidity('');
+      input.dataset.internationalNumber = '';
+      return '';
+    }
+    const international = raw.startsWith('+');
+    let digits = raw.replace(/[^0-9]/g, '');
+    const hasLocalDigits = international ? digits.length > code.length && digits.startsWith(code) : Boolean(digits);
+    if (!international) {
+      if (trunk && digits.startsWith(trunk)) {
+        if (hasTransform) {
+          input.setCustomValidity('Enter the full international number beginning with +' + code + '.');
+          input.dataset.internationalNumber = '';
+          return '';
+        }
+        digits = digits.slice(trunk.length);
+      }
+      digits = code + digits;
+    }
+    const valid = /^\+?[0-9 ().-]+$/.test(raw) && hasLocalDigits && /^[0-9]{7,15}$/.test(digits);
+    input.setCustomValidity(valid ? '' : 'Enter a valid number for the selected country or region.');
+    input.dataset.internationalNumber = valid ? '+' + digits : '';
+    return input.dataset.internationalNumber;
+  };
+  input.addEventListener('input', normalize);
+  country.addEventListener('change', normalize);
+  controls.append(country, input);
+  return {controls, normalize};
+}
+
 function render() {
   $('title').textContent=config.title;$('term-name').textContent=config.term_name;$('instructions').textContent=config.instructions;$('instructions').closest('details').hidden=!config.instructions;
   const form=$('student-form');
+  let mobile;
   for (const group of config.groups) {
     const fields=group.keys.map(key=>config.fields.find(f=>f.name===key)).filter(Boolean);if(!fields.length)continue;
     const section=node('section');section.className='intake-question-group';section.append(node('h2',group.title));
     for(const field of fields) {
       const question=node('div');question.className='intake-question';
+      if (preview) question.dataset.previewField = field.name;
       let choices=field.name==='current_schedule'?config.sections.map(s=>[String(s.id),s.label]):field.choices;
       let input;
       if(choices){input=node('select');if(field.multiple)input.multiple=true;else {const blank=node('option','Choose…');blank.value='';input.append(blank);}for(const [value,label]of choices){const option=node('option',label);option.value=value;input.append(option);}}
       else {input=node(field.kind==='long_text'?'textarea':'input');if(input.tagName==='INPUT')input.type='text';if(field.max_length)input.maxLength=field.max_length;}
       input.name=field.name;input.id='id_'+field.name;input.required=field.required;
-      if(field.name==='student_id'){input.inputMode='numeric';input.pattern='[0-9]{9}';input.minLength=9;input.maxLength=9;input.title='Enter exactly 9 digits.';const range=config.schema.student_id_range;if(range){input.dataset.idMin=range[0];input.dataset.idMax=range[1];input.placeholder='Number must be between '+range[0]+' and '+range[1];}}
-      if(field.name==='mobile_number'){input.type='tel';input.autocomplete='tel';}
+      if(field.name==='student_id'){input.inputMode='numeric';input.pattern='[0-9]{9}';input.minLength=9;input.maxLength=9;input.title='Enter exactly 9 digits.';const range=config.schema.student_id_range;if(range){input.dataset.idMin=range[0];input.dataset.idMax=range[1];input.placeholder='Number must be between '+String(range[0]).padStart(9,'0')+' and '+String(range[1]).padStart(9,'0');}}
+
       const label=node('label',field.label);label.htmlFor=input.id;
       const labelRow=node('div');labelRow.className='intake-label';labelRow.append(label);if(field.required)labelRow.append(node('small','*'));
       let container=question;
       if(field.name==='other_courses'){const details=node('details');details.className='intake-extra';details.append(node('summary',"Can't find a registered course?"));question.append(details);container=details;}
-      container.append(labelRow,input);
+      if (field.name === 'mobile_number') {
+        mobile = mobileInput(input);
+        container.append(labelRow, mobile.controls);
+      } else {
+        container.append(labelRow, input);
+      }
       if(choices && ['major','error_type'].includes(field.name)){
         const radios=node('div');radios.className='intake-radio-options';radios.id=input.id+'_radios';radios.setAttribute('role','radiogroup');radios.setAttribute('aria-labelledby',input.id+'_label');label.id=input.id+'_label';label.removeAttribute('for');
         choices.forEach(([value,text],index)=>{const row=node('label');const radio=node('input');radio.type='radio';radio.name=field.name;radio.value=value;radio.required=field.required;radio.id=input.id+'_'+index;row.append(radio,node('span',text));radios.append(row);});input.replaceWith(radios);
@@ -67,14 +136,25 @@ function render() {
     $('questions').append(section);
   }
   const data=node('script');data.id='section-options';data.type='application/json';data.textContent=JSON.stringify(config.sections);document.body.append(data);
-  enhanceForm();
-  if(preview){$('preview-note').hidden=false;$('verify-panel').hidden=true;form.hidden=false;}
+  if(preview){
+    form.setAttribute('data-form-preview','');
+    form.querySelector('[data-intake-submit]').replaceChildren(node('p','In the student form, this page shows the answers and the submit button.'));
+    $('preview-note').hidden=false;$('verify-panel').hidden=true;form.hidden=false;
+  }
   else if(!config.accepting){$('verify-panel').hidden=true;message('This request form is currently closed.');}
+  enhanceForm();
   form.addEventListener('submit',event=>{
     if(event.defaultPrevented)return;event.preventDefault();
+    if(preview)return;
     busy($('submit-request'),async()=>{
       const answers={};const fd=new FormData(form);
       for(const f of config.fields)answers[f.name]=f.multiple?fd.getAll(f.name):String(fd.get(f.name)||'');
+      if (mobile) {
+        answers.mobile_number = mobile.normalize();
+        if (!mobile.controls.querySelector('input').validity.valid) {
+          throw new Error('Check the mobile number on the Student details page.');
+        }
+      }
       if(!receipt)receipt=crypto.randomUUID();
       const result=await rpc('submitStudentRequest',TERM,answers,receipt,verifiedToken,config.version);
       form.hidden=true;$('receipt').hidden=false;$('receipt-id').textContent='Receipt: '+result.receipt;message('');$('receipt').scrollIntoView();

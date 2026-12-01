@@ -15,6 +15,15 @@ class Semester(models.Model):
     enrollment_complete = models.BooleanField(default=False)
     resource_reviewed = models.BooleanField(default=False)
     evidence = models.TextField(blank=True)
+    automate_intake = models.BooleanField(default=False)
+    intake_paused = models.BooleanField(default=False)
+    intake_scheduled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="scheduled_intakes",
+    )
 
     def __str__(self):
         return str(self.term)

@@ -1,0 +1,20 @@
+<section class="product-surface" id="import-preview" aria-labelledby="import-preview-title">
+  <h2 id="import-preview-title">Review {{ preview.kind }} import</h2>
+  <p>{{ preview.rows|length }} rows validated. Nothing has been saved yet.</p>
+  {% include 'workflow/setup_room_warnings.html' %}
+  <details class="setup-room-alternative mb-3">
+    <summary>View all {{ preview.rows|length }} rows</summary>
+    <div class="table-responsive mt-2">
+      <table class="product-table">
+        <thead><tr>{% for key in preview.rows.0.keys %}<th scope="col">{{ key }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in preview.rows %}<tr>{% for value in row.values %}<td>{{ value|default:'—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </details>
+  <form method="post" class="product-actions" data-busy-form="Saving semester data…">
+    {% csrf_token %}
+    <input type="hidden" name="token" value="{{ preview.token }}">
+    <button class="btn btn-primary" name="action" value="confirm">Confirm import</button>
+    <button class="btn btn-outline-secondary" name="action" value="discard">Cancel import</button>
+  </form>
+</section>

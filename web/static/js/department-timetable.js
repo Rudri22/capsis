@@ -1,9 +1,34 @@
 /* Read-only display of the imported schedule; exports use the original training schema. */
-(() => {
-  const data = document.getElementById('department-timetable-data');
-  const target = document.getElementById('department-timetable');
-  if (!data || !target) return;
-  const sections = JSON.parse(data.textContent);
+function renderDepartmentTimetable(target, selectedSection) {
+  const data = document.getElementById(target.dataset.weeklyTimetable);
+  if (!data || (selectedSection === undefined && target.hasChildNodes())) return;
+  let sections = JSON.parse(data.textContent);
+  const activeId = selectedSection ?? target.dataset.approvedSection;
+  const previews = document.getElementById(target.dataset.sectionPreviews);
+  const selection = activeId && previews ? JSON.parse(previews.textContent)[activeId] : null;
+  const status = target.dataset.approvedSection ? 'Approved' : 'Selected';
+  if (selection) {
+    sections = sections.filter(section => !section.requested || section.registered);
+    for (const section of sections) {
+      delete section.requested;
+      if (section.crn === selection.drop?.crn) section.previewLabel = 'Drop required';
+    }
+    const existing = sections.find(section => section.crn === selection.crn);
+    if (existing) existing.previewLabel = status;
+    else sections.push({...selection, previewLabel: status});
+  }
+  const key = target.parentElement.querySelector('[data-timetable-key]');
+  if (key) {
+    const requested = sections.find(section => section.requested);
+    key.hidden = !selection && !requested;
+    key.querySelector('[data-timetable-key-label]').textContent = selection
+      ? `${status} section ${selection.section} · CRN ${selection.crn}` +
+        (selection.drop ? ` · Requires dropping ${selection.drop.course} (CRN ${selection.drop.crn})` : '')
+      : requested?.registered ? 'Requested section · already on the timetable' : 'Requested section · preview';
+    const missing = target.parentElement.querySelector('[data-request-time-missing]');
+    if (missing) missing.hidden = Boolean(selection);
+  }
+  target.replaceChildren();
   const element = (tag, cls, text) => {
     const node = document.createElement(tag);
     node.className = cls;
@@ -24,7 +49,13 @@
   const grid = element('div', 'schedule-week');
   grid.style.setProperty('--schedule-days', days.length);
   grid.setAttribute('role', 'img');
-  grid.setAttribute('aria-label', 'Weekly timetable; all course and meeting details are listed in the table below.');
+  const highlighted = sections.find(section => section.previewLabel === status || section.requested);
+  const preview = highlighted
+    ? ` ${highlighted.previewLabel || "Requested"} section: ${highlighted.course}, section ${highlighted.section}, CRN ${highlighted.crn}. ` +
+      highlighted.meetings.map(m => `${m.days} ${clock(m.start)}–${clock(m.end)}`).join('; ') + '.'
+    : '';
+  const condition = selection?.drop ? ` Requires dropping ${selection.drop.course}, CRN ${selection.drop.crn}.` : '';
+  grid.setAttribute('aria-label', 'Weekly timetable.' + preview + condition);
   const hours = element('div', 'schedule-hours');
   hours.append(element('div', 'schedule-day-title', 'Time'));
   const axis = element('div', 'schedule-day');
@@ -61,12 +92,20 @@
         event.lane = lane;
       }
       for (const event of group.events) {
-        const block = element('div', `schedule-block schedule-color-${event.color % 5}`);
+        const label = event.section.previewLabel || (event.section.requested ? 'Requested' : '');
+        const course = label ? `${label} · ${event.section.course}` : event.section.course;
+        const block = element('div', label === 'Drop required'
+          ? 'schedule-block schedule-block-drop'
+          : label ? 'schedule-block schedule-block-requested'
+          : `schedule-block schedule-color-${event.color % 5}`);
+        if (label) {
+          block.title = `${course} · Section ${event.section.section} · CRN ${event.section.crn} · ${clock(event.start)}–${clock(event.end)}`;
+        }
         block.style.top = `${event.start - start}px`;
         block.style.height = `${event.end - event.start}px`;
         block.style.left = `${event.lane * 100 / lanes.length}%`;
         block.style.width = `${100 / lanes.length}%`;
-        block.append(element('strong', '', event.section.course),
+        block.append(element('strong', '', course),
           element('span', '', `Sec ${event.section.section} · ${event.section.crn}`),
           element('small', '', `${clock(event.start)}–${clock(event.end)}`));
         day.append(block);
@@ -76,4 +115,40 @@
     grid.append(column);
   }
   target.append(grid);
-})();
+  const requestedBlock = grid.querySelector('.schedule-block-requested');
+  if (requestedBlock && target.clientWidth < grid.scrollWidth) {
+    const viewport = target.getBoundingClientRect();
+    const block = requestedBlock.getBoundingClientRect();
+    if (block.right > viewport.right) target.scrollLeft += block.left - viewport.left;
+  }
+}
+
+function renderDepartmentTimetables(root) {
+  root.querySelectorAll('[data-weekly-timetable]').forEach(renderDepartmentTimetable);
+}
+
+renderDepartmentTimetables(document);
+document.addEventListener('htmx:afterSwap', event => renderDepartmentTimetables(event.detail.target));
+
+document.addEventListener('change', event => {
+  if (!event.target.matches('[data-timetable-section]')) return;
+  const option = event.target.selectedOptions[0];
+  const confirmation = event.target.form.querySelector('[data-drop-confirmation]');
+  if (confirmation) {
+    confirmation.replaceChildren();
+    const crn = option?.dataset.dropCrn;
+    if (crn) {
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.name = 'drop_crn';
+      box.value = crn;
+      box.required = true;
+      label.append(box, `I confirmed the student can drop ${option.dataset.dropCourse} (CRN ${crn}).`);
+      confirmation.append(label);
+    }
+  }
+  const timetable = event.target.closest('.request-review-sheet')
+    ?.querySelector('[data-section-previews]');
+  if (timetable) renderDepartmentTimetable(timetable, event.target.value);
+});

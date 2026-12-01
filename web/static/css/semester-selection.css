@@ -1,15 +1,31 @@
 @font-face{font-family:"Semester Crimson";src:url("../login_page/layout/fonts/crimson-pro-400.woff") format("woff");font-weight:400;font-display:swap}
-.semester-selection-page{background:#f6f3ed;color:#29272a;font-family:"Segoe UI",Arial,sans-serif}
-.semester-selection-page .app-main{display:grid;place-items:center;min-height:calc(100svh - 100px);padding:48px 24px 100px}
-.semester-selection{width:100%;max-width:510px;padding:40px 44px 44px;background:#fff;border:1px solid #e7e1d8;border-radius:5px}
-.semester-selection__logo{display:block;width:152px;height:auto;margin:0 0 30px}
+.semester-selection-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: #f6f3ed;
+  color: #29272a;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+.semester-selection-page .app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: clamp(12px, 3svh, 28px) 20px;
+}
+.semester-selection-page .app-main > .alert { width: 100%; max-width: 510px; }
+.semester-selection{width:100%;max-width:510px;padding:clamp(20px, 4svh, 36px) clamp(20px, 5vw, 38px);background:#fff;border:1px solid #e7e1d8;border-radius:5px}
+.semester-selection__logo{display:block;width:152px;height:auto;margin:0 0 clamp(12px, 3svh, 24px)}
 .semester-selection h1{margin:0 0 10px;font:400 36px/1.15 "Semester Crimson",Georgia,serif;letter-spacing:-.015em;color:#34252c}
-.semester-selection__intro{margin:0 0 32px;font-size:14px;line-height:1.6;color:#6a6166}
+.semester-selection__intro{margin:0 0 clamp(14px, 3svh, 24px);font-size:14px;line-height:1.6;color:#6a6166}
 .semester-selection label{display:block;margin-bottom:9px;font-size:14px;font-weight:500}
 .semester-selection select{display:block;width:100%;min-height:50px;padding:12px 44px 12px 14px;border:1px solid #c7c1c4;border-radius:4px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23343034' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;color:#343034;font:400 14px/1.4 "Segoe UI",Arial,sans-serif}
-.semester-selection button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:22px;min-height:48px;padding:12px 18px;border:1px solid #840034;border-radius:4px;background:#840034;color:white;font:600 14px/1.4 "Segoe UI",Arial,sans-serif;cursor:pointer}
+.semester-selection button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:16px;min-height:48px;padding:12px 18px;border:1px solid #840034;border-radius:4px;background:#840034;color:white;font:600 14px/1.4 "Segoe UI",Arial,sans-serif;cursor:pointer}
 .semester-selection button:hover{background:#680029;border-color:#680029}
 .semester-selection select:focus-visible,.semester-selection button:focus-visible{outline:2px solid #840034!important;outline-offset:3px}
 .semester-selection button:disabled{background:#e3e3e6;border-color:#e3e3e6;color:#72727b;cursor:not-allowed}
-.semester-selection__empty{font-size:14px;margin:16px 0 0;color:#62595e}
-@media(max-width:700px){.semester-selection-page .app-main{min-height:calc(100svh - 80px);padding:32px 20px 56px}.semester-selection{padding:30px 24px 32px}.semester-selection h1{font-size:32px}.semester-selection__logo{width:140px;margin-bottom:26px}}
+.semester-selection__empty{font-size:14px;margin:0;color:#62595e}
+.semester-selection__actions{margin-top:clamp(12px, 2.5svh, 20px);text-align:center}
+@media(max-width:700px){.semester-selection h1{font-size:32px}.semester-selection__logo{width:140px}}

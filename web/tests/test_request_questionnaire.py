@@ -10,7 +10,7 @@ from core.models import Course, Section, Term
 from workflow.google_client import GoogleError
 from workflow.google_forms import definition, parsed_answers, refresh_course_choices
 from workflow.google_models import GoogleFormConnection, GoogleFormsAccount
-from workflow.intake_defaults import default_schema
+from workflow.intake_defaults import MODEL_INTAKE_OPTIONAL_QUESTIONS, default_schema
 from workflow.intake_inventory import section_options
 from workflow.intake_schema import serialize_schema, submission_answers
 from workflow.models import Meeting
@@ -25,7 +25,8 @@ def setup_for(term):
     # Existing Google Forms with student-declared schedules remain readable.
     schema = default_schema()
     schema["department_schedules"] = False
-    for key in ("current_schedule", "schedule_status", "other_courses"):
+    schedule_questions = {"current_schedule", "schedule_status", "other_courses"}
+    for key in MODEL_INTAKE_OPTIONAL_QUESTIONS | schedule_questions:
         schema["fields"][key]["enabled"] = True
     return SemesterSetup.objects.create(term=term, form_schema=schema, request_types=["capacity"])
 

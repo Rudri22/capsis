@@ -140,9 +140,7 @@ def test_matching_headroom_cannot_be_taken_from_another_live_semester(term, cour
     assert not term.sections.exists() and not term.resis_snapshots.exists()
 
 
-@pytest.mark.parametrize(
-    "change", ["wrong_term", "empty", "personal", "bad_time", "negative", "bad_meeting"]
-)
+@pytest.mark.parametrize("change", ["wrong_term", "empty", "personal", "bad_time"])
 def test_invalid_response_cannot_partially_update_timetable(term, change):
     p = payload()
     if change == "wrong_term":
@@ -153,14 +151,37 @@ def test_invalid_response_cannot_partially_update_timetable(term, change):
         p["registered"] = {"private": True}
     if change == "bad_time":
         p["time"] = "unknown"
-    if change == "negative":
-        p["courses"]["21301"]["seats"]["reserved"] = "-1"
-    if change == "bad_meeting":
-        p["courses"]["21301"]["sessions"][0]["end"] = "08:00"
     with pytest.raises(ResisError):
         receive(term, p)
     assert not Section.objects.filter(term=term).exists()
     assert not ResisSnapshot.objects.exists()
+
+
+def test_unknown_seat_counts_are_not_used_as_capacity(term):
+    source = payload()
+    source["courses"]["21301"]["seats"] = {"capacity": "", "reserved": "-1"}
+    result = receive(term, source)
+    section = term.sections.get(crn="21301")
+    assert result.applied and "unverified seat counts" in result.note
+    assert section.capacity is None and section.headroom.enrolled is None
+    assert not services.reserve_budget(section)
+
+
+def test_malformed_meeting_only_marks_affected_section_for_review(term):
+    source = payload()
+    row = source["courses"]["21301"]
+    source["courses"]["21302"] = {**row, "crn": "21302", "section": "2"}
+    row["sessions"] = [{**row["sessions"][0], "end": "08:00"}]
+    source["courses"]["21302"]["sessions"] = [
+        {**row["sessions"][0], "start": "9:00", "end": "9:50"}
+    ]
+    result = receive(term, source)
+    assert result.applied and len(result.courses) == 2
+    affected, normal = result.courses
+    assert affected["meetings_need_review"] and not affected["meetings"]
+    assert not services.known_time(term.sections.get(crn="21301"))
+    assert normal["meetings"][0]["start"] == 540
+    assert services.known_time(term.sections.get(crn="21302"))
 
 
 def test_older_or_conflicting_source_is_rejected(term):
@@ -273,6 +294,27 @@ def test_revoked_staff_access_stops_connector(client, term, admin_user):
     assert r.status_code == 403 and not ResisSnapshot.objects.exists()
 
 
+def test_paired_connector_reports_catalog_validation_reason(client, term, admin_user):
+    _, token = pair(client, term, admin_user)
+    url = reverse("workflow:resis_bridge", args=["snapshot"])
+    catalog = payload()
+    catalog["semester"] = "Fall 2025-2026"
+    response = client.post(
+        url, catalog, content_type="application/json", HTTP_AUTHORIZATION=f"Bearer {token}"
+    )
+    assert response.status_code == 400
+    assert "does not match" in response.json()["error"]
+    connection = ResisConnection.objects.get(term=term)
+    assert connection.last_error == response.json()["error"]
+    assert not term.resis_snapshots.exists()
+    response = client.post(
+        url, payload(), content_type="application/json", HTTP_AUTHORIZATION=f"Bearer {token}"
+    )
+    assert response.status_code == 200
+    connection.refresh_from_db()
+    assert connection.last_error == "" and connection.enabled
+
+
 def test_bridge_cors_is_limited_to_chrome_extensions(client):
     url = reverse("workflow:resis_bridge", args=["pair"])
     r = client.options(url, HTTP_ORIGIN="https://other.example")
@@ -359,3 +401,55 @@ def test_semester_catalog_can_exceed_old_eece_only_limit(term):
     result = receive(term, source)
     assert result.applied and len(result.courses) == 1001
     assert Section.objects.filter(term=term).count() == 1
+
+
+def test_remote_sync_uses_existing_pairing_without_chrome_staff_login(client, term, admin_user):
+    _, token = pair(client, term, admin_user)
+    url = reverse("workflow:resis_bridge", args=["heartbeat"])
+    client.logout()
+    assert (
+        client.post(
+            url, data=json.dumps({"resis_open": True}), content_type="application/json"
+        ).status_code
+        == 403
+    )
+    heartbeat = client.post(
+        url,
+        data=json.dumps({"resis_open": True}),
+        content_type="application/json",
+        HTTP_AUTHORIZATION="Bearer " + token,
+    )
+    assert heartbeat.status_code == 200 and not heartbeat.json()["sync_requested"]
+    client.force_login(admin_user)
+    workspace = reverse("workflow:resis", args=[term.pk])
+    state = client.get(workspace, {"status": "1"}).json()
+    assert state["paired"] and state["online"] and state["resis_open"]
+    assert "token" not in state
+    assert client.post(workspace, {"action": "remote_sync"}).json()["queued"]
+    client.logout()
+    result = client.post(
+        url,
+        data=json.dumps({"resis_open": True}),
+        content_type="application/json",
+        HTTP_AUTHORIZATION="Bearer " + token,
+    )
+    assert result.json()["sync_requested"]
+    assert not client.post(
+        url,
+        data=json.dumps({"resis_open": True}),
+        content_type="application/json",
+        HTTP_AUTHORIZATION="Bearer " + token,
+    ).json()["sync_requested"]
+    client.post(
+        url,
+        data=json.dumps({"resis_open": True, "error": "Select the matching semester."}),
+        content_type="application/json",
+        HTTP_AUTHORIZATION="Bearer " + token,
+    )
+    client.force_login(admin_user)
+    assert client.get(workspace, {"status": "1"}).json()["error"] == "Select the matching semester."
+    conn = ResisConnection.objects.get(term=term)
+    conn.last_seen = timezone.now() - timedelta(minutes=3)
+    conn.save(update_fields=["last_seen"])
+    assert client.post(workspace, {"action": "remote_sync"}).status_code == 400
+    assert not term.sections.exists()

@@ -1,5 +1,22 @@
 const BASE = "http://127.0.0.1:8000/workflow/resis/bridge/";
 let syncing = false;
+let checking = false;
+
+function replyIfOpen(reply, value) {
+  // A popup or page may close while a network request is still in flight.
+  try { reply(value); } catch { /* The caller has gone; keep the pairing intact. */ }
+}
+
+function runBackground(task) {
+  Promise.resolve().then(task).catch(async () => {
+    try {
+      await chrome.storage.local.set({status: {
+        message: "The automatic check could not finish. Open CAP-SIS and try Sync now. Your pairing has been kept.",
+        checked: new Date().toISOString()
+      }});
+    } catch { /* Chrome may be shutting down or unloading this worker. */ }
+  });
+}
 
 async function post(action, payload, token) {
   const response = await fetch(BASE + action + "/", {
@@ -7,8 +24,28 @@ async function post(action, payload, token) {
       ...(token ? {Authorization: "Bearer " + token} : {})},
     body: JSON.stringify(payload), signal: AbortSignal.timeout(30000)
   });
-  if (!response.ok) throw new Error("CAP-SIS refused the update. Check the connection and semester.");
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    throw new Error(detail.error || "CAP-SIS refused the update. Check the connection and semester.");
+  }
   return await response.json();
+}
+
+async function heartbeat() {
+  if (checking) return;
+  checking = true;
+  try {
+    const {connection} = await chrome.storage.local.get("connection");
+    if (!connection) return;
+    const tabs = await chrome.tabs.query({url: "https://resis.org/*"});
+    const result = await post("heartbeat", {resis_open: tabs.length > 0}, connection.token);
+    if (result.sync_requested) {
+      try { await sync(); }
+      catch (error) {
+        await post("heartbeat", {resis_open: tabs.length > 0, error: error.message}, connection.token);
+      }
+    }
+  } finally { checking = false; }
 }
 
 async function sync() {
@@ -40,13 +77,25 @@ async function sync() {
 }
 
 chrome.alarms.onAlarm.addListener(alarm => {
-  if (alarm.name === "resis-refresh") sync().catch(() => {});
+  if (alarm?.name === "resis-refresh") runBackground(sync);
+  if (alarm?.name === "resis-presence") runBackground(heartbeat);
 });
-chrome.runtime.onStartup.addListener(async () => {
+// Reporting the paired browser does not require a CAP-SIS login in Chrome.
+chrome.tabs.onUpdated?.addListener((id, change, tab) => {
+  if (change?.status === "complete" && tab?.url?.startsWith("https://resis.org/")) runBackground(heartbeat);
+});
+chrome.tabs.onRemoved?.addListener(() => { runBackground(heartbeat); });
+async function initialize() {
+  await chrome.alarms.create("resis-presence", {periodInMinutes: 0.5});
   if ((await chrome.storage.local.get("connection")).connection)
     await chrome.alarms.create("resis-refresh", {periodInMinutes: 15});
-});
+  await heartbeat();
+}
+chrome.runtime.onStartup.addListener(() => { runBackground(initialize); });
+chrome.runtime.onInstalled?.addListener(() => { runBackground(initialize); });
+runBackground(initialize);
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (!message || typeof message !== "object" || typeof message.action !== "string" || !sender) return;
   const popup = sender.id === chrome.runtime.id && sender.url === chrome.runtime.getURL("popup.html");
   let localPage = false;
   try {
@@ -80,6 +129,9 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     }
     if (message.action === "sync") return await sync();
     throw new Error("Unknown connector action.");
-  })().then(value => reply({ok: true, ...value})).catch(error => reply({ok: false, message: error.message}));
+  })().then(
+    value => replyIfOpen(reply, {ok: true, ...value}),
+    error => replyIfOpen(reply, {ok: false, message: error?.message || "The connector action could not finish. Try again."})
+  );
   return true;
 });

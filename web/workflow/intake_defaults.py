@@ -17,6 +17,7 @@ CHOICES = {
         ("conflict", "I have a timetable conflict"),
         ("other", "Another registration issue"),
     ],
+    "any_section": [("yes", "Yes, I can take any section"), ("no", "No, use my preferred section")],
     "repeat_status": [
         ("first_time", "No, this is my first time taking it"),
         ("failed", "Yes, I previously failed it"),
@@ -31,6 +32,14 @@ CHOICES = {
     "confirmation": [("yes", "I have checked my answers and understand a seat is not guaranteed")],
 }
 
+# Optional department questions remain available in the editor and in saved forms.
+MODEL_INTAKE_OPTIONAL_QUESTIONS = {
+    "mobile_number",
+    "repeat_status",
+    "required_this_term",
+    "graduation_term",
+}
+
 NEW_QUESTIONS = {
     "student_id": ("ID No.", "Enter your 9-digit university student ID.", True),
     "mobile_number": ("Mobile No.", "Include your country code, for example +961 3 123 456.", True),
@@ -40,6 +49,11 @@ NEW_QUESTIONS = {
     "current_section": (
         "Section you currently hold for this course",
         "Required when requesting a section change. Leave blank if you do not hold a section.",
+        False,
+    ),
+    "any_section": (
+        "Can you take any section of this course?",
+        "Choose Yes only if you are willing to take any section the department can offer.",
         False,
     ),
     "alternative_sections": (
@@ -84,14 +98,16 @@ GROUPS = [
             "request_purpose",
             "error_type",
             "current_section",
+            "any_section",
             "requested_section",
             "alternative_sections",
+            "has_petition",
         ],
     ),
     ("Current schedule", ["schedule_status", "current_schedule", "other_courses"]),
     (
         "Supporting details",
-        ["repeat_status", "required_this_term", "graduation_term", "has_petition", "reason"],
+        ["repeat_status", "required_this_term", "graduation_term", "reason"],
     ),
     ("Review", ["confirmation"]),
 ]
@@ -121,7 +137,7 @@ def default_schema():
             "course": {"label": "Course no.", "help_text": "Search for the course you need."},
             "requested_section": {
                 "label": "CRN / section",
-                "help_text": "Choose the requested section by its CRN, or any suitable section.",
+                "help_text": "Choose the CRN of the section you prefer.",
             },
             **{
                 key: {
@@ -129,7 +145,7 @@ def default_schema():
                     "help_text": help_text,
                     "required": required,
                     "enabled": key
-                    not in {
+                    not in MODEL_INTAKE_OPTIONAL_QUESTIONS | {
                         "alternative_sections",
                         "schedule_status",
                         "current_schedule",

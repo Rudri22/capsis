@@ -1,5 +1,6 @@
 /* CAP-SIS theme on top of Bootstrap. Restyle freely: the look is not tied to the backend. */
 :root {
+  caret-color: transparent;
   --cl-banner: #840034;
   --cl-sans: "Segoe UI", Arial, sans-serif;
   --capsis-accent: #126b62;
@@ -9,6 +10,17 @@
   --bs-link-hover-color: #0a4b44;
 }
 body { background: #f4f7f8; color: var(--capsis-ink); }
+/* Show the caret only in fields that accept typed input. */
+:is(
+  input:not([type]), input[type="text"], input[type="search"], input[type="email"],
+  input[type="password"], input[type="tel"], input[type="url"], input[type="number"],
+  input[type="date"], input[type="time"], input[type="datetime-local"],
+  input[type="month"], input[type="week"], textarea
+):not([readonly], :disabled),
+[contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"] {
+  caret-color: auto;
+}
+[contenteditable="false"] { caret-color: transparent; }
 a { text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid #16776d !important; outline-offset: 3px; }
 main:focus { outline: none; }

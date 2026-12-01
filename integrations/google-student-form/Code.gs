@@ -32,10 +32,28 @@ function config_(term) {
   return config;
 }
 
+function renderStudentForm_(term) {
+  let template;
+  try {
+    template = HtmlService.createTemplateFromFile('Index');
+  } catch (error) {
+    throw Object.assign(new Error('The Apps Script project needs an HTML file named Index.'), {
+      code: 'INDEX_MISSING'
+    });
+  }
+  try {
+    template.term = term;
+    const output = template.evaluate();
+    if (output.getContent().includes('id="student-form"')) return output;
+  } catch (error) { /* Report a deployment fix instead of internal template details. */ }
+  throw Object.assign(new Error('Replace Index.html with the CAP-SIS form source.'), {
+    code: 'INDEX_INVALID'
+  });
+}
+
 function doGet(e) {
-  const template = HtmlService.createTemplateFromFile('Index');
-  template.term = /^\d{6}$/.test(e.parameter.term || '') ? e.parameter.term : BOOTSTRAP.term;
-  return template.evaluate().setTitle('CAP-SIS student requests')
+  const term = /^\d{6}$/.test(e.parameter.term || '') ? e.parameter.term : BOOTSTRAP.term;
+  return renderStudentForm_(term).setTitle('CAP-SIS student requests')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -135,6 +153,25 @@ function json_(data) { return ContentService.createTextOutput(JSON.stringify(dat
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
+    // These are the same public student operations exposed by google.script.run.
+    // Administrative configuration and response exports still require signatures.
+    if (body.action === 'student') {
+      if (e.postData.contents.length > 64000 || !/^\d{6}$/.test(String(body.term))
+          || !Array.isArray(body.args) || body.args[0] !== String(body.term)) {
+        throw new Error('Invalid student request.');
+      }
+      const lengths = {getPublicConfig: 1, requestEmailCode: 2, verifyEmailCode: 4, submitStudentRequest: 5};
+      if (!Object.prototype.hasOwnProperty.call(lengths, body.method)
+          || body.args.length !== lengths[body.method]) throw new Error('Unknown student action.');
+      let result;
+      switch (body.method) {
+        case 'getPublicConfig': result = getPublicConfig(...body.args); break;
+        case 'requestEmailCode': result = requestEmailCode(...body.args); break;
+        case 'verifyEmailCode': result = verifyEmailCode(...body.args); break;
+        case 'submitStudentRequest': result = submitStudentRequest(...body.args); break;
+      }
+      return json_({ok: true, result});
+    }
     if (!/^\d{6}$/.test(String(body.term)) || typeof body.nonce !== 'string' || body.nonce.length > 80 || !Number.isFinite(Number(body.timestamp))
       || Math.abs(Date.now() / 1000 - Number(body.timestamp)) > 300
       || !same_(signature_(canonicalBridgeText_(body)), body.signature)) throw new Error('Invalid bridge request.');
@@ -142,6 +179,7 @@ function doPost(e) {
     if (cache.get(key)) throw new Error('Expired bridge request.'); cache.put(key, 'used', 600);
     const data = JSON.parse(body.data); const term = String(body.term);
     if (body.action === 'configure') {
+      renderStudentForm_(term);
       spreadsheet_();
       const lock = LockService.getScriptLock(); lock.waitLock(30000);
       try {
@@ -178,5 +216,7 @@ function doPost(e) {
       return json_({ok: true, records, next_row: end >= start ? end + 1 : start, more: end < last});
     }
     throw new Error('Unknown bridge action.');
-  } catch (error) { return json_({ok: false, error: String(error.message).slice(0, 200)}); }
+  } catch (error) {
+    return json_({ok: false, error: String(error.message).slice(0, 200), error_code: error.code});
+  }
 }

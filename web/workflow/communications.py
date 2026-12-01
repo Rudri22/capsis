@@ -1,16 +1,21 @@
 """Reviewed outbound offers and authenticated, revision-specific student consent."""
 
 from datetime import timedelta
+from urllib.parse import quote, urlencode
 
 from django.conf import settings
 from django.core import signing
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+from django.core.validators import validate_email
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
 from core.models import Term
 
+from .google_intake_models import GoogleIntakeResponse
+from .google_models import GoogleFormResponse
 from .models import Item, Offer, StudentAccess
 from .services import WorkflowError, record, revalidate, source_digest, verification_change
 
@@ -34,6 +39,161 @@ def offer_text(item, link):
         "This is a recommendation, not a seat reservation or registration. "
         "Complete any agreed changes in the official university system."
     )
+
+
+def request_recipient(row):
+    """Only use contact records already linked to this student or request."""
+    access = (
+        StudentAccess.objects.filter(student_id=row.student_id, user__is_active=True)
+        .select_related("user")
+        .first()
+    )
+    addresses = [access.user.email] if access else []
+    for model in (GoogleFormResponse, GoogleIntakeResponse):
+        addresses.extend(
+            model.objects.filter(
+                request=row,
+                connection__term_id=row.term_id,
+                email_verified=True,
+                state=GoogleFormResponse.State.IMPORTED,
+            )
+            .values_list("respondent_email", flat=True)
+            .distinct()
+        )
+    valid = {}
+    for email in addresses:
+        email = email.strip()
+        if any(char.isspace() or char in ",;" for char in email):
+            continue
+        try:
+            validate_email(email)
+        except ValidationError:
+            continue
+        valid.setdefault(email.casefold(), email)
+    if len(valid) != 1:
+        return "", ""
+    email = next(iter(valid.values()))
+    name = (
+        access.user.get_short_name()
+        if access and access.user.email.casefold() == email.casefold()
+        else ""
+    )
+    return email, " ".join(name.split())
+
+
+def review_email_draft(row, item, demo_run=None):
+    from . import demo_tree
+    from .services import replay_review_available
+
+    term = row.term
+    run = demo_run if demo_run is not None else demo_tree.saved_run(term)
+    choice = run.get("recommendations", {}).get(str(row.pk))
+    records = demo_tree.review_records(term) if choice else {}
+    record = records.get(row.pk, {})
+    section_id = record.get("section_id")
+    return request_email_draft(
+        row,
+        item,
+        walkthrough=replay_review_available(term),
+        review=record.get("agreed"),
+        demo_section=term.sections.filter(pk=section_id).first() if section_id else None,
+        choice=choice,
+        demo_drop=record.get("drop"),
+    )
+
+
+def request_email_draft(
+    row, item, *, walkthrough=False, review=None, choice=None, demo_section=None, demo_drop=None
+):
+    course = row.course.code
+    semester = row.term.name
+    section = None
+    if item and item.approval == Item.Approval.REJECTED:
+        accepted = False
+    elif item and item.approval == Item.Approval.APPROVED and not item.validation_errors:
+        if item.outcome == Item.Outcome.CANNOT:
+            accepted = False
+        elif item.section_id:
+            accepted, section = True, item.section
+        else:
+            return None
+    elif walkthrough and review is not None:
+        accepted = review
+        if accepted:
+            section = demo_section
+            if section is None and choice == "requested section":
+                section = row.requested_section
+    else:
+        return None
+
+    email, name = ("", "") if walkthrough else request_recipient(row)
+    outcome = "Accepted" if accepted else "Rejected"
+    subject = f"{course} request {outcome.lower()} · {semester}"
+    if not accepted:
+        message = "We are unable to offer you a seat for this request."
+    elif not section:
+        message = "The department will confirm your assigned section and CRN separately."
+    else:
+        if (item and item.outcome == Item.Outcome.ALTERNATIVE) or (
+            row.requested_section_id and section.pk != row.requested_section_id
+        ):
+            message = f"We can offer you a seat in section {section.number}, CRN {section.crn}."
+        else:
+            message = f"Approved section: {section.number}, CRN {section.crn}."
+        if item and item.drop_section_id:
+            drop = item.drop_section
+            condition = f"{drop.course.code}, section {drop.number}"
+        elif not item and walkthrough and demo_drop:
+            condition = (
+                f'{demo_drop["course"]}, section {demo_drop["section"]}, CRN {demo_drop["crn"]}'
+            )
+        else:
+            condition = ""
+        if condition:
+            message += f"\nThis change is conditional on dropping {condition}."
+
+    if accepted:
+        requested = (
+            f"Requested CRN: {row.requested_section.crn}"
+            if row.requested_section_id
+            else "Requested CRN: No specific CRN on file"
+        )
+        message = f"{requested}\n{message}"
+
+    greeting_name = name or "[ Student's name ]"
+    message_text = (
+        f"Dear {greeting_name},\n\n"
+        f"Your request for {course} in {semester} has been {outcome.lower()}.\n\n"
+        f"{message}"
+    )
+    note = (
+        "Beyond the above suggestions, the ECE department will not consider "
+        "any requests for changes in your schedule!"
+        if accepted
+        else ""
+    )
+    phone = "+961 1 35 00 00 – Ex: 3520"
+    body = (
+        f"{message_text}\n\n"
+        + (f"Note: {note}\n\n" if note else "")
+        + (
+            f"Regards,\n\nDepartment of Electrical and Computer Engineering\n"
+            f"American University of Beirut\nT {phone}\n"
+            "www.aub.edu.lb/ece"
+        )
+    )
+    query = urlencode({"subject": subject}, quote_via=quote)
+    return {
+        "subject": subject,
+        "outcome": outcome,
+        "body": body,
+        "message": message_text,
+        "note": note,
+        "phone": phone,
+        "recipient": email,
+        "outlook_url": f"https://outlook.office.com/mail/deeplink/compose?{query}",
+        "walkthrough": walkthrough,
+    }
 
 
 def token_for(offer):

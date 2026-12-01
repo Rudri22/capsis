@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections import defaultdict
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -313,15 +314,22 @@ def source_digest(term):
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
 
-def assignable_capacity(term, sections, balances, budget_left):
+def assignable_capacity(term, sections, balances, budget_left, *, remaining_pools=None):
     """Maximum additional seats across these sections, respecting every room meeting."""
     if not sections or not budget_left:
         return 0
     limits, used = {}, defaultdict(int)
-    for section in term.sections.select_related("headroom"):
-        for key, limit in resource_pools(section).items():
-            limits[key] = min(limits.get(key, limit), limit)
-            used[key] += balances[section.pk]["approved"]
+    if remaining_pools is None:
+        remaining_pools = {}
+        for section in term.sections.select_related("headroom"):
+            pools = resource_pools(section)
+            remaining_pools[section.pk] = pools
+            for key, limit in pools.items():
+                limits[key] = min(limits.get(key, limit), limit)
+                used[key] += balances[section.pk]["approved"]
+    else:
+        for pools in remaining_pools.values():
+            limits.update(pools)
     resources = {("course", term.pk): Resource(budget_left)}
     for key, limit in limits.items():
         resources[("room", key)] = Resource(max(0, limit - used[key]))
@@ -329,7 +337,7 @@ def assignable_capacity(term, sections, balances, budget_left):
     for section in sections:
         for seat in range(min(budget_left, balances[section.pk]["available"] or 0)):
             consumption = {("course", term.pk): 1}
-            consumption.update({("room", key): 1 for key in resource_pools(section)})
+            consumption.update({("room", key): 1 for key in remaining_pools.get(section.pk, {})})
             candidates.append(Candidate((section.pk, seat), consumption))
     try:
         result = allocate(candidates, resources, time_limit=3, stable_order=False)
@@ -340,6 +348,19 @@ def assignable_capacity(term, sections, balances, budget_left):
 
 def latest_plan(term):
     return term.plans.filter(active=True).first()
+
+
+def setup_locked(term):
+    setup = getattr(term, "setup", None)
+    return bool(
+        setup
+        and setup.onboarding_complete
+        and term.audit_set.filter(action="semester_onboarding_completed").exists()
+    )
+
+
+def replay_review_available(term):
+    return settings.DEBUG and term.audit_set.filter(action="historical_requests_replayed").exists()
 
 
 def record(actor, term, action, item=None, **data):
@@ -384,8 +405,7 @@ def generate(term, actor):
 def _generate_locked(term, actor):
     from .department_schedules import resolved_for_term, student_sections
     from .history_models import HistoricalBatch
-
-    schedule_cache = resolved_for_term(term)
+    from .intake_lifecycle import generation_blocker
 
     if HistoricalBatch.objects.filter(term=term, active=True).exists():
         raise WorkflowError(
@@ -398,6 +418,8 @@ def _generate_locked(term, actor):
     setup, _ = Semester.objects.get_or_create(term=term)
     if setup.forms_open:
         raise WorkflowError("Close the request forms before generating solutions.")
+    if blocker := generation_blocker(term, setup):
+        raise WorkflowError(blocker)
     if hasattr(term, "setup"):
         from .setup_data import setup_checks
 
@@ -405,6 +427,10 @@ def _generate_locked(term, actor):
             raise WorkflowError(
                 "Complete the semester setup checklist before generating solutions."
             )
+    schedule_cache = resolved_for_term(term)
+    requires_schedules = (
+        hasattr(term, "setup") and term.setup.form_schema.get("department_schedules")
+    )
     requests = list(
         term.requests.select_related("student", "course", "requested_section").order_by(
             "submitted_at", "pk"
@@ -456,15 +482,23 @@ def _generate_locked(term, actor):
         for f in ReviewFacts.objects.filter(request__term=term).select_related("drop_section")
     }
     options = []
+    schedule_issues = {}
+    rejected_clashes = defaultdict(set)
     for request in requests:
         fact = facts.get(request.pk)
         if fact and fact.eligibility_verified and fact.eligible is False:
+            continue
+        if requires_schedules and request.student_id not in schedule_cache:
+            schedule_issues[request.pk] = "A verified student timetable is required."
             continue
         current = [
             s
             for s in student_sections(request.student, term, schedule_cache)
             if s.course.code != request.course.code
         ]
+        if any(not known_time(section) for section in current):
+            schedule_issues[request.pk] = "A current enrollment has unverified meeting times."
+            continue
         candidates = [
             s
             for cid in families.get(request.course_id, [request.course_id])
@@ -483,6 +517,7 @@ def _generate_locked(term, actor):
                     or not fact.evidence
                     or any(s.pk != fact.drop_section_id for s in clashes)
                 ):
+                    rejected_clashes[request.pk].update(s.course.code for s in clashes)
                     continue
                 drop = fact.drop_section
             # Unknown capacities cannot safely produce an offered seat.
@@ -600,6 +635,13 @@ def _generate_locked(term, actor):
             else "Placement chosen jointly under shared seat and timetable limits."
         )
         fact = facts.get(request.pk)
+        if not section and course_limits.get(request.course_id) == 0:
+            reason = "The department set this course's extra-seat allowance to zero."
+        if not section and rejected_clashes[request.pk]:
+            conflicts = ", ".join(sorted(rejected_clashes[request.pk]))
+            reason += f" Timetable conflicts ruled out sections because of {conflicts}."
+        if request.pk in schedule_issues:
+            reason = schedule_issues[request.pk]
         if not section and fact and fact.eligibility_verified and fact.eligible is False:
             reason = "Recorded eligibility review does not permit this placement. " + fact.evidence
         if drop:
@@ -635,6 +677,9 @@ def revalidate(plan):
     from .department_schedules import resolved_for_term, student_sections
 
     schedule_cache = resolved_for_term(plan.term)
+    requires_schedules = (
+        hasattr(plan.term, "setup") and plan.term.setup.form_schema.get("department_schedules")
+    )
     plan.refresh_from_db()
     setup, _ = Semester.objects.get_or_create(term=plan.term)
     items = list(
@@ -715,6 +760,8 @@ def revalidate(plan):
             ).exists()
         ):
             errors[item.pk].append("The proposed drop is not in this student's current term.")
+        if requires_schedules and item.request.student_id not in schedule_cache:
+            errors[item.pk].append("A verified student timetable is required.")
         current = [
             s
             for s in student_sections(item.request.student, plan.term, schedule_cache)

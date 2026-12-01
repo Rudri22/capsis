@@ -7,8 +7,8 @@
   <link href="{% static 'vendor/bootstrap-5.3.3.min.css' %}" rel="stylesheet">
   <link href="{% static 'vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css' %}" rel="stylesheet">
   <link href="{% static 'login_page/university_identity/university_identity.css' %}?v=5" rel="stylesheet">
-  <link href="{% static 'css/capsis.css' %}?v=3" rel="stylesheet">
-  <link href="{% static 'css/product.css' %}?v=3" rel="stylesheet">
+  <link href="{% static 'css/capsis.css' %}?v=4" rel="stylesheet">
+  <link href="{% static 'css/product.css' %}?v=18" rel="stylesheet">
   <link href="{% static 'css/loading.css' %}" rel="stylesheet">
   <link href="{% static 'css/motion.css' %}" rel="stylesheet">
   {% block head %}{% endblock %}
@@ -28,9 +28,6 @@
         <ul class="navbar-nav me-auto">
           {% with nav_term=term|default:selected_term %}
           <li class="nav-item"><a class="nav-link{% if active_page == 'dashboard' or request.resolver_match.view_name == 'core:home' or request.resolver_match.view_name == 'core:overview' %} active{% endif %}" {% if active_page == 'dashboard' or request.resolver_match.view_name == 'core:home' or request.resolver_match.view_name == 'core:overview' %}aria-current="page"{% endif %} href="{% url 'workflow:dashboard' %}{% if nav_term %}?term={{ nav_term.pk }}{% endif %}">Dashboard</a></li>
-          <li class="nav-item"><a class="nav-link{% if active_page == 'requests' %} active{% endif %}" {% if active_page == 'requests' %}aria-current="page"{% endif %} href="{% url 'workflow:requests' %}{% if nav_term %}?term={{ nav_term.pk }}{% endif %}">Capacity Requests</a></li>
-          <li class="nav-item"><a class="nav-link{% if active_page == 'solutions' %} active{% endif %}" {% if active_page == 'solutions' %}aria-current="page"{% endif %} href="{% url 'workflow:solutions' %}{% if nav_term %}?term={{ nav_term.pk }}{% endif %}">Solutions</a></li>
-          <li class="nav-item"><a class="nav-link{% if active_page == 'tracking' %} active{% endif %}" {% if active_page == 'tracking' %}aria-current="page"{% endif %} href="{% url 'workflow:tracking' %}{% if nav_term %}?term={{ nav_term.pk }}{% endif %}">Registration Tracking</a></li>
           {% endwith %}
         </ul>
       </div>
@@ -55,7 +52,7 @@
   <script src="{% static 'vendor/htmx-2.0.4.min.js' %}"></script>
   <script src="{% static 'js/interface.js' %}?v=2" defer></script>
   <script src="{% static 'login_page/university_identity/header_panels.js' %}" defer></script>
-  <script src="{% static 'js/product.js' %}" defer></script>
+  <script src="{% static 'js/product.js' %}?v=6" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

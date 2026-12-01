@@ -4,11 +4,18 @@
 {% block content %}
 <div class="resis-page">
   <div class="product-heading"><div><h1>RESIS connection</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-secondary btn-sm" href="{% if term.setup %}{% url 'workflow:semester_setup' term.pk %}{% else %}{% url 'workflow:settings' %}?term={{ term.pk }}{% endif %}">Back</a></div>
-  <section class="product-surface" id="resis-connect-panel" data-term="{{ term.code }}" data-semester="{{ term.name }}" data-connected="{{ connection.enabled|yesno:'true,false' }}">
+  <section class="product-surface" id="resis-connect-panel" data-term="{{ term.code }}" data-semester="{{ term.name }}" data-connected="{{ connection.enabled|yesno:'true,false' }}" data-received="{{ connection.last_received|date:'c' }}">
     {% csrf_token %}
     <h2>{% if snapshot.applied %}Semester courses synced{% elif connection.enabled %}Sync semester courses{% else %}Connect your extension{% endif %}</h2>
     <p>{% if snapshot.applied %}Your semester’s course choices, CRNs and meeting times are ready.{% elif connection.enabled %}Open RESIS, select {{ term.name }}, then sync.{% else %}Connect the Chrome extension to this semester.{% endif %}</p>
-    <p id="resis-connector-status" class="resis-status" role="status" aria-live="polite">Checking extension…</p>
+    <p id="resis-connector-status" class="resis-status" role="status" aria-live="polite">Open this page in Chrome to use the RESIS connector.</p>
+    <div id="resis-browser-help">
+      <p>Use Chrome with the CAP-SIS connector installed. The built-in preview cannot run Chrome extensions.</p>
+      <label for="resis-chrome-url">Open this link in Chrome</label>
+      <input id="resis-chrome-url" class="form-control" type="url" readonly value="http://127.0.0.1:8000{{ request.path }}">
+      <div class="product-actions"><button type="button" class="btn btn-primary" id="resis-copy-link">Copy Chrome link</button><button type="button" class="btn btn-outline-secondary" id="resis-check-again">Check again</button></div>
+      <p class="resis-status">Already in Chrome? Enable or reload the connector, then check again.</p>
+    </div>
     {% if snapshot.applied %}<p class="resis-sync-summary">{{ snapshot.courses|length }} sections · Updated {{ snapshot.source_updated_at|date:'M j, Y H:i' }}</p><a class="btn btn-primary" href="{% url 'workflow:semester_setup' term.pk %}">Continue setup</a>{% elif snapshot %}<p class="product-warning">The course update needs review. {{ snapshot.note }}</p>{% endif %}
     {% if not snapshot.applied %}<div class="product-actions"><button type="button" class="btn btn-primary" id="resis-auto-connect" disabled>Connect extension</button><button type="button" class="btn btn-primary" id="resis-auto-sync" hidden>Sync semester courses</button></div>{% endif %}
     <details class="resis-options"><summary>Connection help</summary>
@@ -19,4 +26,4 @@
   </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/resis-connection.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/resis-connection.js' %}?v=5" defer></script>{% endblock %}

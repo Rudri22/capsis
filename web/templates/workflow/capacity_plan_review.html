@@ -1,0 +1,43 @@
+<details class="product-surface">
+<summary>Plan review{% if intervention_items %} · {{ intervention_items|length }} need human intervention{% endif %}</summary>
+<div class="mt-3">
+{% if perms.core.export_data %}
+<div class="product-actions mb-3">
+  <a href="{% url 'workflow:export' %}?term={{ term.pk }}&amp;format=csv">Export CSV</a>
+  <a href="{% url 'workflow:export' %}?term={{ term.pk }}&amp;format=xlsx">Export Excel</a>
+</div>
+{% endif %}
+<div class="product-notice">Coordinated plan {{ plan.version }} · {{ plan.solver_status }} · Generated {{ plan.created_at|date:'M j, Y H:i' }}</div>
+{% if plan.warnings %}<div class="product-warning"><strong>Before approval</strong><ul>{% for warning in plan.warnings %}<li>{{ warning }}</li>{% endfor %}</ul><a href="{% url 'workflow:settings' %}?term={{ term.pk }}">Review data readiness</a></div>{% endif %}
+{% if perms.core.decide_request %}
+<div class="product-actions product-toolbar">
+  <form method="post" action="{% url 'workflow:approve' %}?term={{ term.pk }}">
+    {% csrf_token %}<button class="btn btn-primary" {% if stale_plan %}disabled{% endif %}>Approve valid placements</button>
+  </form>
+</div>
+{% endif %}
+<details class="product-surface"><summary>Plan actions and emails</summary>
+  <div class="product-actions mt-3">
+    {% if perms.core.generate_suggestions %}
+    <form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating decisions…">
+      {% csrf_token %}<button class="btn btn-outline-primary" name="action" value="generate" {% if not can_generate %}disabled{% endif %}>Regenerate plan</button>
+    </form>
+    <form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">
+      {% csrf_token %}<button class="btn btn-outline-primary" name="action" value="revalidate">Revalidate plan</button>
+    </form>
+    {% endif %}
+    {% if perms.core.decide_request %}
+    <form method="post" action="{% url 'workflow:email_action' %}?term={{ term.pk }}">
+      {% csrf_token %}<button class="btn btn-outline-primary" name="action" value="prepare">Prepare email offers</button>
+    </form>
+    {% endif %}
+    <a href="{% url 'workflow:emails' %}?term={{ term.pk }}">Review outgoing emails</a>
+  </div>
+  <p class="mt-3 mb-0">Regenerating creates a new version, reopens review and withdraws previous offers.</p>
+</details>
+<section class="product-surface"><h2>Human Intervention Needed</h2>
+
+{% if intervention_items %}<div class="product-table-wrap"><table class="product-table"><thead><tr><th>Student / request</th><th>Proposed outcome</th><th>Section</th><th>Coordinator approval</th><th>Validation</th><th>Review</th></tr></thead><tbody>{% for item in intervention_items %}<tr><td>{{ item.request.student.pseudonym }}<small>{{ item.request.course.code }} · #{{ item.request_id }}</small></td><td><span class="product-status outcome-{{ item.outcome }}">{% if not item.section_id %}Human Intervention Needed{% else %}{{ item.get_outcome_display }}{% endif %}</span><small>{{ item.reason }}</small></td><td>{{ item.section.number|default:'—' }}{% if item.seat_balance %}<small>{{ item.seat_balance.reserve_remaining|default_if_none:'Unknown' }} reserve seats remaining</small>{% endif %}</td><td>{{ item.get_approval_display }}</td><td>{% if item.validation_errors %}<span class="product-alert-label">Needs review</span><small>{{ item.validation_errors.0 }}</small>{% else %}Valid{% endif %}</td><td><a href="{% url 'workflow:request' item.request_id %}?term={{ term.pk }}">Review timetable</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<p>There are no requests awaiting human intervention.</p>{% endif %}</section>
+<details class="product-surface"><summary>Audit history</summary><table class="product-table"><thead><tr><th>Action</th><th>By</th><th>When</th></tr></thead><tbody>{% for audit in audits %}<tr><td>{{ audit.action }}{% if audit.item_id %} · item {{ audit.item_id }}{% endif %}</td><td>{{ audit.actor.username }}</td><td>{{ audit.created_at|date:'M j, H:i' }}</td></tr>{% endfor %}</tbody></table></details>
+</div>
+</details>

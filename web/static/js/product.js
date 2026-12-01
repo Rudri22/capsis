@@ -1,5 +1,42 @@
 /* Request drawer preserves table position, filters and the active outcome tab. */
 (() => {
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-copy-request-email]');
+    if (!button) return;
+    const draft = button.closest('[data-request-email]');
+    const body = draft.querySelector('textarea');
+    const status = draft.querySelector('[data-request-email-status]');
+    try {
+      const preview = draft.querySelector('[data-email-formatted]').cloneNode(true);
+      const images = Array.from(preview.querySelectorAll('img'), image =>
+        fetch(image.src).then(response => {
+          if (!response.ok) throw new Error('Signature image unavailable');
+          return response.blob();
+        }).then(blob => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => {
+            image.src = reader.result;
+            resolve();
+          };
+          reader.readAsDataURL(blob);
+        })));
+      const html = Promise.all(images)
+        .then(() => new Blob([preview.outerHTML], {type: 'text/html'}));
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': html,
+        'text/plain': new Blob([body.value], {type: 'text/plain'}),
+      })]);
+      status.textContent = 'Formatted message copied.';
+    } catch {
+      body.closest('details').open = true;
+      body.classList.remove('visually-hidden');
+      body.focus();
+      body.select();
+      status.textContent = 'Message selected. Copy it with your keyboard.';
+    }
+  });
+
   const drawer = document.getElementById('request-drawer');
   if (!drawer) return;
   let trigger = null;
@@ -17,7 +54,10 @@
     }
   });
   document.addEventListener('htmx:afterSwap', event => {
-    if (event.detail.target?.id === 'request-drawer-content' && !drawer.open) drawer.showModal();
+    const target = event.detail.target;
+    if (target?.id !== 'request-drawer-content') return;
+    if (!drawer.open) drawer.showModal();
+    if (drawer.classList.contains('request-review-dialog')) target.scrollTop = 0;
   });
   drawer.querySelector('[data-product-close]').addEventListener('click', () => drawer.close());
   drawer.addEventListener('click', event => {

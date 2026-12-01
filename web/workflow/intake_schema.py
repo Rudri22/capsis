@@ -86,6 +86,32 @@ class CoreQuestionForm(forms.Form):
             self.fields["required"].disabled = True
         if key == "has_petition":
             self.fields["required"].disabled = True
+        if key == "student_id":
+            for name, label in (
+                ("id_min", "Lowest student ID"),
+                ("id_max", "Highest student ID"),
+            ):
+                self.fields[name] = forms.RegexField(
+                    regex=r"^[0-9]{9}$",
+                    required=False,
+                    label=label,
+                    widget=forms.TextInput(attrs={"inputmode": "numeric", "maxlength": "9"}),
+                    error_messages={"invalid": "Enter exactly nine digits."},
+                )
+
+    def clean(self):
+        data = super().clean()
+        if "id_min" not in self.fields or self.errors:
+            return data
+        bounds = ("id_min", "id_max")
+        if not any(self.add_prefix(name) in self.data for name in bounds):
+            data.update({name: self.initial.get(name, "") for name in bounds})
+        low, high = (data[name] for name in bounds)
+        if bool(low) != bool(high):
+            self.add_error("id_max", "Enter both limits or leave both blank.")
+        elif low and int(low) > int(high):
+            self.add_error("id_max", "The highest ID must be at least the lowest ID.")
+        return data
 
 
 class ExtraQuestionForm(forms.Form):
@@ -153,11 +179,19 @@ def extra_initial(schema):
 
 
 def serialize_schema(core_forms, question_set, base_schema=None):
+    fields = {key: form.cleaned_data.copy() for key, form in core_forms.items()}
+    base_schema = base_schema or {}
+    bounds = base_schema.get("student_id_range")
+    if "student_id" in fields:
+        student_id = fields["student_id"]
+        low = student_id.pop("id_min", None)
+        high = student_id.pop("id_max", None)
+        bounds = [int(low), int(high)] if low and high else None
     return {
-        "department_schedules": bool((base_schema or {}).get("department_schedules")),
-        "class_standing_codes": bool((base_schema or {}).get("class_standing_codes")),
-        "student_id_range": (base_schema or {}).get("student_id_range"),
-        "fields": {key: form.cleaned_data for key, form in core_forms.items()},
+        "department_schedules": bool(base_schema.get("department_schedules")),
+        "class_standing_codes": bool(base_schema.get("class_standing_codes")),
+        "student_id_range": bounds,
+        "fields": fields,
         "questions": [
             {
                 "id": str(f.cleaned_data["question_id"]),

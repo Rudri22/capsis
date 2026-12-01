@@ -1,24 +1,84 @@
 {% extends 'base.html' %}{% load static %}
 {% block title %}Set up your semester · CAP-SIS{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=4">{% endblock %}
-{% block content %}<div class="setup-page setup-page--focused">
-<div class="product-heading"><div><h1>Set up your semester</h1><p>{{ term.name }} · {{ term.code }}</p></div><a class="btn btn-outline-secondary" href="{% url 'core:home' %}">Change semester</a></div>
+{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=10">{% endblock %}
+{% block content %}<div class="setup-page setup-page--focused{% if step.key == 'form' %} setup-page--form{% elif step.key == 'review' %} setup-page--review{% endif %}">
+<div class="product-heading">
+  <div><h1>Set up your semester</h1><p>{{ term.name }}</p></div>
+  {% if draft_details_editable %}
+  <a class="setup-back-link" href="{% url 'workflow:semester_edit_draft' term.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to semester details</a>
+  {% elif step.key == 'form' and previous_step %}
+  <a class="setup-back-link" href="?step={{ previous_step.key }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to courses</a>
+  {% elif step.key == 'review' and previous_step %}
+  <a class="setup-back-link" href="?step={{ previous_step.key }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to seat allowances</a>
+  {% elif not previous_step %}
+  <a class="setup-back-link" href="{% url 'core:home' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to semesters</a>
+  {% endif %}
+</div>
 <div class="setup-workspace setup-workspace--focused"><div class="setup-main">
 {% if form.errors %}<div class="errorlist">{{ form.errors }}</div>{% endif %}
-{% if preview %}<section class="product-surface" id="import-preview"><h2>Review {{ preview.kind }} import</h2><p>{{ preview.count }} rows validated. Nothing has been saved yet. Showing up to 8 rows.</p><div class="table-responsive"><table class="product-table"><thead><tr>{% for key in preview.display.0.keys %}<th>{{ key }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview.display %}<tr>{% for value in row.values %}<td>{{ value|default:'—' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div><form method="post" class="product-actions" data-busy-form="Saving setup…">{% csrf_token %}<input type="hidden" name="token" value="{{ preview.token }}"><button class="btn btn-primary" name="action" value="confirm">Confirm import</button><button class="btn btn-outline-secondary" name="action" value="discard">Discard</button></form></section>{% endif %}
-<section class="product-surface setup-active-step" aria-labelledby="setup-step-title"><p class="setup-kicker">Step {{ step.number }} of {{ steps|length }}</p><h2 id="setup-step-title">{{ step.title }}</h2>
+{% if preview %}
+{% include 'workflow/setup_import_preview.html' %}
+{% else %}
+<section class="product-surface setup-active-step{% if step.key == 'catalog' %} setup-catalog-step{% elif step.key == 'rooms' %} setup-rooms-step{% elif step.key == 'form' %} setup-form-step{% elif step.key == 'review' %} setup-finish-step{% endif %}" aria-labelledby="setup-step-title"><p class="setup-kicker">Step {{ step.number }} of {{ steps|length }}</p><h2 id="setup-step-title">{{ step.title }}</h2>
 {% if step.key == 'catalog' %}
-<p>Connect the Chrome extension, then sync this semester’s courses from RESIS. Course choices, CRNs and meeting times will be added here.</p><a class="btn btn-primary" href="{% url 'workflow:resis' term.pk %}">Connect RESIS</a>
-{% if catalog_snapshot %}<p class="setup-note">{{ catalog_snapshot.courses|length }} sections · Updated {{ catalog_snapshot.source_updated_at }}{% if not catalog_snapshot.applied %} · Needs review{% endif %}</p>{% else %}<p class="setup-note">No catalog synced yet.</p>{% endif %}
+  {% if step.complete %}
+  <div class="setup-catalog-footer">
+    <p class="setup-catalog-status synced"><i class="bi bi-check2" aria-hidden="true"></i> {{ catalog_snapshot.courses|length }} sections synced</p>
+    <div class="product-actions">
+      <a href="{% url 'workflow:resis' term.pk %}">RESIS connection</a>
+      {% if next_step %}<a class="btn btn-primary" href="?step={{ next_step.key }}">Continue</a>{% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="setup-catalog-instruction">Use the CAP-SIS connector in Chrome to sync this semester’s courses from RESIS.</p>
+  <div class="setup-catalog-footer">
+    <p class="setup-catalog-status">{% if catalog_snapshot %}The latest sync needs review.{% else %}No catalog synced yet.{% endif %}</p>
+    <a class="btn btn-primary" href="{% url 'workflow:resis' term.pk %}">{% if catalog_snapshot %}Check RESIS sync{% else %}Connect RESIS{% endif %}</a>
+  </div>
+  {% endif %}
 {% elif step.key == 'form' %}
-<p>Edit the standard questions, preview them, and connect the Google Form students will receive. The student form lives outside CAP-SIS; you control it here.</p><div class="product-actions"><a class="btn btn-primary" href="{% url 'workflow:form_editor' term.pk %}">Edit questions</a><a class="btn btn-outline-primary" href="{% url 'workflow:form_preview' term.pk %}">Preview questions</a></div>{% if form_controls_url %}<p class="setup-note">Create a closed Google draft and send the saved questions and course choices. Open collection after finishing setup.</p><a class="btn btn-outline-primary" href="{{ form_controls_url }}">Prepare Google Form</a>{% endif %}
+  <div class="product-actions setup-form-actions">
+    <a class="btn {% if step.complete or form_controls_url %}btn-outline-primary{% else %}btn-primary{% endif %}" href="{% url 'workflow:form_preview' term.pk %}">Preview student form</a>
+    {% if step.complete and next_step %}
+    <a class="btn btn-primary" href="?step={{ next_step.key }}">Continue to room limits <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+    {% elif form_controls_url %}
+    <a class="btn btn-primary" href="{{ form_controls_url }}">{% if student_url %}Update Google form{% else %}Connect Google form{% endif %}</a>
+    {% endif %}
+  </div>
 {% elif step.key == 'rooms' or step.key == 'capacity' %}
 {% if not editable %}<p class="setup-note">Close collection before editing seat allowances or room limits.</p>{% endif %}{% include 'workflow/setup_capacity.html' %}
 {% elif step.key == 'review' %}
-<p>Check the initial settings before opening the Dashboard.</p><ul class="setup-review">{% for check in initial_checks %}<li><span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-label="{% if check.ready %}Ready{% else %}Needs attention{% endif %}">{% if check.ready %}✓{% else %}!{% endif %}</span><div><strong>{{ check.title }}</strong><small>{{ check.detail }}</small>{% if not check.ready %}<a class="btn btn-outline-primary btn-sm mt-2" href="?step={{ check.step }}">Complete this step</a>{% endif %}</div></li>{% endfor %}</ul>
-<p class="setup-note">Next, use the Dashboard to open collection, receive student requests and match the department schedule Excel. Full feasibility checks run before finding a solution.</p>
-{% if setup.onboarding_complete %}<a class="btn btn-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Open Dashboard</a>{% else %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="action" value="finish_setup" {% if not initial_ready %}disabled{% endif %}>Finish setup and open Dashboard</button></form>{% endif %}
-{% include 'workflow/setup_preset.html' %}
+  <ul class="setup-finish-checklist" aria-label="Semester setup checks">
+    {% for check in initial_checks %}
+    <li>
+      <span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-hidden="true">{% if check.ready %}✓{% else %}!{% endif %}</span>
+      <div>
+        <strong>{{ check.title }}</strong>
+        <span class="visually-hidden">{% if check.ready %}Complete{% else %}Needs attention{% endif %}</span>
+        {% if not check.ready %}<small>{{ check.detail }}</small>{% endif %}
+      </div>
+      {% if not check.ready %}
+      <a href="?step={{ check.step }}" aria-label="Review {{ check.title }}">Review</a>
+      {% elif check.step == 'catalog' %}
+      <small class="setup-finish-count">{{ catalog_snapshot.courses|length }} sections</small>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if setup.onboarding_complete %}
+  <div class="setup-finish-actions">
+    <a class="btn btn-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Open Dashboard</a>
+  </div>
+  {% else %}
+  <form method="post" class="setup-finish-actions">
+    {% csrf_token %}
+    <p id="finish-setup-note">{% if initial_ready %}Finishing locks the semester settings.{% else %}Complete the remaining checks to finish setup.{% endif %}</p>
+    <button class="btn btn-primary" name="action" value="finish_setup" aria-describedby="finish-setup-note"{% if not initial_ready %} disabled{% endif %}>Finish and open Dashboard</button>
+  </form>
+  {% endif %}
 {% endif %}</section>
-<div class="setup-step-actions">{% if previous_step %}<a class="btn btn-outline-secondary" href="?step={{ previous_step.key }}">Back</a>{% endif %}{% if next_step %}<span class="setup-continue">{% if step.complete %}<a class="btn btn-primary" href="?step={{ next_step.key }}">Continue</a>{% else %}<button class="btn btn-primary" type="button" disabled aria-describedby="setup-continue-hint">Continue</button><small id="setup-continue-hint" class="setup-note">Finish this step to continue.</small>{% endif %}</span>{% endif %}</div>
+{% if step.key != 'catalog' and step.key != 'form' and step.key != 'review' %}
+<div class="setup-step-actions">{% if previous_step %}<a class="btn btn-outline-secondary" href="?step={{ previous_step.key }}">Back</a>{% endif %}{% if next_step %}<span class="setup-continue">{% if step.complete %}<a class="btn btn-primary" href="?step={{ next_step.key }}">Continue</a>{% elif step.key != 'rooms' %}<button class="btn btn-primary" type="button" disabled aria-describedby="setup-continue-hint">Continue</button><small id="setup-continue-hint" class="setup-note">Finish this step to continue.</small>{% endif %}</span>{% endif %}</div>
+{% endif %}
+{% endif %}
 </div></div></div>{% endblock %}

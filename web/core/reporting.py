@@ -49,6 +49,13 @@ def selected_term(value):
 @require_GET
 @never_cache
 def overview(request):
+    from workflow.setup_models import SemesterSetup
+
+    visible_terms = Term.objects.exclude(
+        pk__in=SemesterSetup.objects.filter(form_schema__test_recreate_pending=True).values(
+            "term_id"
+        )
+    )
     if not request.user.has_perm("core.view_request"):
         from workflow.models import StudentAccess
         from workflow.setup_models import SemesterStudent
@@ -70,7 +77,10 @@ def overview(request):
         return render(
             request,
             "core/select_semester.html",
-            {"terms": Term.objects.order_by("-code"), "semester_selection": True},
+            {
+                "terms": visible_terms.order_by("-code"),
+                "semester_selection": True,
+            },
         )
     term = selected_term(value)
     rows = Request.objects.filter(term=term) if term else Request.objects.none()
@@ -79,7 +89,8 @@ def overview(request):
     courses = list(rows.values("course__code").annotate(count=Count("pk")).order_by("course__code"))
     errors = list(rows.values("error_type").annotate(count=Count("pk")).order_by("error_type"))
     daily = list(
-        rows.annotate(day=TruncDate("submitted_at"))
+        rows.filter(submitted_at__isnull=False)
+        .annotate(day=TruncDate("submitted_at"))
         .values("day", "status")
         .annotate(count=Count("pk"))
         .order_by("day", "status")
@@ -111,7 +122,7 @@ def overview(request):
         "core/home.html",
         {
             "term": term,
-            "terms": Term.objects.all(),
+            "terms": visible_terms,
             "total": sum(counts.values()),
             "pending": counts.get("pending", 0) + counts.get("suggested", 0),
             "approved": counts.get("approved", 0) + counts.get("revised", 0),
@@ -139,7 +150,7 @@ def export_row(row):
         row.requested_section.crn if row.requested_section else "",
         row.granted_section.crn if row.granted_section else "",
         row.granted_section.number if row.granted_section else "",
-        row.submitted_at.isoformat(),
+        row.submitted_at.isoformat() if row.submitted_at else "",
         decision.action if decision else "",
         decision.actor.get_username() if decision else "",
         decision.created_at.isoformat() if decision else "",

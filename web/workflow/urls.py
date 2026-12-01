@@ -1,7 +1,9 @@
 from django.urls import path
 
 from . import (
+    collection_views,
     course_capacity,
+    excel_test,
     google_intake_views,
     google_views,
     history,
@@ -15,6 +17,13 @@ from . import (
 
 app_name = "workflow"
 urlpatterns = [
+    path("semesters/<int:pk>/collection/", collection_views.dates, name="collection_dates"),
+    path("semesters/<int:pk>/settings/", collection_views.settings, name="semester_settings_hub"),
+    path(
+        "semesters/<int:pk>/settings/spreadsheets/",
+        collection_views.spreadsheets,
+        name="semester_spreadsheets",
+    ),
     path(
         "semesters/<int:pk>/schedules/training/",
         schedule_views.training_export,
@@ -51,8 +60,10 @@ urlpatterns = [
     ),
     path("semesters/<int:pk>/form/edit/", intake_editor.editor, name="form_editor"),
     path("semesters/<int:pk>/form/preview/", intake_editor.preview, name="form_preview"),
+    path("semesters/excel-test/", excel_test.workspace, name="excel_test"),
     path("semesters/new/", setup_views.create, name="semester_create"),
     path("semesters/<int:pk>/start/", setup_views.onboarding, name="semester_onboarding"),
+    path("semesters/<int:pk>/details/", setup_views.edit_draft, name="semester_edit_draft"),
     path("semesters/<int:pk>/setup/", setup_views.workspace, name="semester_setup"),
     path("semesters/<int:pk>/templates/<str:kind>/", setup_views.template, name="setup_template"),
     path("semesters/<int:pk>/request/", setup_views.student_intake, name="student_intake"),
@@ -67,6 +78,7 @@ urlpatterns = [
     path("solutions/", views.solutions, name="solutions"),
     path("action/", views.action, name="action"),
     path("decision/<int:pk>/", views.decision, name="decision"),
+    path("requests/<int:pk>/demo-decision/", views.demo_decision, name="demo_decision"),
     path("approve/", views.bulk_approve, name="approve"),
     path("emails/", views.emails, name="emails"),
     path("emails/action/", views.email_action, name="email_action"),

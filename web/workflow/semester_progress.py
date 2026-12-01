@@ -5,9 +5,7 @@ from django.urls import reverse
 from .models import Meeting
 
 
-def progress(term, setup, semester, checks, connection, selected=None):
-    latest = term.resis_snapshots.first()
-    catalog_ready = bool(latest and latest.applied and term.sections.exists())
+def form_is_ready(term, setup, connection):
     external = setup.intake_provider in {"google", "google_app"}
     connected = (
         bool(
@@ -33,6 +31,14 @@ def progress(term, setup, semester, checks, connection, selected=None):
 
             current_version = digest(definition(term))
         form_ready = connection.definition_digest == current_version
+    return form_ready
+
+
+def progress(term, setup, semester, checks, connection, selected=None):
+    latest = term.resis_snapshots.first()
+    catalog_ready = bool(latest and latest.applied and term.sections.exists())
+    external = setup.intake_provider in {"google", "google_app"}
+    form_ready = form_is_ready(term, setup, connection)
     collected = not semester.forms_open and bool(
         connection.closed_at
         if external and connection
@@ -171,27 +177,27 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
     initial_checks = [
         {
             "ready": state["steps"][0]["complete"],
-            "title": "Semester courses synced",
+            "title": "Courses synced",
             "step": "catalog",
             "detail": state["steps"][0]["detail"],
         },
         {
             "ready": state["steps"][1]["complete"],
-            "title": "Student Google Form prepared",
+            "title": "Student form ready",
             "step": "form",
             "detail": state["steps"][1]["detail"],
-        },
-        {
-            "ready": budget_ready,
-            "title": "Course seat allowances entered",
-            "step": "capacity",
-            "detail": "Set each course's allowance. Enter zero if no extra seats are allowed.",
         },
         {
             "ready": room_ready,
             "title": "Room limits confirmed",
             "step": "rooms",
             "detail": f"{len(required_rooms - confirmed_rooms)} room limits need confirmation.",
+        },
+        {
+            "ready": budget_ready,
+            "title": "Seat allowances set",
+            "step": "capacity",
+            "detail": "Set each course's allowance. Enter zero if no extra seats are allowed.",
         },
     ]
     ready = all(c["ready"] for c in initial_checks)
@@ -230,6 +236,7 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
         "step": active,
         "initial_checks": initial_checks,
         "initial_ready": ready,
+        "required_rooms": required_rooms,
         "completed_steps": sum(s["complete"] for s in steps),
         "previous_step": steps[index - 1] if index else None,
         "next_step": steps[index + 1] if index < len(steps) - 1 else None,

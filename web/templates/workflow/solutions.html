@@ -1,9 +1,34 @@
-{% extends "base.html" %}{% block title %}Solutions · CAP-SIS{% endblock %}{% block content %}
-<div class="product-heading"><div><h1>Solutions</h1><p>{{ term.name }}{% if plan %} · Coordinated plan {{ plan.version }}{% endif %}</p></div>{% if plan %}<div class="product-actions"><a href="{% url 'workflow:export' %}?term={{ term.pk }}&amp;format=csv">Export CSV</a><a href="{% url 'workflow:export' %}?term={{ term.pk }}&amp;format=xlsx">Export Excel</a></div>{% endif %}</div>
-{% if plan %}<div class="product-notice">{{ plan.solver_status }} · Generated {{ plan.created_at|date:'M j, Y H:i' }}. One shared plan across all requests. Regenerating creates a new version, reopens review and withdraws previous offers. Approval does not reserve seats or register students.</div>
-{% if plan.warnings %}<div class="product-warning"><strong>Before approval</strong><ul>{% for warning in plan.warnings %}<li>{{ warning }}</li>{% endfor %}</ul><a href="{% url 'workflow:settings' %}?term={{ term.pk }}">Review data readiness</a></div>{% endif %}
-<div class="product-actions product-toolbar">{% if perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating coordinated plan…">{% csrf_token %}<input type="hidden" name="action" value="generate"><button class="btn btn-outline-primary" {% if not can_generate %}disabled title="Complete the data checklist and close request forms first."{% endif %}>Regenerate plan</button></form>{% endif %}{% if perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="revalidate">Revalidate plan</button></form>{% endif %}{% if perms.core.decide_request %}<form method="post" action="{% url 'workflow:approve' %}?term={{ term.pk }}">{% csrf_token %}<button class="btn btn-primary" {% if stale_plan %}disabled{% endif %}>Approve remaining valid plan</button></form><form method="post" action="{% url 'workflow:email_action' %}?term={{ term.pk }}">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="prepare">Prepare email offers</button></form>{% endif %}<a href="{% url 'workflow:emails' %}?term={{ term.pk }}">Review outgoing emails</a></div>
-<div class="product-table-wrap"><table class="product-table"><thead><tr><th>Student / request</th><th>Proposed outcome</th><th>Section</th><th>Coordinator approval</th><th>Validation</th><th>Review</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.request.student.pseudonym }}<small>{{ item.request.course.code }} · #{{ item.request_id }}</small></td><td><span class="product-status outcome-{{ item.outcome }}">{{ item.get_outcome_display }}</span></td><td>{{ item.section.number|default:'—' }}{% if item.seat_balance %}<small>{{ item.seat_balance.reserve_remaining|default_if_none:'Unknown' }} reserve seats remaining</small>{% endif %}</td><td>{{ item.get_approval_display }}</td><td>{% if item.validation_errors %}<span class="product-alert-label">Needs review</span><small>{{ item.validation_errors.0 }}</small>{% else %}Valid{% endif %}</td><td><a href="{% url 'workflow:request' item.request_id %}?term={{ term.pk }}">Review</a></td></tr>{% endfor %}</tbody></table></div>
-<details class="product-surface"><summary>Audit history</summary><table class="product-table"><thead><tr><th>Action</th><th>By</th><th>When</th></tr></thead><tbody>{% for audit in audits %}<tr><td>{{ audit.action }}{% if audit.item_id %} · item {{ audit.item_id }}{% endif %}</td><td>{{ audit.actor.username }}</td><td>{{ audit.created_at|date:'M j, H:i' }}</td></tr>{% endfor %}</tbody></table></details>
-{% else %}<section class="product-empty"><h2>No plan generated yet</h2><p>Close the request forms and check data readiness before generating one coordinated solution.</p><a class="btn btn-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Go to Dashboard</a></section>{% endif %}
+{% extends "base.html" %}{% block title %}Historical test · CAP-SIS{% endblock %}{% block content %}
+<div class="product-heading"><div><h1>Historical test</h1><p>{{ term.name }}{% if plan %} · Coordinated plan {{ plan.version }}{% endif %}</p></div>{% if plan %}<div class="product-actions"><a href="{% url 'workflow:export' %}?term={{ term.pk }}&amp;format=csv">Export CSV</a><a href="{% url 'workflow:export' %}?term={{ term.pk }}&amp;format=xlsx">Export Excel</a></div>{% endif %}</div>
+{% if replay_review %}
+<section class="product-surface">
+  {% if test_replay %}
+  <h2>Historical decision tree test</h2>
+  <p><strong>{{ test_accuracy|floatformat:1 }}% exact agreement</strong> · {{ test_replay.exact }} of {{ test_replay.scored }} scored requests. Open a request to see the reconstructed timetable used by the test.</p>
+  <p>These are saved test recommendations. Live placement requires verified request-time timetables.</p>
+  {% else %}
+  <h2>Requests awaiting decisions</h2>
+  <p>{{ replay_review.paginator.count }} requests in this replay. {% if missing_schedule_count %}{{ missing_schedule_count }} have no linked timetable. {% endif %}{% if reconstructed_student_count %}{{ reconstructed_student_count }} students have reconstructed demo timetables. {% endif %}Recommendations are pending.</p>
+  {% endif %}
+  <div class="product-table-wrap"><table class="product-table">
+    <thead><tr><th>Student / request</th>{% if test_replay %}<th>Test recommendation</th><th>Test timetable</th>{% else %}<th>Review status</th><th>Reason</th>{% endif %}<th>Details</th></tr></thead>
+    <tbody>{% for row in replay_review %}<tr>
+      <td>{{ row.student.pseudonym }}<small>{{ row.course.code }} · #{{ row.pk }}</small></td>
+      {% if test_replay %}
+      <td>{{ row.test_prediction|default:"Live request" }}</td>
+      <td>{% if row.has_test_schedule %}Reconstructed{% elif row.test_prediction %}Unavailable{% elif row.has_schedule %}Linked{% else %}Unavailable{% endif %}</td>
+      {% else %}
+      <td>{{ row.review_status }}</td><td>{{ row.review_reason }}</td>
+      {% endif %}
+      <td><a href="{% url 'workflow:request' row.pk %}?term={{ term.pk }}">{% if row.has_schedule or row.has_test_schedule or row.has_reconstructed_schedule %}View timetable{% else %}View request{% endif %}</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="product-pagination">
+    {% if replay_review.has_previous %}<a href="?term={{ term.pk }}&amp;preview=1&amp;page={{ replay_review.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ replay_review.number }} of {{ replay_review.paginator.num_pages }}</span>
+    {% if replay_review.has_next %}<a href="?term={{ term.pk }}&amp;preview=1&amp;page={{ replay_review.next_page_number }}">Next</a>{% endif %}
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Back to Dashboard</a>
+</section>
+{% else %}<section class="product-empty"><h2>No plan generated yet</h2><p>The Dashboard shows the next step before you can generate decisions.</p><a class="btn btn-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Go to Dashboard</a></section>{% endif %}
 {% endblock %}

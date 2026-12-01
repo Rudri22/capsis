@@ -45,6 +45,15 @@ test('department schedule mode accepts a section change without a student timeta
  const a={student_id:'012345678',course:'1',request_purpose:'section_change',current_section:'3',requested_section:'2'};
  assert.equal(sandbox.validateStudentAnswers_(c,a).answers.current_section,'3');
 });
+test('any-section permission is explicit and mutually exclusive with a preferred CRN',()=>{
+ const optIn={name:'any_section',label:'Any section',choices:[['yes','Yes'],['no','No']]};
+ const form={...config,fields:[...config.fields,optIn]};
+ assert.equal(sandbox.validateStudentAnswers_(form,answer).answers.any_section,'');
+ assert.equal(sandbox.validateStudentAnswers_(form,{...answer,any_section:'yes'}).answers.any_section,'yes');
+ assert.throws(()=>sandbox.validateStudentAnswers_(form,{...answer,any_section:'yes',requested_section:'2'}),/preferred CRN or accept any/);
+ assert.throws(()=>sandbox.validateStudentAnswers_(form,{...answer,any_section:'no'}),/Choose the CRN/);
+ assert.equal(sandbox.validateStudentAnswers_(form,{...answer,any_section:'no',requested_section:'2'}).answers.requested_section,'2');
+});
 test('university email domain checks do not accept suffix tricks',()=>{
  assert.equal(sandbox.isUniversityEmail_('test@mail.aub.edu',['mail.aub.edu']),true);
  assert.equal(sandbox.isUniversityEmail_('test@mail.aub.edu.evil.test',['mail.aub.edu']),false);
@@ -107,3 +116,56 @@ test('closed or changed forms reject new saves',()=>{
  for(const id of ['201400000','202799999'])assert.equal(sandbox.validateStudentAnswers_(c,{...answer,student_id:id}).answers.student_id,id);
  for(const id of ['201399999','202800000','012345678'])assert.throws(()=>sandbox.validateStudentAnswers_(c,{...answer,student_id:id}),/between/);
  });
+
+test('public gateway exposes only existing student operations and keeps admin actions signed',()=>{
+ const {s,rows,emails}=service();s.json_=v=>v;
+ const post=body=>s.doPost({postData:{contents:JSON.stringify(body)}});
+ const result=post({action:'student',method:'getPublicConfig',term:'202720',args:['202720']});
+ assert.equal(result.ok,true);assert.equal(result.result.accepting,true);
+ for(const method of ['responses','configure','constructor','__proto__']){
+  assert.equal(post({action:'student',method,term:'202720',args:['202720']}).ok,false);
+ }
+ assert.equal(post({action:'configure',term:'202720'}).ok,false);
+ assert.equal(post({action:'responses',term:'202720'}).ok,false);
+ assert.equal(post({action:'student',method:'getPublicConfig',term:'202720',args:['202820']}).ok,false);
+ assert.equal(post({action:'student',method:'submitStudentRequest',term:'202720',args:['202720',answer,crypto.randomUUID(),'unverified','version1']}).ok,false);
+ assert.equal(rows.length,0);assert.equal(emails.length,0);
+});
+
+test('configuration verifies the exact HTML template before writing to Sheets', () => {
+ const {s} = service();
+ s.json_ = value => value;
+ s.spreadsheet_ = () => assert.fail('Broken template must never configure the ledger');
+ for (const missing of [true, false]) {
+  s.HtmlService = {createTemplateFromFile(name) {
+   assert.equal(name, 'Index');
+   if (missing) throw new Error('No HTML file named Index was found');
+   return {evaluate: () => ({getContent: () => '<html>Starter template</html>'})};
+  }};
+  const body = {
+   action: 'configure', term: '202720', timestamp: String(Math.floor(Date.now() / 1000)),
+   nonce: crypto.randomUUID(), data: '{}'
+  };
+  body.signature = s.signature_(s.canonicalBridgeText_(body));
+  const result = s.doPost({postData: {contents: JSON.stringify(body)}});
+  assert.equal(result.ok, false);
+  assert.equal(result.error_code, missing ? 'INDEX_MISSING' : 'INDEX_INVALID');
+ }
+});
+
+test('the deployed form renders Index.html for the chosen semester', () => {
+ const {s} = service();
+ const output = {
+  getContent: () => '<form id="student-form"></form>',
+  setTitle() {return this;},
+  addMetaTag() {return this;}
+ };
+ s.HtmlService = {createTemplateFromFile(name) {
+  assert.equal(name, 'Index');
+  return {evaluate() {
+   assert.equal(this.term, '202710');
+   return output;
+  }};
+ }};
+ assert.equal(s.doGet({parameter: {term: '202710'}}), output);
+});

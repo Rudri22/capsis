@@ -71,7 +71,9 @@ def definition(term):
     choices = {
         "course": list(course_ids) or ["Courses not loaded yet"],
         "requested_section": (
-            ["Any suitable section"] if not fields["requested_section"]["required"] else []
+            ["Any suitable section"]
+            if not fields["requested_section"]["required"] and not fields["any_section"]["enabled"]
+            else []
         )
         + list(section_ids),
         "error_type": list(errors),
@@ -113,7 +115,8 @@ def definition(term):
                 if key == "current_schedule"
                 else settings["help_text"]
             ),
-            settings["required"],
+            settings["required"]
+            and not (key == "requested_section" and fields["any_section"]["enabled"]),
             options=options,
             kind="CHECKBOX"
             if key in ("alternative_sections", "current_schedule")
@@ -635,7 +638,7 @@ def sync(connection, client=None):
 
 
 @transaction.atomic
-def set_accepting(connection, opening, actor, client=None):
+def set_accepting(connection, opening, actor, client=None, *, scheduled=False):
     from .services import record
 
     term = Term.objects.select_for_update().get(pk=connection.term_id)
@@ -675,7 +678,9 @@ def set_accepting(connection, opening, actor, client=None):
         connection.closed_at = timezone.now()
     connection.save(update_fields=["accepting", "opened_at", "closed_at"])
     semester.forms_open = opening
-    semester.save(update_fields=["forms_open"])
+    if semester.automate_intake and not scheduled:
+        semester.intake_paused = not opening
+    semester.save(update_fields=["forms_open", "intake_paused"])
     record(actor, term, "google_form_open" if opening else "google_form_close")
 
 
@@ -685,7 +690,11 @@ def readiness(term):
         return False, "Connect and create the Google form."
     if connection.accepting:
         return False, "Close the Google form before finding a solution."
-    if not connection.last_sync_at or connection.last_sync_error:
+    if (
+        not connection.last_sync_at
+        or connection.last_sync_error
+        or (connection.closed_at and connection.last_sync_at < connection.closed_at)
+    ):
         return False, "Sync Google responses successfully before finding a solution."
     if connection.copies.filter(state="copied").exists():
         return False, "Review copied Google responses that have not been loaded."

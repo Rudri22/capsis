@@ -32,7 +32,7 @@ HEADERS = {
         "instructor",
     ],
     "meetings": ["crn", "kind", "room", "days", "start_time", "end_time"],
-    "budgets": ["course", "extra_seats", "budget_group"],
+    "budgets": ["course", "extra_seats"],
     "students": ["username", "major", "class"],
     "schedules": ["username", "crn"],
 }
@@ -50,8 +50,7 @@ GUIDANCE = {
     ),
     "budgets": (
         "extra_seats is the department's total additional-seat allowance per "
-        "course. Leave budget_group blank for independent courses; use the same "
-        "group and the same allowance for courses sharing ONE budget."
+        "course, across all its sections."
     ),
     "students": (
         "Existing verified account username, major and class (E1-E4, GR or PhD). "
@@ -117,9 +116,19 @@ def slot(row):
 def parse_file(kind, raw, term):
     if kind not in HEADERS or len(raw) > 2 * 1024 * 1024:
         raise ValidationError("Choose a supported CSV file smaller than 2 MB.")
+    if kind == "rooms" and raw.startswith(b"PK"):
+        from .room_defaults import import_rows
+
+        rows = import_rows(raw, term)
+        if not rows:
+            raise ValidationError("The file has no room rows.")
+        validate_rows(kind, rows, term)
+        return rows
     try:
         reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), strict=True)
-        if reader.fieldnames != HEADERS[kind]:
+        headers = HEADERS[kind]
+        legacy_budget = kind == "budgets" and reader.fieldnames == [*headers, "budget_group"]
+        if reader.fieldnames != headers and not legacy_budget:
             raise ValidationError(
                 "Use the downloaded template, keeping its column names and order."
             )
@@ -213,7 +222,7 @@ def validate_rows(kind, rows, term):
                 if not Course.objects.filter(code=row["course"]).exists():
                     raise ValueError("Course does not exist. Import its sections first.")
                 seats = integer(row["extra_seats"], "Extra seats")
-                group = row["budget_group"]
+                group = row.get("budget_group", "")
                 if len(group) > 100:
                     raise ValueError("Budget group must be at most 100 characters.")
                 if group and group in groups and groups[group] != seats:
@@ -279,7 +288,10 @@ def validate_rows(kind, rows, term):
             b.course.code: (b.seats, b.pool_key)
             for b in CourseSeatBudget.objects.filter(term=term).select_related("course")
         }
-        merged.update({r["course"]: (int(r["extra_seats"]), r["budget_group"]) for r in rows})
+        for row in rows:
+            course = row["course"]
+            group = row.get("budget_group", merged.get(course, (0, ""))[1])
+            merged[course] = int(row["extra_seats"]), group
         totals = {}
         for seats, group in merged.values():
             if group and group in totals and totals[group] != seats:
@@ -359,14 +371,13 @@ def apply_rows(kind, rows, term):
             )
     elif kind == "budgets":
         for r in rows:
+            defaults = {"seats": int(r["extra_seats"]), "from_history": False}
+            if "budget_group" in r:
+                defaults["pool_key"] = r["budget_group"]
             CourseSeatBudget.objects.update_or_create(
                 term=term,
                 course=Course.objects.get(code=r["course"]),
-                defaults={
-                    "seats": int(r["extra_seats"]),
-                    "pool_key": r["budget_group"],
-                    "from_history": False,
-                },
+                defaults=defaults,
             )
     elif kind == "students":
         for r in rows:

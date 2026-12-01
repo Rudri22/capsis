@@ -4,3 +4,162 @@
 .setup-page--focused{max-width:780px}.setup-workspace--focused{display:block}
 
 .setup-continue{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.setup-continue .setup-note{margin:0;font-size:12px}
+
+.semester-year-field { margin-bottom: 1rem; }
+.semester-year-field > label { display: block; }
+.semester-year-range {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-width: 9rem;
+  min-height: 42px;
+  margin-top: 7px;
+  padding: 0 .75rem;
+  border: 1px solid #d8cfd3;
+  border-radius: 3px;
+  background: #fff;
+  color: #302a2d;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.semester-year-range:focus-within {
+  outline: 2px solid #840034;
+  outline-offset: 2px;
+}
+
+.semester-year-range input[type="number"] {
+  appearance: textfield;
+  width: 4.2ch;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-variant-numeric: inherit;
+  outline: none !important;
+}
+
+.semester-year-range input::-webkit-inner-spin-button,
+.semester-year-range input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.semester-year-range output { white-space: nowrap; }
+.semester-year-range output:empty { display: none; }
+
+.setup-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: #840034;
+  font-size: .9rem;
+}
+
+.setup-catalog-step {
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.setup-catalog-step > h2 { margin: 0 0 .6rem; }
+
+.setup-catalog-step .setup-catalog-instruction {
+  margin: 0 0 1rem;
+  color: #574f53;
+  line-height: 1.55;
+}
+
+.setup-catalog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  margin-top: .8rem;
+  padding-top: .9rem;
+  border-top: 1px solid #e7e1d8;
+}
+
+.setup-catalog-status { margin: 0; color: #62565d; font-size: .875rem; }
+.setup-catalog-status.synced { color: #236544; font-weight: 600; }
+.setup-catalog-footer .product-actions { align-items: center; }
+.setup-step-actions .setup-continue { margin-inline-start: auto; }
+
+.setup-rooms-step { padding: clamp(1rem, 3vw, 1.75rem); }
+.setup-rooms-step > h2 { margin-bottom: .65rem; }
+.setup-step-actions { align-items: flex-start; }
+
+.setup-room-alternative {
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid #e7e1d8;
+}
+
+.setup-room-alternative > summary,
+.setup-room-missing > summary {
+  color: #840034;
+  cursor: pointer;
+  font-size: .875rem;
+}
+
+.setup-room-alternative > form { margin-top: .75rem; }
+.setup-room-file { padding: .75rem 0 0; border: 0; }
+.setup-room-downloads { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: .875rem; }
+.setup-room-status { color: #236544; margin: 1rem 0 0; font-size: .875rem; font-weight: 600; }
+.setup-room-missing { margin-top: .8rem; font-size: .875rem; }
+.setup-room-missing p { margin: .5rem 0; }
+.setup-room-missing ul { margin-bottom: 0; }
+.setup-room-table-heading { margin: 1rem 0 .5rem; }
+
+.app-main:has(.setup-page--form) {
+  padding-block: clamp(.75rem, 3svh, 1.5rem);
+}
+.setup-page--form > .product-heading { margin-bottom: 1rem; }
+
+.setup-form-step {
+  margin-bottom: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.setup-form-step > h2 { margin: 0 0 .8rem; }
+
+.setup-form-actions {
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.app-main:has(.setup-page--review) { padding-block: clamp(.75rem, 3svh, 1.5rem); }
+.setup-page--review > .product-heading { margin-bottom: 1rem; }
+
+.setup-finish-step {
+  margin-bottom: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.setup-finish-step > h2 { margin: 0 0 .85rem; }
+
+.setup-finish-checklist { list-style: none; margin: 0; padding: 0; }
+.setup-finish-checklist li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid #eee8e5;
+}
+.setup-finish-checklist strong { font-weight: 600; }
+.setup-finish-checklist small { display: block; color: #62565d; }
+.setup-finish-count { text-align: end; }
+
+.setup-finish-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem 1rem;
+  margin-top: 1rem;
+}
+.setup-finish-actions p { margin: 0 auto 0 0; color: #62565d; font-size: .875rem; }
+
+@media (max-width: 480px) {
+  .setup-finish-actions .btn { width: 100%; }
+}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Test from Excel · CAP-SIS{% endblock %}
+{% block content %}
+<div class="product-heading"><div><h1>Test from Excel</h1><p>Create a fresh local test semester from one workbook.</p></div><a class="btn btn-outline-primary" href="{% url 'core:home' %}">Change semester</a></div>
+<section class="product-surface collection-current">
+  <h2>Upload the test workbook</h2>
+  <p>Use fictional student IDs. CAP-SIS checks the catalog, rooms, seat allowances, requests and registrations when you upload.</p>
+  <form method="post" enctype="multipart/form-data" class="product-form" data-busy-form="Checking workbook…">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary">Create test semester</button>
+  </form>
+</section>
+{% endblock %}

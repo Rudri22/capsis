@@ -3,6 +3,7 @@
 import hashlib
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.urls import reverse
 
@@ -35,6 +36,8 @@ class ImportHistory(models.Model):
 @transaction.atomic
 def confirm_import(source, kind, term, actor, token):
     """Serialize confirmations per term and commit rows and receipt together."""
+    from workflow.services import setup_locked
+
     from .imports import save_import
     from .models import Term
 
@@ -43,6 +46,8 @@ def confirm_import(source, kind, term, actor, token):
     existing = ImportHistory.objects.filter(confirmation_digest=digest).first()
     if existing:
         return [], existing.imported_count, existing
+    if kind == "sections" and setup_locked(term):
+        raise ValidationError("Semester setup is complete and locked.")
     rows, count = save_import(source, kind, term)
     if not count:
         return rows, 0, None

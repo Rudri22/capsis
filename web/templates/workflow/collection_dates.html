@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Request period · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/collection.css' %}">{% endblock %}
+{% block content %}<div class="collection-settings"><div class="product-heading"><div><h1>Request period</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Back to dashboard</a></div><section class="product-surface"><h2>Opening and closing times</h2><p>Use Beirut time. The form opens and closes automatically; responses are copied into CAP-SIS after closing.</p><form method="post" class="product-form" data-busy-form="Saving request period…">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Save request period</button></form><p class="setup-note mt-3">Keep the CAP-SIS server running for automatic updates. Google keeps the original responses.</p></section></div>{% endblock %}

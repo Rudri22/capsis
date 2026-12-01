@@ -11,8 +11,14 @@ from workflow.setup_models import SemesterSetup
 pytestmark = pytest.mark.django_db
 
 
+def setup_with_mobile(term):
+    schema = default_schema()
+    schema["fields"]["mobile_number"]["enabled"] = True
+    return SemesterSetup.objects.create(term=term, form_schema=schema)
+
+
 def test_department_fields_are_in_google_form_and_contact_answer_is_preserved(term):
-    setup = SemesterSetup.objects.create(term=term, form_schema=default_schema())
+    setup = setup_with_mobile(term)
     form = StudentRequestForm({"mobile_number": "+961 3 123 456"}, term=term, setup=setup)
     form.is_valid()  # Other required answers are intentionally absent.
     assert "mobile_number" not in form.errors
@@ -29,7 +35,7 @@ def test_department_fields_are_in_google_form_and_contact_answer_is_preserved(te
 
 @pytest.mark.parametrize("number", ["call me", "123", "1234567890123456", "٣١٢٣٤٥٦٧"])
 def test_invalid_mobile_number_is_rejected(term, number):
-    setup = SemesterSetup.objects.create(term=term, form_schema=default_schema())
+    setup = setup_with_mobile(term)
     form = StudentRequestForm({"mobile_number": number}, term=term, setup=setup)
     assert not form.is_valid()
     assert "mobile_number" in form.errors

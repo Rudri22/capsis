@@ -12,6 +12,10 @@ class ResisConnection(models.Model):
     token_hash = models.CharField(max_length=64, blank=True)
     enabled = models.BooleanField(default=False)
     last_received = models.DateTimeField(null=True)
+    last_seen = models.DateTimeField(null=True, blank=True)
+    resis_open = models.BooleanField(default=False)
+    sync_requested = models.BooleanField(default=False)
+    last_error = models.CharField(max_length=250, blank=True)
 
     def __str__(self):
         return f"{self.term}: RESIS connection"

@@ -3,6 +3,7 @@
 from datetime import timedelta
 from io import BytesIO
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from django.core import mail
@@ -26,6 +27,23 @@ from workflow.models import (
 )
 
 pytestmark = pytest.mark.django_db
+
+
+def test_replay_decision_preview_is_local_read_only(client, a_request, admin_user, settings):
+    client.force_login(admin_user)
+    term = a_request.term
+    params = {"term": term.pk, "preview": "1"}
+    solutions = reverse("workflow:solutions")
+    settings.DEBUG = True
+    assert client.get(solutions, params).status_code == 404
+    Audit.objects.create(term=term, actor=admin_user, action="historical_requests_replayed")
+    preview = client.get(solutions, params)
+    assert preview.status_code == 200
+    assert b"No verified schedule is linked to this request." in preview.content
+    assert b"Approve remaining valid plan" not in preview.content
+    assert not term.plans.exists()
+    settings.DEBUG = False
+    assert client.get(solutions, params).status_code == 404
 
 
 def test_cse_restriction_is_checked_during_generation_and_approval(ready, admin_user):
@@ -129,6 +147,88 @@ def student_access(item, django_user_model):
     return user
 
 
+def test_outlook_draft_uses_reviewed_outcome_without_sending(
+    client, admin_user, approved, django_user_model, sections
+):
+    user = student_access(approved, django_user_model)
+    user.first_name = "Test Student"
+    user.save(update_fields=["first_name"])
+    client.force_login(admin_user)
+    path = reverse("workflow:request", args=[approved.request_id])
+    params = {"term": approved.plan.term_id, "drawer": "1"}
+    page = client.get(path, params)
+    draft = page.context["email_draft"]
+    url = urlsplit(draft["outlook_url"])
+    values = parse_qs(url.query)
+    assert url.netloc == "outlook.office.com" and url.path == "/mail/deeplink/compose"
+    assert values == {"subject": [draft["subject"]]}
+    requested = f"Requested CRN: {approved.request.requested_section.crn}"
+    assert requested in draft["body"] and "has been accepted" in draft["body"]
+    assert f"CRN {approved.section.crn}" in draft["body"]
+    assert "Dear Test Student" in draft["body"]
+    assert "Beyond the above suggestions, the ECE department will not consider" in draft["body"]
+    assert "Please check RESIS" not in draft["body"]
+
+    assert draft["recipient"] == user.email and user.email.encode() in page.content
+    assert b"Copy formatted message" in page.content
+    assert b"/static/images/ece-email-signature.png" in page.content
+    assert b"https://www.aub.edu.lb/ece" in page.content
+    assert b"aub-email-seal.png" in page.content
+    assert b"Download Outlook draft" not in page.content
+
+    approved.section = sections[1]
+    approved.outcome = approved.Outcome.ALTERNATIVE
+    approved.save(update_fields=["section", "outcome"])
+    alternative = client.get(path, params).context["email_draft"]
+    offer = f"We can offer you a seat in section {sections[1].number}, CRN {sections[1].crn}."
+    assert offer in alternative["message"]
+    assert offer in alternative["body"]
+
+    approved.approval = approved.Approval.REJECTED
+    approved.save(update_fields=["approval"])
+    declined = client.get(path, params).context["email_draft"]
+    assert "has been rejected" in declined["body"]
+    assert "CRN" not in declined["body"]
+    assert "CRN" not in declined["message"]
+    assert "Approved section:" not in declined["body"]
+    assert "Beyond the above suggestions" not in declined["body"]
+    approved.approval = approved.Approval.PENDING
+    approved.save(update_fields=["approval"])
+    assert client.get(path, params).context["email_draft"] is None
+    assert not getattr(mail, "outbox", [])
+
+
+def test_outlook_draft_requires_a_verified_form_email(approved):
+    from workflow.google_intake_models import GoogleIntakeConnection, GoogleIntakeResponse
+
+    a_request = approved.request
+    connection = GoogleIntakeConnection.objects.create(term=a_request.term)
+    response = GoogleIntakeResponse.objects.create(
+        connection=connection,
+        request=a_request,
+        response_id="synthetic-response",
+        digest="synthetic",
+        payload={},
+        state="imported",
+        respondent_email="student@example.invalid",
+    )
+    unverified = communications.request_email_draft(a_request, approved)
+    assert not unverified["recipient"] and "to" not in parse_qs(
+        urlsplit(unverified["outlook_url"]).query
+    )
+    response.email_verified = True
+    response.save(update_fields=["email_verified"])
+    draft = communications.request_email_draft(a_request, approved)
+    assert draft["recipient"] == "student@example.invalid"
+    assert parse_qs(urlsplit(draft["outlook_url"]).query) == {"subject": [draft["subject"]]}
+    assert "has been accepted" in draft["body"]
+    sample = communications.request_email_draft(a_request, None, walkthrough=True, review=False)
+    assert not sample["recipient"] and "has been rejected" in sample["body"]
+    assert "CRN" not in sample["body"]
+    assert "to" not in parse_qs(urlsplit(sample["outlook_url"]).query)
+    assert "Dear [ Student's name ]," in sample["body"]
+
+
 def csv_file(student, crn):
     return SimpleUploadedFile("synthetic.csv", f"student,crn\n{student},{crn}\n".encode())
 
@@ -140,7 +240,10 @@ def test_semester_dashboard_is_scoped_without_invented_outcomes(client, admin_us
     assert response.context["count"] == response.context["students"] == 1
     assert response.context["cards"] == []
     assert response.context["phase"] == "Forms open"
-    assert b"Unique Students" in response.content and b"Registration Tracking" in response.content
+    assert b"Students" in response.content
+    assert b">Capacity Requests</a>" not in response.content
+    assert b"Registration Tracking" not in response.content
+    assert b">Solutions</a>" not in response.content
     assert client.session["selected_term"] == a_request.term_id
     assert client.get(reverse("workflow:dashboard"), {"term": other.pk}).context["count"] == 0
 
@@ -786,13 +889,13 @@ def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_us
     response = client.get(dashboard)
     assert b">Close forms</button>" in response.content
     assert not response.context["can_generate"]
-    assert b'disabled aria-describedby="generation-help"' in response.content
+    assert b">Generate decisions</button>" not in response.content
     response = client.post(
         reverse("workflow:action") + "?term=" + str(a_request.term_id),
         {"action": "close_forms"},
         follow=True,
     )
-    assert b">Find a solution</button>" in response.content
+    assert b">Generate decisions</button>" in response.content
     assert not a_request.term.plans.exists()  # closing alone never runs the solver
     response = client.post(
         reverse("workflow:action") + "?term=" + str(a_request.term_id),
@@ -815,7 +918,8 @@ def test_generation_requires_all_checklist_items_in_browser_and_on_server(
     response = client.get(dashboard)
     assert not response.context["can_generate"]
     assert response.context["phase"] == "Data incomplete"
-    assert b'disabled aria-describedby="generation-help"' in response.content
+    assert b">Generate decisions</button>" not in response.content
+    assert b"Fix section data" in response.content
     assert b'id="attention-title"' not in response.content
     action = reverse("workflow:action") + "?term=" + str(ready.term_id)
     response = client.post(action, {"action": "generate"}, follow=True)
@@ -825,7 +929,7 @@ def test_generation_requires_all_checklist_items_in_browser_and_on_server(
     section.save()
     response = client.get(dashboard)
     assert response.context["can_generate"]
-    assert b'disabled aria-describedby="generation-help"' not in response.content
+    assert b">Generate decisions</button>" in response.content
     client.post(action, {"action": "generate"})
     assert ready.term.plans.filter(active=True).count() == 1
 
@@ -843,6 +947,205 @@ def test_capacity_landing_groups_courses_without_student_rows(client, ready, adm
     assert client.get(
         reverse("workflow:requests"), {"term": ready.term_id, "request_type": "all"}
     ).context["courses"]
+
+
+def test_request_timetable_highlights_requested_section_without_changing_registration(
+    client, admin_user, a_request, sections
+):
+    requested, registered = sections
+    a_request.student.current_sections.add(registered)
+    client.force_login(admin_user)
+    path = reverse("workflow:request", args=[a_request.pk])
+    params = {"term": a_request.term_id, "drawer": "1"}
+
+    response = client.get(path, params)
+    week = {section["crn"]: section for section in response.context["current_week"]}
+    assert week[requested.crn]["requested"] is True
+    assert not week[registered.crn].get("requested")
+    assert [row["crn"] for row in response.context["current_schedule"]] == [registered.crn]
+    assert b"Requested section" in response.content
+
+    a_request.student.current_sections.add(requested)
+    response = client.get(path, params)
+    assert response.context["requested_on_schedule"]
+    assert len(response.context["current_week"]) == 2
+
+    a_request.student.current_sections.remove(requested)
+    requested.start_minute = requested.end_minute = None
+    requested.save(update_fields=["start_minute", "end_minute"])
+    response = client.get(path, params)
+    assert response.context["requested_time_missing"]
+    assert b"No fixed meeting time is recorded for the requested section." in response.content
+
+
+def test_walkthrough_decisions_in_drawer_refresh_course_budget(
+    client, ready, admin_user, monkeypatch, sections
+):
+    from workflow import demo_tree
+
+    monkeypatch.setattr(demo_tree, "available", lambda term: True)
+    monkeypatch.setattr(
+        demo_tree,
+        "saved_run",
+        lambda term: {"recommendations": {str(ready.pk): "another section"}},
+    )
+    monkeypatch.setattr(services, "replay_review_available", lambda term: True)
+    CourseSeatBudget.objects.filter(term=ready.term, course=ready.course).update(seats=1)
+    first, second = sections
+    sourced_headroom(first, left=4, enrolled=14, public=18, room=22)
+    captured = sourced_headroom(second, left=0, enrolled=22, public=18, room=22)
+    other_clash = Section.objects.create(
+        term=ready.term,
+        course=ready.course,
+        crn="21303",
+        number="3",
+        days=first.days,
+        start_minute=first.start_minute,
+        end_minute=first.end_minute,
+    )
+    sourced_headroom(other_clash, left=4, enrolled=18, public=18, room=22)
+    other_course = Course.objects.create(code="TEST 125", level=100)
+    registered = Section.objects.create(
+        term=ready.term, course=other_course, crn="21310", number="1",
+        days=first.days, start_minute=first.start_minute, end_minute=first.end_minute,
+    )
+    ready.student.current_sections.add(registered)
+    client.force_login(admin_user)
+    course_params = {"term": ready.term_id, "course": ready.course.code}
+    drawer_params = {**course_params, "drawer": "1", "sort": "priority", "page": "1"}
+    course_path = reverse("workflow:requests")
+    review_path = reverse("workflow:request", args=[ready.pk])
+    post_path = reverse("workflow:demo_decision", args=[ready.pk])
+
+    results = client.get(course_path, course_params)
+    assert results.context["budget_left"] == 1
+    counts = {row.pk: row.replay_balance["enrolled"] for row in results.context["course_sections"]}
+    assert counts == {first.pk: 14, second.pk: 18, other_clash.pk: 18}
+    assert b"Extra seats given" not in results.content
+    assert b'name="decision"' not in results.content
+    drawer = client.get(review_path, drawer_params)
+    assert drawer.context["demo_review"]["agreed"] is None
+    assert drawer.context["demo_review"]["sections"] == [second]
+    assert drawer.context["demo_review"]["conditional_sections"] == [(first, registered)]
+    assert drawer.context["section_previews"][first.pk]["drop"]["crn"] == registered.crn
+    assert drawer.context["section_previews"][second.pk]["crn"] == second.crn
+    assert other_clash.pk not in drawer.context["section_previews"]
+    invalid = client.post(
+        post_path,
+        {"decision": "agree", "section": other_clash.pk, "drop_crn": registered.crn},
+        query_params=drawer_params,
+        HTTP_HX_REQUEST="true",
+    )
+    assert "updated=" not in invalid.url
+    assert b"overlaps this student" in client.get(invalid.url).content
+    conflict = client.post(
+        post_path, {"decision": "agree", "section": first.pk},
+        query_params=drawer_params, HTTP_HX_REQUEST="true",
+    )
+    assert "updated=" not in conflict.url
+    assert b"Confirm the student can drop" in client.get(conflict.url).content
+    assert not demo_tree.review_records(ready.term)
+    no_section = client.post(
+        post_path, {"decision": "agree"}, query_params=drawer_params, HTTP_HX_REQUEST="true"
+    )
+    assert "updated=" not in no_section.url
+    assert b"Choose the section to approve" in client.get(no_section.url).content
+    assert b'hx-target="#request-drawer-content"' in drawer.content
+
+    for decision, agreed, seats_left in [("agree", True, 0), ("disagree", False, 1)]:
+        response = client.post(
+            post_path,
+            {"decision": decision, "section": second.pk},
+            query_params=drawer_params,
+            HTTP_HX_REQUEST="true",
+        )
+        assert response.status_code == 302
+        redirect = urlsplit(response.url)
+        assert redirect.path == review_path
+        assert parse_qs(redirect.query)["sort"] == ["priority"]
+        updated = client.get(response.url)
+        assert updated["HX-Trigger"] == "workflowChanged"
+        assert updated.context["demo_review"]["agreed"] is agreed
+        assert updated.context["demo_review"]["budget_left"] == seats_left
+        assert updated.context["demo_review"]["section"] == (second if agreed else None)
+        assert updated.context["email_draft"]["outcome"] == ("Accepted" if agreed else "Rejected")
+        if agreed:
+            assert f"We can offer you a seat in section {second.number}, CRN {second.crn}." in (
+                updated.context["email_draft"]["body"]
+            )
+        refreshed = client.get(course_path, course_params).context
+        assert refreshed["budget_left"] == seats_left
+        balances = {row.pk: row.replay_balance for row in refreshed["course_sections"]}
+        assert balances[first.pk]["enrolled"] == 14
+        assert balances[second.pk]["enrolled"] == (19 if agreed else 18)
+        assert balances[second.pk]["available"] == (3 if agreed else 4)
+    conditional = client.post(
+        post_path,
+        {"decision": "agree", "section": first.pk, "drop_crn": registered.crn},
+        query_params=drawer_params,
+        HTTP_HX_REQUEST="true",
+    )
+    updated = client.get(conditional.url)
+    assert updated["HX-Trigger"] == "workflowChanged"
+    assert updated.context["demo_review"]["section"] == first
+    assert updated.context["demo_review"]["drop"]["crn"] == registered.crn
+    draft = updated.context["email_draft"]
+    for version in ("message", "body"):
+        assert "conditional on dropping TEST 125, section 1, CRN 21310." in draft[version]
+        assert "Please wait for the department" not in draft[version]
+    assert list(ready.student.current_sections.all()) == [registered]
+
+    captured.refresh_from_db()
+    assert captured.enrolled == 22
+    assert captured.seats_left == 0
+
+
+def test_walkthrough_rebuilds_confirmed_room_space_as_one_shared_pool(ready, sections):
+    from workflow import demo_tree
+
+    ready.term.setup_rooms.create(room="Shared room", capacity=37)
+    resource = {"key": "setup:shared", "room": "Shared room", "left": 0, "status": "confirmed"}
+    for section in sections:
+        source = sourced_headroom(section, left=0, enrolled=22, public=18, room=37)
+        source.resources = [resource]
+        source.save(update_fields=["resources"])
+
+    recommendations = {str(ready.pk): "requested section"}
+    balances, pools = demo_tree.section_balances(ready.term, recommendations, {})
+    assert [balances[section.pk]["available"] for section in sections] == [1, 1]
+    assert services.assignable_capacity(
+        ready.term, sections, balances, 2, remaining_pools=pools
+    ) == 1
+
+    records = {ready.pk: {"agreed": True, "section_id": sections[0].pk}}
+    balances, _ = demo_tree.section_balances(ready.term, recommendations, records)
+    assert [balances[section.pk]["enrolled"] for section in sections] == [19, 18]
+    assert [balances[section.pk]["available"] for section in sections] == [0, 0]
+
+
+def test_course_requests_sort_by_year_in_both_directions(client, a_request, admin_user):
+    client.force_login(admin_user)
+    by_year = {a_request.student.class_level: a_request}
+    for level in (4, 1, 2):
+        student = Student.objects.create(
+            pseudonym=f"S-year-{level}", class_code=f"E{level}", class_level=level
+        )
+        by_year[level] = Request.objects.create(
+            term=a_request.term, course=a_request.course, student=student, error_type="capacity"
+        )
+    course_path = reverse("workflow:requests")
+    params = {"term": a_request.term_id, "course": a_request.course.code}
+
+    for sort, years in (("year_asc", [1, 2, 3, 4]), ("year_desc", [4, 3, 2, 1])):
+        response = client.get(course_path, {**params, "sort": sort})
+        assert [row.pk for row in response.context["page"]] == [by_year[y].pk for y in years]
+        assert f'value="{sort}" selected'.encode() in response.content
+        first = reverse("workflow:request", args=[by_year[years[0]].pk])
+        next_request = reverse("workflow:request", args=[by_year[years[1]].pk])
+        review = client.get(first, {**params, "sort": sort, "drawer": "1"})
+        next_url = urlsplit(review.context["next"])
+        assert next_url.path == next_request
+        assert parse_qs(next_url.query)["sort"] == [sort]
 
 
 def test_course_capacity_is_term_scoped_and_refreshes_balances(client, approved, admin_user):

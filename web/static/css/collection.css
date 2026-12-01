@@ -1,0 +1,196 @@
+.collection-current {padding:clamp(1.5rem,4vw,3rem);}
+.collection-current h2 {margin-bottom:1rem;}
+.collection-current p {max-width:680px;line-height:1.7;}
+.collection-current .collection-timer {font-size:1.6rem;color:#343034;font-variant-numeric:tabular-nums;margin:1.5rem 0;}
+.collection-share {border-top:1px solid #e9e3df;margin-top:2rem;padding-top:1.5rem;}
+.collection-share label {display:block;margin-bottom:.6rem;}
+.collection-share input {flex:1;min-width:200px;}
+.collection-settings {max-width:960px;margin:auto;}
+.collection-settings-list a {display:flex;justify-content:space-between;gap:1rem;padding:1.3rem 0;border-bottom:1px solid #e9e3df;text-decoration:none;color:#343034;}
+.collection-settings-list a:last-child {border-bottom:0;}
+.collection-settings-list span {color:#756b71;font-size:.9rem;}
+.collection-settings-list a:hover strong {color:#890035;text-decoration:underline;}
+@media(max-width:600px){.collection-settings-list a{flex-direction:column;gap:.3rem;}}
+.schedule-workflow {max-width:1040px;margin:auto;}
+.schedule-progress {display:flex;gap:2rem;list-style:none;padding:0 0 1rem;margin:0 0 1.5rem;border-bottom:1px solid #e9e3df;color:#756b71;}
+.schedule-progress [aria-current] {color:#890035;font-weight:600;}
+.schedule-workflow .product-surface>p {max-width:740px;line-height:1.7;}
+.schedule-help {margin-top:1.5rem;color:#756b71;}
+.schedule-help summary {cursor:pointer;padding:.5rem 0;}
+.schedule-help>p {margin-top:1rem;}
+.schedule-next {border-top:1px solid #e9e3df;padding-top:1.5rem;margin-top:1.5rem;}
+.schedule-review-note {padding:1rem;border-left:3px solid #ad7c25;background:#fffaf1;}
+@media(max-width:600px){.schedule-progress{gap:.7rem;font-size:.85rem;}}
+
+.dashboard-summary {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-summary-split {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+
+.dashboard-summary > .product-surface {
+  margin: 0;
+  min-width: 0;
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+}
+
+.dashboard-summary .dashboard-task {
+  align-content: center;
+  border-top: 3px solid #840034;
+}
+
+.dashboard-task h2 {
+  margin: 0 0 .6rem;
+  font: 600 clamp(1.7rem, 3vw, 2.15rem)/1.15 "CL Crimson Pro", Georgia, serif;
+}
+
+.dashboard-task > p {
+  margin-bottom: 1.25rem;
+  color: #574e53;
+}
+
+.dashboard-task > p:last-child {
+  margin-bottom: 0;
+}
+
+.dashboard-activity h2 {
+  margin: 0 0 1.25rem;
+  font-weight: 600;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.dashboard-metrics > div {
+  min-width: 0;
+}
+
+.dashboard-metrics > div + div {
+  border-left: 1px solid #e9e3df;
+  padding-left: clamp(.75rem, 2vw, 1.5rem);
+}
+
+.dashboard-metrics dt {
+  color: #675b62;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.dashboard-metrics dd {
+  margin: .25rem 0 0;
+  color: #35282f;
+  font-size: clamp(2rem, 3vw, 2.625rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-metrics + .dashboard-review {
+  border-top: 1px solid #e9e3df;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+}
+
+.dashboard-review label {
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.dashboard-review progress {
+  display: block;
+  width: 100%;
+  height: .65rem;
+  margin: .4rem 0 .5rem;
+  accent-color: #840034;
+}
+
+.dashboard-review-complete progress {
+  --review-fill: #286241;
+  accent-color: var(--review-fill);
+}
+
+.dashboard-review p {
+  margin: 0;
+  color: #675b62;
+  font-size: .875rem;
+}
+
+.dashboard-summary.dashboard-review-card {
+  display: block;
+  border-top: 3px solid #840034;
+  padding: 0;
+}
+
+.dashboard-review-card > .product-surface {
+  background: transparent;
+  border: 0;
+}
+
+.dashboard-review-card .dashboard-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  border-top: 0;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
+}
+
+.dashboard-review-card .dashboard-task h2 {
+  margin: 0;
+}
+
+.dashboard-review-card .dashboard-activity {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-top: 1px solid #e9e3df;
+  padding: 1.1rem clamp(1.25rem, 3vw, 2rem) 1.3rem;
+}
+
+.dashboard-review-card .dashboard-metrics {
+  flex: 2;
+}
+
+.dashboard-review-card .dashboard-review {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-review-card .dashboard-metrics + .dashboard-review {
+  border: 0;
+  border-left: 1px solid #e9e3df;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+}
+
+@media (max-width: 767px) {
+  .dashboard-summary-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-review-card .dashboard-activity {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .dashboard-review-card .dashboard-metrics + .dashboard-review {
+    border: 0;
+    border-top: 1px solid #e9e3df;
+    padding: .9rem 0 0;
+  }
+
+  .dashboard-task .collection-share input {
+    min-width: min(200px, 100%);
+  }
+}

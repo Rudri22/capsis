@@ -1,4 +1,5 @@
 (() => {
+  if (document.querySelector('[data-form-preview]')) return;
   const studentId = document.getElementById('id_student_id');
   function validateStudentId() {
     const position = studentId.selectionStart;
@@ -9,14 +10,12 @@
       studentId.setSelectionRange(before, before);
     }
     const lower = Number(studentId.dataset.idMin), upper = Number(studentId.dataset.idMax);
-    studentId.setCustomValidity(digits && lower && upper && (Number(digits) < lower || Number(digits) > upper)
-      ? `ID must be between ${lower} and ${upper}.` : '');
+    studentId.setCustomValidity(digits && digits.length !== 9 ? 'Enter exactly 9 digits.'
+      : digits && lower && upper && (Number(digits) < lower || Number(digits) > upper)
+        ? `ID must be between ${lower} and ${upper}.` : '');
   }
   studentId?.addEventListener('input', validateStudentId);
   if (studentId) validateStudentId();
-  document.querySelectorAll('[data-form-preview]').forEach(form => {
-    form.addEventListener('submit', event => event.preventDefault());
-  });
   const course = document.getElementById('id_course');
   const data = document.getElementById('section-options');
   const inventory = data ? JSON.parse(data.textContent) : [];
@@ -296,9 +295,17 @@
   update();
   const purpose = document.getElementById('id_request_purpose');
   const current = document.getElementById('id_current_section');
+  const requested = document.getElementById('id_requested_section');
+  const anySection = document.getElementById('id_any_section');
   const scheduleStatus = document.getElementById('id_schedule_status');
   const schedule = document.getElementById('id_current_schedule');
   function conditional() {
+    if (anySection && requested) {
+      const acceptsAny = anySection.value === 'yes';
+      requested.required = anySection.value === 'no';
+      requested.closest('.intake-question').hidden = acceptsAny;
+      if (acceptsAny) requested.value = '';
+    }
     if (purpose && current) {
       const changingSection = purpose.value === 'section_change';
       current.required = changingSection;
@@ -316,6 +323,7 @@
     }
   }
   purpose?.addEventListener('change', conditional);
+  anySection?.addEventListener('change', conditional);
   scheduleStatus?.addEventListener('change', conditional);
   conditional();
 })();

@@ -85,6 +85,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # Postgres in Docker; SQLite fallback so tests and quick local runs work without Docker.
 DATABASES = {"default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}
+if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
+    # Reserve the write lock before an atomic view reads its inputs. Deferred
+    # read-to-write upgrades otherwise fail immediately against connector writes.
+    DATABASES["default"].setdefault("OPTIONS", {}).update(transaction_mode="IMMEDIATE", timeout=30)
 
 # Argon2 for staff passwords (SCRUM-14 decision). PBKDF2 stays second so any existing
 # account still logs in; its hash is upgraded to Argon2 automatically at that login.

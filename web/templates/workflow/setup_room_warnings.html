@@ -1,0 +1,1 @@
+{% if room_import_warnings %}<div class="setup-note" role="status"><strong>Room limits to confirm after import</strong><ul>{% for room in room_import_warnings %}<li>{{ room.room }}: {{ room.notes|default:'Confirm the physical capacity before using this room.' }}</li>{% endfor %}</ul></div>{% endif %}

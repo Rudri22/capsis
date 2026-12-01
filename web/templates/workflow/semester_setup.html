@@ -2,12 +2,13 @@
 {% block title %}Semester setup · CAP-SIS{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=2">{% endblock %}
 {% block content %}
-<div class="setup-page">
+<div class="setup-page" data-review-rooms>
 <div class="product-heading"><div><h1>Set up {{ term.name }}</h1><p>{{ completed_steps }} of {{ steps|length }} steps complete · Changes are saved for this semester.</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Dashboard</a></div>
 <div class="setup-workspace"><nav class="setup-navigation" aria-label="Semester setup steps"><ol>{% for item in steps %}<li><a href="?step={{ item.key }}" {% if step.key == item.key %}aria-current="step"{% endif %}><span class="setup-step-number {% if item.complete %}is-complete{% endif %}" aria-hidden="true">{% if item.complete %}✓{% else %}{{ item.number }}{% endif %}</span><span><strong>{{ item.title }}</strong><small>{% if item.complete %}Complete{% else %}{{ item.detail }}{% endif %}</small></span></a></li>{% endfor %}</ol></nav>
 <div class="setup-main">
-{% if preview %}<section class="product-surface" id="import-preview"><h2>Review {{ preview.kind }} import</h2><p>{{ preview.count }} rows validated. Nothing has been saved yet. Showing up to 8 rows.</p><div class="table-responsive"><table class="product-table"><thead><tr>{% for key in preview.display.0.keys %}<th>{{ key }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview.display %}<tr>{% for value in row.values %}<td>{{ value|default:'—' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div><form method="post" class="product-actions" data-busy-form="Saving semester data…">{% csrf_token %}<input type="hidden" name="token" value="{{ preview.token }}"><button class="btn btn-primary" name="action" value="confirm">Confirm import</button><button class="btn btn-outline-secondary" name="action" value="discard">Discard</button></form></section>{% endif %}
-
+{% if preview %}
+{% include 'workflow/setup_import_preview.html' %}
+{% else %}
 <section class="product-surface setup-active-step" aria-labelledby="setup-step-title"><p class="setup-kicker">Step {{ step.number }} of {{ steps|length }}</p><h2 id="setup-step-title">{{ step.title }}</h2>
 {% if step.key == 'catalog' %}
 <p>Connect the RESIS extension to this semester, select the matching semester in RESIS, then click Sync now.</p><ol class="setup-instructions"><li>Get a pairing code from RESIS connection.</li><li>Connect this semester in the Chrome extension.</li><li>Sync the catalog and check the semester below.</li></ol><p>EECE courses populate capacity requests. All synced courses are available for matching student schedules.</p><a class="btn btn-primary" href="{% url 'workflow:resis' term.pk %}">RESIS connection</a>
@@ -29,4 +30,5 @@
 <p>Check requests, schedules, room limits and seat budgets before finding a solution.</p><ul class="setup-review">{% for check in input_checks %}<li><span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-label="{% if check.ready %}Ready{% else %}Needs attention{% endif %}">{% if check.ready %}✓{% else %}!{% endif %}</span><div><strong>{{ check.title }}</strong><small>{{ check.detail }}</small></div></li>{% endfor %}</ul><p class="setup-note">Requests, matched schedules and department constraints are model inputs. Historical decisions stay separate. For training, use schedules captured before decisions.</p><a class="btn btn-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">{% if inputs_ready %}Continue to find a solution{% else %}Review Dashboard checklist{% endif %}</a>
 {% endif %}
 </section><div class="setup-step-actions">{% if previous_step %}<a class="btn btn-outline-secondary" href="?step={{ previous_step.key }}">Back</a>{% endif %}{% if next_step %}<a class="btn btn-outline-primary" href="?step={{ next_step.key }}">Next: {{ next_step.title }}</a>{% endif %}</div><p class="setup-note">Next changes the view. A step is complete only when its saved data passes the checks.</p>
+{% endif %}
 </div></div></div>{% endblock %}

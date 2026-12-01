@@ -12,7 +12,7 @@ def test_invalid_upload_connects_errors_to_fields(client, admin_user, term):
     assert 'aria-describedby="id_file_helptext id_file_error"' in html
     assert 'aria-invalid="true"' in html
     assert "This field is required." in html
-    assert "Capacity Requests</a>" in html
+    assert "Capacity Requests</a>" not in html
 
 
 def test_login_error_retains_username_but_never_password(client):

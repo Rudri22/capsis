@@ -25,6 +25,8 @@ function validateStudentAnswers_(config, submitted) {
   const byId = new Map(config.sections.map(s => [String(s.id), s]));
   const requested = byId.get(answers.requested_section);
   const current = byId.get(answers.current_section);
+  if (answers.any_section === 'yes' && answers.requested_section) throw new Error('Choose a preferred CRN or accept any section.');
+  if (answers.any_section === 'no' && !requested) throw new Error('Choose the CRN of the section you prefer.');
   if (requested && String(requested.course) !== answers.course) throw new Error('Choose a section of the requested course.');
   if (answers.request_purpose === 'section_change') {
     if (!current || String(current.course) !== answers.course) throw new Error('Choose the section you currently hold.');

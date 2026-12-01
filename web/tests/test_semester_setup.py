@@ -29,7 +29,10 @@ def draft(term):
 def file_bytes(kind, rows):
     out = io.StringIO()
     writer = csv.writer(out)
-    writer.writerow(setup_data.HEADERS[kind])
+    headers = setup_data.HEADERS[kind]
+    if kind == "budgets" and rows and len(rows[0]) == 3:
+        headers = [*headers, "budget_group"]
+    writer.writerow(headers)
     writer.writerows(rows)
     return out.getvalue().encode()
 
@@ -45,7 +48,7 @@ def prepare(term):
     load(
         term, "sections", [["EECE 310", "12345", "1", 40, 35, "A 101", "MWF", "09:00", "09:50", ""]]
     )
-    load(term, "budgets", [["EECE 310", 12, ""]])
+    load(term, "budgets", [["EECE 310", 12]])
     load(term, "students", [[user.username, "CCE", "E3"]])
     load(term, "schedules", [[user.username, ""]])
     return user
@@ -105,19 +108,24 @@ def test_import_preview_confirmation_replay_and_staleness(client, admin_user, dr
             {"action": "preview", "kind": "rooms", "file": SimpleUploadedFile("rooms.csv", raw)},
         )
         assert response.status_code == 302
-        return client.session[f"semester_preview_{draft.pk}"]["token"]
+        return response.url, client.session[f"semester_preview_{draft.pk}"]["token"]
 
-    token = preview()
+    preview_url, token = preview()
     assert not draft.setup_rooms.exists()
-    html = client.get(setup_url(draft)).content.decode()
+    html = client.get(preview_url).content.decode()
     assert "Nothing has been saved yet" in html
-    client.post(setup_url(draft), {"action": "confirm", "token": token})
+    assert "View all 1" in html
+    assert 'id="setup-step-title"' not in html
+    for step in ("form", "catalog", "capacity"):
+        response = client.get(setup_url(draft), {"step": step})
+        assert b'id="import-preview"' not in response.content
+    client.post(preview_url, {"action": "confirm", "token": token})
     assert draft.setup_rooms.get().capacity == 60
-    client.post(setup_url(draft), {"action": "confirm", "token": token})
+    client.post(preview_url, {"action": "confirm", "token": token})
     assert draft.setup_rooms.count() == 1
-    token = preview()
+    preview_url, token = preview()
     draft.setup_rooms.update(capacity=61)
-    response = client.post(setup_url(draft), {"action": "confirm", "token": token})
+    response = client.post(preview_url, {"action": "confirm", "token": token})
     assert "semester data changed" in response.content.decode()
     assert draft.setup_rooms.get().capacity == 61
 
@@ -292,6 +300,10 @@ def test_timetable_confirmation_and_budget_groups(draft):
         load(draft, "budgets", [["EECE 310", 10, "shared"], ["EECE 410", 11, "shared"]])
     load(draft, "budgets", [["EECE 310", 10, "shared"], ["EECE 410", 10, "shared"]])
     assert services.budget_policy(draft)[2][draft.sections.get(crn="12345").course_id] == 10
+    load(draft, "budgets", [["EECE 310", 5], ["EECE 410", 5]])
+    assert set(CourseSeatBudget.objects.filter(term=draft).values_list("pool_key", "seats")) == {
+        ("shared", 5)
+    }
 
 
 def test_form_settings_dates_and_imports_while_open(client, admin_user, draft):
@@ -345,7 +357,10 @@ def test_populated_templates_roundtrip_without_duplicates(client, admin_user, dr
         rows = setup_data.parse_file(kind, response.content, draft)
         setup_data.apply_rows(kind, rows, draft)
     assert draft.sections.count() == 1
-    assert draft.setup_rooms.count() == 1
+    assert draft.setup_rooms.count() == 54  # saved A 101 plus the 53 department defaults
+    response = client.get(reverse("workflow:setup_template", args=[draft.pk, "rooms"]))
+    setup_data.apply_rows("rooms", setup_data.parse_file("rooms", response.content, draft), draft)
+    assert draft.setup_rooms.count() == 54
     assert draft.student_roster.count() == 1
     assert CourseSeatBudget.objects.filter(term=draft).count() == 1
 
@@ -459,8 +474,9 @@ def test_new_semester_entry_requires_setup_and_cannot_finish_with_missing_inputs
     assert len(page.context["steps"]) == 5 and not page.context["initial_ready"]
     assert page.context["step"]["key"] == "catalog"  # Cannot skip unfinished setup.
     assert b'aria-label="Initial semester setup"' not in page.content
-    assert b'type="button" disabled aria-describedby="setup-continue-hint">Continue' in page.content
-    assert b"Finish this step to continue." in page.content
+    assert b">Connect RESIS</a>" in page.content
+    assert b">Continue</" not in page.content
+    assert b"No catalog synced yet." in page.content
     assert b'aria-label="Main navigation"' not in page.content
     response = client.post(entry, {"action": "finish_setup"})
     assert b"Complete the setup checks" in response.content
@@ -478,6 +494,23 @@ def test_existing_semesters_remain_accessible_without_initial_setup(client, admi
     assert client.get(reverse("workflow:dashboard"), {"term": draft.pk}).status_code == 200
 
 
+def test_finished_setup_cannot_be_reopened_from_old_links(client, admin_user, draft):
+    from workflow import services
+
+    client.force_login(admin_user)
+    services.record(admin_user, draft, "semester_onboarding_completed")
+    workspace = reverse("workflow:semester_settings_hub", args=[draft.pk])
+    response = client.get(workspace)
+    assert b"Saved setup" not in response.content
+    assert b"Download all as ZIP" in response.content
+    for route in ("semester_setup", "semester_onboarding", "form_editor"):
+        endpoint = reverse(f"workflow:{route}", args=[draft.pk])
+        assert client.get(endpoint).url == workspace
+        assert client.post(endpoint, {"action": "settings"}).status_code == 403
+    assert client.post(reverse("workflow:course_budget") + f"?term={draft.pk}").status_code == 403
+    assert client.get(reverse("workflow:department_schedules", args=[draft.pk])).status_code == 200
+
+
 def test_default_capacity_templates_include_synced_names_without_inventing_numbers(
     client, admin_user, draft
 ):
@@ -486,12 +519,13 @@ def test_default_capacity_templates_include_synced_names_without_inventing_numbe
     CourseSeatBudget.objects.filter(term=draft).delete()
     client.force_login(admin_user)
     response = client.get(reverse("workflow:setup_template", args=[draft.pk, "rooms"]))
-    assert list(csv.DictReader(io.StringIO(response.content.decode()))) == [
-        {"room": "A 101", "capacity": "", "status": "uncertain"}
-    ]
+    room_rows = list(csv.DictReader(io.StringIO(response.content.decode())))
+    assert len(room_rows) == 54
+    assert {"room": "A 101", "capacity": "", "status": "uncertain"} in room_rows
+    assert {"room": "IOEC 224B", "capacity": "45", "status": "confirmed"} in room_rows
     response = client.get(reverse("workflow:setup_template", args=[draft.pk, "budgets"]))
     assert list(csv.DictReader(io.StringIO(response.content.decode()))) == [
-        {"course": "EECE 310", "extra_seats": "", "budget_group": ""}
+        {"course": "EECE 310", "extra_seats": ""}
     ]
     response = client.get(setup_url(draft), {"step": "capacity"})
     assert response.context["budgets"][0]["seats"] == ""
@@ -542,3 +576,142 @@ def test_closed_synced_collection_moves_to_schedule_matching_before_requests_are
     connection.save()
     response = client.get(setup_url(draft))
     assert response.context["step"]["key"] == "form"
+
+
+def test_department_excel_matches_resis_and_flags_ambiguous_capacities(draft):
+    from core.models import Section
+    from workflow.room_defaults import DATA
+
+    prepare(draft)
+    section = draft.sections.get()
+    section.room = "Ray Irani Oxy Eng'g Complex 224B"
+    section.save()
+    rows = setup_data.parse_file("rooms", (DATA / "eece-rooms-202620.xlsx").read_bytes(), draft)
+    assert len(rows) == 53
+    matched = next(r for r in rows if r["room"] == section.room)
+    assert matched["capacity"] == "45"
+    assert matched["status"] == "confirmed"
+    assert next(r for r in rows if r["room"] == "IOEC 418")["status"] == "uncertain"
+    assert next(r for r in rows if r["room"] == "ARCH 101")["notes"]
+    setup_data.apply_rows("rooms", rows, draft)
+    section.refresh_from_db()
+    assert section.room_capacity == 45
+    assert Section.objects.filter(term=draft).count() == 1
+
+
+def test_default_room_list_saves_directly_and_keeps_edits(client, admin_user, draft):
+    prepare(draft)
+    client.force_login(admin_user)
+    url = setup_url(draft)
+    response = client.post(url, {"action": "default_rooms"})
+    assert response.status_code == 302
+    assert draft.setup_rooms.count() == 54
+    assert f"semester_preview_{draft.pk}" not in client.session
+
+    draft.setup_rooms.filter(room="IOEC 224B").update(capacity=44)
+    client.post(url, {"action": "default_rooms"})
+    assert draft.setup_rooms.count() == 54
+    assert draft.setup_rooms.get(room="IOEC 224B").capacity == 44
+
+
+
+def test_course_allowance_is_saved_once_with_filled_seat_totals(client, admin_user, draft):
+    from core.models import Section
+    from workflow.models import SeatHeadroom
+
+    prepare(draft)
+    main = draft.sections.get()
+    other = Section.objects.create(
+        term=draft, course=main.course, number="2", crn="67890", capacity=30, room="A 101"
+    )
+    SeatHeadroom.objects.create(
+        section=other,
+        term_name=draft.name,
+        course_label=main.course.code,
+        crn=other.crn,
+        enrolled=25,
+        public_capacity=30,
+        source_digest="b" * 64,
+        captured_on=timezone.localdate(),
+        request_count=0,
+    )
+    client.force_login(admin_user)
+    response = client.post(
+        setup_url(draft), {"action": "budget", "course_id": main.course_id, "seats": "5"}
+    )
+    assert response.status_code == 302
+    assert CourseSeatBudget.objects.get(term=draft, course=main.course).seats == 5
+    response = client.get(setup_url(draft), {"step": "capacity"})
+    row = next(r for r in response.context["budgets"] if r["course_id"] == main.course_id)
+    assert row["filled"] == 60
+    assert row["public_limit"] == 70
+    assert row["section_count"] == 2
+
+
+def test_room_confirmation_busy_error_keeps_saved_values(client, admin_user, draft, monkeypatch):
+    from django.db import OperationalError
+
+    prepare(draft)
+    room = draft.setup_rooms.get()
+    client.force_login(admin_user)
+
+    def locked(*args, **kwargs):
+        raise OperationalError("database is locked")
+
+    monkeypatch.setattr(setup_data, "apply_rows", locked)
+    response = client.post(
+        setup_url(draft),
+        {"action": "room", "room_id": room.pk, "capacity": "59", "status": "confirmed"},
+    )
+    assert response.status_code == 200
+    assert b"Your changes were not saved" in response.content
+    room.refresh_from_db()
+    assert room.capacity == 60
+
+
+def test_bulk_course_allowances_save_together_and_keep_blank_rows(client, admin_user, draft):
+    prepare(draft)
+    existing = draft.sections.get().course
+    extra = Course.objects.create(code="EECE 210", level=200)
+    from core.models import Section
+
+    Section.objects.create(term=draft, course=extra, number="1", crn="99991", capacity=30)
+    client.force_login(admin_user)
+    response = client.post(
+        setup_url(draft),
+        {"action": "budgets", f"seats_{existing.pk}": "5", f"seats_{extra.pk}": "0"},
+    )
+    assert response.status_code == 302
+    assert CourseSeatBudget.objects.get(term=draft, course=existing).seats == 5
+    assert CourseSeatBudget.objects.get(term=draft, course=extra).seats == 0
+    client.post(
+        setup_url(draft),
+        {"action": "budgets", f"seats_{existing.pk}": "", f"seats_{extra.pk}": "3"},
+    )
+    assert CourseSeatBudget.objects.get(term=draft, course=existing).seats == 5
+    assert CourseSeatBudget.objects.get(term=draft, course=extra).seats == 3
+
+
+def test_bulk_allowance_validation_does_not_partially_save_and_retains_values(
+    client, admin_user, draft
+):
+    prepare(draft)
+    course = draft.sections.get().course
+    extra = Course.objects.create(code="EECE 210", level=200)
+    from core.models import Section
+
+    Section.objects.create(term=draft, course=extra, number="1", crn="99991", capacity=30)
+    client.force_login(admin_user)
+    response = client.post(
+        setup_url(draft),
+        {"action": "budgets", f"seats_{course.pk}": "5", f"seats_{extra.pk}": "-1"},
+    )
+    assert response.status_code == 200
+    assert CourseSeatBudget.objects.get(term=draft, course=course).seats == 12
+    assert not CourseSeatBudget.objects.filter(term=draft, course=extra).exists()
+    values = {r["course_id"]: r["seats"] for r in response.context["budgets"]}
+    assert values[course.pk] == "5" and values[extra.pk] == "-1"
+    client.post(
+        setup_url(draft), {"action": "budgets", f"seats_{course.pk}": "5", "seats_999999": "8"}
+    )
+    assert CourseSeatBudget.objects.get(term=draft, course=course).seats == 12

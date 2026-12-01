@@ -1,6 +1,8 @@
 # Secrets and local config
 .env
 .local/
+# Separately versioned Sites deployment checkout; shared gateway source is in integrations/.
+/student-form-site/
 
 # Student data must never be committed (see SCRUM-8 preprocessing plan)
 data/
@@ -8,6 +10,7 @@ data/
 *.xls
 *.csv
 !web/core/fixtures/*.csv
+!web/workflow/room_templates/eece-rooms-202620.xlsx
 *.parquet
 id_vault*
 

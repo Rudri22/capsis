@@ -1,18 +1,36 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/intake-editor.css' %}">{% endblock %}
+{% block scripts %}<script src="{% static 'js/department-timetable.js' %}?v=6" defer></script>{% endblock %}
+
 {% block title %}{{ selected_course.code }} · Capacity Requests · CAP-SIS{% endblock %}
 {% block content %}
-<div class="product-heading"><div><h1>{{ selected_course.code }}</h1><p>{% if selected_course.title %}{{ selected_course.title }} · {% endif %}{{ term.name }}</p></div><a class="btn btn-outline-primary btn-sm" href="{{ course_list_url }}">All courses</a></div>
+<div class="product-heading">
+  <div><h1>{{ selected_course.code }}</h1><p>{% if selected_course.title %}{{ selected_course.title }} · {% endif %}{{ term.name }}</p></div>
+  <a class="course-back" href="{{ course_list_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> All courses</a>
+</div>
 {% include "workflow/course_capacity_panel.html" %}
-<div class="course-requests-heading"><h2>Requests <span>{{ page.paginator.count }}</span></h2><p>{% if request_type == 'capacity' %}Capacity requests for this course{% else %}All requests for this course{% endif %}</p></div>
-<details class="course-request-filters"><summary>Filter requests</summary>
-<nav class="product-tabs" aria-label="Proposed outcomes">{% for tab in tabs %}{% if plan or not tab.value %}<a href="{{ tab.url }}" {% if outcome == tab.value %}aria-current="page"{% endif %}>{{ tab.name }}</a>{% else %}<span aria-disabled="true">{{ tab.name }}</span>{% endif %}{% endfor %}</nav>
+<section class="course-requests" aria-labelledby="course-requests-heading">
+<header class="course-requests-heading"><h2 id="course-requests-heading">Requests <span>{{ page.paginator.count }}</span></h2></header>
+<details class="course-request-filters">
+<summary><i class="bi bi-funnel" aria-hidden="true"></i> {% if query.q or query.approval or query.email or query.registration or query.sort and query.sort != 'submitted' or outcome %}Filters applied{% else %}Filter requests{% endif %}</summary>
+{% if plan %}<nav class="product-tabs" aria-label="Proposed outcomes">{% for tab in tabs %}<a href="{{ tab.url }}" {% if outcome == tab.value %}aria-current="page"{% endif %}>{{ tab.name }}</a>{% endfor %}</nav>{% endif %}
 <form method="get" class="product-filters" aria-label="Filter capacity requests">
   <input type="hidden" name="term" value="{{ term.pk }}"><input type="hidden" name="outcome" value="{{ outcome }}">
-  <label>Search<input type="search" name="q" value="{{ query.q }}" placeholder="Student identifier, course or request" maxlength="80"></label>
+  <label>Search<input type="search" name="q" value="{{ query.q }}" placeholder="Student identifier or request" maxlength="80"></label>
   <input type="hidden" name="course" value="{{ selected_course.code }}"><input type="hidden" name="request_type" value="{{ request_type }}">
-  <label>Sort by<select name="sort"><option value="submitted">Submission date</option><option value="priority" {% if query.sort == 'priority' %}selected{% endif %}>Priority</option><option value="student" {% if query.sort == 'student' %}selected{% endif %}>Student</option><option value="course" {% if query.sort == 'course' %}selected{% endif %}>Course</option></select></label>
+  <label>Sort by
+    <select name="sort">
+      <option value="submitted">Submission date (oldest first)</option>
+      <option value="year_asc"{% if query.sort == 'year_asc' %} selected{% endif %}>Year (E1 to E4)</option>
+      <option value="year_desc"{% if query.sort == 'year_desc' %} selected{% endif %}>Year (E4 to E1)</option>
+      {% if plan or query.sort == 'priority' %}
+      <option value="priority"{% if query.sort == 'priority' %} selected{% endif %}>Review priority (highest first)</option>
+      {% endif %}
+      <option value="student"{% if query.sort == 'student' %} selected{% endif %}>Student reference (A–Z)</option>
+    </select>
+  </label>
   <button class="btn btn-outline-primary">Apply filters</button><a class="btn btn-outline-secondary" href="{% url 'workflow:requests' %}?term={{ term.pk }}&amp;course={{ selected_course.code|urlencode }}&amp;request_type={{ request_type }}">Clear filters</a>
-  <details class="product-more-filters"><summary>More filters</summary><div class="product-actions">
+  <details class="product-more-filters"{% if query.approval or query.email or query.registration %} open{% endif %}><summary>More filters</summary><div class="product-actions">
     <label>Approval<select name="approval"><option value="">All approvals</option><option value="pending" {% if query.approval == 'pending' %}selected{% endif %}>Awaiting review</option><option value="approved" {% if query.approval == 'approved' %}selected{% endif %}>Approved</option><option value="rejected" {% if query.approval == 'rejected' %}selected{% endif %}>Rejected</option></select></label>
     <label>Email<select name="email"><option value="">All email states</option><option value="pending" {% if query.email == 'pending' %}selected{% endif %}>Pending</option><option value="sent" {% if query.email == 'sent' %}selected{% endif %}>Sent</option><option value="failed" {% if query.email == 'failed' %}selected{% endif %}>Failed</option></select></label>
     <label>Registration<select name="registration"><option value="">All verification states</option><option value="resolved" {% if query.registration == 'resolved' %}selected{% endif %}>Resolved</option><option value="awaiting_registration" {% if query.registration == 'awaiting_registration' %}selected{% endif %}>Awaiting registration</option><option value="needs_review" {% if query.registration == 'needs_review' %}selected{% endif %}>Needs review</option><option value="unverified" {% if query.registration == 'unverified' %}selected{% endif %}>Unverified</option></select></label>
@@ -20,5 +38,12 @@
 </form>
 </details>
 {% include "workflow/requests_table.html" %}
-<dialog class="product-drawer" id="request-drawer" aria-label="Request details"><button type="button" class="product-drawer-close" data-product-close aria-label="Close request details">×</button><div id="request-drawer-content"></div></dialog>
+</section>
+<dialog class="product-drawer request-review-dialog" id="request-drawer" aria-labelledby="request-review-title">
+  <header class="request-review-bar">
+    <h2 id="request-review-title">Review request</h2>
+    <button type="button" class="btn btn-outline-secondary" data-product-close autofocus><i class="bi bi-x-lg me-1" aria-hidden="true"></i> Close review</button>
+  </header>
+  <div id="request-drawer-content" class="request-review-content"></div>
+</dialog>
 {% endblock %}

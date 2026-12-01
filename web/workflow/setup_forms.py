@@ -11,7 +11,7 @@ from core.models import Course, Request, Section, Term
 
 from .intake_defaults import GROUPS, NEW_QUESTIONS, question_choices
 from .intake_inventory import section_label, section_options, sections_for_form
-from .setup_models import SemesterPreset
+from .setup_models import SemesterPreset, SemesterSetup
 
 
 class BeirutDateTimeField(forms.DateTimeField):
@@ -34,19 +34,31 @@ class BeirutDateTimeField(forms.DateTimeField):
 
 
 class NewSemesterForm(forms.Form):
+    existing_term = None
     season = forms.ChoiceField(choices=Term.TermType.choices, label="Semester")
     year = forms.IntegerField(
         min_value=2020,
         max_value=2100,
         label="Academic year starts in",
-        help_text="For 2026–2027, enter 2026.",
     )
     source = forms.ChoiceField(required=False, widget=forms.HiddenInput)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, draft=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.draft = draft
+        if draft:
+            del self.fields["source"]
+            return
         presets = list(SemesterPreset.objects.all())
-        terms = Term.objects.filter(code__startswith="20").order_by("-code")
+        terms = (
+            Term.objects.filter(code__startswith="20")
+            .exclude(
+                pk__in=SemesterSetup.objects.filter(form_schema__test_recreate_pending=True).values(
+                    "term_id"
+                )
+            )
+            .order_by("-code")
+        )
         self.fields["source"].choices = (
             [("", "Standard templates (editable)")]
             + [(f"p:{p.pk}", p.name + (" (usual)" if p.is_default else "")) for p in presets]
@@ -61,10 +73,19 @@ class NewSemesterForm(forms.Form):
         if data.get("season") and data.get("year"):
             suffix = {"fall": "10", "spring": "20", "summer": "30"}[data["season"]]
             code = f"{data['year']+1}{suffix}"
-            if Term.objects.filter(code=code).exists():
+            self.existing_term = Term.objects.filter(code=code).first()
+            pending = (
+                self.existing_term
+                and SemesterSetup.objects.filter(
+                    term=self.existing_term, form_schema__test_recreate_pending=True
+                ).exists()
+            )
+            if self.existing_term and self.existing_term != self.draft and not pending:
                 raise forms.ValidationError(
                     "This semester already exists. Select it to continue setup."
                 )
+            if self.existing_term == self.draft:
+                self.existing_term = None
             data["code"] = code
             data["name"] = (
                 f"{dict(Term.TermType.choices)[data['season']]} {data['year']}-{data['year']+1}"
@@ -100,6 +121,20 @@ class IntakeSettingsForm(forms.Form):
             self.add_error(
                 "registration_deadline", "Registration deadline must not precede form closure."
             )
+        return data
+
+
+class IntakePeriodForm(forms.Form):
+    opens_at = BeirutDateTimeField(label="Opens (Beirut time)")
+    closes_at = BeirutDateTimeField(label="Closes (Beirut time)")
+
+    def clean(self):
+        data = super().clean()
+        if data.get("opens_at") and data.get("closes_at"):
+            if data["closes_at"] <= data["opens_at"]:
+                self.add_error("closes_at", "Choose a closing time after the opening time.")
+            elif data["closes_at"] <= timezone.now():
+                self.add_error("closes_at", "Choose a future closing time.")
         return data
 
 
@@ -182,13 +217,18 @@ class StudentRequestForm(forms.Form):
         from .intake_schema import apply_schema
 
         apply_schema(self, setup.form_schema)
+        if "any_section" in self.fields and "requested_section" in self.fields:
+            self.fields["requested_section"].empty_label = "Choose a section…"
+            self.fields["requested_section"].required = False
         self.student_id_range = setup.form_schema.get("student_id_range")
         if self.student_id_range and "student_id" in self.fields:
             lower, upper = self.student_id_range
             self.fields["student_id"].widget.attrs.update(
                 {"data-id-min": lower, "data-id-max": upper}
             )
-            self.fields["student_id"].help_text = f"Enter an ID between {lower} and {upper}."
+            self.fields[
+                "student_id"
+            ].help_text = f"Enter an ID between {lower:09d} and {upper:09d}."
         if "request_purpose" in self.fields and "capacity" in setup.request_types:
             self.fields["error_type"].choices.append(("no_error", "No registration error"))
         self.question_groups = [
@@ -210,6 +250,10 @@ class StudentRequestForm(forms.Form):
         ):
             self.add_error("requested_section", "Choose a section of the selected course.")
         course = data.get("course")
+        if data.get("any_section") == "yes" and data.get("requested_section"):
+            self.add_error("requested_section", "Choose a preferred CRN or accept any section.")
+        elif data.get("any_section") == "no" and not data.get("requested_section"):
+            self.add_error("requested_section", "Choose the CRN of the section you prefer.")
         if data.get("error_type") == "no_error":
             if data.get("request_purpose") not in ("section_change", "conflict"):
                 self.add_error(
