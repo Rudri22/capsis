@@ -8,6 +8,20 @@
 > the selected model and the end-to-end system, see
 > [`last-and-final-system/SELECTED_MODEL.md`](../last-and-final-system/SELECTED_MODEL.md).
 > The files here document the research and evaluation that led to that choice.
+>
+> **Shared model library — do not move or duplicate.** This folder is a live
+> dependency of the selected system, not an archive. The system imports the
+> `capsis_model` package from here (via `last-and-final-system/conftest.py`,
+> which adds `../model` to the path) to build the model's base inputs —
+> `capsis_model.trees.request_table`, plus `capsis_model.feasibility` and
+> `capsis_model.schedules` for clash and eligibility signals. The system also
+> reads [`released/selected_tree.json`](released/selected_tree.json) as its
+> input contract: `model_selection.py`, `predict_stage.py` and
+> `prepare_fall_tree_inputs.py` validate the selected inputs against the
+> approved tree's columns. Predictions themselves run on the system's own
+> fitted artifact (`tree_selected_inputs_final.joblib`), not on the 34-input
+> tree here. Moving this folder or vendoring a second copy would break input
+> preparation and the input-validation gate.
 
 The 34-input decision tree predicts the department's decision type for one
 request. The allocation engine separately checks seats, eligibility and section
