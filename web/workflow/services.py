@@ -99,46 +99,17 @@ def snapshot(section):
     return getattr(section, "headroom", None)
 
 
+def capacity_fact(section):
+    from .physical_capacity import ledger
+
+    if hasattr(section, "_physical_capacity"):
+        return section._physical_capacity
+    return ledger(section.term)[section.pk]
+
+
 def reserve_budget(section):
-    """New placements must fit the remaining physical reserve, including shared occupancy."""
-    source = snapshot(section)
-    if source:
-        if source.resources == []:
-            return 0
-        if any(
-            v is None
-            for v in (
-                source.public_capacity,
-                source.room_capacity,
-                source.enrolled,
-                source.seats_left,
-            )
-        ):
-            return None
-        if source.resources is not None:
-            if not source.resources or any(
-                r["status"] in ("uncertain", "no room") or r["left"] is None
-                for r in source.resources
-            ):
-                return 0
-        if "?" in source.note or "check whether" in source.note.lower():
-            return 0
-        return max(
-            0,
-            min(
-                source.seats_left,
-                source.room_capacity - max(source.public_capacity, source.enrolled),
-            ),
-        )
-    if SeatHeadroom.objects.filter(section__term_id=section.term_id).exists():
-        return None
-    if (
-        section.capacity is None
-        or section.room_capacity is None
-        or section.capacity > section.room_capacity
-    ):
-        return None
-    return max(0, section.room_capacity - max(section.capacity, section.enrolled_students.count()))
+    """Physical vacancies, including unused published places in shared rooms."""
+    return capacity_fact(section)["starting_available"]
 
 
 def shared_pool(section):
@@ -151,11 +122,7 @@ def shared_pool(section):
 
 
 def resource_pools(section):
-    source = snapshot(section)
-    if source and source.resources is not None:
-        return {r["key"]: max(0, r["left"]) for r in source.resources if r["left"] is not None}
-    room = shared_pool(section)
-    return {"legacy:" + room: reserve_budget(section) or 0} if room else {}
+    return capacity_fact(section)["pools"]
 
 
 def course_families(term):
@@ -176,7 +143,7 @@ def course_family(term, course_id):
 
 
 def seat_balances(term):
-    """Each new approved placement spends one reserve seat, never a regular-registration vacancy."""
+    """Each new approval spends a physical vacancy across all its meeting groups."""
     commitments = defaultdict(set)
     plan = latest_plan(term)
     if plan:
@@ -191,81 +158,36 @@ def seat_balances(term):
             )
             if not already_enrolled:
                 commitments[item.section_id].add(item.request.student_id)
-    balances = {}
-    has_source = SeatHeadroom.objects.filter(section__term=term).exists()
-    sections = list(
-        term.sections.select_related("workflow_restriction", "headroom").prefetch_related(
-            "enrolled_students"
-        )
-    )
+    from .physical_capacity import ledger, spend
+
+    sections = list(term.sections.select_related("headroom", "course", "workflow_restriction")
+                    .prefetch_related("enrolled_students"))
+    facts = ledger(term, sections)
+    balances, _ = spend(facts, {pk: len(students) for pk, students in commitments.items()})
     for section in sections:
-        enrolled = {student.pk for student in section.enrolled_students.all()}
-        assigned = len(commitments[section.pk])
         source = snapshot(section)
-        public = source.public_capacity if source else section.capacity
-        physical = source.room_capacity if source else section.room_capacity
-        baseline = source.enrolled if source else len(enrolled)
-        if has_source and not source:
-            public = physical = baseline = None
-        verified = all(v is not None for v in (public, physical, baseline))
-        total = max(0, physical - public) if verified else None
-        baseline_used = max(0, baseline - public) if verified else 0
-        used = baseline_used + assigned
-        budget = reserve_budget(section)
-        remaining = max(0, budget - assigned) if budget is not None else None
-        restriction = getattr(section, "workflow_restriction", None)
-        balances[section.pk] = {
-            "enrolled": baseline,
-            "starting_enrolled": baseline,
-            "starting_available": (
-                0 if restriction and restriction.no_additional_students else budget
-            ),
-            "public_capacity": public,
-            "room_capacity": physical,
-            "already_given": baseline_used if verified else None,
-            "source": source,
-            "approved": assigned,
-            "reserve_total": total,
-            "reserve_used": used if verified else None,
-            "reserve_remaining": remaining,
-            "available": 0 if restriction and restriction.no_additional_students else remaining,
-        }
-    shared_used = defaultdict(int)
-    pool_limits = {}
-    for section in sections:
-        count = balances[section.pk]["approved"]
-        for key, limit in resource_pools(section).items():
-            shared_used[key] += count
-            pool_limits[key] = min(pool_limits.get(key, limit), limit)
-    for section in sections:
         balance = balances[section.pk]
-        for key in resource_pools(section):
-            if balance["starting_available"] is not None:
-                balance["starting_available"] = min(balance["starting_available"], pool_limits[key])
-            if balance["reserve_remaining"] is not None:
-                balance["reserve_remaining"] = min(
-                    balance["reserve_remaining"], max(0, pool_limits[key] - shared_used[key])
-                )
-        source = snapshot(section)
-        balance["physical_remaining"] = (
-            max(0, source.seats_left - balance["approved"])
-            if source and source.seats_left is not None
-            else balance["reserve_remaining"]
-        )
-        for key in resource_pools(section):
-            if balance["physical_remaining"] is not None:
-                balance["physical_remaining"] = min(
-                    balance["physical_remaining"], max(0, pool_limits[key] - shared_used[key])
-                )
-        if balance["available"] is not None:
-            balance["available"] = min(balance["available"], balance["reserve_remaining"])
+        public = source.public_capacity if source else section.capacity
+        baseline = balance["starting_enrolled"]
+        baseline_used = max(0, baseline - public) if None not in (baseline, public) else 0
+        balance.update({
+            "enrolled": baseline, "public_capacity": public, "source": source,
+            "already_given": baseline_used,
+            "reserve_total": balance["starting_available"],
+            "reserve_used": (
+                balance["starting_available"] - balance["available"]
+                if balance["available"] is not None else None
+            ),
+            "reserve_remaining": balance["available"],
+            "physical_remaining": balance["available"],
+        })
     return balances
 
 
 def source_digest(term):
     """Detect changed requests, constraints or enrollment before approval or sending offers."""
     data = {
-        "allocation_policy": "section-and-room-capacity-v1",
+        "allocation_policy": "shared-physical-vacancies-v2",
         "department_schedules": list(term.department_schedules.order_by("pk").values()),
         "custom_google_copies": list(
             term.google_intake.copies.order_by("pk").values("pk", "digest", "state", "request_id")
@@ -325,12 +247,15 @@ def assignable_capacity(term, sections, balances, *, remaining_pools=None):
     limits, used = {}, defaultdict(int)
     if remaining_pools is None:
         remaining_pools = {}
-        for section in term.sections.select_related("headroom"):
-            pools = resource_pools(section)
-            remaining_pools[section.pk] = pools
+        from .physical_capacity import ledger
+
+        capacity_facts = ledger(term)
+        for section_id, fact in capacity_facts.items():
+            pools = fact["pools"]
+            remaining_pools[section_id] = pools
             for key, limit in pools.items():
                 limits[key] = min(limits.get(key, limit), limit)
-                used[key] += balances[section.pk]["approved"]
+                used[key] += balances[section_id]["approved"]
     else:
         for pools in remaining_pools.values():
             limits.update(pools)
@@ -449,6 +374,11 @@ def _generate_locked(term, actor):
             "meetings", "enrolled_students"
         )
     )
+    from .physical_capacity import ledger
+
+    physical = ledger(term, sections)
+    for section in sections:
+        section._physical_capacity = physical[section.pk]
     if not sections:
         raise WorkflowError("Complete the data checklist: load sections before finding a solution.")
     problems = []
@@ -771,12 +701,15 @@ def revalidate(plan):
         if not section.enrolled_students.filter(pk=item.request.student_id).exists():
             seats[section.pk].append(item)
         students[item.request.student_id].append(item)
+    from .physical_capacity import ledger
+
+    capacity_facts = ledger(plan.term)
     room_seats = defaultdict(list)
     for assignments in seats.values():
         section = assignments[0].section
-        for key in resource_pools(section):
+        for key in capacity_facts[section.pk]["pools"]:
             room_seats[key].extend(assignments)
-        budget = reserve_budget(section)
+        budget = capacity_facts[section.pk]["starting_available"]
         if budget is None:
             message = "Registration limit or room capacity needs verification."
         elif len(assignments) > budget:
@@ -787,7 +720,7 @@ def revalidate(plan):
             errors[item.pk].append(message)
     for room, assignments in room_seats.items():
         limits = [
-            resource_pools(s)[room] for s in plan.term.sections.all() if room in resource_pools(s)
+            fact["pools"][room] for fact in capacity_facts.values() if room in fact["pools"]
         ]
         if len(assignments) > min(limits):
             for item in assignments:

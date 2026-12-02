@@ -264,7 +264,7 @@ def test_forms_must_close_and_missing_evidence_blocks_approval(a_request, admin_
 
 def test_global_capacity_priorities_and_original_proposal(ready, sections, admin_user):
     sections[0].capacity = 1
-    sections[0].room_capacity = 2
+    sections[0].room_capacity = 1
     sections[0].save()
     sections[1].capacity = 0
     sections[1].room_capacity = 0
@@ -816,7 +816,7 @@ def test_department_reserve_is_automatic_and_decreases_on_approval(ready, admin_
     first.save()
     second.room_capacity = second.capacity
     second.save()
-    # Two ordinary enrolled students do not turn the 10-seat reserve into 48 vacancies.
+    # Physical vacancies include unfilled published seats.
     for index in range(2):
         student = Student.objects.create(
             pseudonym=f"S-base-{index}", major="CCE", class_code="E3", class_level=3
@@ -841,16 +841,16 @@ def test_department_reserve_is_automatic_and_decreases_on_approval(ready, admin_
             evidence="Synthetic verified eligibility",
         )
     before = services.seat_balances(ready.term)[first.pk]
-    assert before["reserve_total"] == before["reserve_remaining"] == 10
+    assert before["reserve_total"] == before["reserve_remaining"] == 48
     plan = services.generate(ready.term, admin_user)
     assert plan.items.filter(section=first).count() == 3
     services.approve(plan, admin_user)
     after = services.seat_balances(ready.term)[first.pk]
-    assert after["reserve_used"] == 3 and after["reserve_remaining"] == 7
+    assert after["reserve_used"] == 3 and after["reserve_remaining"] == 45
     first.refresh_from_db()
     assert first.capacity == 40 and first.room_capacity == 50
     services.reject(plan.items.first(), admin_user, "Synthetic withdrawal")
-    assert services.seat_balances(ready.term)[first.pk]["reserve_remaining"] == 8
+    assert services.seat_balances(ready.term)[first.pk]["reserve_remaining"] == 46
 
 
 def test_retired_extra_authorization_does_not_control_reserve(ready):
@@ -860,10 +860,10 @@ def test_retired_extra_authorization_does_not_control_reserve(ready):
     section.capacity, section.room_capacity = 40, 60
     section.save()
     rule = SectionRestriction.objects.create(section=section, additional_seats=0)
-    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 20
+    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 60
     rule.additional_seats = 32767
     rule.save()
-    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 20
+    assert services.seat_balances(ready.term)[section.pk]["reserve_remaining"] == 60
 
 
 def test_baseline_enrollment_above_registration_limit_uses_reserve_once(ready, admin_user):
@@ -875,11 +875,11 @@ def test_baseline_enrollment_above_registration_limit_uses_reserve_once(ready, a
     )
     section.enrolled_students.add(ready.student, extra)
     balance = services.seat_balances(ready.term)[section.pk]
-    assert balance["reserve_total"] == 2
-    assert balance["reserve_used"] == balance["reserve_remaining"] == 1
+    assert balance["reserve_total"] == 1
+    assert balance["reserve_used"] == 0 and balance["reserve_remaining"] == 1
     plan = services.generate(ready.term, admin_user)
     services.approve(plan, admin_user)
-    assert services.seat_balances(ready.term)[section.pk]["reserve_used"] == 1
+    assert services.seat_balances(ready.term)[section.pk]["reserve_used"] == 0
 
 
 def test_dashboard_close_forms_reveals_find_solution(client, a_request, admin_user):
@@ -1071,6 +1071,53 @@ def test_other_course_agreements_are_pending_and_block_overlapping_approvals(
     assert clash in response.context["demo_review"]["sections"]
 
 
+def test_registered_requested_section_remains_visible_with_unavailable_reason(
+    client, a_request, sections, admin_user, monkeypatch
+):
+    from workflow import demo_tree
+
+    first, second = sections
+    a_request.student.current_sections.add(first)
+    for section in sections:
+        sourced_headroom(section, left=4, enrolled=18, public=18, room=22)
+    monkeypatch.setattr(demo_tree, "available", lambda term: True)
+    monkeypatch.setattr(demo_tree, "saved_run", lambda term: {
+        "recommendations": {str(a_request.pk): "requested section"},
+    })
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:request", args=[a_request.pk]), {
+        "term": a_request.term_id, "drawer": "1",
+    })
+    review = response.context["demo_review"]
+    assert review["unavailable_requested"] == [(first, "Already in uploaded timetable")]
+    assert not review["requested_options"]
+    assert review["other_options"] == [(second, None)]
+    content = response.content.decode()
+    group = content.split('<optgroup label="Requested Section">', 1)[1].split('</optgroup>')[0]
+    assert first.crn in group
+    assert 'Already in uploaded timetable</option>' not in group
+    assert 'data-already-registered="true"' in group
+    assert '<option disabled>' not in group
+    assert 'No requested section currently available' not in group
+    route = reverse("workflow:demo_decision", args=[a_request.pk])
+    response = client.post(route, {"decision": "agree", "section": first.pk},
+                           query_params={"term": a_request.term_id, "drawer": "1"},
+                           HTTP_HX_REQUEST="true")
+    assert response.status_code == 302
+    records = demo_tree.review_records(a_request.term)
+    assert records[a_request.pk]["agreed"] is True
+    assert records[a_request.pk]["already_registered"] is True
+    balances, _ = demo_tree.section_balances(
+        a_request.term, demo_tree.results(a_request.term), records
+    )
+    assert balances[first.pk]["approved"] == 0
+    assert balances[first.pk]["available"] == 4
+    assert list(a_request.student.current_sections.all()) == [first]
+    count = a_request.term.audit_set.filter(action=demo_tree.REVIEW_ACTION).count()
+    demo_tree.review(a_request.term, admin_user, a_request.pk, True, section_id=first.pk)
+    assert a_request.term.audit_set.filter(action=demo_tree.REVIEW_ACTION).count() == count
+
+
 def test_walkthrough_model_upgrade_preserves_reviewed_runs(ready, admin_user, monkeypatch):
     from workflow import demo_tree
 
@@ -1136,6 +1183,13 @@ def test_walkthrough_decisions_in_drawer_refresh_section_capacity(
     assert drawer.context["demo_review"]["agreed"] is None
     assert drawer.context["demo_review"]["sections"] == [second]
     assert drawer.context["demo_review"]["conditional_sections"] == [(first, registered)]
+    assert drawer.context["demo_review"]["requested_options"] == [(first, registered)]
+    assert drawer.context["demo_review"]["other_options"] == [(second, None)]
+    assert b'<optgroup label="Requested Section">' in drawer.content
+    assert b'<optgroup label="Other CRNs">' in drawer.content
+    selector = drawer.content.decode().split('data-timetable-section required>', 1)[1]
+    selector = selector.split('</select>', 1)[0]
+    assert ' selected' not in selector
     assert drawer.context["section_previews"][first.pk]["drop"]["crn"] == registered.crn
     assert drawer.context["section_previews"][second.pk]["crn"] == second.crn
     assert other_clash.pk not in drawer.context["section_previews"]
@@ -1464,11 +1518,13 @@ def test_course_list_sorts_by_recorded_level_then_code_without_type_filter(
     assert b'<select name="request_type"' not in response.content
 
 
-def test_solver_cannot_spend_regular_registration_vacancies_as_reserve(ready, admin_user, sections):
+def test_solver_can_use_unfilled_published_places_within_physical_capacity(
+    ready, admin_user, sections
+):
     first, second = sections
-    first.capacity, first.room_capacity = 40, 50
+    first.capacity, first.room_capacity = 8, 10
     first.save()
-    second.room_capacity = second.capacity
+    second.capacity = second.room_capacity = 0
     second.save()
     for index in range(10):
         student = Student.objects.create(
@@ -1620,7 +1676,9 @@ def test_legacy_seat_budget_does_not_limit_verified_capacity(ready, sections, ad
 
 def test_shared_headroom_is_not_counted_twice(ready, sections, admin_user):
     for section in sections:
-        sourced_headroom(section, left=1, note="Room shared with a parallel section (counted)")
+        sourced_headroom(
+            section, left=1, room=89, note="Room shared with a parallel section (counted)"
+        )
     second_request = Request.objects.create(
         term=ready.term,
         student=Student.objects.create(

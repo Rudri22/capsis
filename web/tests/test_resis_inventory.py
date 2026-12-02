@@ -150,7 +150,7 @@ def test_distinct_meetings_in_same_room_are_not_one_pool(inventory_setup, admin_
             enrolled=44,
             public_capacity=40,
             room="A",
-            room_capacity=60,
+            room_capacity=45,
             seats_left=1,
             note="",
             source_digest="a" * 64,
@@ -178,6 +178,8 @@ def test_distinct_meetings_in_same_room_are_not_one_pool(inventory_setup, admin_
     source = sections[1].headroom
     source.resources = [{"key": "G0", "left": 1, "status": "confirmed", "room": "A"}]
     source.save()
+    # A newly confirmed shared room holds 89 students, with 88 enrolled.
+    SeatHeadroom.objects.filter(section__term=ready.term).update(room_capacity=89)
     # Refresh source relation caches after editing the snapshot.
     sections = list(ready.term.sections.select_related("headroom"))
     balances = services.seat_balances(ready.term)

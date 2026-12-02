@@ -7,8 +7,8 @@ The Fall walkthrough uses the PR #70 release at commit
   `6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462`.
 - `pr70_tree.json` is a safe JSON export of that fitted tree and encoder. Website
   inference does not load pickle/joblib or depend on the training sklearn version.
-- Standing floors and historical course expansion ceilings are copied from the
-  same commit. Standing is a historical proxy, not verified prerequisite evidence.
+- Standing floors are copied from the same commit. Historical expansion
+  ceilings are retained as release artifacts but do not limit physical vacancies. Standing is a historical proxy, not verified prerequisite evidence.
   The UI retains human review and department control.
 - `pr70_vendor/` contains the unchanged joint optimizer and pinned PR #53 engine.
   `manifest.json` checks normalized source hashes before each isolated execution.
@@ -38,3 +38,43 @@ The old run remains in the audit history. Existing agreements and disagreements
 are retained, agreed sections consume seats during the new allocation, and actual
 registration records are unchanged. The generate button remains single-use for
 the semester. New demo runs use the pinned PR #70 release automatically.
+
+## Department explanations
+
+The review panel separates the original tree recommendation, the allocator's
+placement/review outcome, and current checks for the section being previewed.
+Tree factors come only from inputs on the actual saved decision path; counts
+and room facts are described at request time, not as promises about live seats.
+The source artifact and prepared identity are verified before deriving factors.
+New runs retain their input features and priority-tie evidence in the private
+audit record, including whether submission times were actually missing or repeated.
+
+Changing the section selector updates only the live timetable/seat checks. It
+does not claim that the tree recommended the manually chosen alternative.
+Existing registrations are identified before entering allocation competition;
+confirming one does not reserve a duplicate seat or alter enrollment records.
+
+
+## Shared physical seat policy
+
+The website applies `shared-physical-vacancies-v2` to both the live workflow and
+walkthrough allocator. A verified room/time group has one shared balance:
+physical room capacity minus combined enrollment minus new agreed placements.
+Unfilled published places are available: 25/25 + 10/10 in a 40-seat room leaves
+5 places; 25/25 + 8/10 leaves 7. An agreement in either cross-listed course
+spends one place in that shared balance. Multiple lecture/lab resources are all
+checked; the tightest resource limits placement. Unknown/unconfirmed rooms cannot
+supply seats. The number 40 is an example, never a replacement for a verified limit.
+
+The same ledger feeds solver resources, approval validation, current sidebar
+checks and section cards. Original enrolled counts remain visible; new section
+agreements appear as green additions and shared seat usage as a separate subtraction.
+Historic capacity plans no longer cap or overwrite the live shared balance.
+
+The walkthrough explicitly caps post-semester enrollment at each published limit
+to simulate opening counts, while retaining genuinely underfilled sections. Live
+operation uses the supplied enrollment counts without that reconstruction. A
+confirmation of an already uploaded registration never spends a second seat.
+Tree weights and historical request-time inputs are unchanged; physical feasibility
+is enforced by the allocator and current section checks. Existing saved suggestions
+can be upgraded with the command above while preserving staff review records.

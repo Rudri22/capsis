@@ -6,6 +6,23 @@ function renderDepartmentTimetable(target, selectedSection) {
   const activeId = selectedSection ?? target.dataset.approvedSection ?? target.dataset.initialSection;
   const previews = document.getElementById(target.dataset.sectionPreviews);
   const selection = activeId && previews ? JSON.parse(previews.textContent)[activeId] : null;
+  const sheet = target.closest('.request-review-sheet');
+  const checkData = sheet?.querySelector('#request-section-checks');
+  const check = activeId && checkData ? JSON.parse(checkData.textContent)[activeId] : null;
+  if (checkData) {
+    sheet.querySelector('[data-review-section-title]').textContent = check?.title || 'Choose a section below';
+    sheet.querySelector('[data-review-section-kind]').textContent = check?.suggested
+      ? "Allocator's suggested section. Selecting it does not register the student."
+      : check?.requested ? "Student-requested section. The tree's reasons above use request-time data."
+      : check ? 'Department-selected alternative. The model recommendation above has not changed.'
+      : 'Current checks are separate from the tree’s request-time reasons.';
+    const facts = sheet.querySelector('[data-review-section-facts]');
+    facts.replaceChildren(...(check?.facts || []).map(text => {
+      const item = document.createElement('li'); item.textContent = text; return item;
+    }));
+  }
+  const alreadyRegistered = selection && sections.some(section => section.crn === selection.crn
+    && (!section.requested || section.registered));
   const status = String(activeId) === target.dataset.approvedSection ? 'Approved'
     : selection?.requestedChoice ? 'Requested' : 'Selected';
   target.closest('.request-review-sheet')?.querySelectorAll('[data-requested-section]').forEach(button => {
@@ -27,6 +44,7 @@ function renderDepartmentTimetable(target, selectedSection) {
     key.hidden = !selection && !requested;
     key.querySelector('[data-timetable-key-label]').textContent = selection
       ? `${status} section ${selection.section} · CRN ${selection.crn}` +
+        (alreadyRegistered ? ' · Already in uploaded timetable' : '') +
         (selection.drop ? ` · Requires dropping ${selection.drop.course} (CRN ${selection.drop.crn})` : '')
       : requested?.registered ? 'Requested section · already on the timetable' : 'Requested section · preview';
     const missing = target.parentElement.querySelector('[data-request-time-missing]');
@@ -59,6 +77,8 @@ function renderDepartmentTimetable(target, selectedSection) {
   if (meetings.some(m => m.days.includes('S'))) days.push(['S', 'Sat']);
   if (meetings.some(m => m.days.includes('U'))) days.push(['U', 'Sun']);
   const grid = element('div', 'schedule-week');
+  const renderedBlocks = [];
+  const axes = [];
   grid.style.setProperty('--schedule-days', days.length);
   grid.setAttribute('role', 'img');
   const highlighted = sections.find(section => section.previewLabel === status || section.requested);
@@ -75,6 +95,7 @@ function renderDepartmentTimetable(target, selectedSection) {
   for (let minute = start; minute < end; minute += 60) {
     const tick = element('span', 'schedule-hour', clock(minute));
     tick.style.top = `${minute - start}px`;
+    axes.push({tick, minute});
     axis.append(tick);
   }
   hours.append(axis);
@@ -122,6 +143,7 @@ function renderDepartmentTimetable(target, selectedSection) {
         block.append(element('strong', '', course),
           element('span', '', `Sec ${event.section.section} · ${event.section.crn}`),
           element('small', '', `${clock(event.start)}–${clock(event.end)}`));
+        renderedBlocks.push({block, start: event.start, end: event.end});
         day.append(block);
       }
     }
@@ -129,6 +151,37 @@ function renderDepartmentTimetable(target, selectedSection) {
     grid.append(column);
   }
   target.append(grid);
+  function fitMeetingContent() {
+    if (!target.getBoundingClientRect().width) return;
+    // Use one scale for the whole week so larger labels never distort meeting
+    // durations or create overlaps with the next class.
+    for (const {block} of renderedBlocks) block.style.height = 'auto';
+    const scale = Math.max(1, ...renderedBlocks.map(({block, start, end}) =>
+      (Math.ceil(block.getBoundingClientRect().height) + 2) / (end - start)));
+    grid.style.setProperty('--schedule-hour-height', `${60 * scale}px`);
+    grid.querySelectorAll('.schedule-day').forEach(day => {
+      day.style.height = `${(end - start) * scale}px`;
+    });
+    for (const {tick, minute} of axes) tick.style.top = `${(minute - start) * scale}px`;
+    for (const event of renderedBlocks) {
+      event.block.style.top = `${(event.start - start) * scale}px`;
+      event.block.style.height = `${(event.end - event.start) * scale}px`;
+    }
+  }
+  target.fitMeetingContent = fitMeetingContent;
+  fitMeetingContent();
+  requestAnimationFrame(fitMeetingContent);
+  if (!target.meetingResizeObserver) {
+    let lastWidth = 0;
+    target.meetingResizeObserver = new ResizeObserver(entries => {
+      const width = entries[0].contentRect.width;
+      if (width !== lastWidth) {
+        lastWidth = width;
+        target.fitMeetingContent?.();
+      }
+    });
+    target.meetingResizeObserver.observe(target);
+  }
   const requestedBlock = grid.querySelector('.schedule-block-requested');
   if (requestedBlock && target.clientWidth < grid.scrollWidth) {
     const viewport = target.getBoundingClientRect();
@@ -143,6 +196,9 @@ function renderDepartmentTimetables(root) {
 
 renderDepartmentTimetables(document);
 document.addEventListener('htmx:afterSwap', event => renderDepartmentTimetables(event.detail.target));
+document.addEventListener('htmx:beforeCleanupElement', event => {
+  event.detail.elt.meetingResizeObserver?.disconnect();
+});
 
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-requested-section]');
@@ -154,6 +210,12 @@ document.addEventListener('click', event => {
 document.addEventListener('change', event => {
   if (!event.target.matches('[data-timetable-section]')) return;
   const option = event.target.selectedOptions[0];
+  const agree = event.target.form.querySelector('button[value="agree"]');
+  if (agree) agree.disabled = !event.target.value;
+  const seatNote = event.target.closest('.request-demo-review')?.querySelector('[data-decision-seat-note]');
+  if (seatNote) seatNote.textContent = option?.dataset.alreadyRegistered
+    ? 'Agree confirms this request without using another seat.'
+    : 'Agree adds one seat to the selected section. Walkthrough only.';
   const confirmation = event.target.form.querySelector('[data-drop-confirmation]');
   if (confirmation) {
     confirmation.replaceChildren();

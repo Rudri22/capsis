@@ -337,5 +337,7 @@ def test_preferred_crns_petition_and_optional_note(
     sidebar = response.content.decode().split(
         'class="product-detail-section request-review-reason"'
     )[1]
-    for value in ("Student note", "&lt;example&gt;", "00123", *(s.crn for s in sections)):
+    for value in ("Student note", "&lt;example&gt;", "00123"):
         assert value in sidebar.split("</section>")[0]
+    assert all(s.crn in response.content.decode() for s in sections)
+    assert "Preferred CRNs" not in sidebar.split("</section>")[0]

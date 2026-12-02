@@ -142,20 +142,20 @@ def test_bad_files_do_not_write(draft, kind, rows):
     assert not draft.sections.exists() and not draft.setup_rooms.exists()
 
 
-def test_public_vacancies_and_shared_room_reserve_are_separate(draft):
+def test_public_vacancies_are_included_in_shared_physical_room(draft):
     prepare(draft)
     s = draft.sections.get()
-    assert services.reserve_budget(s) == 20  # 60 room - 40 public, not 60 - 35 enrollment
-    assert services.seat_balances(draft)[s.pk]["available"] == 20
+    assert services.reserve_budget(s) == 25  # 60 physical - 35 enrolled
+    assert services.seat_balances(draft)[s.pk]["available"] == 25
     load(
         draft, "sections", [["EECE 410", "12346", "1", 15, 10, "A 101", "M", "09:30", "10:30", ""]]
     )
     s.refresh_from_db()
-    assert services.reserve_budget(s) == 5  # overlap protects both public limits
+    assert services.reserve_budget(s) == 15  # 60 physical - (35 + 10) enrolled
     other = draft.sections.get(crn="12346")
     shared = set(services.resource_pools(s)) & set(services.resource_pools(other))
-    assert shared and all(services.resource_pools(s)[key] == 5 for key in shared)
-    assert services.assignable_capacity(draft, [s, other], services.seat_balances(draft)) <= 5
+    assert shared and all(services.resource_pools(s)[key] == 15 for key in shared)
+    assert services.assignable_capacity(draft, [s, other], services.seat_balances(draft)) == 15
 
 
 def test_sunday_sections_keep_confirmed_room_resources_and_valid_meetings(draft):
@@ -167,7 +167,7 @@ def test_sunday_sections_keep_confirmed_room_resources_and_valid_meetings(draft)
     )
     section = draft.sections.get()
     assert setup_data.section_ready(section)
-    assert services.reserve_budget(section) == 20
+    assert services.reserve_budget(section) == 25
     assert any(":U:" in key for key in services.resource_pools(section))
     Meeting(section=section, days="U", start_minute=540, end_minute=590).full_clean()
 

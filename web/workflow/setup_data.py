@@ -364,7 +364,7 @@ def apply_rows(kind, rows, term):
 def refresh_resources(term):
     """Every overlapping room/time segment is one shared seat constraint.
 
-    Protect public vacancies as well as existing enrollment. A student placed in
+    Count combined enrollment against the verified physical room capacity. A student placed in
     a section consumes one seat in every meeting resource used by that section.
     """
     rooms = {r.room: r for r in term.setup_rooms.all()}
@@ -401,10 +401,11 @@ def refresh_resources(term):
             known = (
                 room
                 and room.status == "confirmed"
-                and all(hasattr(s, "headroom") for s in active.values())
+                and all(hasattr(s, "headroom") and s.headroom.enrolled is not None
+                        for s in active.values())
             )
             occupied = sum(
-                max(s.capacity or 0, s.headroom.enrolled or 0)
+                s.headroom.enrolled or 0
                 for s in active.values()
                 if hasattr(s, "headroom")
             )
@@ -413,6 +414,7 @@ def refresh_resources(term):
                 "key": f"setup:{name}:{day}:{start}:{end}",
                 "room": name,
                 "left": left,
+                "capacity": room.capacity if room and room.status == "confirmed" else None,
                 "status": "confirmed" if known else "uncertain",
             }
             for pk in active:
@@ -427,7 +429,7 @@ def refresh_resources(term):
         source.resources = resources[s.pk]
         source.seats_left = min((r["left"] for r in source.resources), default=0)
         source.note = (
-            "Shared room limits protect existing enrollment and public registration places."
+            "Shared room vacancies equal physical capacity minus combined enrollment."
         )
         source.source_digest = hashlib.sha256(
             json.dumps(source.resources, sort_keys=True).encode()

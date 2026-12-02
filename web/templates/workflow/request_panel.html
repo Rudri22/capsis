@@ -12,6 +12,88 @@
 <div>{% include "workflow/request_weekly_timetable.html" %}</div>
 {% if demo_recommendation or row.submission.reason or student_request_details %}
 <section class="product-detail-section request-review-reason">
+  {% if demo_recommendation %}
+  <h3>Model decision</h3>
+  <p><strong>{{ demo_tree_recommendation|default:demo_recommendation }}</strong></p>
+  {% if demo_tree_recommendation == "Requested section" and requested_sections %}
+  <p class="product-muted">{% for section in requested_sections %}Section {{ section.number }} · CRN {{ section.crn }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if demo_reason_bullets %}
+  <p class="request-explanation-label">Factors used by the tree at request time</p>
+  <ul class="request-review-checks">
+    {% for reason in demo_reason_bullets %}
+    <li class="mb-2">{{ reason }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No explanation is saved for this recommendation.</p>{% endif %}
+  {% if model_guard_reasons %}<p class="request-explanation-label">Additional eligibility review</p><ul>{% for reason in model_guard_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+  {% if demo_suggested_section %}<p><strong>Allocator's suggested section</strong><br>Section {{ demo_suggested_section.number }} · CRN {{ demo_suggested_section.crn }}</p>{% endif %}
+  {% if model_placement_status %}
+  <div class="request-placement-status{% if model_placement_status.warning %} product-warning{% endif %}">
+    <strong>{{ model_placement_status.title }}</strong>
+    <p>{{ model_placement_status.message }}</p>
+    <p><strong>Next step:</strong> {{ model_placement_status.action }}</p>
+  </div>
+  {% endif %}
+  {% if section_explanation_checks %}
+  {{ section_explanation_checks|json_script:"request-section-checks" }}
+  <section class="request-section-check" aria-labelledby="request-section-check-heading">
+    <h4 id="request-section-check-heading">Current section check</h4>
+    <p data-review-section-title>{{ initial_section_check.title|default:"Choose a section below" }}</p>
+    <p class="product-muted" data-review-section-kind>Current checks are separate from the tree's request-time reasons.</p>
+    <ul data-review-section-facts>{% for fact in initial_section_check.facts %}<li>{{ fact }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if demo_review %}
+  <div class="request-demo-review">
+    <h4>Department decision</h4>
+    <p>{% if demo_review.section %}Agreed · Section {{ demo_review.section.number }}, CRN {{ demo_review.section.crn }}{% elif demo_review.agreed == True %}Agreed · Section still needed{% elif demo_review.agreed == False %}Disagreed{% else %}Pending{% endif %}</p>
+    {% if demo_review.drop %}<p>Conditional on dropping {{ demo_review.drop.course }} · CRN {{ demo_review.drop.crn }}.</p>{% endif %}
+    <form method="post" action="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-post="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-target="#request-drawer-content" hx-swap="innerHTML" class="course-request-actions">
+      {% csrf_token %}
+    {% if not demo_review.section %}
+    {% if demo_review.sections or demo_review.conditional_sections or demo_review.unavailable_requested %}
+      <label class="request-demo-section">Section to approve
+        <select class="form-select form-select-sm" name="section" data-timetable-section required>
+          <option value="">Choose a section</option>
+          <optgroup label="Requested Section">
+          {% for section, drop in demo_review.requested_options %}
+          <option value="{{ section.pk }}"{% if drop %} data-drop-crn="{{ drop.crn }}" data-drop-course="{{ drop.course.code }}"{% endif %}>Section {{ section.number }} · CRN {{ section.crn }}{% if drop %} · Drop {{ drop.course.code }}{% endif %}</option>
+          {% endfor %}
+          {% for section, reason in demo_review.unavailable_requested %}
+          <option value="{{ section.pk }}"{% if reason == "Already in uploaded timetable" %} data-already-registered="true"{% else %} disabled{% endif %}>Section {{ section.number }} · CRN {{ section.crn }}{% if reason != "Already in uploaded timetable" %} · {{ reason }}{% endif %}</option>
+          {% endfor %}
+          {% if not demo_review.requested_options and not demo_review.unavailable_requested %}
+          <option disabled>No requested section currently available</option>
+          {% endif %}
+          </optgroup>
+          <optgroup label="Other CRNs">
+          {% for section, drop in demo_review.other_options %}
+          <option value="{{ section.pk }}">Section {{ section.number }} · CRN {{ section.crn }}</option>
+          {% empty %}
+          <option disabled>No other CRNs currently available</option>
+          {% endfor %}
+          </optgroup>
+        </select>
+      </label>
+      <div class="request-drop-confirmation" data-drop-confirmation></div>
+    {% endif %}
+    {% endif %}
+    <div class="request-decision-buttons">
+    {% if not demo_review.section %}
+    {% if demo_review.sections or demo_review.conditional_sections or demo_review.unavailable_requested %}
+      <button class="btn btn-primary btn-sm" name="decision" value="agree" disabled>Agree</button>
+    {% endif %}
+    {% endif %}
+    {% if demo_review.agreed != False %}
+      <button class="btn btn-outline-secondary btn-sm" name="decision" value="disagree" formnovalidate>Disagree</button>
+    {% endif %}
+    </div>
+    </form>
+    <p class="product-muted" data-decision-seat-note>{% if demo_review.already_registered %}This agreement uses no additional seat.{% elif demo_review.section %}Disagree returns the seat to the section.{% elif missing_schedule %}Link the student’s timetable to check which sections fit.{% elif not demo_review.sections and not demo_review.conditional_sections %}No sections with available seats fit this timetable.{% else %}Agree adds one seat to the selected section.{% endif %} Walkthrough only.</p>
+  </div>
+  {% endif %}
+  {% endif %}
   {% if row.submission.reason %}
   <h3>Student note</h3>
   <p style="overflow-wrap:anywhere">{{ row.submission.reason|linebreaksbr }}</p>
@@ -19,66 +101,6 @@
   {% for answer in student_request_details %}
   <p><strong>{{ answer.label }}</strong><br>{{ answer.display }}</p>
   {% endfor %}
-  {% if demo_recommendation %}
-  <h3>Why this section was recommended</h3>
-  <p><strong>{{ demo_recommendation }}</strong></p>
-  <p>{{ demo_recommendation_detail }}</p>
-  {% if demo_suggested_section %}<p><strong>Suggested section</strong> {{ demo_suggested_section.number }} · CRN {{ demo_suggested_section.crn }}</p>{% endif %}
-  {% if demo_allocator_review %}<p class="product-warning">{{ demo_allocator_review }}</p>{% endif %}
-  {% if demo_checks %}
-  <ol class="request-review-checks">
-    {% for check in demo_checks %}
-    <li class="mb-2">
-      <strong>{{ check.label }}</strong>
-      <div>{{ check.evidence }}</div>
-      {% if check.other %}<div class="product-muted">{{ check.other }}</div>{% endif %}
-    </li>
-    {% endfor %}
-  </ol>
-  {% else %}<p>This run has no saved checks for this request.</p>{% endif %}
-  {% if demo_review %}
-  <div class="request-demo-review">
-    <h4>Department decision</h4>
-    <p>{% if demo_review.section %}Agreed · Section {{ demo_review.section.number }}, CRN {{ demo_review.section.crn }}{% elif demo_review.agreed == True %}Agreed · Section still needed{% elif demo_review.agreed == False %}Disagreed{% else %}Pending{% endif %}</p>
-    {% if demo_review.drop %}<p>Conditional on dropping {{ demo_review.drop.course }} · CRN {{ demo_review.drop.crn }}.</p>{% endif %}
-    {% if not demo_review.section %}
-    {% if demo_review.sections or demo_review.conditional_sections %}
-    <form method="post" action="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-post="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-target="#request-drawer-content" hx-swap="innerHTML" class="course-request-actions">
-      {% csrf_token %}
-      <label class="request-demo-section">Section to approve
-        <select class="form-select form-select-sm" name="section" data-timetable-section required>
-          <option value="">Choose a section</option>
-          {% if demo_review.sections %}
-          <optgroup label="Fits the current timetable">
-          {% for section in demo_review.sections %}
-          <option value="{{ section.pk }}"{% if section.pk == demo_review.preferred_section_id %} selected{% endif %}>Section {{ section.number }} · CRN {{ section.crn }}</option>
-          {% endfor %}
-          </optgroup>
-          {% endif %}
-          {% if demo_review.conditional_sections %}
-          <optgroup label="Requested section requires dropping a course">
-          {% for section, drop in demo_review.conditional_sections %}
-          <option value="{{ section.pk }}" data-drop-crn="{{ drop.crn }}" data-drop-course="{{ drop.course.code }}">Section {{ section.number }} · CRN {{ section.crn }} · Drop {{ drop.course.code }}</option>
-          {% endfor %}
-          </optgroup>
-          {% endif %}
-        </select>
-      </label>
-      <div class="request-drop-confirmation" data-drop-confirmation></div>
-      <button class="btn btn-primary btn-sm" name="decision" value="agree">Agree</button>
-    </form>
-    {% endif %}
-    {% endif %}
-    {% if demo_review.agreed != False %}
-    <form method="post" action="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-post="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}" hx-target="#request-drawer-content" hx-swap="innerHTML" class="course-request-actions">
-      {% csrf_token %}
-      <button class="btn btn-outline-secondary btn-sm" name="decision" value="disagree">Disagree</button>
-    </form>
-    {% endif %}
-    <p class="product-muted">{% if demo_review.section %}Disagree returns the seat to the section.{% elif missing_schedule %}Link the student’s timetable to check which sections fit.{% elif not demo_review.sections and not demo_review.conditional_sections %}No sections with available seats fit this timetable.{% else %}Agree adds one seat to the selected section.{% endif %} Walkthrough only.</p>
-  </div>
-  {% endif %}
-  {% endif %}
 </section>
 {% endif %}
 </div>
@@ -94,7 +116,6 @@
 {% endif %}
 {% endif %}
 {% endfor %}
-<dl class="product-facts"><dt>Request reason</dt><dd>{{ row.get_error_type_display|default:"Not recorded" }}</dd><dt>Submitted</dt><dd>{{ row.submitted_at|date:'M j, Y · H:i'|default:"Not recorded" }}</dd></dl>
 {% if has_test_replay %}
 <section class="product-detail-section">
   <h3>Historical decision tree test</h3>

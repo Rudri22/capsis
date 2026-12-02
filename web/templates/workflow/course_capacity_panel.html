@@ -32,11 +32,14 @@
       <div><dt>Room capacity</dt><dd>{{ section.balance.room_capacity|default_if_none:'Unknown' }}</dd></div>
       <div><dt>Room for extra seats</dt><dd>{{ section.display_seats.starting_available|default_if_none:'Unverified' }}{% if section.extra_seats_used %} <span class="course-seat-delta course-seat-delta--used">−{{ section.extra_seats_used }}</span>{% endif %}</dd></div>
     </dl>
+    {% if section.display_seats.shared_with %}
+    <p class="product-muted">Shared enrollment: {{ section.display_seats.shared_enrolled }} · {{ section.display_seats.starting_available }} places available before new approvals.</p>
+    {% endif %}
     <details class="course-section-source">
       <summary>{% if section.balance.source %}RESIS snapshot · {{ section.balance.source.captured_on|date:'M j, Y' }}{% else %}Seat details{% endif %}</summary>
       <p>Public registration limit: {{ section.balance.public_capacity|default_if_none:'Unknown' }}</p>
       {% if replay_seat_baseline and section.balance.source %}<p>Recorded enrollment: {{ section.balance.source.enrolled|default_if_none:'Unknown' }}</p>{% endif %}
-      {% if section.balance.source.note %}<p>{{ section.balance.source.note }}</p>{% endif %}
+      {% if section.display_seats.shared_with %}<p>Shared with: {{ section.display_seats.shared_with|join:"; " }}.</p><p>Approvals in either course use the same physical seats.</p>{% elif section.balance.source.note %}<p>{{ section.balance.source.note }}</p>{% endif %}
     </details>
   {% elif unchecked_sections %}
     <p class="product-alert-label">Not included in the supplied report. No seats are counted.</p>
@@ -46,7 +49,6 @@
 {% elif section.issues %}<p class="product-alert-label">Capacity needs verification</p>
 {% elif replay_seat_baseline %}
   {% if not section.replay_balance.available %}<p class="product-muted">No extra seats can be assigned here.</p>{% endif %}
-{% elif section.balance.source.seats_left < 0 %}<p class="product-alert-label">Reported room is over capacity. No new seats can be assigned.</p>
 {% elif section.balance.reserve_used > section.balance.reserve_total %}<p class="product-alert-label">Previous approvals need revalidation</p>
 {% elif not section.balance.reserve_total %}<p class="product-muted">No reserve seats in this section.</p>
 {% elif not section.balance.reserve_remaining %}<p class="product-muted">Reserve fully assigned.</p>{% endif %}
@@ -60,7 +62,7 @@
 {% endfor %}
 </div>
 
-<p class="product-muted course-capacity-note">{% if replay_seat_baseline %}For the walkthrough, starting enrollment is capped at the public registration limit. Agreements add seats to the approved section. RESIS keeps the original counts.{% else %}Each new approval uses an available place in the section and its rooms.{% endif %} Shared rooms use the imported meeting groups and each lecture or lab room limit. Historical enrollment is a snapshot, not a reconstruction of when seats were approved.</p>
+<p class="product-muted course-capacity-note">{% if replay_seat_baseline %}For the walkthrough, starting enrollment is capped at the public registration limit. Agreements add seats to the approved section. RESIS keeps the original counts.{% else %}Each new approval uses an available place in the section and its rooms.{% endif %} Available places equal verified room capacity minus combined enrollment and new approvals across courses sharing that meeting. Unfilled published places are included. The tightest lecture or lab room limits availability.</p>
 
 </details>
 

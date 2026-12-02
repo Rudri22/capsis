@@ -4,7 +4,7 @@ import hashlib
 import json
 import math
 import struct
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 from django.db import transaction
@@ -210,6 +210,65 @@ def explain(row, artifact):
     return choice, checks
 
 
+def explanation_bullets(features, artifact):
+    """Karen's PR70 path wording, with one clause per encoded input (deepest wins)."""
+    wording = json.loads(ARTIFACT.with_name("pr70_explanation_phrases.json").read_bytes())
+    if wording["source_revision"] != artifact["source_revision"]:
+        raise ValueError("Explanation wording does not match the model release")
+    path, picked = [], {}
+    walk(features, artifact, path=path)
+    for node, value, left in path:
+        feature = node["feature"]
+        field, separator, category = feature.partition("=")
+        if not math.isfinite(value):
+            label = CHECKS.get(field, (field.replace("_", " "),))[0].lower()
+            clause = f"{label} was not recorded; the model followed its missing-data branch"
+        elif separator:
+            label = "major" if field == "major" else field.replace("_", " ")
+            clause = f"the student's {label} is {'not ' if left else ''}{category}"
+        else:
+            alternatives = wording["phrases"].get(feature)
+            clause = alternatives[0 if left else 1] if alternatives else (
+                f"{field.replace('_', ' ')} was {'lower' if left else 'higher'}"
+            )
+            # Keep literal existence/seat-count claims true even when a learned
+            # split is somewhere other than zero or one.
+            if field in {"clash_free_alternatives", "n_clash_free_options"}:
+                clause = ("a clash-free alternative section was available" if value > 0
+                          else "no clash-free alternative section was available")
+            elif field == "course_total_requests_per_seat":
+                clause = ("the course had more requests than published seats" if value > 1
+                          else "the course had enough published seats for its requests")
+        picked[feature] = clause[0].upper() + clause[1:] + "."
+    return list(picked.values())
+
+
+def reason_bullets(row, run):
+    key = str(row.pk)
+    bullets = run.get("decision_reasons", {}).get(key)
+    if bullets is None and run.get("allocator_revision") == ALLOCATOR_REVISION:
+        try:
+            prepared = json.loads(PREPARED_INPUTS.read_bytes())
+            artifact_bytes = ARTIFACT.read_bytes()
+            artifact = json.loads(artifact_bytes)
+            reference = next(a["value"] for a in row.submission.answers
+                             if a.get("id") == "replay_reference")
+            if (prepared["allocator_revision"] != run["allocator_revision"]
+                    or hashlib.sha256(artifact_bytes.replace(b"\r\n", b"\n")).hexdigest()
+                    != run["artifact_sha256"]):
+                raise ValueError("Explanation inputs do not match the saved run")
+            bullets = explanation_bullets(prepared["requests"][reference]["features"], artifact)
+        except (OSError, ValueError, KeyError, StopIteration, AttributeError):
+            bullets = None
+    checks = run.get("paths", {}).get(key, [])
+    if bullets is None:
+        return [check["evidence"] for check in checks if check.get("evidence")]
+    return list(bullets) + [
+        check["evidence"] for check in checks
+        if check.get("label") in {"Historical class-standing guard", "Joint section allocation"}
+    ]
+
+
 def _usable_run(term, latest):
     # An upgrade may replace unreviewed suggestions. Once staff act, keep
     # the paired run because its sections and decisions belong together.
@@ -232,7 +291,11 @@ def generate(term, actor, *, upgrade=False):
         )
     if has_generated(term) and not upgrade:
         raise services.WorkflowError("Decisions have already been generated for this semester.")
-    if upgrade and saved_run(term).get("allocator_revision") == ALLOCATOR_REVISION:
+    from .pr70 import CAPACITY_POLICY
+
+    previous = saved_run(term)
+    if (upgrade and previous.get("allocator_revision") == ALLOCATOR_REVISION
+            and previous.get("capacity_policy") == CAPACITY_POLICY):
         raise services.WorkflowError("This semester already uses the current model release.")
 
     try:
@@ -330,104 +393,22 @@ def section_balances(term, recommendations, records, *, exclude_request=None):
     """Replay the public enrollment baseline and spend one seat per chosen section."""
     placements = assigned_sections(term, recommendations, records)
     placements.pop(exclude_request, None)
+    placements = {pk: section for pk, section in placements.items()
+                  if not records[pk].get("already_registered")}
     used = Counter(placements.values())
-    sections = list(
-        term.sections.select_related("headroom", "workflow_restriction").prefetch_related(
-            "enrolled_students"
-        )
-    )
-    confirmed_rooms = dict(
-        term.setup_rooms.filter(status="confirmed").values_list("room", "capacity")
-    )
-    resources = defaultdict(list)
-    balances = {}
-    has_source = any(services.snapshot(section) for section in sections)
-    for section in sections:
-        source = services.snapshot(section)
-        public = source.public_capacity if source else section.capacity
-        room = source.room_capacity if source else section.room_capacity
-        enrolled = source.enrolled if source else len(section.enrolled_students.all())
-        if None not in (enrolled, public) and source:
-            enrolled = min(enrolled, public)
-        limit = None if None in (room, public, enrolled) else max(0, room - max(public, enrolled))
-        if source and source.resources is not None:
-            if not source.resources:
-                limit = None if source.seats_left is None else 0
-            for resource in source.resources:
-                resources[resource["key"]].append((section.pk, public, resource))
-        elif source:
-            if source.seats_left is None:
-                limit = None
-            elif limit is not None:
-                overage = source.enrolled - enrolled
-                restored = 0 if services.shared_pool(section) else overage
-                limit = min(limit, max(0, source.seats_left + restored))
-                if services.shared_pool(section):
-                    resources["legacy:" + source.room].append(
-                        (
-                            section.pk,
-                            public,
-                            {"left": limit, "status": "confirmed", "room": source.room},
-                        )
-                    )
-            if limit is not None and ("?" in source.note or "check whether" in source.note.lower()):
-                limit = 0
-        elif has_source:
-            limit = None
-        restriction = getattr(section, "workflow_restriction", None)
-        if limit is not None and restriction and restriction.no_additional_students:
-            limit = 0
-        balances[section.pk] = {
-            "starting_enrolled": enrolled,
-            "starting_available": limit,
-            "enrolled": None if enrolled is None else enrolled + used[section.pk],
-            "room_capacity": room,
-            "approved": used[section.pk],
-            "available": None if limit is None else max(0, limit - used[section.pk]),
-        }
+    from .physical_capacity import ledger, spend
 
-    pools = defaultdict(dict)
-    for key, members in resources.items():
-        if any(
-            resource["status"] != "confirmed" or resource["left"] is None
-            for _, _, resource in members
-        ):
-            limit = 0
-        else:
-            limit = min(resource["left"] for _, _, resource in members)
-            room = confirmed_rooms.get(members[0][2]["room"])
-            if (
-                key.startswith("setup:")
-                and room is not None
-                and all(public is not None for _, public, _ in members)
-            ):
-                limit = room - sum(public for _, public, _ in members)
-        remaining = max(0, limit - sum(used[pk] for pk, _, _ in members))
-        for pk, _, _ in members:
-            pools[pk][key] = remaining
-            balance = balances[pk]
-            if balance["available"] is not None:
-                balance["starting_available"] = min(balance["starting_available"], max(0, limit))
-                balance["available"] = min(balance["available"], remaining)
-    release = term.audit_set.filter(action=ACTION).first()
-    if release and release.data.get("allocator_revision") == ALLOCATOR_REVISION:
-        plan = release.data.get("capacity_plan", {})
-        for section in sections:
-            ceiling = plan.get(section.crn, {}).get("available")
-            balance = balances[section.pk]
-            if ceiling is not None and balance["starting_available"] is not None:
-                balance["starting_available"] = min(balance["starting_available"], ceiling)
-                balance["available"] = max(
-                    0, balance["starting_available"] - used[section.pk]
-                )
-    return balances, pools
+    return spend(ledger(term, replay=True), used)
 
 
 def pending_allocations(row, recommendations=None, records=None):
     """Other agreed requests for this student, still awaiting registration."""
     recommendations = results(row.term) if recommendations is None else recommendations
     records = review_records(row.term) if records is None else records
-    assignments = assigned_sections(row.term, recommendations, records)
+    assignments = {
+        pk: section for pk, section in assigned_sections(row.term, recommendations, records).items()
+        if not records[pk].get("already_registered")
+    }
     others = row.term.requests.filter(student_id=row.student_id).exclude(pk=row.pk)
     ids = {other.pk for other in others}
     sections = {
@@ -441,19 +422,32 @@ def pending_allocations(row, recommendations=None, records=None):
     ]
 
 
+def section_option_issue(row, section, current, balances, pending=()):
+    """Explain an unavailable requested section without offering a duplicate seat."""
+    if any(held.crn == section.crn for held in current):
+        return "Already in uploaded timetable"
+    if any(services.overlaps(section, other) for other in pending):
+        return "Conflicts with an agreed pending allocation"
+    if not services.meetings(section) or not services.known_time(section):
+        return "Meeting times need verification"
+    available = balances[section.pk]["available"]
+    if available is None:
+        return "Room space needs verification"
+    if not available:
+        return "No additional seats currently available"
+    conflicts = [held for held in current if services.overlaps(section, held)]
+    if conflicts and not (section.pk in services.preferred_section_ids(row)
+                          and len(conflicts) == 1):
+        return "Conflicts with the uploaded timetable"
+    return ""
+
+
 def section_options(row, current, balances, pending=()):
     """Find direct fits and allow a single drop only for the requested section."""
-    registered_crns = {section.crn for section in current}
     options = {}
     sections = row.term.sections.filter(course_id=row.course_id).prefetch_related("meetings")
     for section in sections:
-        if (
-            not balances[section.pk]["available"]
-            or any(services.overlaps(section, other) for other in pending)
-            or section.crn in registered_crns
-            or not services.meetings(section)
-            or not services.known_time(section)
-        ):
+        if section_option_issue(row, section, current, balances, pending):
             continue
         conflicts = {
             registered.crn: registered
@@ -498,12 +492,18 @@ def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
     ):
         return
 
-    balances, _ = section_balances(term, recommendations, records, exclude_request=row.pk)
-    if not balances[section_id]["available"]:
-        raise services.WorkflowError("That section has no verified room space for another seat.")
     current_sections, _, _, missing = review_schedule(row.student, term)
     if missing:
         raise services.WorkflowError("Link this student’s timetable before approving a section.")
+    if any(section.pk == section_id for section in current_sections):
+        if drop_crn:
+            raise services.WorkflowError("No course drop is needed for this existing registration.")
+        services.record(actor, term, REVIEW_ACTION, request_id=row.pk, agreed=True,
+                        section_id=section_id, already_registered=True)
+        return
+    balances, _ = section_balances(term, recommendations, records, exclude_request=row.pk)
+    if not balances[section_id]["available"]:
+        raise services.WorkflowError("That section has no verified room space for another seat.")
     pending = pending_allocations(row, recommendations, records)
     dropped = {drop["crn"] for _, drop in pending if drop}
     current_sections = [section for section in current_sections if section.crn not in dropped]

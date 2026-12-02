@@ -199,6 +199,7 @@ class Command(BaseCommand):
                         "left": number(m["seats_left_in_room"], optional=True),
                         "status": m["room_capacity_status"],
                         "room": m["room"],
+                        "capacity": number(m["room_capacity"], optional=True),
                     }
                 )
             SeatHeadroom.objects.update_or_create(

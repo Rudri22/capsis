@@ -672,7 +672,7 @@ def request_detail(request, pk):
         "row": row,
         "student_request_details": [
             answer for answer in getattr(getattr(row, "submission", None), "answers", [])
-            if answer.get("id") in {"preferred_sections", "petition_number"} and answer.get("value")
+            if answer.get("id") == "petition_number" and answer.get("value")
         ],
         "item": item,
         "form": form,
@@ -761,8 +761,12 @@ def request_detail(request, pk):
     choice = demo_run.get("recommendations", {}).get(str(row.pk))
     if choice:
         context["demo_recommendation"] = demo_tree.LABELS[choice]
+        context["demo_tree_recommendation"] = demo_tree.LABELS.get(
+            demo_run.get("tree_predictions", {}).get(str(row.pk)), demo_tree.LABELS[choice]
+        )
         context["demo_recommendation_detail"] = demo_tree.DETAILS[choice]
         context["demo_checks"] = demo_run.get("paths", {}).get(str(row.pk), [])
+        context["demo_reason_bullets"] = demo_tree.reason_bullets(row, demo_run)
         allocation = demo_run.get("allocations", {}).get(str(row.pk))
         if allocation is not None:
             context["demo_allocator_review"] = allocation["review"]
@@ -778,6 +782,7 @@ def request_detail(request, pk):
             assigned_id = demo_tree.assigned_sections(term, recommendations, records).get(row.pk)
             context["demo_review"] = {
                 "agreed": current.get("agreed"),
+                "already_registered": current.get("already_registered", False),
                 "drop": current.get("drop") if assigned_id else None,
                 "section": term.sections.filter(pk=assigned_id).first() if assigned_id else None,
             }
@@ -798,12 +803,23 @@ def request_detail(request, pk):
                 review["conditional_sections"] = [
                     (section, drop) for section, drop in choices.values() if drop
                 ]
-                if allocation is None and choice == "requested section":
-                    review["preferred_section_id"] = row.requested_section_id
-                elif allocation and not allocation["review"]:
-                    suggested = choices.get(allocation["section_id"])
-                    if suggested and suggested[1] is None:
-                        review["preferred_section_id"] = allocation["section_id"]
+                requested_ids = {section.pk for section in requested_sections}
+                review["requested_options"] = [
+                    (section, drop) for section, drop in choices.values()
+                    if section.pk in requested_ids
+                ]
+                review["other_options"] = [
+                    (section, drop) for section, drop in choices.values()
+                    if section.pk not in requested_ids
+                ]
+                review["unavailable_requested"] = [
+                    (section, "Student timetable needs linking" if context["missing_schedule"]
+                     else demo_tree.section_option_issue(
+                         row, section, context["review_current_sections"], balances,
+                         pending=context["pending_allocations"],
+                     ))
+                    for section in requested_sections if section.pk not in choices
+                ]
                 options = [
                     (section, {"crn": drop.crn, "course": drop.course.code} if drop else None)
                     for section, drop in choices.values()
@@ -816,6 +832,35 @@ def request_detail(request, pk):
             for section in requested_sections:
                 context["section_previews"][section.pk]["requestedChoice"] = True
         context["email_draft"] = communications.review_email_draft(row, item, demo_run)
+
+    if choice:
+        from . import decision_explanations
+
+        context["demo_reason_bullets"] = decision_explanations.verified_factors(row, demo_run)
+        context["model_placement_status"] = decision_explanations.placement_status(
+            row, demo_run, context["current_sections"], context["missing_schedule"]
+        )
+        context["model_guard_reasons"] = [
+            check["evidence"] for check in demo_run.get("paths", {}).get(str(row.pk), [])
+            if check.get("label") == "Historical class-standing guard"
+        ]
+        balances, _ = demo_tree.section_balances(term, demo_run["recommendations"],
+                                                demo_tree.review_records(term))
+        checks = {}
+        for section in term.sections.filter(pk__in=context["section_previews"], course=row.course):
+            checks[section.pk] = {
+                **decision_explanations.section_check(
+                    row, section, context["review_current_sections"],
+                    context["pending_allocations"], context["missing_schedule"], balances,
+                ),
+                "requested": section.pk in services.preferred_section_ids(row),
+                "suggested": section.pk == demo_run.get("allocations", {}).get(
+                    str(row.pk), {}).get("section_id"),
+            }
+        context["section_explanation_checks"] = checks
+        initial_id = getattr(context.get("demo_review", {}).get("section"), "pk", None)
+        initial_id = initial_id or getattr(context["initial_requested_section"], "pk", None)
+        context["initial_section_check"] = checks.get(initial_id)
 
     from .historical_test_replay import PREDICTIONS, evaluation
 

@@ -16,6 +16,7 @@ from . import services
 
 REVISION = "6043ccc73be343a4e07f67b7217c367b66167574"
 FITTED_SHA256 = "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462"
+CAPACITY_POLICY = "shared-physical-vacancies-v2"
 ARTIFACTS = Path(__file__).with_name("model_artifacts")
 
 
@@ -29,7 +30,6 @@ def build(term, roster, artifact, prepared):
     from .department_schedules import review_schedule
 
     floors = table("pr70_standing_floors.csv", "standing_floor")
-    ceilings = table("pr70_course_ceilings.csv", "ceiling")
     sections = list(term.sections.select_related("course").prefetch_related("meetings"))
     section_map = {section.pk: section for section in sections}
     records = demo_tree.review_records(term)
@@ -54,17 +54,15 @@ def build(term, roster, artifact, prepared):
         if (None in (public, occupied, room) or public <= 0
                 or baseline["starting_available"] is None):
             continue
-        headroom = max(0, room - max(public, occupied))
-        ceiling = ceilings.get(section.course.code, headroom)
-        add = min(demand[section.crn], headroom, ceiling)
-        capacity = max(occupied, public + add)
-        remaining = min(max(0, capacity - occupied), max(0, room - occupied))
-        # Keep existing agreements even when this release proposes a smaller ceiling.
-        reserved = sum(s.pk == section.pk for s in fixed_sections.values())
+        remaining = baseline["starting_available"]
+        capacity = occupied + remaining
+        reserved = sum(s.pk == section.pk and not records[pk].get("already_registered")
+                       for pk, s in fixed_sections.items())
         capacity_plan[section.crn] = {
             "published": public, "enrolled": occupied, "room_capacity": room,
-            "course_ceiling": ceiling, "suggested_extra_seats": add,
-            "available": max(remaining, reserved),
+            "capacity_policy": CAPACITY_POLICY,
+            "suggested_extra_seats": min(demand[section.crn], remaining),
+            "available": remaining,
         }
         key = "section:" + section.crn
         resources[key] = {"remaining": max(0, remaining - reserved),
@@ -73,7 +71,7 @@ def build(term, roster, artifact, prepared):
         for pool, available in shared.get(section.pk, {}).items():
             resources.setdefault("pool:" + pool, {"remaining": max(0, available)})
 
-    predictions, recommendations, paths, allocations = {}, {}, {}, {}
+    predictions, recommendations, paths, allocations, reasons = {}, {}, {}, {}, {}
     requests, options, candidates = [], [], []
     for reference, row in roster.items():
         entry = prepared["requests"][reference]
@@ -84,6 +82,7 @@ def build(term, roster, artifact, prepared):
         choice, checks = demo_tree.explain(entry["features"], artifact)
         key = str(row.pk)
         predictions[key] = choice
+        reasons[key] = demo_tree.explanation_bullets(entry["features"], artifact)
         floor = floors.get(row.course.code)
         level = row.student.class_level
         guarded = floor is not None and level > 0 and level < floor
@@ -120,6 +119,12 @@ def build(term, roster, artifact, prepared):
             allocations[key]["review"] = (
                 "Link the student's timetable first." if missing
                 else "No preferred CRN or explicit permission for any section is recorded."
+            )
+            continue
+        if any(section.crn in preferred_crns for section in current):
+            allocations[key]["review"] = (
+                "Requested section already appears in the uploaded timetable. "
+                "Confirm the existing registration; no duplicate seat is needed."
             )
             continue
         requests.append({
@@ -191,7 +196,21 @@ def build(term, roster, artifact, prepared):
         paths[departure["request_id"]].append({
             "label": "Joint section allocation", "evidence": departure["reason"], "other": "",
         })
+    timestamps = {request["request_id"]: request["submitted_at"] for request in requests}
+    ties = []
+    for tie in result.get("priority_ties", []):
+        resource = resources.get(tie["resource"], {})
+        times = [timestamps.get(key) for key in tie["request_ids"]]
+        present = [time for time in times if time]
+        ties.append({**tie, "remaining": resource.get("remaining"),
+                     "missing_timestamps": len(times) - len(present),
+                     "repeated_timestamps": len(present) - len(set(present))})
     return {"recommendations": recommendations, "paths": paths,
+            "capacity_policy": CAPACITY_POLICY,
+            "decision_reasons": reasons,
+            "input_features": {str(row.pk): prepared["requests"][reference]["features"]
+                               for reference, row in roster.items()},
+            "priority_ties": ties,
             "tree_predictions": predictions, "allocations": allocations,
             "capacity_plan": capacity_plan, "optimizer_diagnostics": result.get(
                 "optimizer_diagnostics", {}), "standing_guard": True,

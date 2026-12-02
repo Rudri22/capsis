@@ -24,6 +24,50 @@ def test_pr70_frozen_release_and_vendor_checksums():
             assert hashlib.sha256(source).hexdigest() == expected
 
 
+def test_pr70_staff_reasons_follow_the_current_tree_without_thresholds():
+    artifact = json.loads(demo_tree.ARTIFACT.read_bytes())
+    features = {field: 0 for field in artifact["input_columns"]}
+    features["major"] = "CCE"
+    bullets = demo_tree.explanation_bullets(features, artifact)
+    assert bullets
+    assert len(bullets) <= 5
+    assert all(sentence.endswith(".") for sentence in bullets)
+    assert not any("7.5" in sentence or "threshold" in sentence for sentence in bullets)
+    assert "No clash-free alternative section was available." in bullets
+
+
+@pytest.mark.django_db
+def test_request_sidebar_starts_with_model_decision_and_bullet_reasons(
+    client, a_request, admin_user, monkeypatch
+):
+    from django.urls import reverse
+
+    from workflow.setup_models import StudentSubmission
+
+    StudentSubmission.objects.create(request=a_request, answers=[{
+        "id": "preferred_sections", "label": "Preferred CRNs",
+        "value": [a_request.requested_section_id], "display": "Section 1",
+    }])
+    monkeypatch.setattr(demo_tree, "saved_run", lambda term: {
+        "recommendations": {str(a_request.pk): "requested section"},
+        "decision_reasons": {
+            str(a_request.pk): ["A clash-free alternative section was available."],
+        },
+    })
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:request", args=[a_request.pk]), {
+        "term": a_request.term_id, "drawer": "1",
+    })
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert "<h3>Model decision</h3>" in content
+    assert '<ul class="request-review-checks">' in content
+    assert "A clash-free alternative section was available." in content
+    assert "Preferred CRNs" not in content
+    assert "Why this section was recommended" not in content
+    assert "<dt>Request reason</dt>" not in content
+
+
 def test_pr70_pinned_optimizer_executes_in_isolation():
     request = {"request_id": "r1", "term_code": "202710", "prediction": "requested section",
                "requested_crn": "12345", "requested_crns": ["12345"], "any_section": False,
@@ -65,6 +109,9 @@ def test_pr70_standing_guard_and_expansion_never_register_students(a_request, mo
     monkeypatch.setattr(demo_tree, "review_records", lambda term: {})
     monkeypatch.setattr(demo_tree, "results", lambda term: {})
     monkeypatch.setattr(demo_tree, "explain", lambda features, artifact: ("requested section", []))
+    monkeypatch.setattr(demo_tree, "explanation_bullets", lambda features, artifact: [
+        "The course had enough published seats for its requests.",
+    ])
     monkeypatch.setattr(department_schedules, "review_schedule", lambda student, term: (
         [], None, None, False,
     ))
@@ -83,8 +130,36 @@ def test_pr70_standing_guard_and_expansion_never_register_students(a_request, mo
                         {"input_columns": ["class_level"]}, {"requests": {"source1": entry}})
     assert captured["requests"][0]["prediction"] == "rejected"
     assert result["capacity_plan"][section.crn]["suggested_extra_seats"] == 1
+    # The historical ceiling of two no longer hides two of the four physical places.
+    assert captured["resources"]["section:" + section.crn]["remaining"] == 4
+    assert result["capacity_policy"] == pr70.CAPACITY_POLICY
     assert result["allocations"][str(a_request.pk)]["review"] == "Standing needs review"
     assert result["tree_predictions"][str(a_request.pk)] == "requested section"
     a_request.refresh_from_db()
     assert a_request.granted_section_id is None
     assert not a_request.student.current_sections.exists()
+
+
+@pytest.mark.django_db
+def test_pr70_existing_registration_does_not_enter_seat_competition(a_request, monkeypatch):
+    a_request.student.current_sections.add(a_request.requested_section)
+    monkeypatch.setattr(pr70, "table", lambda name, field: {})
+    monkeypatch.setattr(demo_tree, "review_records", lambda term: {})
+    monkeypatch.setattr(demo_tree, "results", lambda term: {})
+
+    def unexpected_solver(*args, **kwargs):
+        pytest.fail("Existing registration must not consume another allocation slot")
+
+    monkeypatch.setattr(pr70.subprocess, "run", unexpected_solver)
+    artifact = json.loads(demo_tree.ARTIFACT.read_bytes())
+    features = {field: 0 for field in artifact["input_columns"]}
+    features["major"] = "CCE"
+    entry = {"student": a_request.student.pseudonym, "course": a_request.course.code,
+             "features": features}
+    result = pr70.build(a_request.term, {"source1": a_request}, artifact, {
+        "requests": {"source1": entry},
+    })
+    outcome = result["allocations"][str(a_request.pk)]
+    assert outcome["section_id"] is None
+    assert "no duplicate seat is needed" in outcome["review"]
+    assert result["input_features"][str(a_request.pk)] == features
