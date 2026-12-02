@@ -19,16 +19,19 @@
   <p class="product-muted">{% for section in requested_sections %}Section {{ section.number }} · CRN {{ section.crn }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
   {% endif %}
   {% if demo_reason_bullets %}
-  <p class="request-explanation-label">Factors used by the tree at request time</p>
+  <details class="request-model-reasons">
+  <summary>Why this recommendation</summary>
+  <p class="request-explanation-label">Saved demo inputs · current checks below</p>
   <ul class="request-review-checks">
     {% for reason in demo_reason_bullets %}
     <li class="mb-2">{{ reason }}</li>
     {% endfor %}
   </ul>
+  </details>
   {% else %}<p>No explanation is saved for this recommendation.</p>{% endif %}
   {% if model_guard_reasons %}<p class="request-explanation-label">Additional eligibility review</p><ul>{% for reason in model_guard_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
-  {% if demo_suggested_section %}<p><strong>Allocator's suggested section</strong><br>Section {{ demo_suggested_section.number }} · CRN {{ demo_suggested_section.crn }}</p>{% endif %}
-  {% if model_placement_status %}
+  {% if show_allocator_section %}<p><strong>Allocator's suggested section</strong><br>Section {{ demo_suggested_section.number }} · CRN {{ demo_suggested_section.crn }}</p>{% endif %}
+  {% if model_placement_status.warning %}
   <div class="request-placement-status{% if model_placement_status.warning %} product-warning{% endif %}">
     <strong>{{ model_placement_status.title }}</strong>
     <p>{{ model_placement_status.message }}</p>
@@ -40,7 +43,7 @@
   <section class="request-section-check" aria-labelledby="request-section-check-heading">
     <h4 id="request-section-check-heading">Current section check</h4>
     <p data-review-section-title>{{ initial_section_check.title|default:"Choose a section below" }}</p>
-    <p class="product-muted" data-review-section-kind>Current checks are separate from the tree's request-time reasons.</p>
+    <p class="product-muted" data-review-section-kind>Current timetable and shared seat limits</p>
     <ul data-review-section-facts>{% for fact in initial_section_check.facts %}<li>{{ fact }}</li>{% endfor %}</ul>
   </section>
   {% endif %}
@@ -90,7 +93,7 @@
     {% endif %}
     </div>
     </form>
-    <p class="product-muted" data-decision-seat-note>{% if demo_review.already_registered %}This agreement uses no additional seat.{% elif demo_review.section %}Disagree returns the seat to the section.{% elif missing_schedule %}Link the student’s timetable to check which sections fit.{% elif not demo_review.sections and not demo_review.conditional_sections %}No sections with available seats fit this timetable.{% else %}Agree adds one seat to the selected section.{% endif %} Walkthrough only.</p>
+    <p class="product-muted" data-decision-seat-note>{% if demo_review.already_registered %}No additional place was reserved.{% elif demo_review.section %}Disagree releases this reserved place.{% elif missing_schedule %}Link the student’s timetable to check which sections fit.{% elif not demo_review.sections and not demo_review.conditional_sections %}No sections with available seats fit this timetable.{% else %}Choose a section before agreeing.{% endif %}</p>
   </div>
   {% endif %}
   {% endif %}
@@ -109,13 +112,13 @@
 {% elif can_prepare_email and not demo_review %}
   <p class="product-muted">Record the department’s decision to prepare the student email.</p>
 {% endif %}
-{% for answer in row.submission.answers %}
+{% if request.GET.drawer != "1" %}{% for answer in row.submission.answers %}
 {% if answer.id != "petition_number" and answer.id != "preferred_sections" %}
 {% if request.GET.drawer != "1" or answer.id != "replay_source" and answer.id != "replay_reference" %}
 <p><strong>{{ answer.label }}</strong><br>{% if answer.value %}{{ answer.display }}{% else %}No answer{% endif %}</p>
 {% endif %}
 {% endif %}
-{% endfor %}
+{% endfor %}{% endif %}
 {% if has_test_replay %}
 <section class="product-detail-section">
   <h3>Historical decision tree test</h3>

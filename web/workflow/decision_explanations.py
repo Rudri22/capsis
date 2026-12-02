@@ -7,7 +7,7 @@ import math
 from . import demo_tree, services
 
 
-def model_factors(features, artifact):
+def model_factors(features, artifact, *, saved_demo=False):
     path, factors = [], {}
     demo_tree.walk(features, artifact, path=path)
     for node, _, _ in path:
@@ -67,6 +67,24 @@ def model_factors(features, artifact):
             )
         else:
             text = f"{label}: {value:g}."
+        if saved_demo:
+            text = text.replace("At form opening, ", "Saved estimate: ")
+            text = text.replace("at form opening.", "in the saved demo estimate.")
+            text = text.replace("Request-time data listed", "Saved inputs listed")
+            if math.isfinite(value):
+                if field == "course_unmet_room":
+                    text = (f"Estimated room space exceeded demand by {abs(value):g} places."
+                            if value < 0 else
+                            f"Demand exceeded estimated room space by {value:g} places."
+                            if value > 0 else "Demand matched estimated room space.")
+                elif field == "asked_room_seats_left_at_open":
+                    text = (f"Requested section: {value:g} places in the saved estimate."
+                            if value >= 0 else f"Requested section: {abs(value):g} over capacity "
+                            "in the saved estimate.")
+                elif field == "course_total_requests_per_seat":
+                    text = f"Course demand: {value * 100:.0f}% of published seats."
+                elif field in {"clash_free_alternatives", "n_clash_free_options"}:
+                    text = f"Saved timetable: {value:g} clash-free alternatives."
         factors[field] = text
     return list(factors.values())
 
@@ -95,12 +113,29 @@ def verified_factors(row, run):
             features = entry["features"]
         if demo_tree.walk(features, artifact) != run["tree_predictions"][key]:
             raise ValueError("The prepared inputs do not reproduce the saved tree decision")
-        return model_factors(features, artifact)
+        return model_factors(features, artifact, saved_demo=True)
     except (OSError, ValueError, KeyError, AttributeError, StopIteration):
         return demo_tree.reason_bullets(row, run)
 
 
-def placement_status(row, run, current, missing):
+def placement_status(row, run, current, missing, *, review=None):
+    if review and review.get("agreed") is False:
+        return {
+            "title": "Department decision: disagreed",
+            "message": "The saved department decision takes precedence over this model suggestion.",
+            "action": "Choose a section and agree if the department wants to change its decision.",
+            "warning": False,
+        }
+    if review and review.get("agreed"):
+        registered = review.get("already_registered", False)
+        return {
+            "title": "Existing registration confirmed" if registered
+                     else "Department agreed · pending registration",
+            "message": "No additional seat is used." if registered
+                       else "This agreement is already included in the shared seat totals.",
+            "action": "The student's actual registration is unchanged by this decision.",
+            "warning": False,
+        }
     allocation = run.get("allocations", {}).get(str(row.pk), {})
     reason = allocation.get("review", "")
     requested = services.preferred_section_ids(row)
@@ -229,7 +264,7 @@ def section_check(row, section, current, pending, missing, balances):
         facts.append("Meeting times need verification before timetable fit can be confirmed.")
     elif not conflicts and not pending_conflicts:
         facts.append(
-            "No time conflict was found with uploaded courses or other agreed allocations."
+            "No time conflict with the uploaded timetable or pending agreements."
         )
     for label, rows in (("uploaded course", conflicts), ("pending allocation", pending_conflicts)):
         for other in rows:
@@ -244,18 +279,42 @@ def section_check(row, section, current, pending, missing, balances):
             "alternative requires a section change, not a second registration."
         )
     if not held:
-        available = balances[section.pk]["available"]
+        balance = balances[section.pk]
+        available = balance["available"]
         seats = "seat" if available == 1 else "seats"
-        if balances[section.pk].get("shared_with"):
+        calculation = balance.get("seat_check", {})
+        capacity, enrolled = calculation.get("capacity"), calculation.get("enrolled")
+        if calculation and None in (capacity, enrolled):
             facts.append(
-                "This section shares physical seats with "
-                + "; ".join(balances[section.pk]["shared_with"])
-                + ". Availability subtracts combined enrollment and new approvals "
-                "across these sections, including unfilled published places."
+                "Room occupancy or capacity needs verification; no new place can be approved."
             )
-        facts.append(
-            "Seat availability has not been verified."
-            if available is None
-            else f"{available:g} additional {seats} currently available under the verified limits."
-        )
+        elif (None not in (available, capacity, enrolled)
+                and calculation.get("available") == available):
+            agreed = calculation["agreed"]
+            if enrolled + agreed > capacity:
+                facts.append(
+                    "No additional places: enrollment and agreements exceed the room limit "
+                    f"by {enrolled + agreed - capacity:g}."
+                )
+            else:
+                facts.append(
+                    f"{available:g} additional {seats} available: {capacity:g} physical places "
+                    f"− {enrolled:g} enrolled"
+                    + (f" − {agreed:g} agreed places." if agreed else ".")
+                )
+        else:
+            facts.append(
+                "Seat availability has not been verified."
+                if available is None
+                else f"{available:g} additional {seats} currently available "
+                "under the verified limits."
+            )
+        if capacity is not None and capacity != balance.get("room_capacity", capacity):
+            facts.append(f"Limiting room: {calculation['room']}.")
+        shared = calculation.get("shared_with", balance.get("shared_with", []))
+        if shared:
+            facts.append("Shared seat pool with " + "; ".join(shared) + ".")
+    if (len(conflicts) == 1 and section.pk in services.preferred_section_ids(row)
+            and not held and not pending_conflicts):
+        facts.append("Approval requires confirming the student can drop the conflicting course.")
     return {"title": f"Section {section.number} · CRN {section.crn}", "facts": facts}

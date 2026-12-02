@@ -35,7 +35,7 @@ def ledger(term, sections=None, *, replay=False):
         facts[section.pk] = {
             "starting_enrolled": enrolled, "starting_available": remaining,
             "room_capacity": room, "pools": {}, "shared_with": [],
-            "shared_enrolled": None,
+            "shared_enrolled": None, "pool_details": {},
         }
         for resource in resources or []:
             groups[resource["key"]][section.pk] = (section, resource)
@@ -59,6 +59,15 @@ def ledger(term, sections=None, *, replay=False):
         for pk, (_section, _) in members.items():
             fact = facts[pk]
             fact["pools"][key] = remaining
+            fact["pool_details"][key] = {
+                "room": entries[0][1]["room"],
+                "capacity": capacity if verified else None,
+                "enrolled": occupied if verified else None,
+                "shared_with": [
+                    f"{other.course.code} · Section {other.number} · CRN {other.crn}"
+                    for other, _ in entries if other.pk != pk
+                ],
+            }
             if fact["starting_available"] is not None:
                 fact["starting_available"] = min(fact["starting_available"], remaining)
             if len(members) > 1:
@@ -95,4 +104,16 @@ def spend(facts, used):
             "enrolled": None if fact["starting_enrolled"] is None
             else fact["starting_enrolled"] + assigned,
         }
+        if pools[pk]:
+            key = min(pools[pk], key=lambda key: pools[pk][key])
+            balances[pk]["seat_check"] = {
+                **fact["pool_details"][key], "agreed": pool_used[key],
+                "available": pools[pk][key],
+            }
+        else:
+            balances[pk]["seat_check"] = {
+                "room": "", "capacity": fact["room_capacity"],
+                "enrolled": fact["starting_enrolled"], "agreed": assigned,
+                "available": remaining, "shared_with": [],
+            }
     return balances, pools

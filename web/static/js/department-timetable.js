@@ -11,11 +11,14 @@ function renderDepartmentTimetable(target, selectedSection) {
   const check = activeId && checkData ? JSON.parse(checkData.textContent)[activeId] : null;
   if (checkData) {
     sheet.querySelector('[data-review-section-title]').textContent = check?.title || 'Choose a section below';
-    sheet.querySelector('[data-review-section-kind]').textContent = check?.suggested
-      ? "Allocator's suggested section. Selecting it does not register the student."
-      : check?.requested ? "Student-requested section. The tree's reasons above use request-time data."
-      : check ? 'Department-selected alternative. The model recommendation above has not changed.'
-      : 'Current checks are separate from the tree’s request-time reasons.';
+    sheet.querySelector('[data-review-section-kind]').textContent = check?.confirmed
+      ? 'Confirmed registration · no additional place used'
+      : check?.agreed ? 'Agreed section · pending registration'
+      : check?.suggested
+      ? "Allocator's suggested section"
+      : check?.requested ? 'Student-requested section'
+      : check ? 'Alternative preview · model recommendation unchanged'
+      : 'Current timetable and shared seat limits';
     const facts = sheet.querySelector('[data-review-section-facts]');
     facts.replaceChildren(...(check?.facts || []).map(text => {
       const item = document.createElement('li'); item.textContent = text; return item;
@@ -214,8 +217,9 @@ document.addEventListener('change', event => {
   if (agree) agree.disabled = !event.target.value;
   const seatNote = event.target.closest('.request-demo-review')?.querySelector('[data-decision-seat-note]');
   if (seatNote) seatNote.textContent = option?.dataset.alreadyRegistered
-    ? 'Agree confirms this request without using another seat.'
-    : 'Agree adds one seat to the selected section. Walkthrough only.';
+    ? 'Agree confirms this request without using another place.'
+    : event.target.value ? 'Agree reserves one place; registration is unchanged.'
+    : 'Choose a section before agreeing.';
   const confirmation = event.target.form.querySelector('[data-drop-confirmation]');
   if (confirmation) {
     confirmation.replaceChildren();

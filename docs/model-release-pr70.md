@@ -60,6 +60,17 @@ does not claim that the tree recommended the manually chosen alternative.
 Existing registrations are identified before entering allocation competition;
 confirming one does not reserve a duplicate seat or alter enrollment records.
 
+The review sidebar keeps detailed tree factors in a collapsible "Why this
+recommendation" section. Demo values are explicitly saved estimates rather than
+verified opening-day counts. Current checks show the selected section's limiting
+room arithmetic (physical places minus enrolled students and pending agreements),
+including agreements in cross-listed courses. The tightest lecture/lab resource
+is identified when it differs from the section's main room limit. Unknown room
+facts are flagged for verification instead of being described as a verified zero.
+Neutral, repeated allocator messages and repeated form answers are omitted from
+the review popup. A saved department agreement or disagreement supersedes stale
+allocator warnings; a preview never rewrites the original model factors.
+
 
 ## Shared physical seat policy
 

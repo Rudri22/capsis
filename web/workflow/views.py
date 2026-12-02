@@ -773,6 +773,11 @@ def request_detail(request, pk):
             context["demo_suggested_section"] = term.sections.filter(
                 pk=allocation["section_id"]
             ).first()
+            context["show_allocator_section"] = bool(context["demo_suggested_section"]) and (
+                context["demo_tree_recommendation"] != "Requested section"
+                or len(requested_sections) != 1
+                or allocation["section_id"] != requested_sections[0].pk
+            )
     if request.user.has_perm("core.decide_request"):
         context["can_prepare_email"] = True
         if choice and not plan and request.GET.get("drawer") == "1":
@@ -837,15 +842,19 @@ def request_detail(request, pk):
         from . import decision_explanations
 
         context["demo_reason_bullets"] = decision_explanations.verified_factors(row, demo_run)
+        records = demo_tree.review_records(term)
         context["model_placement_status"] = decision_explanations.placement_status(
-            row, demo_run, context["current_sections"], context["missing_schedule"]
+            row, demo_run, context["current_sections"], context["missing_schedule"],
+            review=records.get(row.pk),
         )
         context["model_guard_reasons"] = [
             check["evidence"] for check in demo_run.get("paths", {}).get(str(row.pk), [])
             if check.get("label") == "Historical class-standing guard"
         ]
-        balances, _ = demo_tree.section_balances(term, demo_run["recommendations"],
-                                                demo_tree.review_records(term))
+        balances, _ = demo_tree.section_balances(term, demo_run["recommendations"], records)
+        agreed_id = demo_tree.assigned_sections(
+            term, demo_run["recommendations"], records
+        ).get(row.pk)
         checks = {}
         for section in term.sections.filter(pk__in=context["section_previews"], course=row.course):
             checks[section.pk] = {
@@ -854,6 +863,9 @@ def request_detail(request, pk):
                     context["pending_allocations"], context["missing_schedule"], balances,
                 ),
                 "requested": section.pk in services.preferred_section_ids(row),
+                "agreed": section.pk == agreed_id,
+                "confirmed": section.pk == agreed_id
+                and records.get(row.pk, {}).get("already_registered", False),
                 "suggested": section.pk == demo_run.get("allocations", {}).get(
                     str(row.pk), {}).get("section_id"),
             }

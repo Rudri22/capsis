@@ -186,6 +186,9 @@ html:has(#course-requests) { overflow-anchor: none; }
 .request-review-checks { margin-bottom: 0; padding-left: 1.4rem; }
 .request-review-checks li { padding-left: .3rem; }
 .request-explanation-label { font-size: .85rem; color: #6b6265; margin-bottom: .5rem; }
+.request-model-reasons { margin-top: .75rem; }
+.request-model-reasons > summary { font-weight: 600; font-size: .9rem; }
+.request-model-reasons[open] > summary { margin-bottom: .4rem; }
 .request-placement-status { padding: .85rem; background: #f7f5f2; border-left: 3px solid #a49a91; margin: 1rem 0; }
 .request-placement-status p { margin: .5rem 0 0; }
 .request-section-check { border-top: 1px solid #eee6ea; padding-top: .9rem; margin-top: 1rem; }

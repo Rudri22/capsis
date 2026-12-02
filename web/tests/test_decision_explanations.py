@@ -34,6 +34,15 @@ def test_unknown_factor_is_not_described_as_zero_or_available_space():
     assert "0 room seats" not in factors[0]
 
 
+def test_saved_demo_estimate_is_not_presented_as_verified_opening_day_counts():
+    factors = explanations.model_factors(
+        {"asked_room_seats_left_at_open": 26}, split_on("asked_room_seats_left_at_open"),
+        saved_demo=True,
+    )
+    assert "saved estimate" in factors[0]
+    assert "at form opening" not in factors[0]
+
+
 @pytest.mark.django_db
 def test_live_registration_takes_precedence_over_an_old_allocator_warning(a_request):
     run = {"allocations": {str(a_request.pk): {
@@ -76,3 +85,38 @@ def test_selected_section_checks_explain_pending_conflicts_and_available_seats(a
     assert any("Time conflict with pending allocation" in fact for fact in result["facts"])
     assert any("2 additional seats" in fact for fact in result["facts"])
     assert not any("No time conflict" in fact for fact in result["facts"])
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("agreed", [True, False])
+def test_saved_department_decision_replaces_stale_allocator_warning(a_request, agreed):
+    result = explanations.placement_status(a_request, {"allocations": {str(a_request.pk): {
+        "review": "Same-priority competition", "section_id": None,
+    }}}, [], False, review={"agreed": agreed})
+    assert not result["warning"]
+    assert "priority" not in result["title"].lower()
+    assert ("pending registration" if agreed else "disagreed") in result["title"]
+
+
+@pytest.mark.django_db
+def test_current_shared_seat_explanation_includes_other_course_agreements(a_request):
+    from tests.test_physical_capacity import crosslisted
+    from workflow.physical_capacity import ledger, spend
+
+    first, second = crosslisted(a_request.term, 8)
+    balances, _ = spend(ledger(a_request.term), {first.pk: 1, second.pk: 2})
+    result = explanations.section_check(a_request, first, [], [], False, balances)
+    assert any("4 additional seats available: 40 physical places − 33 enrolled − 3 agreed places"
+               in fact for fact in result["facts"])
+    assert any("EECE 690" in fact for fact in result["facts"])
+
+
+@pytest.mark.django_db
+def test_unverified_shared_room_does_not_claim_a_verified_zero_seat_limit(a_request):
+    result = explanations.section_check(a_request, a_request.requested_section, [], [], False, {
+        a_request.requested_section_id: {"available": 0, "seat_check": {
+            "capacity": None, "enrolled": None, "agreed": 0, "available": 0,
+        }},
+    })
+    assert any("needs verification" in fact for fact in result["facts"])
+    assert not any("under the verified limits" in fact for fact in result["facts"])
