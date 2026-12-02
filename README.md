@@ -3,6 +3,8 @@
 Course request review for the AUB EECE department. Staff collect requests, match student
 timetables, review model recommendations and record department decisions.
 
+For EECE 490 application review, start with the [grading evidence guide](docs/grading-evidence.txt).
+
 ## Current release
 
 The website uses Karen’s selected **10-input decision tree** from

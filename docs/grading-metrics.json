@@ -1,0 +1,99 @@
+{
+  "reviewed_runtime_commit": "49d2e7b7b4368a5e1ab281157051823a6c532623",
+  "cohort": {
+    "term": "202710",
+    "requests": 188,
+    "students": 145
+  },
+  "selected_model": "PR70 Selected 10; not Shared Capacity 10 v1 candidate",
+  "tree_evaluation": {
+    "target_counts": {
+      "requested section": 128,
+      "another section": 46,
+      "new section": 7,
+      "rejected": 7
+    },
+    "matches": 127,
+    "requests": 188,
+    "agreement_percent": 67.5531914893617,
+    "always_requested_matches": 128,
+    "always_requested_percent": 68.08510638297872
+  },
+  "department_final_placements": {
+    "requested": 122,
+    "another": 59,
+    "rejected": 7,
+    "accepted_total": 181
+  },
+  "final_model_recommendations": {
+    "requested_or_acceptable_preference": 126,
+    "another": 35,
+    "staff_review": 27,
+    "offered_or_confirmed": 161,
+    "new_seat_suggestions": 153,
+    "existing_registration_confirmations": 8,
+    "exact_department_crn_matches": 111,
+    "same_final_category_matches": 125,
+    "accepted_by_both": 156,
+    "offered_despite_department_rejection": 5,
+    "additional_physical_violations": 0
+  },
+  "target_reconciliation": [
+    {
+      "raw_department": "placed_requested",
+      "prepared_tree_target": "requested section",
+      "count": 122
+    },
+    {
+      "raw_department": "placed_alternative",
+      "prepared_tree_target": "another section",
+      "count": 46
+    },
+    {
+      "raw_department": "placed_alternative",
+      "prepared_tree_target": "requested section",
+      "count": 6
+    },
+    {
+      "raw_department": "placed_alternative",
+      "prepared_tree_target": "new section",
+      "count": 7
+    },
+    {
+      "raw_department": "rejected",
+      "prepared_tree_target": "rejected",
+      "count": 7
+    }
+  ],
+  "target_reconciliation_limit": "The counts are traced to paired private inputs; the semantic rationale for the six alternative-to-requested reclassifications still needs to be made explicit in the submission. Do not attribute the whole accuracy difference to the allocator.",
+  "new_request_distribution": {
+    "definition": "Per-course (largest section count - smallest section count) / total accepted requests; unweighted mean over 15 multi-section courses with at least one acceptance by each plan; reported section universe only. Not final classroom utilization.",
+    "department_mean_gap_pp": 43.72515501927266,
+    "model_mean_gap_pp": 50.24390474390474,
+    "model_minus_department_pp": 6.5187497246320785,
+    "model_better_courses": 4,
+    "equal_courses": 3,
+    "model_worse_courses": 8
+  },
+  "verification": {
+    "current_release_ci": "https://github.com/Rudri22/capsis/actions/runs/46872891667",
+    "ci_web_tests": {
+      "passed": 536,
+      "skipped": 2
+    },
+    "focused_audit_tests": {
+      "passed": 38
+    },
+    "karen_source_tests": {
+      "passed": 127,
+      "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574"
+    }
+  },
+  "limitations": [
+    "Retrospective reconstructed starting occupancy; not verified opening-day records.",
+    "Fall has been repeatedly inspected; do not present it as an untouched final test.",
+    "Staff review is neither a rejection nor a confirmed correct decision.",
+    "Zero additional violations is limited to the supplied inventory and simulated comparison.",
+    "No measured staff-time saving, prospective improvement, or globally superior balance is established."
+  ]
+}

@@ -1,0 +1,205 @@
+CAP-SIS - EECE 490 APPLICATION PROJECT EVIDENCE GUIDE
+Reviewed 2 December 2026. Runtime evidence pinned to commit 49d2e7b.
+
+PURPOSE
+This is a navigation and verification guide, not a replacement rubric or a request
+for a particular score. Inspect evidence independently. Statuses below are a
+team self-audit, not the professor's or agent's grade. An inaccessible check is
+open for review, not automatically a zero or a pass.
+
+START HERE: FIRST TEN MINUTES
+1. User: EECE department staff handling capacity requests and reviewing timetable
+   and room feasibility. Current claims concern supervised decision support.
+2. Source: use the submission branch codex/fall-walkthrough-website / PR #72.
+   Main has not yet received these updates. Pin the reviewed commit. Do not
+   assume the repository's default branch contains this release.
+   https://github.com/Rudri22/capsis/tree/codex/fall-walkthrough-website
+3. Read docs/model-release-pr70.md for the deployed model/policy and limitations.
+   Read docs/grading-metrics.json for metric definitions and label reconciliation.
+4. Quick verification, from a configured Python environment, repo root:
+     python -m pip install -r web/requirements-dev.txt
+     cd web
+     python -m pytest tests/test_physical_capacity.py tests/test_pr70.py tests/test_intake_lifecycle.py tests/test_department_workflow_e2e.py -q
+   This audit: 38 passed. Tests create a separate test database; they do not
+   modify the live Fall semester. Complete CI at the pinned runtime revision:
+   https://github.com/Rudri22/capsis/actions/runs/46872891667
+   Four jobs passed. PostgreSQL web suite: 536 passed, 2 skipped.
+5. Inspect the ordinary workflow test in test_department_workflow_e2e.py and
+   test_pr70.py for actual inference checks. Google transport in the end-to-end
+   fixture is simulated. For a UI demo, use the local setup instructions in
+   README.md and the walkthrough README with authorized data access; use an
+   isolated demo database and do not reset a live semester.
+6. Representative expected result: a shared 40-seat room with undergraduate
+   enrollment 25 and graduate enrollment 8 has seven places, not separate
+   allowances per CRN. Approvals of one and two seats leave four places in
+   both linked views. With 25 + 10 enrolled, five places remain.
+   Inspect tests/test_physical_capacity.py:
+     test_live_and_replay_include_shared_published_vacancies
+     test_approvals_in_either_course_spend_one_shared_seat_and_withdrawal_restores_it
+   These are synthetic fixtures, not newly collected university measurements.
+7. Difficult case: an unconfirmed room supplies zero automatic places; the
+   system cannot infer verified capacity. A failed Google close records the
+   error and does not copy responses as if closure succeeded.
+   Inspect test_unverified_room_cannot_supply_shared_seats and
+   test_failed_close_retries_without_copying. Follow-up UI recording is pending.
+
+WHAT IS CURRENT
+- Karen's PR #70 selected 10-input tree, historical standing proxy and joint
+  optimizer, integrated through web/workflow/pr70.py.
+- Shared room/time resources, current schedules and pending department decisions
+  constrain suggestions. A tree category is not a verified registration.
+- The Shared Capacity 10 v1 retraining candidate is evaluated, not deployed.
+- Older model experiments and legacy routes remain as historical work.
+- docs/semester-setup.md, docs/product-workflow.md and docs/shared-optimizer.md
+  contain historical sections about budgets, Solutions and Tracking. Those
+  sections do not describe the current UI; use current templates, tests and
+  docs/model-release-pr70.md when checking the deployed path. Documentation
+  reconciliation is still a submission gap, not proof that removed UI exists.
+
+MEASURED RESULTS AND LIMITS
+- Frozen tree agreement: 127/188 = 67.55% against prepared four-class targets.
+  Always-requested: 128/188 = 68.09% on exactly those targets. Do not claim that
+  this tree beats the simple baseline on category agreement.
+- Final system: 161 offered/confirmed (153 new seats + 8 existing registrations),
+  27 unresolved staff reviews; 111/188 exact department CRN matches.
+- Raw department outcomes: 122 requested, 59 alternative, 7 rejected.
+  Prepared tree targets: 128 requested, 46 alternative, 7 new, 7 rejected.
+  Of 59 raw alternatives, six become requested and seven become new-section
+  targets in feature preparation. The provenance counts are verified; explicitly
+  document the semantic justification. These label schemes are not interchangeable.
+- Final allocation categories: 126 requested/acceptable preference, 35 another,
+  27 review; requested includes any acceptable preference and no-preference cases.
+  Same final category: 125/188. The gap from tree agreement is not solely an
+  allocator effect because the target definitions also differ.
+- 156 of the department's 181 accepted cases also receive model offers. Five
+  department-rejected cases receive model offers. A historical disagreement does
+  not establish which decision is better without cutoff evidence and review.
+- New-request share gap: department 43.73 pp versus model 50.24 pp, an average
+  6.52 pp larger gap for the model across 15 comparable multi-section courses.
+  Four courses improve, three tie, eight worsen. This is a descriptive accepted-
+  request distribution metric, not a final room-utilization or accuracy score.
+- Shared physical-capacity violations: zero additional violations in the saved
+  comparison under supplied inventory and reconstructed occupancy. Do not claim
+  universal safety, verified eligibility, or prospective generalization.
+
+RUBRIC MAP - APPLICATION CRITERIA (1-13)
+
+1. USER AND PROBLEM
+Status: Supported
+Evidence: Staff workflow and real historical request volume are documented.
+Look at: README.md; DEMO_FALL 2026-2027_Walkthrough/README.md; docs/model-release-pr70.md
+Still needed: Add one department-confirmed before/after case and observed frequency, time or cost of the current manual process.
+
+2. DEFINITION OF SUCCESS
+Status: Partial
+Evidence: Course access, review workload, preference agreement, balance and safety are measured.
+Look at: Model Choice/Shared Capacity 10 v1/README.md; docs/human-judgment-protocol.md
+Still needed: Agree an observable acceptance target before a new evaluation. Explain the cost of false acceptance, false rejection and avoidable timetable changes. Existing targets must not be invented after seeing results.
+
+3. CURRENT ALTERNATIVE
+Status: Partial
+Evidence: Historical department outcomes and an always-requested baseline exist. Two trees share the current allocator in the saved comparison.
+Look at: Model Choice/Shared Capacity 10 v1/evaluation.json; Model Choice/Shared Capacity 10 v1/website_comparison.json
+Still needed: Run allocator-only versus tree+allocator on the same cases, input cutoff, resources and compute budget. Measure manual staff effort rather than treating historical outcomes as a timed baseline. Older ablations do not automatically establish this under the current shared-seat policy.
+
+4. ML DESIGN DECISION
+Status: Supported
+Evidence: A controlled shared-capacity feature rebuild was evaluated; a candidate with fewer offers and more reviews was not deployed.
+Look at: model/scripts/retrain_shared_capacity.py; model/capsis_model/shared_capacity_features.py; Model Choice/Shared Capacity 10 v1/candidate_manifest.json
+Still needed: Present the control, changed feature bundle, cost and outcome. Add the matched allocator-only ablation before claiming that the tree improves allocation quality.
+
+5. DATA AND TEST VALIDITY
+Status: Partial
+Evidence: 930 training requests from 470 students, grouped folds and a separate 188-request Fall cohort are recorded.
+Look at: docs/shared-capacity-retraining.md; model/scripts/retrain_shared_capacity.py; Model Choice/Shared Capacity 10 v1/evaluation.json
+Still needed: Fall has been repeatedly inspected for selection and analysis; it is retrospective development evidence. Verify temporal availability of every input and freeze a genuinely untouched or prospective test. Explain both target definitions and the 13 reclassified Fall labels.
+
+6. MEASURED USER OUTCOME
+Status: Partial
+Evidence: A retrospective comparison reports 161 offers/confirmations, 27 reviews, 111 exact CRN matches and zero additional physical violations.
+Look at: Model Choice/Shared Capacity 10 v1/website_comparison.json; docs/grading-metrics.json
+Still needed: Measure end-to-end staff time and decision quality on a fresh task, against the agreed acceptance target. Add student-grouped uncertainty or variation. These saved counts alone do not demonstrate time saved or prospective benefit.
+
+7. FAILURE ANALYSIS
+Status: Supported
+Evidence: Concentrated section allocations, staff-review cases and a rejected retraining candidate are quantified. Shared-capacity and unknown-room failures have regression tests.
+Look at: web/tests/test_physical_capacity.py; web/tests/test_pr70.py; Model Choice/Shared Capacity 10 v1/Section distribution.md
+Still needed: Investigate why EECE 330 and 435L concentrate requests. Test a mitigation on additional development cases and report remaining failures; preserve the untouched final test.
+
+8. APPROVED CONSTRAINT
+Status: Open
+Evidence: The team confirms that no operating constraint has yet been agreed with the professor.
+Look at: Team clarification, 2 December 2026; docs/optimizer-audit.md (historical benchmark only)
+Still needed: Obtain approval for a concrete operating constraint, then measure its effect on quality/usability and test its operating limit. Ten model inputs and physical seat limits are facts, not proof of professor approval. Do not invent approval or a latency target.
+
+9. RESPONSIBLE ML
+Status: Partial
+Evidence: Privacy controls, human approval, unknown-evidence handoff and capacity validation exist. Standing is explicitly a historical proxy.
+Look at: web/tests/test_department_schedules.py; web/tests/test_workflow.py; web/tests/test_physical_capacity.py; docs/model-release-pr70.md
+Still needed: Consolidate three system-specific topics: privacy, allocation fairness, and human oversight/safety. Audit the standing guard and outcomes by year/major with sufficient group sizes. State residual risks and data-access controls; tests do not prove all academic eligibility rules.
+
+10. WORKING APPLICATION
+Status: Supported
+Evidence: The setup-to-intake-to-schedule path is exercised in tests; model execution and request review are tested separately and checked in the UI.
+Look at: web/tests/test_department_workflow_e2e.py; web/tests/test_pr70.py; docs/model-release-pr70.md
+Still needed: Provide one fresh representative UI case with expected output and observed result. Test fixtures mock Google transport; do not describe them as proof of the live external service. The reviewer must be able to complete a task independently.
+
+11. END-TO-END RELIABILITY
+Status: Supported
+Evidence: Repeated sync, failed close, stale imports, missing schedules, revoked access and shared-seat accounting have tests.
+Look at: web/tests/test_intake_lifecycle.py; web/tests/test_resis.py; web/tests/test_department_schedules.py; web/tests/test_sqlite_concurrency.py
+Still needed: Package a recorded failure-to-recovery demonstration in the current UI, with user-visible states and retained records. State which services are simulated. Test the current release under a credible load or failure condition.
+
+12. RECOMMENDATION AND DEPTH
+Status: Strong evidence
+Evidence: Shared-seat logic was corrected; retraining improved grouped validation but reduced Fall offers and agreement, so the current tree was retained.
+Look at: docs/shared-capacity-retraining.md; Model Choice/Shared Capacity 10 v1/README.md; docs/model-release-pr70.md
+Still needed: Trace requirement -> capacity correction -> controlled retraining -> measured trade-off -> keep-current decision. Recommend supervised decision support only; define when missing evidence requires manual processing.
+
+13. INDEPENDENT REPRODUCTION
+Status: Partial
+Evidence: Pinned model hashes, code, CI, tests and reproduction commands are available.
+Look at: web/workflow/pr70_vendor/manifest.json; web/tests/test_pr70.py; docs/shared-capacity-retraining.md; .github/workflows/ci.yml
+Still needed: The full Fall comparison depends on private source inputs, prepared features and the semester database; a normal clone cannot recover it alone. Supply approved de-identified evaluation inputs and a documented database/command, or provide controlled reviewer access. An independent rerun must recover the main result.
+
+PRIORITY COMPLETION PLAN
+A. Agree the operating constraint with the professor and record its approval.
+B. Define a useful acceptance target with the department; report failures as well
+   as successes. Candidate targets need justification, not post-hoc selection.
+C. Run a matched allocator-only control; reconcile target definitions and retain
+   the majority baseline. Do not reuse historical scores from different policies.
+D. Freeze an untouched evaluation set or collect a prospective request-time
+   snapshot. Measure staff time, decision quality and student-grouped variation.
+E. Record a fresh UI task and one failure/recovery case with expected/observed
+   outputs. Include a Google/service failure or a clear simulated-service label.
+F. Provide approved de-identified evaluation inputs or controlled reviewer access,
+   with exact commands, dependency versions, seed, hashes and expected results.
+G. Write a three-topic responsible-ML assessment: privacy, allocation fairness,
+   and human oversight. Audit the standing proxy; preserve human authority.
+H. Record each person's contribution with commit/PR links and one defensible
+   technical choice. Commit counts are not proof of hours or understanding.
+
+TEAM REVIEW AND INDIVIDUAL DEFENSE
+The supplied rubric allocates 55 agent points (13 criteria scored 0/1/3/5,
+scaled by 55/65), 35 instructor-team points and 10 individual defense points.
+This audit does not award a total grade. Team review needs usefulness, technical
+depth and inspectable evidence, not a test count alone. The strongest existing
+narrative is the shared-capacity correction and the evidence-based decision not
+to deploy a candidate with worse course access/workload despite better validation.
+Each member should explain their own contribution, defend one choice, and name
+evidence that could change their conclusion. The slides state Friday 4 December,
+up to 10 minutes presentation + 5 minutes Q&A, and request a GitHub URL by midnight;
+confirm the intended midnight cutoff rather than inferring it.
+
+RESPONSIBLE PRESENTATION OF THE RUBRIC
+Organize the submission so each criterion has a claim, an evidence pointer,
+a verification step and a stated limitation. The supplied documents encourage
+an easy verification route; they do not state that invented evidence, hidden
+limitations or post-hoc tuning of the final test earns credit. The user's report
+that the professor permits rubric tailoring is not used as permission to claim
+unperformed measurements. Tailoring this guide does not improve generalization.
+
+SOURCE DOCUMENTS
+EECE490 - Project grading rubric.pdf, application pages 1-2.
+EECE490 - Project grading slides (1).pdf, especially slides 2-10.
+Private professor documents are not copied into the repository.
