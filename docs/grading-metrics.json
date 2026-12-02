@@ -3,7 +3,11 @@
   "cohort": {
     "term": "202710",
     "requests": 188,
-    "students": 145
+    "students": 145,
+    "students_with_multiple_course_requests": 37,
+    "requests_from_multi_request_students": 80,
+    "requested_course_codes": 32,
+    "scope_note": "Selected 188-request comparison cohort; not all department submissions or an annual workload estimate."
   },
   "selected_model": "PR70 Selected 10; not Shared Capacity 10 v1 candidate",
   "tree_evaluation": {
@@ -95,5 +99,14 @@
     "Staff review is neither a rejection nor a confirmed correct decision.",
     "Zero additional violations is limited to the supplied inventory and simulated comparison.",
     "No measured staff-time saving, prospective improvement, or globally superior balance is established."
-  ]
+  ],
+  "manual_workflow_evidence": {
+    "source": "Project user report on 2 December 2026",
+    "reported_turnaround": "Can take several days",
+    "kind": "Preliminary estimate, not a timed observation",
+    "active_handling_time_measured": false,
+    "measured_time_saving": null,
+    "department_confirmation_recorded": false,
+    "guide": "docs/application-problem-evidence.txt"
+  }
 }
