@@ -1,0 +1,63 @@
+CAP-SIS - RESPONSIBLE ML: CURRENT EVIDENCE AND REMAINING RISKS
+Application criterion 9 | 2 December 2026
+
+1. PRIVACY AND ACCESS
+Who can be affected: requesting students whose IDs, schedules, notes or contact
+information could reveal personal academic information.
+Evidence: the form collects identifying data for schedule linkage. The department
+schedule import/export routes enforce staff permissions and exported evidence
+uses student codes. The actual raw-ID exclusion and access checks are exercised by
+web/tests/test_department_schedules.py::test_upload_and_export_are_staff_only_and_export_uses_pseudonyms.
+Private source files and the historical individual-case packet stay local. The
+current evidence guide uses aggregates. This is data minimization, not a claim
+that CAP-SIS never collects IDs or that coded records are anonymous.
+Residual risk: schedules/notes may reidentify a student; authorized access is not
+permission for public release. Review permissions, retention and source-history
+contents before sharing. Historical model branches contain source datasets and
+must not be made public without data review. Confirm authorized grading access.
+
+2. ALLOCATION FAIRNESS AND THE STANDING PROXY
+Who can be affected: lower-standing students and students whose recorded major,
+class or priorities do not adequately represent a legitimate academic exception.
+Evidence: web/workflow/pr70.py uses a course's historical minimum class standing
+as a rejection proxy. Its explanation explicitly requires department review and
+states that it does not verify prerequisites. Check
+web/tests/test_pr70.py::test_pr70_standing_guard_and_expansion_never_register_students.
+Historical agreement is not a fairness or correctness certificate. The saved
+Fall comparison includes five model offers for department-rejected cases and
+27 unresolved placement cases; these require interpretation, not relabelling.
+Residual risk: historical practices can encode inequity, and an exceptional but
+eligible junior can be blocked by the proxy. No empirical fairness parity is
+claimed. Compare error, offer and handoff rates by standing/major with appropriate
+small-group protection, and review overrides against actual academic evidence.
+
+3. SAFETY, TRANSPARENCY AND HUMAN AUTHORITY
+Who can be affected: the requester, other students competing for shared places,
+and staff relying on a recommendation that appears more certain than its inputs.
+Evidence: the physical ledger counts cross-listed enrollment together; approvals
+spend the same shared seats and a withdrawal restores them. Unknown rooms cannot
+supply automatic capacity. Multiple meetings constrain allocation. Verify
+web/tests/test_physical_capacity.py and web/tests/test_review_capacity_reference.py.
+The interface separates saved model reasons from current section checks and
+requires staff action. Proposals do not register a student; existing registrations
+consume no duplicate seat. Verify web/tests/test_pr70.py and
+web/tests/test_capacity_model_evaluation.py for source and comparison safeguards.
+Residual risk: zero additional violations in one reconstructed archive does not
+prove universal safety; incomplete inventories can omit another room user. A
+simple explanation can encourage automation bias, and staff must still verify
+transcripts, prerequisites and exceptions. Controlled failure tests and a fresh
+UI handoff demonstration are needed before relying on unattended operation.
+
+MOST CONSEQUENTIAL DESIGN CHECK
+A shared room can be overbooked if each cross-listed CRN is treated as an
+independent pool. The current ledger addresses this with one physical balance.
+The synthetic 40-seat room with 25 + 8 enrolled has seven places; approvals of
+one + two leave four. The tests also check uncertain capacity, a tighter lab,
+withdrawal and multiple course pairs. These show the protection under controlled
+inputs; they do not certify every real university room or academic rule.
+
+RUBRIC INTERPRETATION
+Three system-specific topics now have evidence, affected users, working
+protections and residual risks. This supports the written responsible-ML
+assessment. A measured subgroup audit and independent operational checks remain
+needed for deeper verification; no completed fairness study is claimed.

@@ -91,10 +91,10 @@ Look at: docs/application-problem-evidence.txt; docs/grading-metrics.json; DEMO_
 Department confirmation: Recorded; no longer missing. Strengthen the evidence with the confirming staff role/date if available and authorized redacted case access. Formal timing remains useful for workload quantification and measured user benefit; the blank observation record is not a completed study.
 
 2. DEFINITION OF SUCCESS
-Status: Partial
-Evidence: Course access, review workload, preference agreement, balance and safety are measured.
-Look at: Model Choice/Shared Capacity 10 v1/README.md; docs/human-judgment-protocol.md
-Still needed: Agree an observable acceptance target before a new evaluation. Explain the cost of false acceptance, false rejection and avoidable timetable changes. Existing targets must not be invented after seeing results.
+Status: Supported
+Evidence: The already agreed priorities are explicit: hard feasibility, then course access, section balance, department work and finally historical matching. An observable ordered comparison condition and error consequences are documented and regression-tested.
+Look at: docs/application-success-criteria.txt; web/workflow/management/commands/evaluate_capacity_model.py; web/tests/test_capacity_model_evaluation.py
+Still needed: Measure the benefit against this condition on fresh matched cases. The professor-approved operating constraint is a separate open criterion, not a reason to ask again for the user priorities already supplied.
 
 3. CURRENT ALTERNATIVE
 Status: Partial
@@ -133,10 +133,10 @@ Look at: Team clarification, 2 December 2026; docs/optimizer-audit.md (historica
 Still needed: Obtain approval for a concrete operating constraint, then measure its effect on quality/usability and test its operating limit. Ten model inputs and physical seat limits are facts, not proof of professor approval. Do not invent approval or a latency target.
 
 9. RESPONSIBLE ML
-Status: Partial
-Evidence: Privacy controls, human approval, unknown-evidence handoff and capacity validation exist. Standing is explicitly a historical proxy.
-Look at: web/tests/test_department_schedules.py; web/tests/test_workflow.py; web/tests/test_physical_capacity.py; docs/model-release-pr70.md
-Still needed: Consolidate three system-specific topics: privacy, allocation fairness, and human oversight/safety. Audit the standing guard and outcomes by year/major with sufficient group sizes. State residual risks and data-access controls; tests do not prove all academic eligibility rules.
+Status: Supported
+Evidence: A three-topic design assessment covers privacy/access, fairness and the standing proxy, and safety/transparency/human oversight, with affected people, code/tests, protections and remaining risks.
+Look at: docs/responsible-ml-evidence.txt; web/tests/test_department_schedules.py; web/tests/test_pr70.py; web/tests/test_physical_capacity.py
+Still needed: Empirical standing/major outcome audit, authorized data access and independent failure/operational validation. The written assessment does not claim completed fairness measurement or official prerequisite verification.
 
 10. WORKING APPLICATION
 Status: Supported
@@ -164,8 +164,8 @@ Still needed: The full Fall comparison depends on private source inputs, prepare
 
 PRIORITY COMPLETION PLAN
 A. Agree the operating constraint with the professor and record its approval.
-B. Define a useful acceptance target with the department; report failures as well
-   as successes. Candidate targets need justification, not post-hoc selection.
+B. Apply the documented course-first success condition on fresh matched cases;
+   report failures as well as successes. The user priority order is already known.
 C. Run a matched allocator-only control; reconcile target definitions and retain
    the majority baseline. Do not reuse historical scores from different policies.
 D. Freeze an untouched evaluation set or collect a prospective request-time
@@ -174,8 +174,8 @@ E. Record a fresh UI task and one failure/recovery case with expected/observed
    outputs. Include a Google/service failure or a clear simulated-service label.
 F. Provide approved de-identified evaluation inputs or controlled reviewer access,
    with exact commands, dependency versions, seed, hashes and expected results.
-G. Write a three-topic responsible-ML assessment: privacy, allocation fairness,
-   and human oversight. Audit the standing proxy; preserve human authority.
+G. Use the documented three-topic responsible-ML assessment and complete its
+   empirical standing/major audit; preserve human authority.
 H. Record each person's contribution with commit/PR links and one defensible
    technical choice. Commit counts are not proof of hours or understanding.
 

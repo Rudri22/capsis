@@ -130,11 +130,12 @@ def evaluate(term, candidate_path, inputs_path, decisions_path, output):
             "additional_physical_violations": 0,
         }
     base, new = summary["baseline"], summary["shared_capacity"]
-    # These are the user's priorities: distribution, course access, staff work.
-    priorities = ("mean_course_projected_room_fill_spread_pp",
-                  "section_offers_or_existing_confirmations",
-                  "unresolved_staff_review")
-    signs = (1, -1, 1)
+    # Course access takes precedence; agreement only breaks otherwise equal results.
+    priorities = ("section_offers_or_existing_confirmations",
+                  "mean_course_projected_room_fill_spread_pp",
+                  "unresolved_staff_review",
+                  "exact_department_crn_matches")
+    signs = (-1, 1, 1, -1)
     verified = all(base[key] is not None and new[key] is not None for key in priorities)
     better = verified and (
         tuple(new[key] * sign for key, sign in zip(priorities, signs, strict=True)) < tuple(
@@ -145,6 +146,7 @@ def evaluate(term, candidate_path, inputs_path, decisions_path, output):
         "candidate_eligible_for_review": better,
         "deployment_decision": "requires_review" if better else "retain_current_model",
         "policy": pr70.CAPACITY_POLICY,
+        "comparison_priorities": list(priorities),
         "distributions": {course: {name: dict(counts) for name, counts in data.items()}
                           for course, data in sorted(distributions.items())},
         "notes": ["No department decisions, registrations, or saved model runs were changed.",

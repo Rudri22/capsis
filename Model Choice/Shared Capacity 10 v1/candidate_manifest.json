@@ -18,5 +18,12 @@
     "student_data_committed": false,
     "department_reviews_preserved": 4
   },
-  "source_hash_normalization": "CRLF normalized to LF"
+  "source_hash_normalization": "CRLF normalized to LF",
+  "comparison_priority_order": [
+    "section_offers_or_existing_confirmations",
+    "mean_course_projected_room_fill_spread_pp",
+    "unresolved_staff_review",
+    "exact_department_crn_matches"
+  ],
+  "comparison_policy_corrected_on": "2026-12-02"
 }

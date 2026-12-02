@@ -2,8 +2,9 @@
 
 **Recommendation: retain the current website tree with the corrected shared-capacity allocator.**
 The retrained candidate is saved here for review and is not the website's default.
-It has a very small room-balance gain, but fewer course offers, more staff reviews,
-and lower Fall department agreement. No department reviews or registrations were changed.
+The agreed comparison order is course access, section balance, department work,
+then historical matching. It has a very small room-balance gain, but fewer course
+offers, more staff reviews, and lower Fall department agreement. No department reviews or registrations were changed.
 
 | Measure | Current tree | Retrained candidate |
 |---|---:|---:|
@@ -72,3 +73,13 @@ selected tree. A retraining candidate is not automatically promoted after evalua
 
 Private fitted artifacts, paired model inputs, per-request evidence and raw
 allocator outputs remain in `.local/shared-capacity-10-v1-final/`, outside Git.
+
+## Comparison-order correction (2 December 2026)
+
+The offline evaluator previously checked room balance before course access. It now
+uses the agreed course-first order, followed by balance, unresolved reviews and
+exact CRN matching. A fresh comparison reproduced every saved aggregate and
+section distribution. The candidate now correctly returns `retain_current_model`
+rather than qualifying on its small balance gain while offering three fewer courses.
+The previous verdict and ordering are recorded in `website_comparison.json`; tree
+weights, case outputs and department decisions were not rewritten.

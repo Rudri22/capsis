@@ -23,9 +23,15 @@
       "additional_physical_violations": 0
     }
   },
-  "candidate_eligible_for_review": true,
-  "deployment_decision": "requires_review",
+  "candidate_eligible_for_review": false,
+  "deployment_decision": "retain_current_model",
   "policy": "shared-physical-vacancies-v2",
+  "comparison_priorities": [
+    "section_offers_or_existing_confirmations",
+    "mean_course_projected_room_fill_spread_pp",
+    "unresolved_staff_review",
+    "exact_department_crn_matches"
+  ],
   "distributions": {
     "EECE 310": {
       "department": {
@@ -467,5 +473,17 @@
     "Section-count L1 includes accepted-total differences; lower is closer.",
     "Room-fill spread is the mean gap between a course's fullest and emptiest limiting physical groups; lower is more even.",
     "Archived schedules and simulated occupancy make this retrospective evidence."
-  ]
+  ],
+  "comparison_policy_update": {
+    "recorded_on": "2026-12-02",
+    "previous_priority_order": [
+      "mean_course_projected_room_fill_spread_pp",
+      "section_offers_or_existing_confirmations",
+      "unresolved_staff_review"
+    ],
+    "previous_eligibility_for_review": true,
+    "previous_deployment_decision": "requires_review",
+    "reason": "Correct comparison ordering to the user-agreed course access first, then balance, workload and historical matching.",
+    "summary_and_distributions_unchanged": true
+  }
 }

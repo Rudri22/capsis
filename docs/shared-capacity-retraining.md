@@ -61,8 +61,8 @@ current physical ledger, and verifies every proposed section and shared-room
 seat constraint. It ignores previous agreements for a fresh comparison. The
 command rolls back its database transaction and never changes actual registrations,
 department decisions or the selected model. Raw results remain private. Its
-`requires_review` result means a candidate merits review under the ordered balance,
-course-access and workload measures; it is not a deployment approval.
+`requires_review` result means a candidate merits review under the ordered course-access,
+balance, workload and final historical-matching measures; it is not a deployment approval.
 
 The comparison distinguishes new seats, existing-registration confirmations,
 unresolved staff reviews, course-grant agreement and exact CRN matches. Section

@@ -91,6 +91,12 @@
     "karen_source_tests": {
       "passed": 127,
       "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574"
+    },
+    "course_first_comparison_audit": {
+      "regression_tests_passed": 7,
+      "saved_summary_reproduced": true,
+      "saved_distributions_reproduced": true,
+      "candidate_deployment_decision": "retain_current_model"
     }
   },
   "limitations": [
@@ -112,5 +118,27 @@
     "confirmation_recorded_on": "2026-12-02",
     "confirming_staff_role": null,
     "department_discussion_date": null
+  },
+  "success_definition": {
+    "status": "Documented from already agreed user priorities",
+    "hard_gate": "Verified physical and timetable feasibility; unknown academic evidence stays with staff",
+    "ordered_priorities": [
+      "course_access",
+      "projected_section_balance",
+      "department_work",
+      "historical_crn_matching"
+    ],
+    "acceptance_condition": "First differing verified quality measure must improve in that order; no automatic deployment",
+    "reference": "docs/application-success-criteria.txt",
+    "professor_operating_constraint_approved": false
+  },
+  "responsible_ml_assessment": {
+    "written_topics": [
+      "privacy_and_access",
+      "allocation_fairness_and_standing_proxy",
+      "safety_transparency_and_human_oversight"
+    ],
+    "reference": "docs/responsible-ml-evidence.txt",
+    "empirical_fairness_audit_completed": false
   }
 }
