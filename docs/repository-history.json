@@ -1,0 +1,488 @@
+{
+  "archived_at": "2026-12-02",
+  "purpose": "Preserve branch tips before consolidation onto the current website release. These tags are historical snapshots, not active releases.",
+  "branches": [
+    {
+      "branch": "archive/gnn-training",
+      "commit": "01af71c25040d44734622380fd76a1fcd2b00f74",
+      "tag": "archive/2026-12-02/archive/gnn-training"
+    },
+    {
+      "branch": "archive/karen-original34-20261122",
+      "commit": "0fdf4f434c9bc2c023a44535eb8e5fb9b2bd959a",
+      "tag": "archive/2026-12-02/archive/karen-original34-20261122"
+    },
+    {
+      "branch": "chore/archive-gnn",
+      "commit": "cf9c093d2b3ba8909e28d24508ada064f4db41b0",
+      "tag": "archive/2026-12-02/chore/archive-gnn"
+    },
+    {
+      "branch": "codex/add-2000-synthetic-requests",
+      "commit": "b207bbc3f7dbb1d814c6a4c5799829666f077247",
+      "tag": "archive/2026-12-02/codex/add-2000-synthetic-requests"
+    },
+    {
+      "branch": "codex/decision-tree-workspace",
+      "commit": "8bca28b4bc74ee248a92104804b4d5858956ac7d",
+      "tag": "archive/2026-12-02/codex/decision-tree-workspace"
+    },
+    {
+      "branch": "codex/department-allocation-review",
+      "commit": "c56c5267b0c2cd423b3575e294fa703a14869e52",
+      "tag": "archive/2026-12-02/codex/department-allocation-review"
+    },
+    {
+      "branch": "codex/department-datasets",
+      "commit": "7a8a80368f3ea173ddb18745e9657b45062f35d2",
+      "tag": "archive/2026-12-02/codex/department-datasets"
+    },
+    {
+      "branch": "codex/fall-walkthrough-website",
+      "commit": "dc703749e7bb504154763d5e52b49fdc1db7864a",
+      "tag": "archive/2026-12-02/codex/fall-walkthrough-website"
+    },
+    {
+      "branch": "codex/karen-model-tests",
+      "commit": "eab86149effdb6fab5e58985b8a3660ed5089e02",
+      "tag": "archive/2026-12-02/codex/karen-model-tests"
+    },
+    {
+      "branch": "codex/preserve-tree-section-decisions",
+      "commit": "a4291cd90330d1a945a6057de5d43ef5ceba975a",
+      "tag": "archive/2026-12-02/codex/preserve-tree-section-decisions"
+    },
+    {
+      "branch": "codex/remove-login-animation",
+      "commit": "8cae30f59d4d91486ced5f1c74a21fcdf95a2975",
+      "tag": "archive/2026-12-02/codex/remove-login-animation"
+    },
+    {
+      "branch": "codex/resis-connector",
+      "commit": "76dd2ca0d4d282cfda6cf7324ff4f4d8d1f9eab1",
+      "tag": "archive/2026-12-02/codex/resis-connector"
+    },
+    {
+      "branch": "codex/semester-setup-order",
+      "commit": "002c39465059bc59d58ceaf7ce40303a152c0884",
+      "tag": "archive/2026-12-02/codex/semester-setup-order"
+    },
+    {
+      "branch": "codex/shared-optimizer",
+      "commit": "ceca289699bbb515030914019ca8d9b899908a14",
+      "tag": "archive/2026-12-02/codex/shared-optimizer"
+    },
+    {
+      "branch": "codex/student-form-builder",
+      "commit": "8c721f9ab16d3f43d591e54c0f29c413004eb04a",
+      "tag": "archive/2026-12-02/codex/student-form-builder"
+    },
+    {
+      "branch": "design/aub-login-banner",
+      "commit": "ff9587bcc0dbab6ed58052bda71f6347ca6eb71a",
+      "tag": "archive/2026-12-02/design/aub-login-banner"
+    },
+    {
+      "branch": "design/centered-campus-login",
+      "commit": "c6242302dcd33fa0ffcfe88b5a602f11129d5de4",
+      "tag": "archive/2026-12-02/design/centered-campus-login"
+    },
+    {
+      "branch": "design/login-panel",
+      "commit": "6854e1e44d0d9e2749afb012f660db673591027e",
+      "tag": "archive/2026-12-02/design/login-panel"
+    },
+    {
+      "branch": "design/plain-white-login-box",
+      "commit": "7c5a8807990888793db827735828c69bbf482a91",
+      "tag": "archive/2026-12-02/design/plain-white-login-box"
+    },
+    {
+      "branch": "docs/task-organization",
+      "commit": "30d0f126df4b73f1940388758af6c8a048ee459b",
+      "tag": "archive/2026-12-02/docs/task-organization"
+    },
+    {
+      "branch": "feat/3d-login-character",
+      "commit": "8607650fe5789c13725de48797552186c378f587",
+      "tag": "archive/2026-12-02/feat/3d-login-character"
+    },
+    {
+      "branch": "feature/capsis-character-animation",
+      "commit": "d4fbb53d23317709a868476bb042cd287111a61b",
+      "tag": "archive/2026-12-02/feature/capsis-character-animation"
+    },
+    {
+      "branch": "feature/karen/allocation-priorities",
+      "commit": "18fe08322c0c2086acd986a178b17e406251c27d",
+      "tag": "archive/2026-12-02/feature/karen/allocation-priorities"
+    },
+    {
+      "branch": "feature/karen/checklist-feature-retraining",
+      "commit": "85caf4dcb17e2f10da740465b0a79949d5891ef1",
+      "tag": "archive/2026-12-02/feature/karen/checklist-feature-retraining"
+    },
+    {
+      "branch": "feature/karen/decision-tree",
+      "commit": "8b7b0403d53c8ad3e7b1df46328eb392037636de",
+      "tag": "archive/2026-12-02/feature/karen/decision-tree"
+    },
+    {
+      "branch": "feature/karen/feature36-rudy-labeling",
+      "commit": "7b8de0d0877a5082b2d790e455ce3601027e5864",
+      "tag": "archive/2026-12-02/feature/karen/feature36-rudy-labeling"
+    },
+    {
+      "branch": "feature/karen/feature37-focus-review",
+      "commit": "1e02345e2e56a39efe066074453c50b3c5fd0940",
+      "tag": "archive/2026-12-02/feature/karen/feature37-focus-review"
+    },
+    {
+      "branch": "feature/karen/final-evaluation-protocol",
+      "commit": "dd786286d362e2332fd1ac62e9177111eefecba4",
+      "tag": "archive/2026-12-02/feature/karen/final-evaluation-protocol"
+    },
+    {
+      "branch": "feature/karen/form-context-experiments",
+      "commit": "9d068343a72b87674a1647a44e8ae38fcf858497",
+      "tag": "archive/2026-12-02/feature/karen/form-context-experiments"
+    },
+    {
+      "branch": "feature/karen/form-ml-alignment",
+      "commit": "743292977be8da83f9999aa500faae4be557b9e4",
+      "tag": "archive/2026-12-02/feature/karen/form-ml-alignment"
+    },
+    {
+      "branch": "feature/karen/gnn-graph",
+      "commit": "9ea5b370448d5f284819fae72e7cb3d94d834862",
+      "tag": "archive/2026-12-02/feature/karen/gnn-graph"
+    },
+    {
+      "branch": "feature/karen/gnn-model",
+      "commit": "3bba48c298533db748434e960e991dbdd240b728",
+      "tag": "archive/2026-12-02/feature/karen/gnn-model"
+    },
+    {
+      "branch": "feature/karen/gnn-training",
+      "commit": "01af71c25040d44734622380fd76a1fcd2b00f74",
+      "tag": "archive/2026-12-02/feature/karen/gnn-training"
+    },
+    {
+      "branch": "feature/karen/graduation-need-feature36",
+      "commit": "1bc68939b87e8d8ae5bf9f8c205301f3a9f750ac",
+      "tag": "archive/2026-12-02/feature/karen/graduation-need-feature36"
+    },
+    {
+      "branch": "feature/karen/observed-demand-results-20261121",
+      "commit": "1b4c5beeae250e40de67a5af57bdfdfced6414ee",
+      "tag": "archive/2026-12-02/feature/karen/observed-demand-results-20261121"
+    },
+    {
+      "branch": "feature/karen/request-evidence-audit",
+      "commit": "4a6407cf7fadcfe2a3e671b84f3304f70e8d0af3",
+      "tag": "archive/2026-12-02/feature/karen/request-evidence-audit"
+    },
+    {
+      "branch": "feature/karen/request-time-data",
+      "commit": "80c096400255ef6e4cf53646083ad618567bd4ea",
+      "tag": "archive/2026-12-02/feature/karen/request-time-data"
+    },
+    {
+      "branch": "feature/rudy/character-animation",
+      "commit": "49be08e577309338027a399970d920cea6c1689c",
+      "tag": "archive/2026-12-02/feature/rudy/character-animation"
+    },
+    {
+      "branch": "feature/rudy/data-pipeline",
+      "commit": "e0e6158e3943d5fa9ab45b20edd309d5b0dafccf",
+      "tag": "archive/2026-12-02/feature/rudy/data-pipeline"
+    },
+    {
+      "branch": "feature/rudy/gnn-synthetic-graph-data",
+      "commit": "221fdaacff9a67a7a9151d057f49941190dbf876",
+      "tag": "archive/2026-12-02/feature/rudy/gnn-synthetic-graph-data"
+    },
+    {
+      "branch": "feature/rudy/login-redesign",
+      "commit": "5949981c58575f49098fddd5c05695dbf390acca",
+      "tag": "archive/2026-12-02/feature/rudy/login-redesign"
+    },
+    {
+      "branch": "feature/rudy/synthetic-training-data",
+      "commit": "d9246abec1319e83b5c150add83345600ad37dfb",
+      "tag": "archive/2026-12-02/feature/rudy/synthetic-training-data"
+    },
+    {
+      "branch": "fix/aub-emblem-transparency",
+      "commit": "1a2ff5e9fbc7e1e68522e48178388df216b3ae38",
+      "tag": "archive/2026-12-02/fix/aub-emblem-transparency"
+    },
+    {
+      "branch": "fix/banner-brand-and-account",
+      "commit": "4bec77d3f3bb236a44a5e1778f7439c0f3e94e84",
+      "tag": "archive/2026-12-02/fix/banner-brand-and-account"
+    },
+    {
+      "branch": "fix/center-login-brand",
+      "commit": "d35ea670604f797ffed907740d19f48c7417fe18",
+      "tag": "archive/2026-12-02/fix/center-login-brand"
+    },
+    {
+      "branch": "fix/character-arm-anchors-and-desk",
+      "commit": "349441d6e91e063a6a5b0a8af8559a1d1396fc23",
+      "tag": "archive/2026-12-02/fix/character-arm-anchors-and-desk"
+    },
+    {
+      "branch": "fix/ci-line-length",
+      "commit": "125227a67ef399ab41b1d638922bf70576e740a8",
+      "tag": "archive/2026-12-02/fix/ci-line-length"
+    },
+    {
+      "branch": "fix/constrained-login-character-rig",
+      "commit": "3e757837d4c101094d8b8cdef05d124aa7844a15",
+      "tag": "archive/2026-12-02/fix/constrained-login-character-rig"
+    },
+    {
+      "branch": "fix/fitted-character-sleeves-and-cap",
+      "commit": "9b461dd25ac5647be32eb316db3b4ca3f85156ce",
+      "tag": "archive/2026-12-02/fix/fitted-character-sleeves-and-cap"
+    },
+    {
+      "branch": "fix/login-logo-bounds",
+      "commit": "34a83def5d95a012a14c1b77855bdf08004cd7a2",
+      "tag": "archive/2026-12-02/fix/login-logo-bounds"
+    },
+    {
+      "branch": "fix/login-wash-height",
+      "commit": "ed251937fbeb2f96bf46ba6fbda37307573954fe",
+      "tag": "archive/2026-12-02/fix/login-wash-height"
+    },
+    {
+      "branch": "fix/next-banner-color",
+      "commit": "ae8a7bfb20d5c1b3431bb54633b309070d237496",
+      "tag": "archive/2026-12-02/fix/next-banner-color"
+    },
+    {
+      "branch": "fix/refined-character-rig",
+      "commit": "8d5686074794425124d8c192b731aa22b118d912",
+      "tag": "archive/2026-12-02/fix/refined-character-rig"
+    },
+    {
+      "branch": "fix/rudy/login-typography",
+      "commit": "6c27595e9b89649c29a171689b3619b8b3728e06",
+      "tag": "archive/2026-12-02/fix/rudy/login-typography"
+    },
+    {
+      "branch": "fix/shadow-free-login-wash",
+      "commit": "41a1e8f3dec821e147168082fc1ab52ae8554e71",
+      "tag": "archive/2026-12-02/fix/shadow-free-login-wash"
+    },
+    {
+      "branch": "fix/unified-character-and-cap-fit",
+      "commit": "99c3c0ae869876faa9fa8c3308799a475c75a3d8",
+      "tag": "archive/2026-12-02/fix/unified-character-and-cap-fit"
+    },
+    {
+      "branch": "jad-sprint-2-task-6",
+      "commit": "91cbbe9745e10f9a8c32256a34542f9155750edd",
+      "tag": "archive/2026-12-02/jad-sprint-2-task-6"
+    },
+    {
+      "branch": "jad-sprint-2-task-7",
+      "commit": "781b1f97f17bfeecd86e278ab9f370daa90066ff",
+      "tag": "archive/2026-12-02/jad-sprint-2-task-7"
+    },
+    {
+      "branch": "jad-sprint-3-scrum-50",
+      "commit": "92a7e02cfd7dd0f01b6258fdd08240de5d1621c7",
+      "tag": "archive/2026-12-02/jad-sprint-3-scrum-50"
+    },
+    {
+      "branch": "kae44-hub-patch-1",
+      "commit": "e38c0dd39c3b3c3ba85d7ed54014e47228c0afe8",
+      "tag": "archive/2026-12-02/kae44-hub-patch-1"
+    },
+    {
+      "branch": "karen-sprint-2-task-4",
+      "commit": "d92d19aaf47dbde98a40e26bc1e8c310c5dde9d2",
+      "tag": "archive/2026-12-02/karen-sprint-2-task-4"
+    },
+    {
+      "branch": "karen-sprint-2-task-5",
+      "commit": "24b16d8d61e09a56f19f89a902713f343e91e169",
+      "tag": "archive/2026-12-02/karen-sprint-2-task-5"
+    },
+    {
+      "branch": "karen/model-comparison-11-vs-18",
+      "commit": "b6a18505836a7c4e54068c84bfe33899e83cdc0a",
+      "tag": "archive/2026-12-02/karen/model-comparison-11-vs-18"
+    },
+    {
+      "branch": "karen/tree-section-allocator",
+      "commit": "a2ac6c9ab25cf411dae51cedfea6b910820863d6",
+      "tag": "archive/2026-12-02/karen/tree-section-allocator"
+    },
+    {
+      "branch": "last-and-final",
+      "commit": "6043ccc73be343a4e07f67b7217c367b66167574",
+      "tag": "archive/2026-12-02/last-and-final"
+    },
+    {
+      "branch": "main",
+      "commit": "be3b8276fe2b1d7b25f209ca75afd6a1e375c43a",
+      "tag": "archive/2026-12-02/main"
+    },
+    {
+      "branch": "rudy-sprint-2-task-1",
+      "commit": "e423fb285953f504f94acd5ef25f5fc046e2a4fe",
+      "tag": "archive/2026-12-02/rudy-sprint-2-task-1"
+    },
+    {
+      "branch": "rudy-sprint-2-task-10",
+      "commit": "b9f5561dee1d897456953bcd1f17621461eb9750",
+      "tag": "archive/2026-12-02/rudy-sprint-2-task-10"
+    },
+    {
+      "branch": "rudy-sprint-2-task-2",
+      "commit": "57d67929c27424ec198472a6543b46f5d7d18e27",
+      "tag": "archive/2026-12-02/rudy-sprint-2-task-2"
+    },
+    {
+      "branch": "rudy-sprint-2-task-3",
+      "commit": "b6aa1639874edf5d393405a0719f7e5b7c8af31a",
+      "tag": "archive/2026-12-02/rudy-sprint-2-task-3"
+    },
+    {
+      "branch": "rudy-sprint-2-task-8",
+      "commit": "34f5f7d55f78ffeeae98bb2d36e1098fa7790f40",
+      "tag": "archive/2026-12-02/rudy-sprint-2-task-8"
+    },
+    {
+      "branch": "rudy-sprint-2-task-9",
+      "commit": "a8839744ddaa23f34e23a91111a008c1fdf9dd2e",
+      "tag": "archive/2026-12-02/rudy-sprint-2-task-9"
+    }
+  ],
+  "open_pull_requests_at_audit": [
+    {
+      "number": 70,
+      "title": "CAP-SIS: full system (tree + standing guard + course-ceiling expansion + optimizer), Spring 202720 validated",
+      "branch": "last-and-final",
+      "url": "https://github.com/Rudri22/capsis/pull/70"
+    },
+    {
+      "number": 68,
+      "title": "Keep the allocator within the tree\u2019s section decision",
+      "branch": "codex/preserve-tree-section-decisions",
+      "url": "https://github.com/Rudri22/capsis/pull/68"
+    },
+    {
+      "number": 67,
+      "title": "Connect selected tree to access-first section allocation",
+      "branch": "karen/tree-section-allocator",
+      "url": "https://github.com/Rudri22/capsis/pull/67"
+    },
+    {
+      "number": 66,
+      "title": "Draft evaluation protocol for the selected tree and allocation",
+      "branch": "feature/karen/final-evaluation-protocol",
+      "url": "https://github.com/Rudri22/capsis/pull/66"
+    },
+    {
+      "number": 65,
+      "title": "Add team contributions section to README",
+      "branch": "kae44-hub-patch-1",
+      "url": "https://github.com/Rudri22/capsis/pull/65"
+    },
+    {
+      "number": 64,
+      "title": "Clean the model workspace and prepare the 34-input decision tree",
+      "branch": "codex/decision-tree-workspace",
+      "url": "https://github.com/Rudri22/capsis/pull/64"
+    },
+    {
+      "number": 63,
+      "title": "Benchmark department allocation and queue unplaced requests for review",
+      "branch": "codex/department-allocation-review",
+      "url": "https://github.com/Rudri22/capsis/pull/63"
+    },
+    {
+      "number": 62,
+      "title": "Report observed-demand experiment: no clear gain from 35th input",
+      "branch": "feature/karen/observed-demand-results-20261121",
+      "url": "https://github.com/Rudri22/capsis/pull/62"
+    },
+    {
+      "number": 61,
+      "title": "Request Rudy's feature 37 labeling: elective match to personal focus",
+      "branch": "feature/karen/feature37-focus-review",
+      "url": "https://github.com/Rudri22/capsis/pull/61"
+    },
+    {
+      "number": 60,
+      "title": "Share feature 36 review packet and request Rudy's labels for 930 requests",
+      "branch": "feature/karen/feature36-rudy-labeling",
+      "url": "https://github.com/Rudri22/capsis/pull/60"
+    },
+    {
+      "number": 59,
+      "title": "Prepare graduation-on-time input 36 and a staff-labeling pilot",
+      "branch": "feature/karen/graduation-need-feature36",
+      "url": "https://github.com/Rudri22/capsis/pull/59"
+    },
+    {
+      "number": 58,
+      "title": "Audit checklist coverage and compare full-tree feature additions",
+      "branch": "feature/karen/checklist-feature-retraining",
+      "url": "https://github.com/Rudri22/capsis/pull/58"
+    },
+    {
+      "number": 57,
+      "title": "Guarded model study and primary full-tree staff audit",
+      "branch": "feature/karen/form-context-experiments",
+      "url": "https://github.com/Rudri22/capsis/pull/57"
+    },
+    {
+      "number": 56,
+      "title": "Audit request-time evidence and guard classifier reruns",
+      "branch": "feature/karen/request-evidence-audit",
+      "url": "https://github.com/Rudri22/capsis/pull/56"
+    },
+    {
+      "number": 55,
+      "title": "Prioritize course access and per-course balance in allocation experiments",
+      "branch": "feature/karen/allocation-priorities",
+      "url": "https://github.com/Rudri22/capsis/pull/55"
+    },
+    {
+      "number": 52,
+      "title": "Align the student form with the training data",
+      "branch": "feature/karen/form-ml-alignment",
+      "url": "https://github.com/Rudri22/capsis/pull/52"
+    },
+    {
+      "number": 49,
+      "title": "Decision trees per request: reviewed request-time inputs and development evaluation",
+      "branch": "feature/karen/decision-tree",
+      "url": "https://github.com/Rudri22/capsis/pull/49"
+    },
+    {
+      "number": 48,
+      "title": "Archive the GNN: move it to archive/gnn and remove it from setup, CI and docs",
+      "branch": "chore/archive-gnn",
+      "url": "https://github.com/Rudri22/capsis/pull/48"
+    },
+    {
+      "number": 47,
+      "title": "Add the department's request-time data and a data README, without the GNN",
+      "branch": "feature/karen/request-time-data",
+      "url": "https://github.com/Rudri22/capsis/pull/47"
+    },
+    {
+      "number": 46,
+      "title": "Add the GNN with the same inputs as gradient boosting, and its synthetic stage",
+      "branch": "feature/karen/gnn-training",
+      "url": "https://github.com/Rudri22/capsis/pull/46"
+    }
+  ]
+}

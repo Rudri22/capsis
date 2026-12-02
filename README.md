@@ -1,8 +1,21 @@
 # CAP-SIS
 
-Course request review for the AUB EECE department: staff upload student course requests,
-the system suggests sections (scored by a model, then a joint optimizer), and staff approve,
-revise or reject each one with a full audit log.
+Course request review for the AUB EECE department. Staff collect requests, match student
+timetables, review model recommendations and record department decisions.
+
+## Current release
+
+The website uses Karen’s selected **10-input decision tree** from
+[PR #70](https://github.com/Rudri22/capsis/pull/70), with the standing guard and
+joint allocator. The website adds the current shared physical seat policy:
+cross-listed courses draw from one room balance, including pending department approvals.
+
+- [Selected model, source revision and allocation policy](docs/model-release-pr70.md)
+- [Shared-capacity retraining evaluation](docs/shared-capacity-retraining.md) — evaluated separately; not deployed
+- [Fall walkthrough](DEMO_FALL%202026-2027_Walkthrough/README.md)
+- [RESIS Chrome extension](integrations/resis-connector/README.md)
+
+Historical experiments and old PRs are reference material, not alternative website releases.
 
 For the semester-first interface, coordinated review, email offers and enrollment verification,
 see the [product workflow walkthrough and deployment notes](docs/product-workflow.md).
@@ -10,7 +23,7 @@ see the [product workflow walkthrough and deployment notes](docs/product-workflo
 For the external student Google Form, department setup and ML input contract, start with
 the [student form and ML handoff](docs/ml-inputs.md). The
 [semester setup guide](docs/semester-setup.md) covers RESIS sync, editable templates,
-student schedule matching and course seat allowances.
+student schedule matching and room limits.
 
 ## Find a task or file
 
@@ -18,14 +31,14 @@ student schedule matching and course seat allowances.
 - [Complete file map: what every file does](docs/file-map.md)
 - [Project category guide](docs/README.md)
 
-Tasks 1 and 2 are merged. Task 3 (data import) is implemented and awaiting review.
-Tasks 4–7 have separate task records and are still to do.
-Foundation scaffolding is identified explicitly in each record. Completed task records remain saved.
+Sprint task pages are historical records. The release notes above describe the current
+website and selected model.
 
 ## Stack
 Django · HTMX + Bootstrap · PostgreSQL · Celery + Redis · Docker Compose.
-Scoring runs in its own worker container behind a fixed interface
-(`web/engine/scoring.py`). The current scorer uses explainable rules (Task 2); a trained model can replace it in a later task.
+Django serves the department workflow. The selected model runs through
+`web/workflow/pr70.py`; background jobs use Celery. The older scoring interface
+in `web/engine/scoring.py` remains for the legacy workflow.
 
 ```
 web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + optimizer)
@@ -37,22 +50,22 @@ web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + op
 
 ### Shared Windows development environment
 
-The `model/` folder contains Karen's GNN environment scaffold and the existing CatBoost
-baseline. The pipeline code is in `pipeline/` (merged in PR #31).
+The website contains the pinned model artifacts and allocator in `web/workflow/`.
+The `model/` folder retains historical modeling tools; `pipeline/` contains import preparation.
 
 ```powershell
-.\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -Gnn -CleanDir "C:\path\to\clean"
+.\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -CleanDir "C:\path\to\clean"
 .\scripts\dev.ps1 serve
 ```
 
-Omit `-Gnn` for web/pipeline/baseline work without PyTorch. The environment is stored at
+The environment is stored at
 `$env:USERPROFILE\capsis-env` outside OneDrive, with repo-specific paths saved only in
 ignored `.local/settings.json`. For a fresh checkout, copy `.env.example` to `.env`, set
 a random `SECRET_KEY`, and set `CELERY_TASK_ALWAYS_EAGER=True` for SQLite development.
 Then run `python manage.py migrate` and `python manage.py seed_demo` from `web/` using
 the environment's Python. Never copy raw data, the ID vault or keys into the repository.
 
-See [model/README.md](model/README.md) for Conda/CUDA and model checks.
+See [model release notes](docs/model-release-pr70.md) for the website’s model contract.
 
 ### Docker
 
@@ -97,7 +110,8 @@ web/
   config/      settings, URLs, Celery
   accounts/    roles and permission checks
   core/        data model, overview, upload, export
-  engine/      scoring interface, stub scorer, background jobs
+  workflow/    semester setup, intake, model adapter, allocation and department review
+  engine/      legacy scoring interface and background jobs
   review/      review queue and review screen
   templates/   HTML (Bootstrap + HTMX)
 ```
@@ -106,5 +120,6 @@ web/
 See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull request, one review, squash-merge.
 
 ## Data and privacy
-No real student data is stored in this repository. Development uses generated demo data.
-Students are identified only by pseudonym (see the SCRUM-8 preprocessing plan).
+Keep raw student data, ID mappings, local databases and secrets outside Git.
+The shareable walkthrough uses student codes; private source workbooks remain local.
+Do not make historical model-data branches public without a separate data review.
