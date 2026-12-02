@@ -492,7 +492,7 @@ def test_default_capacity_templates_include_synced_names_without_inventing_numbe
         == 404
     )
     response = client.get(setup_url(draft), {"step": "rooms"})
-    assert b"Save as the department" in response.content
+    assert b"Save as the department" not in response.content
 
 
 def test_closed_synced_collection_moves_to_schedule_matching_before_requests_are_bound(

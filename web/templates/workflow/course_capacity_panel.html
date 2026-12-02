@@ -62,7 +62,7 @@
 {% endfor %}
 </div>
 
-<p class="product-muted course-capacity-note">{% if replay_seat_baseline %}For the walkthrough, starting enrollment is capped at the public registration limit. Agreements add seats to the approved section. RESIS keeps the original counts.{% else %}Each new approval uses an available place in the section and its rooms.{% endif %} Available places equal verified room capacity minus combined enrollment and new approvals across courses sharing that meeting. Unfilled published places are included. The tightest lecture or lab room limits availability.</p>
+<details class="course-capacity-note"><summary>How availability is calculated</summary><p class="product-muted">Available places equal room capacity minus combined enrollment and new approvals for courses sharing the meeting. The tightest lecture or lab room sets the limit.{% if replay_seat_baseline %} Demo starting enrollment is capped at the published registration limit; original RESIS counts are preserved.{% endif %}</p></details>
 
 </details>
 

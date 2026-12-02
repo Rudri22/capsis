@@ -19,7 +19,7 @@
 <h2 id="current-task">Review capacity requests</h2>
 <a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">Review requests <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
 {% elif collection.stage == 'dates' %}
-<h2 id="current-task">When should requests open?</h2><p>Your semester setup is saved. Set opening and closing times before sharing the student form.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'workflow:collection_dates' term.pk %}">Set request period</a>{% endif %}
+<h2 id="current-task">When should requests open?</h2><p>Set opening and closing times for the student form.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'workflow:collection_dates' term.pk %}">Set request period</a>{% endif %}
 {% elif collection.stage == 'prepare' %}
 <h2 id="current-task">Prepare the student form</h2><p>Connect the external form to get the link students will use.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% if term.setup.intake_provider == 'google_app' %}{% url 'workflow:google_intake' term.pk %}{% else %}{% url 'workflow:google_form' term.pk %}{% endif %}">Student form settings</a>{% endif %}
 {% elif collection.stage == 'scheduled' or collection.stage == 'collecting' or collection.stage == 'opening' %}
@@ -51,7 +51,7 @@
 <h2 id="current-task">Upload student schedules</h2><p>Upload the department’s registration Excel with each student’s ID, semester and CRNs. CAP-SIS builds the timetables using RESIS.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'workflow:department_schedules' term.pk %}">Upload registration Excel</a>{% endif %}
 {% endif %}
 {% elif collection.stage == 'schedule_excel' %}
-<h2 id="current-task">Create the timetable Excel</h2><p>Student registrations are matched. Create the Student schedule Excel for the model before continuing to the solution.</p><a class="btn btn-primary" href="{% url 'workflow:department_schedules' term.pk %}">Create timetable Excel</a>
+<h2 id="current-task">Create the timetable Excel</h2><p>Download the matched timetable Excel to continue.</p><a class="btn btn-primary" href="{% url 'workflow:department_schedules' term.pk %}">Create timetable Excel</a>
 {% elif collection.stage == 'responses' %}
 <h2 id="current-task">Review unmatched responses</h2><p>Some responses still need checking after schedule matching. Their original Google copies are preserved.</p><a class="btn btn-primary" href="{% if term.setup.intake_provider == 'google_app' %}{% url 'workflow:google_intake' term.pk %}{% else %}{% url 'workflow:google_form' term.pk %}{% endif %}">Review response copies</a>
 {% else %}
