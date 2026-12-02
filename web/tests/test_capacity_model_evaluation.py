@@ -28,6 +28,7 @@ def test_offline_model_comparison_leaves_department_history_unchanged(
         + a_request.requested_section.crn + "\n", encoding="utf-8",
     )
     monkeypatch.setattr(demo_tree, "_roster", lambda term: {"reference": a_request})
+    monkeypatch.setattr(demo_tree, "PREPARED_INPUTS", paired)
     observed = []
 
     def build(*args, **kwargs):
