@@ -41,19 +41,34 @@ def physical_size(loc):
     return int(v) if v is not None and not pd.isna(v) else None
 
 
+# course expansion ceilings (learned from history): the most seats this course
+# has ever been grown per section. Caps the water-fill so labs the department
+# never expands (e.g. EECE 451L -> 2, EECE 462L -> 0) aren't inflated.
+try:
+    _CC = pd.read_csv(Path(__file__).with_name("course_ceilings.csv"))
+    COURSE_CEILING = dict(zip(_CC.course, _CC.ceiling))
+except FileNotFoundError:
+    COURSE_CEILING = {}
+
+
 def _balanced_expansion(course, sec, occ, waiting):
     """Spread `waiting` extra students across ALL of a course's full sections,
     keeping section occupancy level (water-filling) and never exceeding each
-    section's physical room. Returns {crn: {cur, cap, new_cap, add}} and the
-    number that still can't be seated (overflow)."""
+    section's physical room OR the course's historical expansion ceiling.
+    Returns {crn: {cur, cap, new_cap, add}} and the number still unseated."""
     rows = sec[sec.course == course]
+    course_ceiling = COURSE_CEILING.get(course)   # seats-per-section the dept has historically added
     plan = {}
     for crn, s in rows.iterrows():
         cap = int(s.cap) if pd.notna(s.cap) else 0
         e = int(occ.get(crn, 0))
         phys = physical_size(s.room) or cap
         phys = max(phys, e, cap)
-        plan[crn] = {"cur": e, "cap": cap, "proj": e, "ceil": phys}
+        # a section can grow to its physical room, but never past published + the
+        # course's historical ceiling (if we have history for the course)
+        ceil = phys if course_ceiling is None else min(phys, cap + int(course_ceiling))
+        ceil = max(ceil, e)
+        plan[crn] = {"cur": e, "cap": cap, "proj": e, "ceil": ceil}
     # water-fill: each seat goes to the section with the lowest projected occupancy
     # that still has physical headroom -> levels the sections
     seated = 0

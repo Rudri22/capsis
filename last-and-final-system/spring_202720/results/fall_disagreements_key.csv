@@ -1,0 +1,66 @@
+request_id,course,option_A,option_B,_Ais,_Bis
+202710-0001,EECE 435L,another section,requested section,department,model
+202710-0004,EECE 480L,rejected,requested section,department,model
+202710-0007,EECE 655L,another section,requested section,model,department
+202710-0011,EECE 655L,new section,requested section,model,department
+202710-0018,EECE 310L,requested section,another section,department,model
+202710-0020,EECE 330,requested section,another section,model,department
+202710-0021,EECE 655L,another section,new section,department,model
+202710-0024,EECE 655L,another section,requested section,model,department
+202710-0025,EECE 470L,new section,another section,model,department
+202710-0026,EECE 310L,requested section,another section,department,model
+202710-0034,EECE 460L,requested section,another section,department,model
+202710-0046,EECE 480L,requested section,another section,department,model
+202710-0048,EECE 310L,another section,requested section,model,department
+202710-0052,EECE 435L,another section,requested section,department,model
+202710-0053,EECE 330,another section,requested section,department,model
+202710-0060,EECE 330,another section,requested section,model,department
+202710-0069,EECE 310L,requested section,another section,department,model
+202710-0071,EECE 451L,requested section,another section,department,model
+202710-0072,EECE 435L,rejected,requested section,department,model
+202710-0073,EECE 435L,another section,requested section,department,model
+202710-0076,EECE 435L,another section,rejected,model,department
+202710-0085,EECE 435L,rejected,another section,department,model
+202710-0091,EECE 455,another section,requested section,department,model
+202710-0092,EECE 503P,another section,requested section,department,model
+202710-0099,EECE 490,requested section,another section,model,department
+202710-0101,EECE 435L,another section,requested section,model,department
+202710-0102,EECE 330,requested section,another section,model,department
+202710-0103,EECE 435L,another section,requested section,department,model
+202710-0106,EECE 451L,requested section,another section,department,model
+202710-0107,EECE 435L,rejected,requested section,department,model
+202710-0108,EECE 435L,requested section,another section,model,department
+202710-0111,EECE 435L,rejected,requested section,department,model
+202710-0115,EECE 490,requested section,another section,model,department
+202710-0120,EECE 455,another section,requested section,department,model
+202710-0127,EECE 490,another section,requested section,department,model
+202710-0129,EECE 330,another section,requested section,model,department
+202710-0132,EECE 435L,another section,requested section,department,model
+202710-0141,EECE 320,another section,requested section,model,department
+202710-0143,EECE 330,requested section,another section,department,model
+202710-0147,EECE 435L,another section,requested section,department,model
+202710-0150,EECE 310L,another section,requested section,model,department
+202710-0157,EECE 460L,another section,requested section,model,department
+202710-0158,EECE 435L,another section,requested section,department,model
+202710-0162,EECE 455,requested section,another section,model,department
+202710-0163,EECE 490,requested section,another section,model,department
+202710-0170,EECE 310,another section,requested section,department,model
+202710-0172,EECE 490,requested section,another section,model,department
+202710-0176,EECE 435L,another section,requested section,department,model
+202710-0178,EECE 435L,requested section,another section,model,department
+202710-0179,EECE 451L,requested section,another section,department,model
+202710-0196,EECE 310L,requested section,another section,department,model
+202710-0205,EECE 455,requested section,another section,model,department
+202710-0206,EECE 460,requested section,rejected,model,department
+202710-0213,EECE 655L,another section,requested section,model,department
+202710-0214,EECE 655L,requested section,new section,department,model
+202710-0216,EECE 330,another section,requested section,department,model
+202710-0220,EECE 310L,another section,requested section,model,department
+202710-0222,EECE 455,another section,requested section,department,model
+202710-0224,EECE 460,another section,requested section,department,model
+202710-0229,EECE 332,another section,requested section,department,model
+202710-0231,EECE 486,another section,requested section,department,model
+202710-0232,EECE 332,another section,requested section,department,model
+202710-0233,EECE 798S,another section,requested section,department,model
+202710-0236,EECE 490,another section,requested section,department,model
+202710-0238,EECE 798S,another section,requested section,department,model
