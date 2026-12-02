@@ -101,12 +101,16 @@
     "No measured staff-time saving, prospective improvement, or globally superior balance is established."
   ],
   "manual_workflow_evidence": {
-    "source": "Project user report on 2 December 2026",
+    "source": "Actual EECE department verbal confirmation, relayed by project user on 2 December 2026",
     "reported_turnaround": "Can take several days",
-    "kind": "Preliminary estimate, not a timed observation",
+    "kind": "Department-reported turnaround estimate, not a timed observation",
     "active_handling_time_measured": false,
     "measured_time_saving": null,
-    "department_confirmation_recorded": false,
-    "guide": "docs/application-problem-evidence.txt"
+    "department_confirmation_recorded": true,
+    "guide": "docs/application-problem-evidence.txt",
+    "confirmation_type": "Verbal; relayed by project user",
+    "confirmation_recorded_on": "2026-12-02",
+    "confirming_staff_role": null,
+    "department_discussion_date": null
   }
 }

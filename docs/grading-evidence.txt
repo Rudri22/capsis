@@ -86,9 +86,9 @@ RUBRIC MAP - APPLICATION CRITERIA (1-13)
 
 1. USER AND PROBLEM
 Status: Supported
-Evidence: The user-reported manual workflow and an explicitly unmeasured several-day turnaround estimate are recorded. The selected archive contains 188 requests / 145 students; 37 multi-request students account for 80 requests. A private real-case packet is prepared.
+Evidence: The department verbally confirmed the manual workflow and several-day turnaround estimate, as relayed by the project user on 2 December 2026. The estimate is not a timed observation. The selected archive contains 188 requests / 145 students; 37 multi-request students account for 80 requests. A private real-case packet is prepared.
 Look at: docs/application-problem-evidence.txt; docs/grading-metrics.json; DEMO_FALL 2026-2027_Walkthrough/README.md
-Still needed: Department confirmation, authorized redacted case access and observed active handling time / turnaround. The blank observation record is not a completed study.
+Department confirmation: Recorded; no longer missing. Strengthen the evidence with the confirming staff role/date if available and authorized redacted case access. Formal timing remains useful for workload quantification and measured user benefit; the blank observation record is not a completed study.
 
 2. DEFINITION OF SUCCESS
 Status: Partial

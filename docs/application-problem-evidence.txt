@@ -7,17 +7,20 @@ eligibility, student priority, timetable feasibility and limited course/room pla
 CAP-SIS organizes requests, builds schedule views, proposes constrained placements
 and records the department's decision. It is supervised decision support.
 
-REPORTED CURRENT WORKFLOW
-Source: project user's description supplied on 2 December 2026. This is a reported
-workflow, not a recorded observation or signed departmental endorsement.
+DEPARTMENT-CONFIRMED CURRENT WORKFLOW
+Source: verbal confirmation from the actual EECE department, relayed by the project
+user on 2 December 2026. The user confirms that the department described the
+workflow in the same terms recorded below. This is department testimony, rather
+than an assumption inferred by the project team.
 For a typical capacity request, staff manually:
 1. Review the student's academic record.
 2. Check prerequisites and graduation requirements.
 3. Check course availability and scheduling conflicts.
 4. Evaluate the student's priority.
 5. Make a decision and communicate the outcome.
-The reported overall turnaround can be several days because of request volume,
-administrative workload and coordination. This is a preliminary estimate.
+The department reports that overall turnaround can be several days because of
+request volume, administrative workload and coordination. This is a department-
+reported estimate, not a formally timed observation.
 Actual timed observation: NOT YET MEASURED.
 
 Do not convert several days of turnaround into several days of staff labor per
@@ -85,14 +88,18 @@ The recorded historical decision remains unchanged; replay does not register a
 student. Do not imply that a new model run caused the archived decision.
 
 WHAT THE CURRENT EVIDENCE SUPPORTS
-A named user role, a concrete decision and its consequences, a reported manual
-workflow, counted multi-request workload, and an inspectable historical case.
-This is supported evidence for criterion 1. It does not yet establish the measured
-cost of the current process or complete the rubric's verified-depth requirement.
+A named user role, a concrete decision and its consequences, a department-
+confirmed manual workflow and turnaround estimate, counted multi-request workload,
+and an inspectable historical case. The department confirmation is recorded; it
+should no longer be listed as missing. Formal timing would strengthen the
+quantification of workload, but is distinct from accepting the department's
+confirmation. The final rubric score remains the reviewer's judgment.
 
-REMAINING EVIDENCE TO CLOSE THIS CRITERION
-A. Department confirmation: staff role, date, confirmation of the workflow and the
-   redacted case's interpretation. Keep permissions and personal details private.
+EVIDENCE STRENGTHENING AND LATER USER-OUTCOME MEASUREMENT
+A. Department verbal confirmation is recorded as relayed by the user. Add the
+   confirming staff role and discussion date if available; do not invent them.
+   Confirmation of the general workflow does not imply approval of a particular
+   model decision or permission to publish individual student records.
 B. Observe several requests covering an ordinary case, an alternative section,
    a multi-course student and an exception/missing-evidence case. This is a
    proposed observation plan, not a study already completed. Record sample
@@ -124,4 +131,5 @@ Timing source (observed clock, system timestamps, estimate, or missing):
 Permission for a redacted case demonstration:
 Department confirmation of the workflow / interpretation:
 
-No timing observations, signatures or approvals have been filled in by the agent.
+The observation record remains blank; the verbal department confirmation above
+is recorded separately from formal timing and individual-case authorization.
