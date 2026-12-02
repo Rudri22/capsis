@@ -25,15 +25,18 @@ def table(name, field):
         return {row["course"]: int(row[field]) for row in csv.DictReader(stream)}
 
 
-def build(term, roster, artifact, prepared):
+def build(
+    term, roster, artifact, prepared, *, existing_reviews=None, existing_recommendations=None
+):
     from . import demo_tree
     from .department_schedules import review_schedule
 
     floors = table("pr70_standing_floors.csv", "standing_floor")
     sections = list(term.sections.select_related("course").prefetch_related("meetings"))
     section_map = {section.pk: section for section in sections}
-    records = demo_tree.review_records(term)
-    old_recommendations = demo_tree.results(term)
+    records = demo_tree.review_records(term) if existing_reviews is None else existing_reviews
+    old_recommendations = (demo_tree.results(term) if existing_recommendations is None
+                           else existing_recommendations)
     fixed = demo_tree.assigned_sections(term, old_recommendations, records)
     fixed_sections = {
         row.pk: section_map[fixed[row.pk]] for row in roster.values()

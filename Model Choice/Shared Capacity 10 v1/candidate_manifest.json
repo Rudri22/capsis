@@ -1,0 +1,22 @@
+{
+  "status": "trained_and_evaluated_not_promoted",
+  "model_name": "Shared Capacity 10 v1",
+  "selected_website_model": "PR70 Selected 10",
+  "reason": "Small room-balance gain with fewer course offers, more staff review, and lower Fall agreement.",
+  "fitted_artifact_sha256": "dfb87a62346de797f6e3cb3f0804e5b22778cddc979a08a82315f05770248fd9",
+  "safe_json_sha256": "8d771846848ee1e3fa0a10f5fddb0f3039e7e9e810bcfd87a8b86c62dec60c75",
+  "source_hashes": {
+    "model\\capsis_model\\shared_capacity_features.py": "9a5ec160bd3ee0f8494378703e1fd34e5be92ed500740b7b4997ba63d5637958",
+    "model\\scripts\\retrain_shared_capacity.py": "d21605326095efd641dff782ec7fc44b26a55c0b55a63f39933465cf9dac0ce4",
+    "model\\requirements-shared-capacity.txt": "7209bd388a7a162765d87b2226d9809d281bb045d68f2c8d464794ea06b9854e"
+  },
+  "checks": {
+    "repeat_training_identical_artifact_and_metrics": true,
+    "frozen_baseline_reproduced": 188,
+    "native_to_actual_website_scorer": 1118,
+    "additional_physical_capacity_violations": 0,
+    "student_data_committed": false,
+    "department_reviews_preserved": 4
+  },
+  "source_hash_normalization": "CRLF normalized to LF"
+}

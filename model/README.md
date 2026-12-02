@@ -3,6 +3,10 @@
 For the current Google student form, department inputs and preserved 53-column
 schedule Excel format, see the [student form and ML handoff](../docs/ml-inputs.md).
 
+The website's ten-input shared-capacity retraining comparison and pinned
+reproduction commands are in [shared-capacity retraining](../docs/shared-capacity-retraining.md).
+That candidate is saved for review; it has not replaced the selected website tree.
+
 Predicts which candidate section (or a new section) a section request ends in.
 
 - **Main model:** a heterogeneous graph neural network (GraphSAGE, PyTorch Geometric).

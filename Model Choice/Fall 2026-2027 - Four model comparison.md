@@ -2,6 +2,10 @@
 
 Four decision trees used the same corrected allocator on the same 188 requests. Section preference rates use 180 requests with known preferences. Room gaps use the 21 comparable multi-section courses. Full-system agreement counts exact CRN matches and cases where neither side offered a seat.
 
+The later ten-input [shared-capacity retraining comparison](Shared%20Capacity%2010%20v1/README.md)
+uses the current website inventory and shared-capacity policy. Its metrics are
+reported separately because its capacity and timetable assumptions differ.
+
 | Plan | Course given or suggested | Room gap ↓ | Requested section | Staff reviews | Section-outcome agreement |
 |---|---:|---:|---:|---:|---:|
 | Department | 181/188 (96.3%) | 17.72 pp | 124/180 (68.9%) | — | — |

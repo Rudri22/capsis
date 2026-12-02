@@ -3,6 +3,12 @@
 The Fall walkthrough uses the PR #70 release at commit
 `6043ccc73be343a4e07f67b7217c367b66167574`.
 
+A [shared-capacity retraining candidate](shared-capacity-retraining.md) has been
+trained and evaluated separately. The current tree remains selected: the
+candidate's small room-balance gain comes with fewer offers, more staff reviews,
+and lower Fall department agreement. The shared-capacity allocator is active for
+the selected tree; the student form and deployment ZIP keep the same contract.
+
 - Fitted model SHA-256:
   `6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462`.
 - `pr70_tree.json` is a safe JSON export of that fitted tree and encoder. Website
