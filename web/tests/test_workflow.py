@@ -1230,6 +1230,9 @@ def test_walkthrough_decisions_in_drawer_refresh_section_capacity(
         assert updated["HX-Trigger"] == "workflowChanged"
         assert updated.context["demo_review"]["agreed"] is agreed
         assert updated.context["demo_review"]["section"] == (second if agreed else None)
+        pinned = {section.pk: section for section in updated.context["review_capacity_sections"]}
+        assert pinned[second.pk].display_seats["approved"] == int(agreed)
+        assert pinned[second.pk].extra_seats_used == int(agreed)
         assert updated.context["email_draft"]["outcome"] == ("Accepted" if agreed else "Rejected")
         if agreed:
             assert f"We can offer you a seat in section {second.number}, CRN {second.crn}." in (

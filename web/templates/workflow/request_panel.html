@@ -1,4 +1,5 @@
 <div class="request-review-sheet">
+{% include "workflow/request_capacity_reference.html" %}
 {% for message in messages %}<p class="alert alert-{{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
 <p class="product-muted">Request #{{ row.pk }} · {{ term.name }}</p>
 {% if student_course_tabs|length > 1 %}

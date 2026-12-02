@@ -874,6 +874,11 @@ def request_detail(request, pk):
         initial_id = initial_id or getattr(context["initial_requested_section"], "pk", None)
         context["initial_section_check"] = checks.get(initial_id)
 
+    from .course_capacity import review_capacity_rows
+
+    capacity_balances = balances if choice else services.seat_balances(term)
+    context["review_capacity_sections"] = review_capacity_rows(term, row.course, capacity_balances)
+
     from .historical_test_replay import PREDICTIONS, evaluation
 
     replay = evaluation(term, request.user)

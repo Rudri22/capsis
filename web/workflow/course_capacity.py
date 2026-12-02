@@ -14,6 +14,35 @@ from . import demo_tree, services
 from .section_data import section_issues
 
 
+def review_capacity_rows(term, course, balances):
+    """Read-only course capacity for the pinned student-review reference."""
+    sections = list(
+        term.sections.filter(course_id__in=services.course_family(term, course.pk))
+        .select_related("course", "headroom").prefetch_related("meetings")
+    )
+    sections.sort(key=lambda s: (s.course.code, not s.number.isdecimal(),
+                                 int(s.number) if s.number.isdecimal() else s.number))
+    for section in sections:
+        section.display_seats = balances[section.pk]
+        start = section.display_seats["starting_available"]
+        available = section.display_seats["available"]
+        section.extra_seats_used = start - available if None not in (start, available) else 0
+        check = section.display_seats.get("seat_check", {})
+        section.reference_capacity = check.get("capacity", section.display_seats["room_capacity"])
+        section.reference_shared = check.get("shared_with", [])
+        section.reference_shared_enrolled = check.get("enrolled")
+        section.reference_shared_agreed = check.get("agreed", 0)
+        section.reference_limiting_room = (
+            check.get("room")
+            if section.reference_capacity != section.display_seats["room_capacity"] else ""
+        )
+        source = services.snapshot(section)
+        section.capacity_rooms = sorted({m.room for m in section.meetings.all() if m.room})
+        if not section.capacity_rooms:
+            section.capacity_rooms = [source.room if source and source.room else section.room]
+    return sections
+
+
 def review_progress(requests, recommendations, reviews):
     totals = defaultdict(lambda: {"total": 0, "reviewed": 0})
     if recommendations:

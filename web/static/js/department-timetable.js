@@ -1,4 +1,33 @@
 /* Read-only display of the imported schedule; exports use the original training schema. */
+let reviewCapacityPinned = false;
+const reviewCapacityPositions = new Map();
+document.addEventListener('scroll', event => {
+  if (!event.target.matches?.('.review-capacity-scroll')) return;
+  const panel = event.target.closest('[data-review-capacity]');
+  if (panel?.open) reviewCapacityPositions.set(panel.dataset.capacityCourse, event.target.scrollTop);
+}, true);
+document.addEventListener('toggle', event => {
+  if (!event.target.matches?.('[data-review-capacity]')) return;
+  reviewCapacityPinned = event.target.open;
+  if (reviewCapacityPinned) {
+    const panel = event.target;
+    requestAnimationFrame(() => {
+      panel.querySelector('.review-capacity-scroll').scrollTop =
+        reviewCapacityPositions.get(panel.dataset.capacityCourse) || 0;
+    });
+  }
+}, true);
+document.addEventListener('htmx:beforeSwap', event => {
+  if (event.detail.target?.id !== 'request-drawer-content') return;
+  const panel = event.detail.target.querySelector('[data-review-capacity]');
+  if (panel) reviewCapacityPinned = panel.open;
+});
+document.addEventListener('htmx:afterSwap', event => {
+  if (event.detail.target?.id !== 'request-drawer-content') return;
+  const panel = event.detail.target.querySelector('[data-review-capacity]');
+  if (panel) panel.open = reviewCapacityPinned;
+});
+
 function renderDepartmentTimetable(target, selectedSection) {
   const data = document.getElementById(target.dataset.weeklyTimetable);
   if (!data || (selectedSection === undefined && target.hasChildNodes())) return;
@@ -7,6 +36,9 @@ function renderDepartmentTimetable(target, selectedSection) {
   const previews = document.getElementById(target.dataset.sectionPreviews);
   const selection = activeId && previews ? JSON.parse(previews.textContent)[activeId] : null;
   const sheet = target.closest('.request-review-sheet');
+  sheet?.querySelectorAll('[data-capacity-section]').forEach(row => {
+    row.classList.toggle('is-preview', row.dataset.capacitySection === String(activeId));
+  });
   const checkData = sheet?.querySelector('#request-section-checks');
   const check = activeId && checkData ? JSON.parse(checkData.textContent)[activeId] : null;
   if (checkData) {

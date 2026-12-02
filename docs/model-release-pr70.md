@@ -71,6 +71,15 @@ Neutral, repeated allocator messages and repeated form answers are omitted from
 the review popup. A saved department agreement or disagreement supersedes stale
 allocator warnings; a preview never rewrites the original model factors.
 
+Each request review also has a read-only "Sections & rooms" reference at the top.
+Opening it pins a compact course table beneath the review header while the
+timetable and decision controls scroll underneath. The reference follows the
+actual request's course, retains its open state and internal scroll position
+between reviews, and is rendered again with updated seat counts after decisions.
+Section numbers use natural order; green additions, shared totals, and separate
+red deductions use the same seat ledger as the main course workspace. The active
+timetable preview is highlighted without making the reference an approval control.
+
 
 ## Shared physical seat policy
 

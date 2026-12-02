@@ -178,6 +178,27 @@ html:has(#course-requests) { overflow-anchor: none; }
 .course-request-label { display: none; }
 
 .request-review-sheet { max-width: 82rem; margin-inline: auto; }
+.request-capacity-dock {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  min-width: 0;
+  margin-bottom: 1rem;
+  border: 1px solid #e4ddd5;
+  background: white;
+  box-shadow: 0 2px 0 rgb(48 42 45 / .04);
+}
+.request-capacity-dock > summary { padding: .7rem .9rem; cursor: pointer; font-size: .9rem; font-weight: 600; }
+.request-capacity-dock > summary span { margin-left: .75rem; font-weight: 400; color: #6b6265; }
+.request-capacity-dock[open] > summary { border-bottom: 1px solid #e4ddd5; }
+.review-capacity-scroll { max-height: min(32dvh, 19rem); overflow: auto; overscroll-behavior: contain; }
+.review-capacity-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .8rem; }
+.review-capacity-table th, .review-capacity-table td { padding: .55rem .8rem; text-align: left; vertical-align: top; border-bottom: 1px solid #eee8eb; }
+.review-capacity-table thead th { position: sticky; top: 0; z-index: 1; background: #faf8f5; font-weight: 500; white-space: nowrap; }
+.review-capacity-table tbody th { font-weight: 600; }
+.review-capacity-table small { display: block; color: #6b6265; font-weight: 400; margin-top: .2rem; }
+.review-capacity-table .is-preview { background: #fbf2f5; }
+.review-capacity-table .is-preview > :first-child { box-shadow: inset 3px 0 #840034; }
 .request-review-main h2 { margin: 0 0 .4rem; font: 600 1.65rem/1.2 "CL Crimson Pro", Georgia, serif; }
 .request-review-sheet > .product-muted:first-of-type { margin-bottom: .55rem; }
 .request-review-sheet .product-detail-section { padding-block: 1.1rem; }
@@ -287,7 +308,7 @@ body:has(.request-review-dialog[open]) { overflow: hidden; }
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 16px clamp(16px, 4vw, 56px) 40px;
+  padding: 0 clamp(16px, 4vw, 56px) 40px;
 }
 .request-weekly-timetable { margin: 24px 0; }
 .request-weekly-timetable .schedule-timetable { padding: 0; max-height: none; }
