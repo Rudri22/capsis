@@ -332,8 +332,11 @@
       checkbox.addEventListener('change', () => {
         option.selected = checkbox.checked;
         validatePreferred();
+        preferred.dispatchEvent(new Event('change', {bubbles: true}));
       });
-      label.append(checkbox, option.textContent);
+      const section = inventory.find(section => String(section.id) === option.value);
+      const text = section ? `Section ${section.number} · CRN ${section.crn}` : option.textContent;
+      label.append(checkbox, text);
       checklist.append(label);
     }
     if (!checklist.children.length) {
@@ -360,9 +363,9 @@
       if (acceptsAny) requested.value = '';
     }
     if (preferred) {
-      const acceptsAny = anySection?.value === 'yes';
-      preferred.closest('.intake-question').hidden = acceptsAny;
-      if (acceptsAny) preferred.selectedIndex = -1;
+      const chooseSections = anySection?.value === 'no';
+      preferred.closest('.intake-question').hidden = !chooseSections;
+      if (!chooseSections) preferred.selectedIndex = -1;
       renderPreferred();
     }
     if (petition && petitionNumber) {

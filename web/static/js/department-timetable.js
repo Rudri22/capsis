@@ -3,10 +3,14 @@ function renderDepartmentTimetable(target, selectedSection) {
   const data = document.getElementById(target.dataset.weeklyTimetable);
   if (!data || (selectedSection === undefined && target.hasChildNodes())) return;
   let sections = JSON.parse(data.textContent);
-  const activeId = selectedSection ?? target.dataset.approvedSection;
+  const activeId = selectedSection ?? target.dataset.approvedSection ?? target.dataset.initialSection;
   const previews = document.getElementById(target.dataset.sectionPreviews);
   const selection = activeId && previews ? JSON.parse(previews.textContent)[activeId] : null;
-  const status = target.dataset.approvedSection ? 'Approved' : 'Selected';
+  const status = String(activeId) === target.dataset.approvedSection ? 'Approved'
+    : selection?.requestedChoice ? 'Requested' : 'Selected';
+  target.closest('.request-review-sheet')?.querySelectorAll('[data-requested-section]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.requestedSection === String(activeId)));
+  });
   if (selection) {
     sections = sections.filter(section => !section.requested || section.registered);
     for (const section of sections) {
@@ -26,7 +30,15 @@ function renderDepartmentTimetable(target, selectedSection) {
         (selection.drop ? ` · Requires dropping ${selection.drop.course} (CRN ${selection.drop.crn})` : '')
       : requested?.registered ? 'Requested section · already on the timetable' : 'Requested section · preview';
     const missing = target.parentElement.querySelector('[data-request-time-missing]');
-    if (missing) missing.hidden = Boolean(selection);
+    if (missing) missing.hidden = Boolean(selection?.meetings.length);
+    if (selection && !selection.meetings.length) {
+      const message = missing || document.createElement('p');
+      message.className = 'product-muted';
+      message.dataset.requestTimeMissing = '';
+      message.textContent = `No fixed meeting time is recorded for section ${selection.section} (CRN ${selection.crn}).`;
+      message.hidden = false;
+      if (!missing) target.before(message);
+    }
   }
   target.replaceChildren();
   const element = (tag, cls, text) => {
@@ -94,7 +106,9 @@ function renderDepartmentTimetable(target, selectedSection) {
       for (const event of group.events) {
         const label = event.section.previewLabel || (event.section.requested ? 'Requested' : '');
         const course = label ? `${label} · ${event.section.course}` : event.section.course;
-        const block = element('div', label === 'Drop required'
+        const block = element('div', label === 'Pending allocation'
+          ? 'schedule-block schedule-block-pending'
+          : label === 'Drop required' || label === 'Pending drop'
           ? 'schedule-block schedule-block-drop'
           : label ? 'schedule-block schedule-block-requested'
           : `schedule-block schedule-color-${event.color % 5}`);
@@ -124,11 +138,18 @@ function renderDepartmentTimetable(target, selectedSection) {
 }
 
 function renderDepartmentTimetables(root) {
-  root.querySelectorAll('[data-weekly-timetable]').forEach(renderDepartmentTimetable);
+  root.querySelectorAll('[data-weekly-timetable]').forEach(target => renderDepartmentTimetable(target));
 }
 
 renderDepartmentTimetables(document);
 document.addEventListener('htmx:afterSwap', event => renderDepartmentTimetables(event.detail.target));
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-requested-section]');
+  if (!button) return;
+  const timetable = button.closest('.request-review-sheet')?.querySelector('[data-section-previews]');
+  if (timetable) renderDepartmentTimetable(timetable, button.dataset.requestedSection);
+});
 
 document.addEventListener('change', event => {
   if (!event.target.matches('[data-timetable-section]')) return;

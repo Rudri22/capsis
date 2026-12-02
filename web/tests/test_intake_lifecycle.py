@@ -294,3 +294,78 @@ def test_old_sync_cannot_make_closed_responses_ready(timed):
     timed.save()
     assert collection_state(timed.term)["stage"] == "syncing"
     assert not google_intake.readiness(timed.term)[0]
+
+def test_dashboard_reopens_intake_and_keeps_existing_response_cursor(
+    timed, a_request, admin_user, client, monkeypatch
+):
+    now = timezone.now()
+    semester = timed.term.workflow
+    starting = now - timedelta(days=1)
+    closing = now - timedelta(hours=1)
+    semester.opens_at, semester.closes_at = starting, closing
+    semester.save(update_fields=["opens_at", "closes_at"])
+    timed.opened_at = starting
+    timed.closed_at = timed.last_sync_at = closing
+    timed.next_row = 7
+    timed.save()
+    copy = GoogleIntakeResponse.objects.create(
+        connection=timed, response_id="prior", digest="a" * 64, submitted_at=starting,
+        request=a_request, state="imported", payload={"answers": {}},
+    )
+    link = timed.responder_url
+    client.force_login(admin_user)
+    dashboard = reverse("workflow:dashboard") + f"?term={timed.term_id}"
+    reopen = reverse("workflow:collection_reopen", args=[timed.term_id])
+    assert b"Reopen student form" in client.get(dashboard).content
+    page = client.get(reopen)
+    assert b"New closing time" in page.content
+    assert b'name="opens_at"' not in page.content
+    assert b"Choose a future closing time" in client.post(
+        reopen, {"closes_at": closing.isoformat()}
+    ).content
+
+    deadline = now + timedelta(hours=1)
+    response = client.post(reopen, {"closes_at": deadline.isoformat()})
+    assert response.url == dashboard
+    timed.refresh_from_db()
+    semester.refresh_from_db()
+    assert timed.accepting and semester.forms_open and not timed.closed_at
+    assert timed.responder_url == link and timed.opened_at == semester.opens_at == starting
+    assert timed.next_row == 7 and timed.copies.get() == copy
+    assert semester.closes_at == deadline
+    collecting = client.get(dashboard)
+    assert b"Collecting requests" in collecting.content
+    assert b"Reopen student form" not in collecting.content
+    assert client.post(reopen, {"closes_at": deadline.isoformat()}).status_code == 403
+
+    monkeypatch.setattr(timezone, "now", lambda: deadline + timedelta(minutes=1))
+    sync = Mock(return_value=(0, 0))
+    monkeypatch.setattr(google_intake, "sync", sync)
+    copy_connected_forms(timed.term_id)
+    timed.refresh_from_db()
+    semester.refresh_from_db()
+    assert not timed.accepting and not semester.forms_open
+    assert timed.closed_at == deadline
+    assert sync.call_args.args[0].next_row == 7
+
+
+def test_reopen_google_failure_keeps_form_closed(timed, admin_user, client, monkeypatch):
+    now = timezone.now()
+    semester = timed.term.workflow
+    old_close = now - timedelta(minutes=5)
+    semester.opens_at = now - timedelta(hours=1)
+    semester.closes_at = old_close
+    semester.save()
+    timed.opened_at, timed.closed_at = semester.opens_at, old_close
+    timed.save()
+    monkeypatch.setattr(google_intake, "configure", Mock(side_effect=GoogleError("Try again.")))
+    client.force_login(admin_user)
+    response = client.post(
+        reverse("workflow:collection_reopen", args=[timed.term_id]),
+        {"closes_at": (now + timedelta(hours=1)).isoformat()},
+    )
+    assert b"Try again." in response.content
+    semester.refresh_from_db()
+    timed.refresh_from_db()
+    assert not semester.forms_open and not timed.accepting
+    assert timed.closed_at == semester.closes_at == old_close

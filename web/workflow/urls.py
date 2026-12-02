@@ -17,6 +17,12 @@ from . import (
 app_name = "workflow"
 urlpatterns = [
     path("semesters/<int:pk>/collection/", collection_views.dates, name="collection_dates"),
+    path(
+        "semesters/<int:pk>/collection/reopen/",
+        collection_views.dates,
+        {"reopen": True},
+        name="collection_reopen",
+    ),
     path("semesters/<int:pk>/settings/", collection_views.settings, name="semester_settings_hub"),
     path(
         "semesters/<int:pk>/settings/spreadsheets/",

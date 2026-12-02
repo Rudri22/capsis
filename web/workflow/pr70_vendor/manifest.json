@@ -1,0 +1,10 @@
+{
+  "advisory_clashes.py": "2d3d21bea683e4c38f429e08b55e99ad770799b1910f9e5c31fe527d16ab62d2",
+  "joint_stage.py": "938a59cf24727781032f98f1d2a606ed967c407b34a58c24335a2e02a4af18e6",
+  "priority_context.py": "fe0c822191cb66b6a8be712180d47ce376dfbc3b1ff73fee3b2258c2d914c620",
+  "pr53/web/capsis_allocation/eligibility.py": "325055465c5a69643d6d0422a5823a9a0b6ae59415226bb0494375ce0827fa63",
+  "pr53/web/capsis_allocation/engine.py": "0bca54d099645b1544f5dbaa545188713b0affbad312aee463c9f79b944a5a1c",
+  "pr53/web/capsis_allocation/__init__.py": "094a297941faeff24476a6aef7bd149ecab176b148ea14f9c7cf1f76287d1be6",
+  "model_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
+  "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574"
+}

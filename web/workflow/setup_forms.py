@@ -138,6 +138,16 @@ class IntakePeriodForm(forms.Form):
         return data
 
 
+class ReopenIntakeForm(forms.Form):
+    closes_at = BeirutDateTimeField(label="New closing time (Beirut time)")
+
+    def clean_closes_at(self):
+        closes_at = self.cleaned_data["closes_at"]
+        if closes_at <= timezone.now():
+            raise forms.ValidationError("Choose a future closing time.")
+        return closes_at
+
+
 class StudentRequestForm(forms.Form):
     course = forms.ModelChoiceField(queryset=Course.objects.none(), label="Course")
     requested_section = forms.ModelChoiceField(
@@ -162,7 +172,9 @@ class StudentRequestForm(forms.Form):
         choices = question_choices(setup.form_schema)
         if allow_legacy_purpose:
             choices["request_purpose"] = [
-                *choices["request_purpose"], ("conflict", "I have a timetable conflict")
+                *choices["request_purpose"],
+                ("conflict", "I have a timetable conflict"),
+                ("other", "Another registration issue"),
             ]
         for key in NEW_QUESTIONS:
             if key in ("current_section",):
@@ -239,7 +251,11 @@ class StudentRequestForm(forms.Form):
             self.fields[
                 "student_id"
             ].help_text = f"Enter an ID between {lower:09d} and {upper:09d}."
-        if "request_purpose" in self.fields and "capacity" in setup.request_types:
+        if (
+            allow_legacy_purpose
+            and "request_purpose" in self.fields
+            and "capacity" in setup.request_types
+        ):
             self.fields["error_type"].choices.append(("no_error", "No registration error"))
         self.question_groups = [
             (title, [self[key] for key in keys if key in self.fields]) for title, keys in GROUPS

@@ -216,6 +216,10 @@ def seat_balances(term):
         restriction = getattr(section, "workflow_restriction", None)
         balances[section.pk] = {
             "enrolled": baseline,
+            "starting_enrolled": baseline,
+            "starting_available": (
+                0 if restriction and restriction.no_additional_students else budget
+            ),
             "public_capacity": public,
             "room_capacity": physical,
             "already_given": baseline_used if verified else None,
@@ -236,6 +240,8 @@ def seat_balances(term):
     for section in sections:
         balance = balances[section.pk]
         for key in resource_pools(section):
+            if balance["starting_available"] is not None:
+                balance["starting_available"] = min(balance["starting_available"], pool_limits[key])
             if balance["reserve_remaining"] is not None:
                 balance["reserve_remaining"] = min(
                     balance["reserve_remaining"], max(0, pool_limits[key] - shared_used[key])

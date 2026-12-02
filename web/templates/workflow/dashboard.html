@@ -36,7 +36,7 @@
 {% elif collection.stage == 'sync_error' %}
 <h2 id="current-task">Response sync needs a retry</h2><p>Your Google responses are preserved. CAP-SIS will retry automatically; you can also check the form connection in Settings.</p><a class="btn btn-outline-primary" href="{% if term.setup.intake_provider == 'google_app' %}{% url 'workflow:google_intake' term.pk %}{% else %}{% url 'workflow:google_form' term.pk %}{% endif %}">Check form connection</a>
 {% elif collection.stage == 'empty' %}
-<h2 id="current-task">Collection has ended</h2><p>No student responses were received for this period.</p>{% if perms.core.upload_data and not setup_locked %}<a class="btn btn-outline-primary" href="{% url 'workflow:collection_dates' term.pk %}">Change request period</a>{% endif %}
+<h2 id="current-task">Collection has ended</h2><p>No student responses were received for this period.</p>
 {% elif collection.stage == 'schedules' %}
 {% if collection.has_schedules %}
 <h2 id="current-task">Review schedule matches</h2>
@@ -70,6 +70,9 @@
 <p>Complete the setup steps to generate decisions.</p>
 {% if term.setup and perms.core.upload_data and not setup_locked %}<a class="btn btn-primary" href="{% url 'workflow:semester_setup' term.pk %}">Continue setup</a>{% endif %}
 {% endif %}
+{% endif %}
+{% if collection.can_reopen and perms.core.upload_data %}
+<div class="mt-3"><a class="btn btn-outline-primary" href="{% url 'workflow:collection_reopen' term.pk %}">Reopen student form</a></div>
 {% endif %}
 </section>
 {% if collection.responses or review %}

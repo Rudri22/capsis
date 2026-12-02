@@ -107,6 +107,12 @@ def capacity_context(request, term):
     for section in sections:
         section.balance = balances[section.pk]
         section.replay_balance = replay_balances.get(section.pk)
+        section.display_seats = section.replay_balance if replay else section.balance
+        starting = section.display_seats["starting_available"]
+        available = section.display_seats["available"]
+        section.extra_seats_used = (
+            starting - available if starting is not None and available is not None else 0
+        )
         section.issues = (
             [] if replay and section.replay_balance["available"] is not None
             else section_issues(section)

@@ -964,6 +964,8 @@ def test_request_timetable_highlights_requested_section_without_changing_registr
     assert not week[registered.crn].get("requested")
     assert [row["crn"] for row in response.context["current_schedule"]] == [registered.crn]
     assert b"Requested section" in response.content
+    assert f"<h2>{a_request.course.code}</h2>".encode() in response.content
+    assert response.content.count(b'data-requested-section=') == 1
 
     a_request.student.current_sections.add(requested)
     response = client.get(path, params)
@@ -976,6 +978,97 @@ def test_request_timetable_highlights_requested_section_without_changing_registr
     response = client.get(path, params)
     assert response.context["requested_time_missing"]
     assert b"No fixed meeting time is recorded for the requested section." in response.content
+
+
+def test_multiple_requested_sections_have_independent_timetable_previews(
+    client, a_request, sections, admin_user
+):
+    from workflow.setup_models import StudentSubmission
+
+    first, second = sections
+    a_request.requested_section = None
+    a_request.save(update_fields=["requested_section"])
+    StudentSubmission.objects.create(request=a_request, answers=[{
+        "id": "preferred_sections", "label": "Preferred CRNs",
+        "value": [first.pk, second.pk], "display": "Sections 1 / 2",
+    }])
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:request", args=[a_request.pk]), {
+        "term": a_request.term_id, "drawer": "1",
+    })
+    assert response.status_code == 200
+    assert response.context["requested_sections"] == [first, second]
+    previews = response.context["section_previews"]
+    assert previews[first.pk]["crn"] == first.crn
+    assert previews[second.pk]["crn"] == second.crn
+    assert previews[first.pk]["meetings"] != previews[second.pk]["meetings"]
+    assert response.content.count(b'data-requested-section=') == 2
+    assert f"<h2>{a_request.course.code}</h2>".encode() in response.content
+    assert len([s for s in response.context["current_week"] if s.get("requested")]) == 1
+    a_request.refresh_from_db()
+    assert a_request.granted_section_id is None
+    assert not a_request.student.current_sections.exists()
+    table = client.get(reverse("workflow:requests"), {
+        "term": a_request.term_id, "course": a_request.course.code,
+    })
+    assert b'Section 1 / Section 2' in table.content
+
+
+def test_other_course_agreements_are_pending_and_block_overlapping_approvals(
+    client, a_request, sections, admin_user, monkeypatch
+):
+    from workflow import demo_tree
+
+    first = sections[0]
+    other_course = Course.objects.create(code="TEST 440", level=400)
+    clash = Section.objects.create(
+        term=a_request.term, course=other_course, number="1", crn="21440",
+        days=first.days, start_minute=first.start_minute, end_minute=first.end_minute,
+    )
+    fits = Section.objects.create(
+        term=a_request.term, course=other_course, number="2", crn="21441",
+        days="TR", start_minute=13 * 60, end_minute=14 * 60,
+    )
+    registered_course = Course.objects.create(code="TEST 100", level=100)
+    registered = Section.objects.create(
+        term=a_request.term, course=registered_course, crn="21442", number="1",
+        days="M", start_minute=8 * 60, end_minute=8 * 60 + 50,
+    )
+    a_request.student.current_sections.add(registered)
+    other = Request.objects.create(
+        term=a_request.term, student=a_request.student, course=other_course,
+        requested_section=clash, error_type="capacity",
+    )
+    for section in [*sections, clash, fits]:
+        sourced_headroom(section, left=4, enrolled=14, public=18, room=22)
+    monkeypatch.setattr(demo_tree, "available", lambda term: True)
+    monkeypatch.setattr(demo_tree, "saved_run", lambda term: {"recommendations": {
+        str(a_request.pk): "requested section", str(other.pk): "requested section",
+    }})
+    demo_tree.review(a_request.term, admin_user, a_request.pk, True, section_id=first.pk)
+    client.force_login(admin_user)
+    response = client.get(reverse("workflow:request", args=[other.pk]), {
+        "term": a_request.term_id, "course": other_course.code, "drawer": "1",
+    })
+    assert response.context["pending_allocations"] == [first]
+    assert response.context["demo_review"]["sections"] == [fits]
+    assert not response.context["demo_review"]["conditional_sections"]
+    pending = [r for r in response.context["current_week"]
+               if r.get("previewLabel") == "Pending allocation"]
+    assert [r["crn"] for r in pending] == [first.crn]
+    assert len(response.context["student_course_tabs"]) == 2
+    assert b'aria-label="This student\'s course requests"' in response.content
+    with pytest.raises(services.WorkflowError, match="overlaps"):
+        demo_tree.review(a_request.term, admin_user, other.pk, True, section_id=clash.pk)
+    assert list(a_request.student.current_sections.all()) == [registered]
+    other.refresh_from_db()
+    assert other.granted_section_id is None
+    demo_tree.review(a_request.term, admin_user, a_request.pk, False)
+    response = client.get(reverse("workflow:request", args=[other.pk]), {
+        "term": a_request.term_id, "drawer": "1",
+    })
+    assert not response.context["pending_allocations"]
+    assert clash in response.context["demo_review"]["sections"]
 
 
 def test_walkthrough_model_upgrade_preserves_reviewed_runs(ready, admin_user, monkeypatch):
@@ -1088,11 +1181,20 @@ def test_walkthrough_decisions_in_drawer_refresh_section_capacity(
             assert f"We can offer you a seat in section {second.number}, CRN {second.crn}." in (
                 updated.context["email_draft"]["body"]
             )
-        refreshed = client.get(course_path, course_params).context
-        balances = {row.pk: row.replay_balance for row in refreshed["course_sections"]}
-        assert balances[first.pk]["enrolled"] == 14
-        assert balances[second.pk]["enrolled"] == (19 if agreed else 18)
-        assert balances[second.pk]["available"] == (3 if agreed else 4)
+        refreshed = client.get(
+            course_path, course_params, HTTP_HX_TARGET="course-capacity-panel"
+        )
+        sections_by_id = {row.pk: row for row in refreshed.context["course_sections"]}
+        first_balance = sections_by_id[first.pk].replay_balance
+        second_balance = sections_by_id[second.pk].replay_balance
+        assert first_balance["enrolled"] == 14
+        assert second_balance["enrolled"] == (19 if agreed else 18)
+        assert second_balance["available"] == (3 if agreed else 4)
+        assert second_balance["starting_enrolled"] == 18
+        assert second_balance["starting_available"] == 4
+        assert sections_by_id[second.pk].extra_seats_used == int(agreed)
+        assert (b'course-seat-delta--added">+1' in refreshed.content) is agreed
+        assert ('course-seat-delta--used">−1'.encode() in refreshed.content) is agreed
     conditional = client.post(
         post_path,
         {"decision": "agree", "section": first.pk, "drop_crn": registered.crn},
@@ -1135,6 +1237,7 @@ def test_walkthrough_rebuilds_confirmed_room_space_as_one_shared_pool(ready, sec
     balances, _ = demo_tree.section_balances(ready.term, recommendations, records)
     assert [balances[section.pk]["enrolled"] for section in sections] == [19, 18]
     assert [balances[section.pk]["available"] for section in sections] == [0, 0]
+    assert [balances[section.pk]["starting_available"] for section in sections] == [1, 1]
 
 
 def test_course_requests_sort_by_year_in_both_directions(client, a_request, admin_user):
@@ -1153,7 +1256,7 @@ def test_course_requests_sort_by_year_in_both_directions(client, a_request, admi
     for sort, years in (("year_asc", [1, 2, 3, 4]), ("year_desc", [4, 3, 2, 1])):
         response = client.get(course_path, {**params, "sort": sort})
         assert [row.pk for row in response.context["page"]] == [by_year[y].pk for y in years]
-        assert f'value="{sort}" selected'.encode() in response.content
+        assert [chip["key"] for chip in response.context["active_sorts"]] == [sort]
         first = reverse("workflow:request", args=[by_year[years[0]].pk])
         next_request = reverse("workflow:request", args=[by_year[years[1]].pk])
         review = client.get(first, {**params, "sort": sort, "drawer": "1"})
@@ -1183,6 +1286,27 @@ def test_course_requests_cascade_year_and_submission_date(client, a_request, adm
 
     course_url = reverse("workflow:requests")
     params = {"term": a_request.term_id, "course": a_request.course.code, "sort": "year_desc"}
+    initial = client.get(course_url, {"term": a_request.term_id, "course": a_request.course.code})
+    assert b'<details class="request-sort-picker">' not in initial.content
+    assert b"Choose a sort" in initial.content
+    assert b'hx-select="#course-requests > *"' in initial.content
+    assert b'hx-swap="innerHTML show:none focus-scroll:false"' in initial.content
+    year = next(
+        option for option in initial.context["available_sorts"] if option["key"] == "year_desc"
+    )
+    first_sort = client.get(
+        course_url + year["url"], HTTP_HX_REQUEST="true", HTTP_HX_TARGET="course-requests"
+    )
+    assert [chip["key"] for chip in first_sort.context["active_sorts"]] == ["year_desc"]
+    assert b"Add another sort" in first_sort.content
+    clear_last = first_sort.context["active_sorts"][0]["url"]
+    cleared = client.get(course_url + clear_last)
+    assert cleared.context["active_sorts"] == []
+    assert b'<details class="course-request-filters" open>' in cleared.content
+    oldest = next(
+        option for option in first_sort.context["available_sorts"] if option["key"] == "submitted"
+    )
+    assert parse_qs(urlsplit(oldest["url"]).query)["then_by"] == ["submitted"]
     for secondary, expected in (
         ("submitted", ["e4-old", "e4-new", "e4-unknown", "e1-old", "e1-new"]),
         ("newest", ["e4-new", "e4-old", "e4-unknown", "e1-new", "e1-old"]),
@@ -1190,12 +1314,68 @@ def test_course_requests_cascade_year_and_submission_date(client, a_request, adm
         query = {**params, "then_by": secondary}
         response = client.get(course_url, query)
         assert [r.pk for r in response.context["page"]] == [rows[name].pk for name in expected]
-        assert f'value="{secondary}" selected'.encode() in response.content
+        primary_chip, secondary_chip = response.context["active_sorts"]
+        assert [primary_chip["key"], secondary_chip["key"]] == ["year_desc", secondary]
+        assert b'aria-label="Remove Year (E4 to E1)"' in response.content
+        assert b"Change second sort" in response.content
+        assert b'<select name="section">' in response.content
+        replacement = next(
+            choice for choice in response.context["available_sorts"] if choice["key"] == "student"
+        )
+        replaced = client.get(course_url + replacement["url"])
+        assert [chip["key"] for chip in replaced.context["active_sorts"]] == [
+            "year_desc", "student"
+        ]
+        promoted_query = parse_qs(urlsplit(primary_chip["url"]).query)
+        assert promoted_query["sort"] == [secondary]
+        assert promoted_query["course"] == [params["course"]]
+        assert "then_by" not in promoted_query
+        removed_query = parse_qs(urlsplit(secondary_chip["url"]).query)
+        assert removed_query["sort"] == ["year_desc"]
+        assert "then_by" not in removed_query
+        promoted = client.get(course_url + primary_chip["url"])
+        assert [chip["key"] for chip in promoted.context["active_sorts"]] == [secondary]
+        assert promoted.context["available_sorts"]
         first = reverse("workflow:request", args=[rows[expected[0]].pk])
         review = client.get(first, {**query, "drawer": "1"})
         next_url = urlsplit(review.context["next"])
         assert next_url.path == reverse("workflow:request", args=[rows[expected[1]].pk])
         assert parse_qs(next_url.query)["then_by"] == [secondary]
+
+
+def test_course_requests_filter_by_requested_section(client, a_request, sections, admin_user):
+    from workflow.setup_models import StudentSubmission
+
+    client.force_login(admin_user)
+    first, second = sections
+    extra = {}
+    for label, section in (("second", second), ("multiple", None), ("any", None)):
+        student = Student.objects.create(pseudonym=f"S-section-{label}", class_level=1)
+        extra[label] = Request.objects.create(
+            term=a_request.term, course=a_request.course, student=student,
+            error_type="capacity", requested_section=section,
+        )
+    StudentSubmission.objects.create(
+        request=extra["multiple"],
+        answers=[{
+            "id": "preferred_sections", "value": [first.pk, second.pk],
+            "display": f"CRNs {first.crn} and {second.crn}",
+        }],
+    )
+    url = reverse("workflow:requests")
+    params = {"term": a_request.term_id, "course": a_request.course.code, "sort": "newest"}
+    for section, expected in (
+        (first, {a_request.pk, extra["multiple"].pk}),
+        (second, {extra["second"].pk, extra["multiple"].pk}),
+    ):
+        response = client.get(url, {**params, "section": section.pk})
+        assert {row.pk for row in response.context["page"]} == expected
+        assert f'<option value="{section.pk}" selected>'.encode() in response.content
+        assert f"section={section.pk}" in response.context["filter_query"]
+        assert f"section={section.pk}" in response.context["active_sorts"][0]["url"]
+        assert b'<select name="approval">' not in response.content
+        assert b'<select name="email">' not in response.content
+        assert b'<select name="registration">' not in response.content
 
 
 def test_course_capacity_is_term_scoped_and_refreshes_balances(client, approved, admin_user):

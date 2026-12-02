@@ -13,7 +13,7 @@
 
 {% if unchecked_sections %}<p class="product-warning">{{ unchecked_sections }} section{{ unchecked_sections|pluralize }} need{{ unchecked_sections|pluralize:'s,' }} verified seat data. Check their room limits before assigning seats.{% if perms.core.upload_data and not setup_locked and not has_headroom_source %} <a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:section_data' %}?term={{ term.pk }}">Fix section data</a>{% endif %}</p>{% endif %}
 
-<details class="course-section-disclosure">
+<details id="course-sections-details" class="course-section-disclosure">
 <summary>Sections &amp; rooms <span>{{ course_sections|length }} section{{ course_sections|length|pluralize }}</span></summary>
 
 <div class="course-sections">
@@ -28,9 +28,9 @@
   <div class="course-section-data">
   {% if replay_seat_baseline or not has_headroom_source or section.balance.source %}
     <dl class="course-section-facts">
-      <div><dt>Enrolled</dt><dd>{% if replay_seat_baseline %}{{ section.replay_balance.enrolled|default_if_none:'Unknown' }}{% else %}{{ section.balance.enrolled|default_if_none:'Unknown' }}{% endif %}</dd></div>
+      <div><dt>Enrolled</dt><dd>{{ section.display_seats.starting_enrolled|default_if_none:'Unknown' }}{% if section.display_seats.starting_enrolled != None and section.display_seats.approved %} <span class="course-seat-delta course-seat-delta--added">+{{ section.display_seats.approved }}</span>{% endif %}</dd></div>
       <div><dt>Room capacity</dt><dd>{{ section.balance.room_capacity|default_if_none:'Unknown' }}</dd></div>
-      <div><dt>Room for extra seats</dt><dd>{% if replay_seat_baseline %}{{ section.replay_balance.available|default_if_none:'Unverified' }}{% else %}{{ section.balance.reserve_remaining|default_if_none:'Unverified' }}{% endif %}</dd></div>
+      <div><dt>Room for extra seats</dt><dd>{{ section.display_seats.starting_available|default_if_none:'Unverified' }}{% if section.extra_seats_used %} <span class="course-seat-delta course-seat-delta--used">−{{ section.extra_seats_used }}</span>{% endif %}</dd></div>
     </dl>
     <details class="course-section-source">
       <summary>{% if section.balance.source %}RESIS snapshot · {{ section.balance.source.captured_on|date:'M j, Y' }}{% else %}Seat details{% endif %}</summary>

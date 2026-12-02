@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/intake-editor.css' %}">{% endblock %}
-{% block scripts %}<script src="{% static 'js/department-timetable.js' %}?v=6" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/department-timetable.js' %}?v=8" defer></script>{% endblock %}
 
 {% block title %}{{ selected_course.code }} · Capacity Requests · CAP-SIS{% endblock %}
 {% block content %}
@@ -9,37 +9,57 @@
   <a class="course-back" href="{{ course_list_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> All courses</a>
 </div>
 {% include "workflow/course_capacity_panel.html" %}
-<section class="course-requests" aria-labelledby="course-requests-heading">
+<section id="course-requests" class="course-requests" aria-labelledby="course-requests-heading">
 <header class="course-requests-heading"><h2 id="course-requests-heading">Requests <span>{{ page.paginator.count }}</span></h2></header>
-<details class="course-request-filters"{% if query.then_by %} open{% endif %}>
-<summary><i class="bi bi-funnel" aria-hidden="true"></i> {% if query.q or query.approval or query.email or query.registration or query.then_by or query.sort and query.sort != 'submitted' or outcome %}Filters applied{% else %}Filter requests{% endif %}</summary>
+<details class="course-request-filters"{% if query.filters == "open" or active_sorts or query.q or query.section or outcome %} open{% endif %}>
+<summary><i class="bi bi-funnel" aria-hidden="true"></i> {% if query.q or query.section or active_sorts or outcome %}Filters applied{% else %}Filter requests{% endif %}</summary>
 {% if plan %}<nav class="product-tabs" aria-label="Proposed outcomes">{% for tab in tabs %}<a href="{{ tab.url }}" {% if outcome == tab.value %}aria-current="page"{% endif %}>{{ tab.name }}</a>{% endfor %}</nav>{% endif %}
 <form method="get" class="product-filters" aria-label="Filter capacity requests">
   <input type="hidden" name="term" value="{{ term.pk }}"><input type="hidden" name="outcome" value="{{ outcome }}">
   <label>Search<input type="search" name="q" value="{{ query.q }}" placeholder="Student identifier or request" maxlength="80"></label>
   <input type="hidden" name="course" value="{{ selected_course.code }}"><input type="hidden" name="request_type" value="{{ request_type }}">
-  <label>Sort by
-    <select name="sort">
-      {% for value, label in sort_options %}
-      <option value="{{ value }}"{% if query.sort == value %} selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  <label>Then by
-    <select name="then_by">
-      <option value="">Default (oldest first)</option>
-      {% for value, label in sort_options %}
-      <option value="{{ value }}"{% if query.then_by == value %} selected{% endif %}>{{ label }}</option>
+  {% for sort in active_sorts %}
+  <input type="hidden" name="{% if forloop.first %}sort{% else %}then_by{% endif %}" value="{{ sort.key }}">
+  {% endfor %}
+  <label>Requested section
+    <select name="section">
+      <option value="">All sections</option>
+      {% for section in requested_sections %}
+      <option value="{{ section.pk }}"{% if query.section == section.pk|stringformat:"s" %} selected{% endif %}>Section {{ section.number }} · CRN {{ section.crn }}</option>
       {% endfor %}
     </select>
   </label>
   <button class="btn btn-outline-primary">Apply filters</button><a class="btn btn-outline-secondary" href="{% url 'workflow:requests' %}?term={{ term.pk }}&amp;course={{ selected_course.code|urlencode }}&amp;request_type={{ request_type }}">Clear filters</a>
-  <details class="product-more-filters"{% if query.approval or query.email or query.registration %} open{% endif %}><summary>More filters</summary><div class="product-actions">
-    <label>Approval<select name="approval"><option value="">All approvals</option><option value="pending" {% if query.approval == 'pending' %}selected{% endif %}>Awaiting review</option><option value="approved" {% if query.approval == 'approved' %}selected{% endif %}>Approved</option><option value="rejected" {% if query.approval == 'rejected' %}selected{% endif %}>Rejected</option></select></label>
-    <label>Email<select name="email"><option value="">All email states</option><option value="pending" {% if query.email == 'pending' %}selected{% endif %}>Pending</option><option value="sent" {% if query.email == 'sent' %}selected{% endif %}>Sent</option><option value="failed" {% if query.email == 'failed' %}selected{% endif %}>Failed</option></select></label>
-    <label>Registration<select name="registration"><option value="">All verification states</option><option value="resolved" {% if query.registration == 'resolved' %}selected{% endif %}>Resolved</option><option value="awaiting_registration" {% if query.registration == 'awaiting_registration' %}selected{% endif %}>Awaiting registration</option><option value="needs_review" {% if query.registration == 'needs_review' %}selected{% endif %}>Needs review</option><option value="unverified" {% if query.registration == 'unverified' %}selected{% endif %}>Unverified</option></select></label>
-  </div></details>
 </form>
+<div class="request-sorts" role="group" aria-label="Request sorting"
+     hx-target="#course-requests" hx-select="#course-requests > *"
+     hx-swap="innerHTML show:none focus-scroll:false" hx-push-url="true">
+  <span class="request-sorts-label">Sort by</span>
+  {% if active_sorts %}
+  <ol class="request-sort-chips" aria-label="Active sorts in priority order">
+    {% for sort in active_sorts %}
+    <li>
+      <span>{{ sort.label }}</span>
+      <a href="{{ sort.url }}#course-requests" hx-get="{{ sort.url }}" aria-label="Remove {{ sort.label }}" title="Remove {{ sort.label }}">
+        <i class="bi bi-x" aria-hidden="true"></i>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if available_sorts %}
+  <div class="request-sort-picker" role="group" aria-labelledby="request-sort-picker-label">
+    <span id="request-sort-picker-label" class="request-sorts-label">
+      {% if active_sorts|length == 2 %}Change second sort{% elif active_sorts %}Add another sort{% else %}Choose a sort{% endif %}
+    </span>
+    <ul>
+      {% for sort in available_sorts %}
+      <li><a href="{{ sort.url }}#course-requests" hx-get="{{ sort.url }}">{{ sort.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
 </details>
 {% include "workflow/requests_table.html" %}
 </section>

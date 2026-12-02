@@ -1,6 +1,13 @@
 <div class="request-review-sheet">
 {% for message in messages %}<p class="alert alert-{{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
 <p class="product-muted">Request #{{ row.pk }} · {{ term.name }}</p>
+{% if student_course_tabs|length > 1 %}
+<nav class="request-course-tabs" aria-label="This student's course requests">
+  {% for tab in student_course_tabs %}
+  <a href="{{ tab.url }}"{% if tab.active %} aria-current="page"{% endif %}{% if request.GET.drawer == "1" %} hx-get="{{ tab.url }}" hx-target="#request-drawer-content" hx-swap="innerHTML"{% endif %}>{{ tab.course }}{% if tab.pending %}<small>Agreed · pending registration</small>{% endif %}</a>
+  {% endfor %}
+</nav>
+{% endif %}
 <div class="request-review-main{% if demo_recommendation or row.submission.reason or student_request_details %} request-review-main-with-reason{% endif %}">
 <div>{% include "workflow/request_weekly_timetable.html" %}</div>
 {% if demo_recommendation or row.submission.reason or student_request_details %}
@@ -87,7 +94,7 @@
 {% endif %}
 {% endif %}
 {% endfor %}
-<dl class="product-facts"><dt>Request reason</dt><dd>{{ row.get_error_type_display|default:"Not recorded" }}</dd><dt>Submitted</dt><dd>{{ row.submitted_at|date:'M j, Y · H:i'|default:"Not recorded" }}</dd><dt>Other requests</dt><dd>{% for other in student_requests %}{% if other.pk != row.pk %}{{ other.course.code }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</dd></dl>
+<dl class="product-facts"><dt>Request reason</dt><dd>{{ row.get_error_type_display|default:"Not recorded" }}</dd><dt>Submitted</dt><dd>{{ row.submitted_at|date:'M j, Y · H:i'|default:"Not recorded" }}</dd></dl>
 {% if has_test_replay %}
 <section class="product-detail-section">
   <h3>Historical decision tree test</h3>

@@ -1,4 +1,4 @@
-<h2>{{ row.course.code }}{% if row.requested_section %} · Requested section {{ row.requested_section.number }}{% endif %}</h2>
+<h2>{{ row.course.code }}</h2>
 <div class="product-student-line">
   <strong>{{ student.pseudonym }}</strong>
   <span>{{ student.major }} · {{ student.class_code }}</span>
@@ -6,12 +6,23 @@
   <a href="{% url 'workflow:student' student.pk %}?term={{ term.pk }}">View full student profile</a>
 {% endif %}
 </div>
+<div class="requested-section-tabs" role="group" aria-label="Preview requested sections">
+  <span>Requested sections</span>
+  {% for section in requested_sections %}
+  <button type="button" data-requested-section="{{ section.pk }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="CRN {{ section.crn }}">Section {{ section.number }}</button>
+  {% empty %}
+  <span>No preferred section recorded</span>
+  {% endfor %}
+</div>
 <section class="request-weekly-timetable" aria-labelledby="student-timetable-heading">
   <h3 id="student-timetable-heading"{% if request.GET.drawer == "1" %} class="visually-hidden"{% endif %}>Weekly timetable</h3>
   {% if missing_schedule %}
   <p class="product-warning">No linked timetable is available for this student.</p>
   {% elif reconstructed_schedule and request.GET.drawer != "1" %}
   <p class="product-muted">Reconstructed timetable for the Fall walkthrough.</p>
+  {% endif %}
+  {% if pending_allocations %}
+  <p class="pending-allocation-key"><span aria-hidden="true"></span>Agreed in another request · pending registration</p>
   {% endif %}
   {% if requested_time_missing %}
   <p class="product-muted" data-request-time-missing>No fixed meeting time is recorded for the requested section.</p>
@@ -23,7 +34,7 @@
   {% if not missing_schedule or current_week or section_previews %}
   {{ current_week|json_script:"request-current-week" }}
   {% if section_previews %}{{ section_previews|json_script:"request-section-previews" }}{% endif %}
-  <div class="schedule-timetable" data-weekly-timetable="request-current-week"{% if section_previews %} data-section-previews="request-section-previews"{% endif %}{% if demo_review.section %} data-approved-section="{{ demo_review.section.pk }}"{% endif %}></div>
+  <div class="schedule-timetable" data-weekly-timetable="request-current-week"{% if section_previews %} data-section-previews="request-section-previews"{% endif %}{% if demo_review.section %} data-approved-section="{{ demo_review.section.pk }}"{% elif initial_requested_section %} data-initial-section="{{ initial_requested_section.pk }}"{% endif %}></div>
   {% endif %}
   {% if not missing_schedule %}
   {% if has_plan %}

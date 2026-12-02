@@ -14,41 +14,59 @@ from core.models import Term
 
 from . import services
 from .google_client import GoogleError
-from .intake_lifecycle import can_edit_period, save_period
+from .intake_lifecycle import can_edit_period, collection_state, reopen_collection, save_period
 from .schedule_training import saved_training_rows, workbook_bytes
-from .setup_forms import IntakePeriodForm
+from .setup_forms import IntakePeriodForm, ReopenIntakeForm
 from .setup_views import guard
 
 
 @permission_needed("core.upload_data")
 @require_http_methods(["GET", "POST"])
 @never_cache
-def dates(request, pk):
+def dates(request, pk, *, reopen=False):
     term = get_object_or_404(Term, pk=pk)
     guard(term)
-    if not can_edit_period(term, services.setup_locked(term)):
+    editable = (
+        collection_state(term)["can_reopen"] if reopen
+        else can_edit_period(term, services.setup_locked(term))
+    )
+    if not editable:
         if request.method == "POST":
+            if reopen:
+                raise PermissionDenied("The student form is not available to reopen.")
             raise PermissionDenied("The semester request period is already set.")
         return redirect("workflow:semester_settings_hub", pk=pk)
-    form = IntakePeriodForm(
-        request.POST or None,
-        initial={
-            "opens_at": term.workflow.opens_at,
-            "closes_at": term.workflow.closes_at,
-        },
-    )
+    if reopen:
+        form = ReopenIntakeForm(request.POST or None)
+    else:
+        form = IntakePeriodForm(
+            request.POST or None,
+            initial={
+                "opens_at": term.workflow.opens_at,
+                "closes_at": term.workflow.closes_at,
+            },
+        )
     if request.method == "POST" and form.is_valid():
         try:
-            save_period(
-                term, form.cleaned_data["opens_at"], form.cleaned_data["closes_at"], request.user
-            )
-            messages.success(
-                request, "Collection dates saved. Opening, closing and response sync are automatic."
-            )
+            if reopen:
+                reopen_collection(term, form.cleaned_data["closes_at"], request.user)
+                messages.success(request, "Student form reopened. Existing responses are kept.")
+            else:
+                save_period(
+                    term,
+                    form.cleaned_data["opens_at"],
+                    form.cleaned_data["closes_at"],
+                    request.user,
+                )
+                messages.success(
+                    request, "Collection dates saved. The form opens and closes automatically."
+                )
             return redirect(reverse("workflow:dashboard") + f"?term={term.pk}")
         except (GoogleError, ValidationError) as exc:
             form.add_error(None, str(exc))
-    return render(request, "workflow/collection_dates.html", {"term": term, "form": form})
+    return render(
+        request, "workflow/collection_dates.html", {"term": term, "form": form, "reopen": reopen}
+    )
 
 
 def spreadsheet_sources(term):

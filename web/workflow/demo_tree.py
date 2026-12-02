@@ -14,10 +14,10 @@ from core.models import Term
 from . import services
 from .department_schedules import reconstructed_schedules, review_schedule
 
-MODEL_NAME = "Selected 10"
-ARTIFACT = Path(__file__).with_name("model_artifacts") / "selected_10_tree.json"
-PREPARED_INPUTS = Path(__file__).resolve().parents[2] / ".local" / "fall-demo-selected-10.json"
-ALLOCATOR_REVISION = "af7a1f3ec9acaeeef5588cfac384dff0aef02394"
+MODEL_NAME = "PR70 Selected 10"
+ARTIFACT = Path(__file__).with_name("model_artifacts") / "pr70_tree.json"
+PREPARED_INPUTS = Path(__file__).resolve().parents[2] / ".local" / "fall-demo-pr70.json"
+ALLOCATOR_REVISION = "6043ccc73be343a4e07f67b7217c367b66167574"
 IMPORT_SOURCE = "archived_63_percent_test_cohort"
 SUBMISSION_SOURCE = "Archived Fall test cohort · demo import"
 ACTION = "demo_tree_recommendations"
@@ -224,14 +224,16 @@ def has_generated(term):
 
 
 @transaction.atomic
-def generate(term, actor):
+def generate(term, actor, *, upgrade=False):
     term = Term.objects.select_for_update().get(pk=term.pk)
     if not actor.has_perm("core.generate_suggestions") or not available(term):
         raise services.WorkflowError(
             "This decision tree run is available for the local Fall walkthrough."
         )
-    if has_generated(term):
+    if has_generated(term) and not upgrade:
         raise services.WorkflowError("Decisions have already been generated for this semester.")
+    if upgrade and saved_run(term).get("allocator_revision") == ALLOCATOR_REVISION:
+        raise services.WorkflowError("This semester already uses the current model release.")
 
     try:
         raw_artifact = ARTIFACT.read_bytes()
@@ -259,52 +261,11 @@ def generate(term, actor):
             raise services.WorkflowError(
                 "Link the missing walkthrough timetables before generating decisions."
             )
-        recommendations, paths, allocations, predictions = {}, {}, {}, {}
-        sections = {
-            (crn, course): pk
-            for pk, crn, course in term.sections.values_list("pk", "crn", "course_id")
-        }
-        columns = set(artifact["input_columns"])
-        for reference, row in roster.items():
-            entry = inputs[reference]
-            if (row.student.pseudonym, row.course.code) != (
-                entry["student"],
-                entry["course"],
-            ) or columns != entry["features"].keys():
-                raise ValueError("Mismatched request or columns")
-            choice, checks = explain(entry["features"], artifact)
-            if choice not in LABELS:
-                raise ValueError("Unrecognized recommendation")
-            allocation = entry["allocator"]
-            if allocation["category"] != choice:
-                raise ValueError("Tree and allocator replay disagree")
-            crn = allocation["crn"]
-            section_id = sections.get((crn, row.course_id)) if crn else None
-            if crn and section_id is None:
-                raise services.WorkflowError(
-                    "Sync the Fall RESIS catalog before using the walkthrough allocator results."
-                )
-            route = allocation["route"]
-            if route not in (choice, "joker"):
-                raise ValueError("Unexpected allocator route")
-            requested_crn = entry["requested_crn"]
-            if crn and (
-                route not in ("requested section", "another section", "joker")
-                or (route == "requested section" and crn != requested_crn)
-                or (route == "another section" and crn == requested_crn)
-                or (row.requested_section_id and route == "requested section"
-                    and section_id != row.requested_section_id)
-                or (row.requested_section_id and route in ("another section", "joker")
-                    and section_id == row.requested_section_id)
-            ):
-                raise services.WorkflowError(
-                    "The imported request CRNs differ from the verified Fall allocator replay."
-                )
-            key = str(row.pk)
-            recommendations[key] = route
-            paths[key] = checks
-            predictions[key] = choice
-            allocations[key] = {"section_id": section_id, "review": allocation["review"]}
+        from . import pr70
+
+        if artifact.get("fitted_artifact_sha256") != pr70.FITTED_SHA256:
+            raise ValueError("Unexpected fitted model artifact")
+        generated = pr70.build(term, roster, artifact, prepared)
     except services.WorkflowError:
         raise
     except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
@@ -315,15 +276,12 @@ def generate(term, actor):
     data = {
         "cohort": _cohort(roster),
         "artifact_sha256": artifact_hash,
-        "recommendations": recommendations,
-        "paths": paths,
-        "tree_predictions": predictions,
-        "allocations": allocations,
+        **generated,
         "model_name": artifact["model_name"],
         "allocator_revision": prepared["allocator_revision"],
     }
     services.record(actor, term, ACTION, **data)
-    return recommendations
+    return generated["recommendations"]
 
 
 def saved_run(term):
@@ -417,17 +375,15 @@ def section_balances(term, recommendations, records, *, exclude_request=None):
         elif has_source:
             limit = None
         restriction = getattr(section, "workflow_restriction", None)
+        if limit is not None and restriction and restriction.no_additional_students:
+            limit = 0
         balances[section.pk] = {
+            "starting_enrolled": enrolled,
+            "starting_available": limit,
             "enrolled": None if enrolled is None else enrolled + used[section.pk],
             "room_capacity": room,
             "approved": used[section.pk],
-            "available": None
-            if limit is None
-            else (
-                0
-                if restriction and restriction.no_additional_students
-                else max(0, limit - used[section.pk])
-            ),
+            "available": None if limit is None else max(0, limit - used[section.pk]),
         }
 
     pools = defaultdict(dict)
@@ -449,12 +405,43 @@ def section_balances(term, recommendations, records, *, exclude_request=None):
         remaining = max(0, limit - sum(used[pk] for pk, _, _ in members))
         for pk, _, _ in members:
             pools[pk][key] = remaining
-            if balances[pk]["available"] is not None:
-                balances[pk]["available"] = min(balances[pk]["available"], remaining)
+            balance = balances[pk]
+            if balance["available"] is not None:
+                balance["starting_available"] = min(balance["starting_available"], max(0, limit))
+                balance["available"] = min(balance["available"], remaining)
+    release = term.audit_set.filter(action=ACTION).first()
+    if release and release.data.get("allocator_revision") == ALLOCATOR_REVISION:
+        plan = release.data.get("capacity_plan", {})
+        for section in sections:
+            ceiling = plan.get(section.crn, {}).get("available")
+            balance = balances[section.pk]
+            if ceiling is not None and balance["starting_available"] is not None:
+                balance["starting_available"] = min(balance["starting_available"], ceiling)
+                balance["available"] = max(
+                    0, balance["starting_available"] - used[section.pk]
+                )
     return balances, pools
 
 
-def section_options(row, current, balances):
+def pending_allocations(row, recommendations=None, records=None):
+    """Other agreed requests for this student, still awaiting registration."""
+    recommendations = results(row.term) if recommendations is None else recommendations
+    records = review_records(row.term) if records is None else records
+    assignments = assigned_sections(row.term, recommendations, records)
+    others = row.term.requests.filter(student_id=row.student_id).exclude(pk=row.pk)
+    ids = {other.pk for other in others}
+    sections = {
+        section.pk: section for section in row.term.sections.filter(
+            pk__in=[section_id for pk, section_id in assignments.items() if pk in ids]
+        ).select_related("course").prefetch_related("meetings")
+    }
+    return [
+        (sections[section_id], records[pk].get("drop"))
+        for pk, section_id in assignments.items() if pk in ids and section_id in sections
+    ]
+
+
+def section_options(row, current, balances, pending=()):
     """Find direct fits and allow a single drop only for the requested section."""
     registered_crns = {section.crn for section in current}
     options = {}
@@ -462,6 +449,7 @@ def section_options(row, current, balances):
     for section in sections:
         if (
             not balances[section.pk]["available"]
+            or any(services.overlaps(section, other) for other in pending)
             or section.crn in registered_crns
             or not services.meetings(section)
             or not services.known_time(section)
@@ -472,7 +460,9 @@ def section_options(row, current, balances):
             for registered in current
             if services.overlaps(section, registered)
         }
-        if not conflicts or (section.pk == row.requested_section_id and len(conflicts) == 1):
+        if not conflicts or (
+            section.pk in services.preferred_section_ids(row) and len(conflicts) == 1
+        ):
             options[section.pk] = (section, next(iter(conflicts.values()), None))
     return options
 
@@ -514,7 +504,12 @@ def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
     current_sections, _, _, missing = review_schedule(row.student, term)
     if missing:
         raise services.WorkflowError("Link this student’s timetable before approving a section.")
-    option = section_options(row, current_sections, balances).get(section_id)
+    pending = pending_allocations(row, recommendations, records)
+    dropped = {drop["crn"] for _, drop in pending if drop}
+    current_sections = [section for section in current_sections if section.crn not in dropped]
+    option = section_options(
+        row, current_sections, balances, pending=[section for section, _ in pending]
+    ).get(section_id)
     if option is None:
         raise services.WorkflowError(
             "That section overlaps this student’s timetable or lacks a verified meeting time."

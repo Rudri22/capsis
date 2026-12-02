@@ -157,7 +157,7 @@ def test_section_change_and_schedule_consistency_validated_on_server(term, cours
         schedule_status="listed",
         current_schedule=[sections[0].pk],
     )
-    data["error_type"] = "no_error"
+    data["error_type"] = "capacity"
     assert StudentRequestForm(data, term=term, setup=setup).is_valid()
     foreign = Course.objects.create(code="EECE 200", level=200)
     section = Section.objects.create(term=term, course=foreign, crn="29999", number="1")
@@ -297,8 +297,11 @@ def test_preferred_crns_petition_and_optional_note(
     assert form.cleaned_data.get("requested_section") is None
     assert set(dict(form.fields["major"].choices)) == {"", "ECE", "ECMP", "ECMP/CSEN"}
     assert "Other" not in dict(form.fields["year_level"].choices)
+    assert "no_error" not in dict(form.fields["error_type"].choices)
+    removed = StudentRequestForm({**data, "request_purpose": "other"}, term=term, setup=setup)
+    assert "request_purpose" in removed.errors
     assert tuple(value for value, _ in form.fields["request_purpose"].choices) == (
-        "", "capacity", "section_change", "other"
+        "", "capacity", "section_change"
     )
     prior_answer = {**data, "request_purpose": "conflict"}
     assert "request_purpose" in StudentRequestForm(prior_answer, term=term, setup=setup).errors

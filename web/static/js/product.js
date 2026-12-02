@@ -37,6 +37,19 @@
     }
   });
 
+  document.addEventListener('htmx:beforeSwap', event => {
+    const {target, xhr} = event.detail;
+    if (target?.id !== 'course-capacity-panel') return;
+    const wasOpen = target.querySelector('#course-sections-details')?.open;
+    const preserveDisclosure = settled => {
+      if (settled.detail.xhr !== xhr) return;
+      document.removeEventListener('htmx:afterSwap', preserveDisclosure);
+      const disclosure = document.getElementById('course-sections-details');
+      if (disclosure) disclosure.open = Boolean(wasOpen);
+    };
+    if (event.detail.shouldSwap) document.addEventListener('htmx:afterSwap', preserveDisclosure);
+  });
+
   const drawer = document.getElementById('request-drawer');
   if (!drawer) return;
   let trigger = null;

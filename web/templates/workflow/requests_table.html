@@ -19,7 +19,7 @@
         </td>
         <td role="cell">
           <span class="course-request-label" aria-hidden="true">Requested section</span>
-          {% if row.requested_section %}Section {{ row.requested_section.number }}<small>CRN {{ row.requested_section.crn }}</small>{% else %}Any section{% endif %}
+          {% if row.requested_sections %}{% for section in row.requested_sections %}{% if not forloop.first %} / {% endif %}Section {{ section.number }}{% endfor %}<small>CRN{% if row.requested_sections|length > 1 %}s{% endif %} {% for section in row.requested_sections %}{{ section.crn }}{% if not forloop.last %} / {% endif %}{% endfor %}</small>{% elif row.submission.preferred_sections.display %}{{ row.submission.preferred_sections.display }}{% else %}Any section{% endif %}
         </td>
         {% if request_type == 'all' %}<td role="cell"><span class="course-request-label" aria-hidden="true">Request type</span>{{ row.get_error_type_display }}</td>{% endif %}
         {% if plan %}<td role="cell"><span class="course-request-label" aria-hidden="true">Priority</span>{{ row.priority_label }}</td>{% endif %}

@@ -76,13 +76,22 @@ def labeled(value):
 def rows_for(request, term, plan, demo_results=None):
     demo_results = demo_results or {}
     rows = list(
-        term.requests.select_related("student", "course", "requested_section")
+        term.requests.select_related("student", "course", "requested_section", "submission")
         .filter(**({"course__code": request.GET["course"]} if request.GET.get("course") else {}))
         .order_by("submitted_at", "pk")
     )
     items = {i.request_id: i for i in plan.items.select_related("section__course")} if plan else {}
     facts = {f.request_id: f for f in ReviewFacts.objects.filter(request__term=term)}
+    section_catalog = {section.pk: section for section in term.sections.all()}
     for row in rows:
+        row.requested_sections = sorted(
+            (section_catalog[pk] for pk in services.preferred_section_ids(row)
+             if pk in section_catalog and section_catalog[pk].course_id == row.course_id),
+            key=lambda section: (
+                not section.number.isdigit(),
+                int(section.number) if section.number.isdigit() else section.number,
+            ),
+        )
         row.item = items.get(row.pk)
         row.priority_label = facts[row.pk].priority if row.pk in facts else "Not assessed"
         if not row.item:
@@ -132,6 +141,13 @@ def rows_for(request, term, plan, demo_results=None):
         value = request.GET.get(name, "")
         if value:
             rows = [r for r in rows if getter(r) == value]
+
+    section_id = request.GET.get("section")
+    if section_id:
+        rows = [
+            row for row in rows if section_id in map(str, services.preferred_section_ids(row))
+        ]
+
     def submitted(row, direction):
         return (
             row.submitted_at is None,
@@ -407,6 +423,43 @@ def requests_page(request):
                 "url": reverse("workflow:requests") + "?" + tab_params.urlencode(),
             }
         )
+    sort_labels = {
+        "submitted": "Oldest requests first",
+        "newest": "Newest requests first",
+        "year_asc": "Year (E1 to E4)",
+        "year_desc": "Year (E4 to E1)",
+        "student": "Student reference (A–Z)",
+    }
+    if plan or "priority" in (params.get("sort"), params.get("then_by")):
+        sort_labels["priority"] = "Highest review priority first"
+    selected_sorts = [
+        key for key in dict.fromkeys((params.get("sort"), params.get("then_by")))
+        if key in sort_labels
+    ]
+
+    def sort_url(keys):
+        updated = params.copy()
+        for field in ("sort", "then_by", "drawer", "updated"):
+            updated.pop(field, None)
+        for field, key in zip(("sort", "then_by"), keys, strict=False):
+            updated[field] = key
+        updated["filters"] = "open"
+        return "?" + updated.urlencode()
+
+    active_sorts = [
+        {
+            "key": key,
+            "label": sort_labels[key],
+            "url": sort_url([value for value in selected_sorts if value != key]),
+        }
+        for key in selected_sorts
+    ]
+    available_sorts = [
+        {"key": key, "label": label, "url": sort_url([*selected_sorts[:1], key])}
+        for key, label in sort_labels.items()
+        if key not in selected_sorts
+    ]
+
     template = {
         "capacity-results": "workflow/requests_table.html",
         "course-capacity-panel": "workflow/course_capacity_panel.html",
@@ -425,17 +478,12 @@ def requests_page(request):
             "outcome": request.GET.get("outcome", ""),
             "filter_query": params.urlencode(),
             "query": request.GET,
-            "sort_options": [
-                ("submitted", "Submission date (oldest first)"),
-                ("newest", "Submission date (newest first)"),
-                ("year_asc", "Year (E1 to E4)"),
-                ("year_desc", "Year (E4 to E1)"),
-                ("student", "Student reference (A–Z)"),
-            ] + (
-                [("priority", "Review priority (highest first)")]
-                if plan or "priority" in (params.get("sort"), params.get("then_by"))
-                else []
-            ),
+            "requested_sections": [
+                section for section in course_context["course_sections"]
+                if section.course_id == course_id
+            ],
+            "active_sorts": active_sorts,
+            "available_sorts": available_sorts,
             "courses": term.requests.order_by("course__code")
             .values_list("course__code", flat=True)
             .distinct(),
@@ -635,9 +683,28 @@ def request_detail(request, pk):
         "filter_query": params.urlencode(),
         **profile_data(row.student, term, plan),
     }
+    requested_sections = sorted(
+        term.sections.filter(pk__in=services.preferred_section_ids(row), course=row.course),
+        key=lambda section: (
+            not section.number.isdigit(),
+            int(section.number) if section.number.isdigit() else section.number,
+        ),
+    )
+    context["requested_sections"] = requested_sections
+    context["section_previews"] = {
+        section.pk: {
+            **(weekly_timetable(schedule_rows([section])) or [{
+                "course": row.course.code, "section": section.number, "crn": section.crn,
+                "meetings": [],
+            }])[0],
+            "requestedChoice": True,
+        }
+        for section in requested_sections
+    }
+    context["initial_requested_section"] = requested_sections[0] if requested_sections else None
     context["current_week"] = weekly_timetable(context["current_schedule"])
-    if row.requested_section_id:
-        requested = row.requested_section
+    if requested_sections:
+        requested = requested_sections[0]
         on_schedule = next(
             (section for section in context["current_week"] if section["crn"] == requested.crn),
             None,
@@ -655,6 +722,42 @@ def request_detail(request, pk):
                 context["requested_time_missing"] = True
     context["proposed_week"] = weekly_timetable(context["proposed_schedule"])
     demo_run = demo_tree.saved_run(term)
+    pending = demo_tree.pending_allocations(
+        row, demo_run.get("recommendations", {}), demo_tree.review_records(term)
+    )
+    if plan:
+        pending = [
+            (other.section, {"crn": other.drop_section.crn} if other.drop_section else None)
+            for other in plan.items.filter(request__student=row.student, approval="approved")
+            .exclude(request=row).exclude(section=None)
+            .select_related("section__course", "drop_section")
+        ]
+    context["pending_allocations"] = [section for section, _ in pending]
+    pending_drops = {drop["crn"] for _, drop in pending if drop}
+    context["review_current_sections"] = [
+        section for section in context["current_sections"] if section.crn not in pending_drops
+    ]
+    for entry in context["current_week"]:
+        if entry["crn"] in pending_drops:
+            entry["previewLabel"] = "Pending drop"
+    registered = {section.crn for section in context["current_sections"]}
+    for section, _ in pending:
+        if section.crn not in registered:
+            for entry in weekly_timetable(schedule_rows([section])):
+                entry["previewLabel"] = "Pending allocation"
+                context["current_week"].append(entry)
+    context["student_course_tabs"] = []
+    for other in context["student_requests"].order_by("course__code"):
+        tab_params = params.copy()
+        for key in ("q", "section", "page"):
+            tab_params.pop(key, None)
+        tab_params["course"] = other.course.code
+        context["student_course_tabs"].append({
+            "course": other.course.code,
+            "active": other.pk == row.pk,
+            "pending": other.course_id in {section.course_id for section, _ in pending},
+            "url": reverse("workflow:request", args=[other.pk]) + "?" + tab_params.urlencode(),
+        })
     choice = demo_run.get("recommendations", {}).get(str(row.pk))
     if choice:
         context["demo_recommendation"] = demo_tree.LABELS[choice]
@@ -686,7 +789,10 @@ def request_detail(request, pk):
                 choices = (
                     {}
                     if context["missing_schedule"]
-                    else demo_tree.section_options(row, context["current_sections"], balances)
+                    else demo_tree.section_options(
+                        row, context["review_current_sections"], balances,
+                        pending=context["pending_allocations"],
+                    )
                 )
                 review["sections"] = [section for section, drop in choices.values() if not drop]
                 review["conditional_sections"] = [
@@ -702,11 +808,13 @@ def request_detail(request, pk):
                     (section, {"crn": drop.crn, "course": drop.course.code} if drop else None)
                     for section, drop in choices.values()
                 ]
-            context["section_previews"] = {
+            context["section_previews"].update({
                 section.pk: {**preview[0], "drop": drop}
                 for section, drop in options
                 if (preview := weekly_timetable(schedule_rows([section])))
-            }
+            })
+            for section in requested_sections:
+                context["section_previews"][section.pk]["requestedChoice"] = True
         context["email_draft"] = communications.review_email_draft(row, item, demo_run)
 
     from .historical_test_replay import PREDICTIONS, evaluation

@@ -41,8 +41,6 @@ def definition(term):
     errors = {
         label: code for code, label in Request.ErrorType.choices if code in setup.request_types
     }
-    if fields["request_purpose"]["enabled"] and "capacity" in setup.request_types:
-        errors["No registration error"] = "no_error"
     items, mapping = [], {}
 
     def add(key, label, help_text, required, *, options=None, kind="DROP_DOWN", paragraph=False):

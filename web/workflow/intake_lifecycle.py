@@ -145,6 +145,7 @@ def collection_state(term):
 
             if not model_exports_ready(term):
                 stage = "schedule_excel"
+    can_reopen = can_reopen_collection(term, connection)
     token = "|".join(
         str(value)
         for value in (
@@ -156,6 +157,7 @@ def collection_state(term):
             semester.closes_at,
             has_schedules,
             unmatched_student_count,
+            can_reopen,
         )
     )
     return {
@@ -164,6 +166,7 @@ def collection_state(term):
         "responses": count,
         "students": students,
         "connection": connection,
+        "can_reopen": can_reopen,
         "has_schedules": has_schedules,
         "unmatched_student_count": unmatched_student_count,
         "token": token,
@@ -182,6 +185,52 @@ def generation_blocker(term, semester, stage=None):
     if stage == "schedule_excel":
         return "Create the timetable Excel before generating decisions."
     return "Complete the current Dashboard step before generating decisions."
+
+
+def can_reopen_collection(term, connection):
+    setup = getattr(term, "setup", None)
+    return bool(
+        setup and setup.onboarding_complete
+        and connection and connection.responder_url and connection.closed_at
+        and not connection.accepting and not term.workflow.forms_open
+        and not term.plans.exists()
+    )
+
+
+@transaction.atomic
+def reopen_collection(term, closes_at, actor):
+    from .google_forms import set_accepting as set_native_accepting
+    from .services import record
+
+    term = Term.objects.select_for_update().get(pk=term.pk)
+    state = collection_state(term)
+    connection = state["connection"]
+    if not state["can_reopen"]:
+        raise GoogleError("The student form is not available to reopen.")
+    now = timezone.now()
+    if closes_at <= now:
+        raise GoogleError("Choose a future closing time.")
+    if not term.sections.exists() or not term.setup.request_types:
+        raise GoogleError("Sync semester courses and confirm request types first.")
+
+    semester = term.workflow
+    # Keep the original start so responses awaiting sync remain eligible.
+    semester.opens_at = semester.opens_at or connection.opened_at or now
+    semester.closes_at = closes_at
+    semester.automate_intake = True
+    semester.intake_paused = False
+    semester.intake_scheduled_by = actor
+    semester.save(update_fields=[
+        "opens_at", "closes_at", "automate_intake", "intake_paused", "intake_scheduled_by",
+    ])
+    if term.setup.intake_provider == "google_app":
+        update_custom_window(connection, now=now, force=True)
+    else:
+        set_native_accepting(connection, True, actor, scheduled=True)
+        connection.last_sync_error = ""
+        connection.save(update_fields=["last_sync_error"])
+
+    record(actor, term, "intake_reopened", closes_at=closes_at.isoformat())
 
 
 def save_period(term, opens_at, closes_at, actor):

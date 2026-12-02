@@ -14,7 +14,6 @@ CHOICES = {
     "request_purpose": [
         ("capacity", "The section is full"),
         ("section_change", "I need to change sections"),
-        ("other", "Another registration issue"),
     ],
     "any_section": [
         ("yes", "Yes, I can take any section"),
@@ -91,7 +90,7 @@ NEW_QUESTIONS = {
     "required_this_term": ("Is this course required for you this semester?", "", True),
     "graduation_term": (
         "Expected graduation semester",
-        "For example, Spring 2026–2027. Enter Not sure if you do not know yet.",
+        "For example, Spring 2026â€“2027. Enter Not sure if you do not know yet.",
         True,
     ),
     "confirmation": ("Review and confirm", "Check your answers before submitting.", True),
@@ -112,6 +111,7 @@ GROUPS = [
             "alternative_sections",
             "has_petition",
             "petition_number",
+            "reason",
         ],
     ),
     ("Current schedule", ["schedule_status", "current_schedule", "other_courses"]),
@@ -119,7 +119,7 @@ GROUPS = [
         "Supporting details",
         ["repeat_status", "required_this_term", "graduation_term"],
     ),
-    ("Review", ["reason", "confirmation"]),
+    ("Review", ["confirmation"]),
 ]
 
 
@@ -149,7 +149,7 @@ def default_schema():
             },
             "error_type": {
                 "label": "Type of restriction error",
-                "help_text": "Choose the message shown by registration, or No registration error.",
+                "help_text": "Choose the restriction shown by registration.",
                 "required": True,
                 "enabled": True,
             },
