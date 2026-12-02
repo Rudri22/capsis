@@ -1,4 +1,5 @@
 import pytest
+from django.template.loader import render_to_string
 from django.urls import reverse
 
 from core.models import Course, Section
@@ -47,3 +48,9 @@ def test_reference_includes_crosslisted_agreements_in_shared_usage(a_request):
     assert row.reference_shared_enrolled == 33
     assert row.reference_shared_agreed == 3
     assert row.reference_capacity == 40
+    html = render_to_string("workflow/request_capacity_reference.html", {
+        "row": a_request, "term": a_request.term, "review_capacity_sections": [row],
+    })
+    assert "combined enrollment" in html
+    assert "4 remaining across linked courses" in html
+    assert "−3</span>" in html

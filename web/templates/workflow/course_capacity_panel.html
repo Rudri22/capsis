@@ -32,8 +32,8 @@
       <div><dt>Room capacity</dt><dd>{{ section.balance.room_capacity|default_if_none:'Unknown' }}</dd></div>
       <div><dt>Room for extra seats</dt><dd>{{ section.display_seats.starting_available|default_if_none:'Unverified' }}{% if section.extra_seats_used %} <span class="course-seat-delta course-seat-delta--used">−{{ section.extra_seats_used }}</span>{% endif %}</dd></div>
     </dl>
-    {% if section.display_seats.shared_with %}
-    <p class="product-muted">Shared enrollment: {{ section.display_seats.shared_enrolled }} · {{ section.display_seats.starting_available }} places available before new approvals.</p>
+    {% if section.display_seats.shared_with or section.extra_seats_used %}
+    <p class="product-muted">{% if section.display_seats.shared_with %}Combined enrollment: {{ section.display_seats.shared_enrolled }} across linked courses. {% endif %}{% if section.extra_seats_used %}{{ section.display_seats.available }} extra places remain after agreements.{% elif section.display_seats.shared_with %}The extra-seat count includes all these students.{% endif %}</p>
     {% endif %}
     <details class="course-section-source">
       <summary>{% if section.balance.source %}RESIS snapshot · {{ section.balance.source.captured_on|date:'M j, Y' }}{% else %}Seat details{% endif %}</summary>
