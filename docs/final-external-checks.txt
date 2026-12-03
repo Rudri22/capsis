@@ -7,6 +7,8 @@ last because they need approval, access, new observations or a separate study.
 They are not marked complete by the agent.
 
 1. OPERATING CONSTRAINT - PROPOSAL FOR APPROVAL, NOT APPROVED
+FOLLOW-UP FLAG: real flagged-case traces are deferred at the user's request.
+The user will supply/show them later; revisit before final evidence submission.
 Update 3 December: department agreement and professor awareness are now reported,
 along with real missing-data handoffs. Read docs/operating-constraint-evidence.txt
 for the revised provisional assessment and the precise remaining evidence.

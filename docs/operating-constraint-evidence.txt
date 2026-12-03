@@ -40,6 +40,13 @@ because the underlying records came from the department. The intended live
 workflow is valid; the historical evaluation retains its documented caveat.
 
 CRITERION 8 SELF-ASSESSMENT
+FOLLOW-UP FLAG - DEFERRED AT USER REQUEST, 3 DECEMBER 2026
+The user will show the real flagged cases later. Keep this item pending in the
+project checklist; do not block the next criterion or treat this as completed.
+When supplied, record: input defect -> system flag/refusal -> authorized staff
+correction -> rerun outcome, plus affected and unresolved request counts.
+No scheduled notification was requested.
+
 Provisional supported evidence: 3/5, conditional on the professor accepting the
 documented boundary as the rubric's approved operating constraint. This revises
 the earlier overly low 1/5 estimate by recognizing realistic operational cases,
