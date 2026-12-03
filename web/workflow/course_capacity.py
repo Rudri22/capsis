@@ -55,6 +55,8 @@ def review_progress(requests, recommendations, reviews):
 
 
 def course_list(request, term, review):
+    from .review_export import completed_rows
+
     request_type = "all" if request.GET.get("request_type") == "all" else "capacity"
     rows = term.requests.select_related("course")
     if request_type == "capacity":
@@ -66,6 +68,7 @@ def course_list(request, term, review):
     progress = review_progress(rows, recommendations, reviews)
     courses_left = sum(item["reviewed"] < item["total"] for item in progress.values())
     query = request.GET.get("q", "").strip()[:80]
+    _, all_reviews_complete = completed_rows(term, request_type=request_type)
     if query:
         rows = rows.filter(Q(course__code__icontains=query) | Q(course__title__icontains=query))
     plan = services.latest_plan(term)
@@ -94,6 +97,7 @@ def course_list(request, term, review):
             "demo_generated": generated,
             "demo_counts": Counter(recommendations.values()),
             "courses_left": courses_left,
+            "all_reviews_complete": all_reviews_complete,
             "courses_total": len(progress),
             "courses_completed": len(progress) - courses_left,
             "request_type": request_type,

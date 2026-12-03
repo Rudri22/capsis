@@ -16,6 +16,10 @@ separate Save reason button is shown. This retains the section,
 agreement state and pending-seat accounting. Existing decision history stays in
 the audit. Reasons are internal and are not inserted into student email drafts.
 Neither notes nor reasons grant academic eligibility or register a student.
+Completed course reviews can be downloaded as Excel, with requested and given
+sections and the saved department reason. The combined report becomes available
+after all course reviews finish. Exported free text is stored literally, never
+as an Excel formula; downloads require the existing export permission.
 
 Fall source recovery
 The saved Fall replay originally contained no note text. Original student Notes

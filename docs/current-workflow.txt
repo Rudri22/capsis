@@ -41,6 +41,12 @@ Reviewed source 97dd902 | 3 December 2026
 10. Verify review progress and leave academic eligibility, ambiguous facts and
     exceptions with authorized department staff. Missing evidence is not an
     automatic rejection or permission to exceed a shared classroom limit.
+11. After every request in a course is reviewed, Download course decisions
+    exports its complete Excel report. When all courses are complete, Download
+    all course decisions appears on the course list. Reports include student
+    reference, requested sections/CRNs, accepted/rejected decision, given section
+    and CRN, department note and any conditional drop. Rejections leave the given
+    fields blank. Filters and pagination do not remove rows from the report.
 
 PUBLIC FRESH TASK
 docs/criterion10-working-application.txt provides a new synthetic database,

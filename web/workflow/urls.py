@@ -93,4 +93,5 @@ urlpatterns = [
     path("enrollment/<int:pk>/file/", views.batch_file, name="batch_file"),
     path("settings/", views.semester_settings, name="settings"),
     path("export/", views.export, name="export"),
+    path("review-decisions/export/", views.review_decisions_export, name="review_decisions_export"),
 ]

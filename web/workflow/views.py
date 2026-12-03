@@ -394,6 +394,10 @@ def requests_page(request):
     if params["request_type"] == "capacity":
         course_requests = course_requests.filter(error_type="capacity")
     course_progress = review_progress(course_requests, demo_results, demo_reviews).get(course_id)
+    from .review_export import completed_rows
+
+    _, course_review_complete = completed_rows(
+        term, course=course_context["selected_course"].code, request_type=params["request_type"])
     rows = rows_for(request, term, plan, demo_results)
     for row in rows:
         if getattr(row, "demo_choice", None):
@@ -471,6 +475,7 @@ def requests_page(request):
             **course_context,
             "has_demo_results": bool(demo_results),
             "course_progress": course_progress,
+            "course_review_complete": course_review_complete,
             "term": term,
             "plan": plan,
             "page": page,
@@ -1621,3 +1626,23 @@ def export(request):
     ExportLog.objects.create(actor=request.user, term=term, file_format=kind, row_count=len(values))
     response["Content-Disposition"] = f'attachment; filename="capsis-{term.code}-workflow.{kind}"'
     return response
+
+
+@permission_needed("core.export_data")
+@require_GET
+@never_cache
+@transaction.atomic
+def review_decisions_export(request):
+    from .review_export import completed_rows, workbook_response
+
+    term = term_for(request)
+    if not term:
+        return HttpResponseBadRequest("Choose a semester.")
+    Term.objects.select_for_update().get(pk=term.pk)
+    course = request.GET.get("course", "")
+    rows, complete = completed_rows(
+        term, course=course, request_type=request.GET.get("request_type", "capacity"))
+    if not complete:
+        return HttpResponse(
+            "Finish reviewing every request before exporting decisions.", status=409)
+    return workbook_response(term, request.user, rows, course=course)

@@ -44,4 +44,7 @@
   </table>
 </div>
 <div class="product-pagination"><span>{{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span><div>{% if page.has_previous %}<a href="?{{ filter_query }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?{{ filter_query }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</div></div>
+{% if course_review_complete and perms.core.export_data %}
+<div class="product-actions mt-4"><a class="btn btn-primary" href="{% url 'workflow:review_decisions_export' %}?term={{ term.pk }}&amp;course={{ selected_course.code|urlencode }}&amp;request_type={{ request_type }}"><i class="bi bi-file-earmark-excel me-2" aria-hidden="true"></i>Download course decisions</a></div>
+{% endif %}
 </div>

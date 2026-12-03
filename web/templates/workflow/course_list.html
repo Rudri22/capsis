@@ -34,6 +34,9 @@
   {% endif %}
 </div>
 {% if plan %}{% include "workflow/capacity_plan_review.html" %}{% endif %}
+{% if all_reviews_complete and perms.core.export_data %}
+<div class="product-actions mb-4"><a class="btn btn-primary" href="{% url 'workflow:review_decisions_export' %}?term={{ term.pk }}&amp;request_type={{ request_type }}"><i class="bi bi-file-earmark-excel me-2" aria-hidden="true"></i>Download all course decisions</a></div>
+{% endif %}
 {% if courses %}
 <div class="course-list">
   <div class="course-list-header" aria-hidden="true">
