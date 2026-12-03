@@ -61,3 +61,11 @@ Three system-specific topics now have evidence, affected users, working
 protections and residual risks. This supports the written responsible-ML
 assessment. A measured subgroup audit and independent operational checks remain
 needed for deeper verification; no completed fairness study is claimed.
+
+3 DECEMBER FOLLOW-UP
+The full-pipeline audit now reports descriptive major/standing outcomes in
+docs/pipeline-audit.json, with groups smaller than ten suppressed. These rates
+are not causal fairness or equal-eligibility guarantees. The synthetic current-
+HTTP recovery check in tests/test_application_recovery.py verifies that a room
+becoming unconfirmed causes refusal, restored evidence allows recovery, and
+repeating approval does not spend another seat or register the student.

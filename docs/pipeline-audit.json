@@ -1,0 +1,278 @@
+{
+  "term": "202710",
+  "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574",
+  "fitted_model_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
+  "capacity_policy": "shared-physical-vacancies-v2",
+  "controls": {
+    "complete_tree_allocator_pipeline": true,
+    "solver_process_timeout_seconds": 180,
+    "department_state_unchanged": true,
+    "model_deployed": false
+  },
+  "source_sha256": {
+    "department_outcomes": "921dcdc08f4a2b47087fb9906f465fca4255843b45a7490c5288f0ebd8542cc7",
+    "prepared_inputs": "5da534cdae5d61eed884acb4fe94fcf4ddbefaf973e04c534a9e6feaac07545f",
+    "tree_json": "43d2589110adb0fb66582906348af65817aad411826f6265e6585ceeb9f412df"
+  },
+  "summary": {
+    "tree_allocator": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 161,
+      "new_seat_suggestions": 153,
+      "existing_confirmations": 8,
+      "unresolved_reviews": 27,
+      "exact_department_crn_matches": 111,
+      "offered_by_both": 156,
+      "offer_despite_department_rejection": 5,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 28.350570641445593,
+      "additional_physical_violations": 0,
+      "observed_build_seconds": 15.6082
+    },
+    "recorded_department": {
+      "requests": 188,
+      "accepted_in_course": 181,
+      "outcomes": {
+        "placed_alternative": 59,
+        "placed_requested": 122,
+        "rejected": 7
+      }
+    }
+  },
+  "pipeline_minus_department_offer_rate": {
+    "method": "paired student-cluster percentile bootstrap",
+    "draws": 2000,
+    "seed": 0,
+    "offer_rate_difference_pp": -10.638297872340425,
+    "interval_95_percent_pp": [
+      -16.666666666666668,
+      -4.975124378109452
+    ],
+    "scope": "Variation within this retrospective cohort; not prospective generalization."
+  },
+  "descriptive_group_outcomes": {
+    "minimum_requests_per_group": 10,
+    "by": {
+      "major": {
+        "groups": [
+          {
+            "group": "CCE",
+            "requests": 85,
+            "offers_or_confirmations": 76,
+            "unresolved_reviews": 9,
+            "exact_department_crn_matches": 46,
+            "standing_guard_cases": 0
+          },
+          {
+            "group": "CSE",
+            "requests": 51,
+            "offers_or_confirmations": 43,
+            "unresolved_reviews": 8,
+            "exact_department_crn_matches": 29,
+            "standing_guard_cases": 0
+          },
+          {
+            "group": "ECE",
+            "requests": 46,
+            "offers_or_confirmations": 40,
+            "unresolved_reviews": 6,
+            "exact_department_crn_matches": 34,
+            "standing_guard_cases": 1
+          }
+        ],
+        "suppressed_small_groups": 4
+      },
+      "standing": {
+        "groups": [
+          {
+            "group": "E2",
+            "requests": 32,
+            "offers_or_confirmations": 31,
+            "unresolved_reviews": 1,
+            "exact_department_crn_matches": 19,
+            "standing_guard_cases": 1
+          },
+          {
+            "group": "E3",
+            "requests": 73,
+            "offers_or_confirmations": 60,
+            "unresolved_reviews": 13,
+            "exact_department_crn_matches": 43,
+            "standing_guard_cases": 0
+          },
+          {
+            "group": "E4",
+            "requests": 75,
+            "offers_or_confirmations": 66,
+            "unresolved_reviews": 9,
+            "exact_department_crn_matches": 45,
+            "standing_guard_cases": 0
+          }
+        ],
+        "suppressed_small_groups": 2
+      }
+    },
+    "interpretation": "Descriptive rates; not proof of equal eligibility or causal bias."
+  },
+  "limits": [
+    "Retrospective inspected cohort and reconstructed starting enrollment.",
+    "Historical department outcomes are observational; information and constraints may differ.",
+    "Build times are single observations, not production latency or measured staff time.",
+    "Bootstrap intervals describe this cohort, not a fresh future-semester test.",
+    "Subgroup differences are descriptive; eligibility and course mix may explain them.",
+    "All suggestions still require department review. No automatic model replacement."
+  ],
+  "label_lineage": {
+    "cohort_requests": 188,
+    "changed_label_cases": 13,
+    "reproduced_reasons": {
+      "new-section timing rule reproduced": 7,
+      "single listed section inferred as intended": 2,
+      "blank staff-entered request interpreted as any-section": 4
+    },
+    "target_definition_source_hashes": {
+      "data.py": "2b2864debae917572f4e68134b14288214a5a4c48e425b10bc9999beca651607",
+      "evaluate.py": "23cf3959e39109c1e92085df9a927b9dfb29dce3d0104fa5ff262a8d0afadf78",
+      "cleaning.py": "bcf65e7360b882be0e8fbe567e018e80e8f2f5d8cec89d30d2dfe32221812040"
+    },
+    "limits": "Interpretation rules are not changes to raw department outcomes or proof of academic correctness. Target interpretation differs from feature leakage."
+  },
+  "target_definition_sensitivity": {
+    "raw_department_tree_matches": 123,
+    "requests": 188,
+    "prepared_target_tree_matches": 127,
+    "weights_or_predictions_changed": false,
+    "interpretation": "Target-definition sensitivity, not a gain from new training or allocator changes."
+  },
+  "concentration_diagnostic": {
+    "EECE 330": {
+      "requests": 12,
+      "sections": [
+        {
+          "section": "1",
+          "requested_by": 0,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        },
+        {
+          "section": "2",
+          "requested_by": 6,
+          "offered": 9,
+          "offers_in_listed_preference": 5,
+          "starting_enrolled": 18,
+          "starting_available": 26
+        },
+        {
+          "section": "3",
+          "requested_by": 4,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        },
+        {
+          "section": "4",
+          "requested_by": 0,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        },
+        {
+          "section": "5",
+          "requested_by": 0,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        },
+        {
+          "section": "6",
+          "requested_by": 0,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        },
+        {
+          "section": "7",
+          "requested_by": 0,
+          "offered": 2,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 16,
+          "starting_available": 4
+        },
+        {
+          "section": "8",
+          "requested_by": 0,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 23,
+          "starting_available": 17
+        },
+        {
+          "section": "9",
+          "requested_by": 2,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        }
+      ]
+    },
+    "EECE 435L": {
+      "requests": 39,
+      "sections": [
+        {
+          "section": "1",
+          "requested_by": 22,
+          "offered": 2,
+          "offers_in_listed_preference": 2,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        },
+        {
+          "section": "2",
+          "requested_by": 11,
+          "offered": 24,
+          "offers_in_listed_preference": 10,
+          "starting_enrolled": 18,
+          "starting_available": 62
+        },
+        {
+          "section": "3",
+          "requested_by": 3,
+          "offered": 9,
+          "offers_in_listed_preference": 3,
+          "starting_enrolled": 29,
+          "starting_available": 21
+        },
+        {
+          "section": "4",
+          "requested_by": 3,
+          "offered": 2,
+          "offers_in_listed_preference": 2,
+          "starting_enrolled": 18,
+          "starting_available": 2
+        },
+        {
+          "section": "5",
+          "requested_by": 0,
+          "offered": 0,
+          "offers_in_listed_preference": 0,
+          "starting_enrolled": 0,
+          "starting_available": 20
+        }
+      ]
+    }
+  },
+  "recorded_on": "2026-12-03",
+  "verification_note": "This report evaluates the complete tree-to-allocator pipeline; no independent allocator model is included.",
+  "audit_source_sha256": {
+    "audit_pipeline_evidence.py": "344288810968352c9ed1f08c4a2d7216bf4b40b40b3edecaaa1e85abb3fcbbea",
+    "application_evidence.py": "7ec32b0d74e51b4c0cafc83d7f10b63a56001dc881e2242ae0cfc18683fa5723"
+  }
+}

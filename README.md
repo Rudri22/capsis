@@ -6,6 +6,7 @@ timetables, review model recommendations and record department decisions.
 For EECE 490 application review, start with the [grading evidence guide](docs/grading-evidence.txt).
 The [user and problem evidence](docs/application-problem-evidence.txt) records the confirmed manual workflow, historical workload and remaining observation needs.
 The [success criteria](docs/application-success-criteria.txt) define the course-first priorities; the [responsible-ML evidence](docs/responsible-ml-evidence.txt) maps risks to protections and remaining checks.
+The [pipeline validation guide](docs/pipeline-validation.txt) gives the comparison, target-label audit, fresh failure/recovery check and reproduction commands; [aggregate results](docs/pipeline-audit.json) are machine-readable.
 
 ## Current release
 

@@ -69,7 +69,7 @@
       "count": 7
     }
   ],
-  "target_reconciliation_limit": "The counts are traced to paired private inputs; the semantic rationale for the six alternative-to-requested reclassifications still needs to be made explicit in the submission. Do not attribute the whole accuracy difference to the allocator.",
+  "target_reconciliation_limit": "All 13 interpretations are traced: 7 source new-section timing rules, 2 single-listed-section inferences and 4 blank staff-entered any-section interpretations. These are label assumptions, not changes to raw department outcomes; they do not prove academic correctness or request-time feature validity.",
   "new_request_distribution": {
     "definition": "Per-course (largest section count - smallest section count) / total accepted requests; unweighted mean over 15 multi-section courses with at least one acceptance by each plan; reported section universe only. Not final classroom utilization.",
     "department_mean_gap_pp": 43.72515501927266,
@@ -97,7 +97,13 @@
       "saved_summary_reproduced": true,
       "saved_distributions_reproduced": true,
       "candidate_deployment_decision": "retain_current_model"
-    }
+    },
+    "latest_local_full_web_suite": {
+      "recorded_on": "2026-12-03",
+      "passed": 546,
+      "skipped": 1
+    },
+    "fresh_http_recovery_test": "web/tests/test_application_recovery.py"
   },
   "limitations": [
     "Retrospective reconstructed starting occupancy; not verified opening-day records.",
@@ -139,6 +145,16 @@
       "safety_transparency_and_human_oversight"
     ],
     "reference": "docs/responsible-ml-evidence.txt",
-    "empirical_fairness_audit_completed": false
+    "empirical_fairness_audit_completed": false,
+    "descriptive_group_outcome_audit_completed": true
+  },
+  "pipeline_audit_reference": "docs/pipeline-audit.json",
+  "pipeline_verification_guide": "docs/pipeline-validation.txt",
+  "target_definition_sensitivity": {
+    "raw_department_tree_matches": 123,
+    "requests": 188,
+    "prepared_target_tree_matches": 127,
+    "weights_or_predictions_changed": false,
+    "interpretation": "Target-definition sensitivity, not a gain from new training or allocator changes."
   }
 }

@@ -1,0 +1,127 @@
+CAP-SIS - COMPLETE PIPELINE VALIDATION AND REPRODUCTION
+Recorded 3 December 2026 | Application criteria 3-7, 9-13
+
+SCOPE AND DESIGN
+The system under evaluation is the frozen 10-input tree -> standing guard ->
+constrained allocator -> department review. The allocator consumes the tree's
+routing; it is not presented as a standalone competing model. No routing bypass
+is added to the deployed code. The recorded department process is the operational
+reference; the simple always-requested rule is only a tree-category baseline.
+
+Read docs/pipeline-audit.json for machine-readable evidence. Source hashes,
+cohort sizes, policy and caveats travel with the results. No individual student
+record is published by this report. Private study inputs remain outside Git.
+
+COMPLETE-SYSTEM OUTCOMES (188 REQUESTS / 145 STUDENTS)
+Recorded department: 181 grants (122 requested, 59 alternative), 7 rejections.
+Tree + allocator: 161 offers/confirmations (153 new seat suggestions, 8 existing
+registrations), 27 unresolved placement reviews, 111 exact department CRN matches.
+There are 156 grants common to both plans. Five model offers correspond to
+historical department rejections. Disagreement needs review; it does not show
+that either outcome is academically correct. The model does not register students.
+Zero additional physical violations were found against the supplied reconstructed
+inventory; this is not a certificate of all academic rules or real-world inputs.
+
+VARIATION, NOT A FUTURE-SEMESTER GUARANTEE
+A paired student-cluster bootstrap (2,000 draws, seed 0) keeps one student's
+requests together. The pipeline's offer-rate difference versus recorded department
+outcomes is -10.64 percentage points, with a 95% percentile interval of
+[-16.67, -4.98] pp within this archive. This is an observational retrospective
+comparison: information, permitted actions and resource facts may differ. It is
+not proof of a causal treatment effect, measured staff time saving or prospective
+quality. Repeated inspection of Fall makes it development evidence.
+
+TARGET DEFINITION AUDIT - SAME PREDICTIONS, DIFFERENT TARGETS
+Raw categories: 122 requested / 59 alternative / 7 rejected.
+Interpreted tree targets: 128 requested / 46 alternative / 7 new / 7 rejected.
+The 13 changed labels were traced to source rules:
+- 7: published-zero section, no form request for it, and all relevant overrides
+  after the last form submission -> new-section target (opened_after_form).
+- 2: only one listed option with unknown/incorrect requested identity -> infer
+  that section as the intended requested section (make_frame).
+- 4: blank staff-entered requests -> interpret as any-section (make_frame).
+These are target-construction assumptions, not silently corrected original
+records. In particular, blank staff entry is not the same as explicit student
+permission in the current form. Preserve both definitions and discuss sensitivity.
+
+Raw-target frozen-tree agreement: 123/188 = 65.43%; raw always-requested: 122/188.
+Interpreted-target agreement: 127/188 = 67.55%; interpreted always-requested: 128/188.
+Thus the small apparent category advantage reverses with target interpretation.
+No tree weights or predictions were changed to produce this difference. Neither
+comparison establishes strong predictive superiority. Final-system category
+agreement and exact CRN matching are different measures again; do not combine them.
+The source-rule audit recovers all 13 interpretations with code hashes. A genuine
+untouched evaluation and verification of point-of-use feature availability remain
+open: explaining labels does not remove retrospective input risks.
+
+CONCENTRATION DIAGNOSTIC
+EECE 330 section 2 receives 9 offers, of which 5 match listed preferences. Its
+reconstructed starting availability is 26; most other sections have only 2.
+EECE 435L section 2 receives 24 offers, of which 10 match listed preferences.
+It has 62 reconstructed places available, while sections 1 and 4 have 2 each.
+These observations explain why counting only new requests can be misleading:
+room sizes, starting enrollment and feasible choices differ. They are diagnostics,
+not a causal proof that the optimizer's balance is optimal. A controlled
+mitigation or full feasible-alternative audit is still needed. No decision was
+changed to make the reported distribution look more even.
+
+RESPONSIBLE-ML OUTCOME AUDIT
+The exported report describes offers/reviews and exact agreement by recorded
+major and standing, suppressing groups smaller than ten requests.
+Recorded-major offer rates: CCE 76/85, CSE 43/51, ECE 40/46.
+Standing offer rates: E2 31/32, E3 60/73, E4 66/75.
+One standing-guard flag is recorded. The code reports that this is a historical
+proxy requiring review, not verified prerequisites. Different course mixes,
+preferences and available evidence can explain group differences; no causal bias
+or parity guarantee is asserted. Small groups are not made identifiable in this
+report. See docs/responsible-ml-evidence.txt for affected users and protections.
+
+FRESH FAILURE / RECOVERY CHECK (SYNTHETIC, REAL HTTP VIEWS)
+Command from web/:
+  python -m pytest tests/test_application_recovery.py -q
+The test opens a new request review, makes its shared room unconfirmed after the
+view was opened, submits Agree, and checks refusal plus an unchanged decision
+log. Confirming the room then permits approval. Repeating Agree creates no second
+approval or seat spend. Both linked course views show six remaining places from
+the original seven. No actual registration is created.
+This exercises current Django request/decision views and real capacity logic,
+with a synthetic saved recommendation supplied by the fixture. It does not train
+or predict a new semester and is not a live Google transport test. The live UI
+and actual model path have separate verification routes. A human reviewer can
+also use the authorized demo to complete a fresh task with expected outputs.
+
+INDEPENDENT VERIFICATION - TWO CLEAR LEVELS
+A. Public code / synthetic checks, no private student source files required:
+   python -m pip install -r web/requirements-dev.txt
+   cd web
+   python -m pytest tests/test_application_recovery.py tests/test_application_evidence.py tests/test_physical_capacity.py tests/test_pr70.py -q
+   The pytest line is one command. Test data use a separate test database.
+   Review tests/test_department_workflow_e2e.py for the setup/import workflow;
+   Google transport there is simulated. Review pr70_vendor/manifest.json and
+   test_pr70.py for the pinned real optimizer and tree export checks.
+B. Full historical metrics, requires authorized paired inputs and a demo DB:
+   Use the local demo wrapper or configured manage.py against an isolated copy.
+   python manage.py audit_pipeline_evidence --term 202710 --department-decisions PATH/decisions.csv --output PATH/new-audit
+   The command validates cohort pairing, calls the unchanged full pipeline,
+   checks section/shared-room limits, verifies unchanged department state and
+   rolls back the database transaction. It writes aggregate evidence only and
+   refuses to overwrite an existing report. Compare the counts and source hashes
+   with docs/pipeline-audit.json; allow runtime timing to vary by machine.
+   Model-native trusted preparation environment for target lineage:
+   python model/scripts/trace_target_labels.py --source PATH/pr70-source --prepared PATH/website-input-prep --targets PATH/fall_updated.pkl --output PATH/new-label-audit.json
+   Use only approved locally prepared pickle inputs. No private data are fetched
+   automatically or copied into Git by these commands.
+Without those private inputs, a historical rerun is an access-blocked check,
+not evidence of zero quality and not a claimed successful reproduction. The
+professor's rubric explicitly leaves blocked checks open for review.
+
+WHAT IS LEFT UNTIL LAST
+- Professor approval of an operating constraint; none has been recorded.
+- An untouched/prospective evaluation using verified request-time facts.
+- Timed staff handling and user-quality observation; department turnaround is
+  confirmed testimony/estimate, not a timed study.
+- A controlled balance mitigation or feasible-alternative investigation.
+- Authorized access/redacted-case sharing and a reviewer-completed live UI task.
+- Each member's own contribution/technical defense and any claimed work hours.
+These require external evidence or decisions and are not filled with invented
+numbers, approvals, identities or successful outcomes.
