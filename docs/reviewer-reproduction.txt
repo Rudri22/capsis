@@ -1,0 +1,65 @@
+CAP-SIS - REVIEWER REPRODUCTION
+Criterion 13 | Private data stay outside Git
+
+WHAT THE REVIEWER NEEDS
+- Access to the reviewed source revision on codex/fall-walkthrough-website / PR72.
+- Python 3.12 and an internet connection for pinned package installation.
+- The authorized private reviewer packet supplied separately by the project team.
+  It contains pseudonymized individual course/schedule facts and must still be
+  treated as private. It contains no original student codes, ID map, contacts,
+  student notes, active user credentials or service connections.
+
+ONE COMMAND FROM A CLEAN SOURCE CHECKOUT
+Do not create a .env or use the production/demo database. From the repo root:
+  python scripts/reproduce_fall.py --bundle ABS_PRIVATE_PACKET --output ABS_NEW_REVIEW_RUN
+
+The output directory must not exist. The script checks packet and runtime hashes,
+creates its own venv, installs pinned website/solver dependencies, migrates its own
+SQLite database, loads normalized facts, runs the frozen tree and downstream
+allocator and compares the result to the recorded expectations. It needs no
+Google, RESIS, email, Redis, university credentials or existing local database.
+It does not refit the model. Runtime JSON inference needs no sklearn or pickle.
+
+EXPECTED COMPARISON
+188 requests / 145 students; department 181 grants / 7 rejections.
+CAP-SIS 161 offers/confirmations: 153 new + 8 existing.
+125 preferred-section offers; 36 other-section offers; 27 unresolved placements.
+111 exact department CRNs. Zero added physical violations or known timetable
+overlaps, with 37 same-student new-suggestion pairs checked.
+Every reported per-course section count must also match the expected file.
+Counts must match exactly; reported floating-point metrics use absolute 1e-8
+tolerance. Runtime seconds are excluded because machines differ.
+
+SUCCESS AND FAILURE
+Success: receipt.json reports matched_expected_results=true, with all three
+checks true: summary, section_distributions and fresh_timetable_audit.
+Failure: a nonzero exit and local setup/execution logs are preserved. Do not edit
+expected.json to turn a failure into a pass. The packet hashes and reviewed
+runtime hashes must match. Check the logs and report the actual mismatch.
+Hashes check consistency; they are not a signature or a substitute for receiving
+the packet through an authorized source.
+
+WHAT THE PACKET DOES AND DOES NOT REPRODUCE
+It recreates the complete frozen website comparison from normalized evaluation
+facts, not from university identity records. The exporter preserves the runtime
+sections, capacities, restrictions, student grouping, submission order, resolved
+timetables, preferences and model inputs used by the comparison. Original data
+and outcome file hashes are retained for controlled provenance inspection.
+Transport-only accounts and schedule-import metadata are synthetic; they do not
+claim a new university snapshot. The raw training/archive preparation is a
+separate, private-source route in docs/fall-pipeline-rerun-20261203.txt.
+
+THE HUMAN REVIEW STEP
+An automated clean-environment self-check is recorded separately from an
+independent reviewer. After the reviewer runs the command, retain their actual
+receipt, reviewed code/bundle hashes, date, role, and any discrepancies or required
+help. Do not prefill their identity or mark a human rerun complete in advance.
+This route makes the main result independently checkable; the reviewer determines
+whether the criterion earns full credit.
+
+TEAM EXPORT COMMAND - ISOLATED SNAPSHOT ONLY
+Use the app environment against a frozen, isolated copy of the approved snapshot:
+  python web/manage.py export_reviewer_bundle --term 202710 --prepared-inputs PATH/fresh-paired-inputs.json --department-decisions PATH/decisions.csv --expected-results PATH/results.json --output ABS_NEW_PRIVATE_PACKET
+The exporter refuses an existing directory and publishes no data to Git or a
+remote service. Restrict the packet to authorized reviewers. Never package the
+original app .env, authentication DB, Google tokens or raw ID mapping instead.
