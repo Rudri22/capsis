@@ -2,10 +2,40 @@
 
 import random
 from collections import Counter, defaultdict
+from itertools import combinations
 
 from . import services
 from .department_schedules import review_schedule
 from .management.commands.evaluate_capacity_model import room_fill_spread
+
+
+def audit_timetables(term, roster, result):
+    """Check actual proposed sections independently of solver diagnostics."""
+    sections = {s.pk: s for s in term.sections.prefetch_related("meetings")}
+    groups = defaultdict(list)
+    unknown = current_conflicts = pair_conflicts = pairs = 0
+    for request in roster.values():
+        section = sections.get(result["allocations"][str(request.pk)].get("section_id"))
+        if section is None:
+            continue
+        current, *_ = review_schedule(request.student, term)
+        unknown += int(not services.known_time(section))
+        current_conflicts += sum(services.overlaps(section, held) for held in current)
+        groups[request.student_id].append(section)
+    for offered in groups.values():
+        for first, second in combinations(offered, 2):
+            pairs += 1
+            pair_conflicts += int(services.overlaps(first, second))
+    if unknown or current_conflicts or pair_conflicts:
+        raise services.WorkflowError("Audit found an unknown or conflicting proposed timetable.")
+    return {
+        "new_suggestions_checked": sum(len(group) for group in groups.values()),
+        "unknown_time_new_suggestions": unknown,
+        "overlaps_with_supplied_existing_schedule": current_conflicts,
+        "new_suggestion_pairs_checked": pairs,
+        "new_suggestion_pair_overlaps": pair_conflicts,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate",
+    }
 
 
 def summarize(term, roster, result, department, facts):
@@ -27,6 +57,11 @@ def summarize(term, roster, result, department, facts):
         accepted = decision["outcome"].startswith("placed")
         rows.append({
             "student": request.student_id,
+            "course": request.course.code,
+            "section_crn": section.crn if section else None,
+            "preferred_offer": bool(section and section.pk in preferred),
+            "department_outcome": decision["outcome"],
+            "department_crn": decision["placed_crn"] if accepted else None,
             "major": request.student.major or "Unknown",
             "standing": (f"E{request.student.class_level}"
                          if request.student.class_level in (1, 2, 3, 4) else
@@ -57,6 +92,8 @@ def summarize(term, roster, result, department, facts):
         "offers_or_confirmations": count("offered"),
         "new_seat_suggestions": sum(additional.values()),
         "existing_confirmations": count("existing"),
+        "preferred_section_offers": count("preferred_offer"),
+        "other_section_offers": count("offered") - count("preferred_offer"),
         "unresolved_reviews": len(rows) - count("offered"),
         "exact_department_crn_matches": count("exact_crn"),
         "offered_by_both": sum(row["offered"] and row["department_accepted"] for row in rows),

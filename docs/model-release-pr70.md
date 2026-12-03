@@ -1,5 +1,11 @@
 # Website model release: PR #70
 
+The [3 December full rerun](fall-pipeline-rerun-20261203.txt) rebuilds sources,
+verifies 188/188 native-to-JSON prediction parity and reproduces the current
+website's department comparison. Use `model/requirements-selected-release.txt`
+for the matching refit environment; upstream's older scikit-learn 1.6.1 pin
+changes three predictions. The deployed JSON tree remains unchanged.
+
 The Fall walkthrough uses the PR #70 release at commit
 `6043ccc73be343a4e07f67b7217c367b66167574`.
 

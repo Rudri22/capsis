@@ -9,6 +9,12 @@ team self-audit, not the professor's or agent's grade. An inaccessible check is
 open for review, not automatically a zero or a pass.
 
 START HERE: FIRST TEN MINUTES
+Latest complete reproduction: docs/fall-pipeline-rerun-20261203.txt and
+Model Choice/Selected 10 Full Pipeline 2026-12-03/Comparison.txt. Fresh source
+preparation, native-tree parity and current website allocation reproduce the
+161/27/111 result. The 1.6.1 vs 1.9.1 refit discrepancy is explicitly checked;
+use model/requirements-selected-release.txt for matching refit predictions.
+
 1. User: EECE department staff handling capacity requests and reviewing timetable
    and room feasibility. Current claims concern supervised decision support.
 2. Source: use the submission branch codex/fall-walkthrough-website / PR #72.
@@ -117,6 +123,7 @@ Verified: The feature-rebuild control keeps the model recipe and allocator fixed
 Status: Partial
 Evidence: A direct prepared-table audit verifies 930 training requests/470 students and 188 Fall requests/145 students, unique identities and zero request overlap. The candidate's five student-grouped folds have zero within-fold student overlap. There are 81 recurring students across terms; this is longitudinal recurrence, not an unseen-student test.
 Look at: docs/data-validity-check.txt; docs/data-split-audit.json; model/scripts/audit_data_split.py; docs/shared-capacity-retraining.md; Model Choice/Shared Capacity 10 v1/evaluation.json
+Follow-up check: The full source-to-website rerun, environment parity, reconstructed-input limits and exact reproduction route are in docs/fall-pipeline-rerun-20261203.txt. Independent timetable checks cover all 153 new suggestions and 37 within-student suggestion pairs, finding no known overlaps. Authenticity and frozen inference are credited without calling the archive untouched.
 Still needed: Fall has been repeatedly inspected for selection and analysis; it is retrospective development evidence. Verify temporal availability of every input and freeze a genuinely untouched or prospective test. The two target definitions and all 13 rules are now traced. The same predictions score 123/188 on raw department categories and 127/188 on interpreted targets, so interpretation sensitivity is explicit.
 
 6. MEASURED USER OUTCOME

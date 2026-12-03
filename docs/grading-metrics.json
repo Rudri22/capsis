@@ -1,5 +1,19 @@
 {
   "reviewed_runtime_commit": "49d2e7b7b4368a5e1ab281157051823a6c532623",
+  "latest_complete_rerun": {
+    "executed_on": "2026-12-03",
+    "results": "Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json",
+    "guide": "docs/fall-pipeline-rerun-20261203.txt",
+    "native_sklearn_1_9_1_frozen_prediction_matches": 188,
+    "upstream_sklearn_1_6_1_frozen_prediction_matches": 185,
+    "requests": 188,
+    "new_suggestions_checked_for_timetable_fit": 153,
+    "known_timetable_overlaps": 0,
+    "new_suggestion_pairs_checked": 37,
+    "untouched_test": false,
+    "live_department_data_refreshed": false,
+    "deployed_tree_changed": false
+  },
   "cohort": {
     "term": "202710",
     "requests": 188,

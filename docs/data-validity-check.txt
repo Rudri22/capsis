@@ -1,6 +1,15 @@
 CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
 Checked 3 December 2026
 
+LATEST COMPLETE RERUN
+The source preparation, selected tree refit, upstream pipeline and current
+website pipeline were rerun on 3 December. See docs/fall-pipeline-rerun-20261203.txt
+and Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json. Fresh 1.9.1
+native inference matches all 188 frozen website predictions; upstream 1.6.1
+differs on three. This checks a concrete reproducibility risk rather than
+assuming equal version behavior. The current website remains 161 offers or
+confirmations / 27 reviews / 111 exact department CRNs on rebuilt inputs.
+
 REAL SOURCE DATA
 The project user confirms that the department supplies authentic official records.
 The intended workflow is to close intake and export the current state for CAP-SIS.

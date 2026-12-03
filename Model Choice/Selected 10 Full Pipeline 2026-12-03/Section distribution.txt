@@ -1,0 +1,196 @@
+FALL 2026-2027 - SECTION DISTRIBUTIONS: DEPARTMENT / CURRENT WEBSITE
+Each position uses the same listed section order. Counts are selected-request
+offers/confirmations, not final enrollment or percentages of room capacity.
+Zero entries are retained. Missing source choices are not invented.
+
+EECE 310 (5 requests)
+Sections: 1 / 2 / 3 / 4
+CRNs:     11360 / 11361 / 11362 / 11363
+Dept:     0 / 1 / 3 / 1
+CAP-SIS:  1 / 1 / 2 / 1
+
+EECE 310L (13 requests)
+Sections: 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9
+CRNs:     11364 / 11365 / 11366 / 11367 / 11368 / 11369 / 11370 / 11371 / 11372
+Dept:     1 / 4 / 1 / 3 / 0 / 2 / 0 / 2 / 0
+CAP-SIS:  1 / 3 / 1 / 3 / 0 / 1 / 0 / 3 / 1
+
+EECE 320 (4 requests)
+Sections: 1 / 2 / 3 / 4
+CRNs:     11386 / 11387 / 11388 / 11389
+Dept:     0 / 1 / 2 / 1
+CAP-SIS:  1 / 0 / 3 / 0
+
+EECE 330 (12 requests)
+Sections: 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9
+CRNs:     11390 / 11391 / 11392 / 11393 / 11394 / 11395 / 11396 / 11397 / 11398
+Dept:     1 / 2 / 2 / 3 / 1 / 1 / 0 / 0 / 2
+CAP-SIS:  0 / 9 / 0 / 0 / 0 / 0 / 2 / 0 / 0
+
+EECE 331 (2 requests)
+Sections: 1 / 2
+CRNs:     11399 / 11400
+Dept:     0 / 2
+CAP-SIS:  0 / 2
+
+EECE 332 (5 requests)
+Sections: 1 / 2
+CRNs:     11401 / 11402
+Dept:     4 / 1
+CAP-SIS:  2 / 0
+
+EECE 380 (1 requests)
+Sections: 1 / 2 / 3 / 4
+CRNs:     11407 / 11408 / 11409 / 13462
+Dept:     0 / 0 / 0 / 1
+CAP-SIS:  1 / 0 / 0 / 0
+
+EECE 425 (1 requests)
+Sections: 1
+CRNs:     11411
+Dept:     1
+CAP-SIS:  1
+
+EECE 430 (5 requests)
+Sections: 1 / 2 / 3
+CRNs:     11412 / 11413 / 11414
+Dept:     2 / 2 / 1
+CAP-SIS:  2 / 1 / 1
+
+EECE 432 (1 requests)
+Sections: 1
+CRNs:     11415
+Dept:     1
+CAP-SIS:  1
+
+EECE 435L (39 requests)
+Sections: 1 / 2 / 3 / 4 / 5
+CRNs:     11419 / 11420 / 11421 / 11422 / 13506
+Dept:     3 / 6 / 16 / 2 / 7
+CAP-SIS:  2 / 24 / 9 / 2 / 0
+
+EECE 439 (3 requests)
+Sections: 1 / 2
+CRNs:     11423 / 11424
+Dept:     0 / 3
+CAP-SIS:  0 / 3
+
+EECE 442 (1 requests)
+Sections: 1 / 2 / 3
+CRNs:     11426 / 11427 / 11428
+Dept:     0 / 0 / 1
+CAP-SIS:  0 / 0 / 1
+
+EECE 451L (8 requests)
+Sections: 1 / 2 / 3 / 4 / 5
+CRNs:     11430 / 11431 / 11432 / 11433 / 11434
+Dept:     1 / 2 / 3 / 1 / 1
+CAP-SIS:  2 / 1 / 2 / 2 / 1
+
+EECE 455 (13 requests)
+Sections: 1 / 2 / 3 / 4
+CRNs:     11436 / 11437 / 11438 / 11439
+Dept:     6 / 0 / 4 / 3
+CAP-SIS:  2 / 3 / 3 / 3
+
+EECE 460 (5 requests)
+Sections: 1
+CRNs:     11440
+Dept:     4
+CAP-SIS:  2
+
+EECE 460L (3 requests)
+Sections: 1 / 2 / 3
+CRNs:     11441 / 11442 / 11443
+Dept:     2 / 0 / 1
+CAP-SIS:  2 / 0 / 1
+
+EECE 470L (5 requests)
+Sections: 1 / 2
+CRNs:     11444 / 11445
+Dept:     2 / 3
+CAP-SIS:  1 / 2
+
+EECE 471 (1 requests)
+Sections: 1
+CRNs:     11446
+Dept:     1
+CAP-SIS:  1
+
+EECE 475 (2 requests)
+Sections: 1
+CRNs:     11447
+Dept:     2
+CAP-SIS:  2
+
+EECE 480 (3 requests)
+Sections: 1
+CRNs:     11448
+Dept:     3
+CAP-SIS:  3
+
+EECE 480L (7 requests)
+Sections: 1 / 2
+CRNs:     11449 / 11450
+Dept:     3 / 3
+CAP-SIS:  2 / 4
+
+EECE 486 (2 requests)
+Sections: 1
+CRNs:     11451
+Dept:     2
+CAP-SIS:  1
+
+EECE 490 (18 requests)
+Sections: 1 / 2 / 3 / 4
+CRNs:     11452 / 11453 / 11454 / 13382
+Dept:     8 / 4 / 0 / 6
+CAP-SIS:  10 / 6 / 1 / 1
+
+EECE 503G (7 requests)
+Sections: 1
+CRNs:     11457
+Dept:     7
+CAP-SIS:  6
+
+EECE 503M (6 requests)
+Sections: 1
+CRNs:     11459
+Dept:     6
+CAP-SIS:  6
+
+EECE 503P (2 requests)
+Sections: 1 / 2
+CRNs:     11461 / 11462
+Dept:     0 / 2
+CAP-SIS:  0 / 0
+
+EECE 648 (1 requests)
+Sections: 1 / 2
+CRNs:     11474 / 11475
+Dept:     1 / 0
+CAP-SIS:  1 / 0
+
+EECE 655L (6 requests)
+Sections: 1 / 2
+CRNs:     11481 / 11482
+Dept:     4 / 2
+CAP-SIS:  0 / 0
+
+EECE 660 (4 requests)
+Sections: 1 / 2
+CRNs:     11483 / 11484
+Dept:     0 / 4
+CAP-SIS:  0 / 4
+
+EECE 675 (1 requests)
+Sections: 1 / 2
+CRNs:     11491 / 11492
+Dept:     0 / 1
+CAP-SIS:  0 / 1
+
+EECE 798S (2 requests)
+Sections: 1 / 2
+CRNs:     11506 / 11507
+Dept:     1 / 1
+CAP-SIS:  0 / 0

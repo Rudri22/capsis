@@ -64,9 +64,24 @@ def test_pipeline_audit_exports_aggregates_without_changing_department_state(
     assert report["controls"]["complete_tree_allocator_pipeline"] is True
     assert report["controls"]["department_state_unchanged"] is True
     assert report["summary"]["tree_allocator"]["offers_or_confirmations"] == 1
+    assert report["summary"]["tree_allocator"]["preferred_section_offers"] == 1
+    assert report["summary"]["tree_allocator"]["other_section_offers"] == 0
+    assert report["fresh_timetable_audit"]["new_suggestions_checked"] == 1
+    assert report["section_distributions"][a_request.course.code] == {
+        "department": {a_request.requested_section.crn: 1},
+        "tree_allocator": {a_request.requested_section.crn: 1},
+    }
     assert a_request.student.pseudonym not in shared
     assert a_request.term.audit_set.count() == audit_before
     assert not a_request.student.current_sections.exists()
     with pytest.raises(CommandError, match="new output directory"):
         call_command("audit_pipeline_evidence", term=a_request.term.code,
                      department_decisions=outcomes, output=output)
+    with pytest.raises(CommandError, match="not paired"):
+        call_command("audit_pipeline_evidence", term=a_request.term.code,
+                     department_decisions=outcomes, output=tmp_path / "unpaired",
+                     prepared_inputs=paired)
+    a_request.student.current_sections.add(a_request.requested_section)
+    with pytest.raises(CommandError, match="conflicting proposed timetable"):
+        call_command("audit_pipeline_evidence", term=a_request.term.code,
+                     department_decisions=outcomes, output=tmp_path / "conflicting")

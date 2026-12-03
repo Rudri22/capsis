@@ -1,0 +1,106 @@
+CAP-SIS - COMPLETE FALL REPRODUCTION, 3 DECEMBER 2026
+
+RESULT ENTRY POINT
+Model Choice/Selected 10 Full Pipeline 2026-12-03/Comparison.txt
+Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json
+Model Choice/Selected 10 Full Pipeline 2026-12-03/Section distribution.txt
+
+WHAT WAS RERUN
+1. Checked live GitHub PR #70 and remote last-and-final head: both point to
+   6043ccc73be343a4e07f67b7217c367b66167574. Verified 15 critical local source
+   files against that commit with normalized hashes, including preparation,
+   fitting, routing, feasibility and joint allocation.
+2. Rebuilt source tables, timetables, the preliminary option checks, updated
+   features and competition fields from the original approved archive. Preserved
+   the 188-request cohort and original outcomes, including recorded corrections.
+3. Refit the selected ten-input recipe on the 930 earlier-term requests, then
+   executed the upstream complete system. No Fall rows entered fitting.
+4. Verified fresh native predictions against the frozen website JSON tree.
+5. Rebuilt paired website inputs and called the current full website adapter
+   against an isolated copy of the existing demo database. The adapter uses the
+   current shared physical ledger and hard timetable-conflict constraints.
+6. Independently checked returned sections against section/shared-room balances,
+   supplied existing schedules and other new suggestions for each student.
+7. Compared the main results with the same 188 recorded department outcomes;
+   exported counts, distributions, target sensitivity, review reasons and paired
+   student-cluster uncertainty without publishing individual student records.
+
+The model is tree -> downstream allocator, with preliminary checks and the
+historical standing guard. There is no standalone allocator experiment here.
+Runtime inference, live decisions and the deployed frozen tree were not changed.
+
+ENVIRONMENT CHECK - REPRODUCIBILITY FINDING
+The upstream requirements-reproducible.txt pins scikit-learn 1.6.1. A native run
+there produces 140 requested / 44 alternative / 4 new tree categories, agreeing
+with the website artifact on 185 of 188 predictions. The native 1.9.1 environment
+produces 137 requested / 47 alternative / 4 new, matching 188 of 188. Each artifact
+was scored in its own native environment; cross-version pickle scoring was not
+used for this conclusion. The input CSV hash is the same for both.
+
+The matching complete refit environment is now explicitly listed in
+model/requirements-selected-release.txt, including workbook and YAML dependencies.
+This fixes the documented reproduction route without silently upgrading the
+website tree or changing Karen's source branch. A binary fitted artifact hash
+is not claimed identical merely because these 188 predictions match.
+
+REPRODUCE THE UPSTREAM SELECTED RELEASE
+Requires authorized local source archives at the pinned PR70 source revision;
+private student records are not fetched or published by these commands.
+Use a new isolated Python environment and a NEW output path. Repo-root example:
+
+  python -m venv .local/selected-release-env
+  .local/selected-release-env/Scripts/python.exe -m pip install -r model/requirements-selected-release.txt
+  .local/selected-release-env/Scripts/python.exe ABS_PR70_SOURCE/last-and-final-system/run_selected_from_branch.py --output ABS_NEW_RUN
+  .local/selected-release-env/Scripts/python.exe model/scripts/verify_selected_release.py --source ABS_PR70_SOURCE --models ABS_NEW_RUN/models --inputs ABS_NEW_RUN/results/model_inputs_selected.csv --output ABS_NEW_PARITY_JSON --require-match
+
+Use absolute paths for the source workflow: it starts subprocesses from the
+source checkout. Relative run paths passed to individual steps can resolve
+against the wrong directory. Never load a fitted pickle from an untrusted upload.
+Expected matching parity: 188/188. The fixed recipe and original labels are kept.
+
+REPRODUCE THE CURRENT WEBSITE COMPARISON
+The upstream archive replay has a different capacity/clash policy and is not the
+current website comparison. Run the website command in the app's Python environment
+against an isolated database copy with verified roster, schedules and room facts.
+
+  python web/manage.py audit_pipeline_evidence --term 202710 --department-decisions ABS_NEW_RUN/input_prep/sources/clean/decisions.csv --prepared-inputs ABS_FRESH_PAIRED_INPUTS_JSON --output ABS_NEW_WEBSITE_AUDIT
+
+The fresh paired JSON preserves verified student/course identities, term,
+normalized frozen JSON hash, fitted artifact hash and allocator revision from
+the existing pairing, replacing the ten feature values with those in the freshly
+rebuilt model_inputs_selected.csv. Request IDs and input columns must match
+exactly; missing values encode as unknown. The command checks the artifact,
+release/cohort pairing, proposed timetables, shared capacity and unchanged
+department state and rolls back the transaction. It refuses existing outputs.
+
+This workstation's private run packet is .local/fall-full-rerun-20261203/.
+It includes fresh-paired-inputs.json, source-run/, the native refits, source/input
+hashes, private per-request website output and website-audit-verified/.
+The wrapper manage.py there targets only its website.sqlite3 copy. Existing saved
+department agreements are ignored for a fresh recommendation comparison; actual
+registrations in the supplied schedule are treated as confirmations separately.
+No official university export was refreshed from a live connection during this
+rerun; the supplied authorized archived data and local demo snapshot were used.
+
+EXPECTED MAIN WEBSITE RESULT
+161 offers/confirmations = 153 new suggestions + 8 existing confirmations.
+125 preferred-section offers, 36 other-section offers, 27 unresolved reviews.
+111 exact department CRN matches. Zero added physical violations and zero known
+existing/new-suggestion meeting overlaps; 37 new-suggestion pairs checked.
+The department recorded 181 grants and 7 rejections. Review is not rejection.
+
+UPSTREAM RESULT IS REPORTED SEPARATELY
+Matching native 1.9.1 upstream replay: 145 proposals; 43 without a proposal;
+two of the 145 proposals also carry review flags; 104 exact department CRNs.
+That policy uses archived-counts-minus-selected-cohort and advisory clashes.
+Its stage audit has 107 requested reservations plus 38 allocator suggestions.
+The website's current verified physical-seat and hard-clash policy is the main
+161/27/111 result. Do not attribute the difference solely to tree accuracy.
+
+LIMITS THAT THIS RERUN DOES NOT REMOVE
+Source data are real. Starting occupancy and some historical timetable inputs
+are documented retrospective reconstructions. Repeated Fall inspection remains
+part of the development history; a fresh run cannot undo it. This is an auditable
+complete-system reproduction, not a newly untouched test or a prospective study.
+Runtime seconds are observations, not a latency guarantee or staff labor saving.
+The pending real flagged-case/staff-correction demonstration stays pending.

@@ -1,0 +1,6 @@
+# Full PR70 preparation/refit environment that reproduces all 188 deployed predictions.
+# The historical upstream 1.6.1 training recipe differs on three predictions.
+-r requirements-shared-capacity.txt
+PyYAML==6.0.3
+openpyxl==3.1.5
+et-xmlfile==2.0.0
