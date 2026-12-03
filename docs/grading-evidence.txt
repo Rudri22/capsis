@@ -121,6 +121,7 @@ Verified: The feature-rebuild control keeps the model recipe and allocator fixed
 
 5. DATA AND TEST VALIDITY
 Status: Partial
+Latest clarification: the user states Fall was testing-only and did not influence development. Zero Fall fitting rows is verified; repeated inspection alone does not prove test-guided design. The prior agent inference of influence is withdrawn as categorical. Historical retrospective/prior-inspection wording is retained as a documentation issue to reconcile; read the addendum in docs/data-validity-check.txt first.
 Rubric-aligned evidence statement: docs/criterion5-evidence.txt. It leads with the actual leakage correction, split checks, department verification, target sensitivity and native/full-pipeline reproduction, while retaining the documented Fall selection limitation.
 Stakeholder update, 3 December: the user confirms team/department verification of all decision-time inputs and department checking of the final evaluation outputs with positive feedback. This is credited as reported verification and external review, not labelled a successful independent code rerun or an untouched test. See docs/data-validity-check.txt.
 Evidence: A direct prepared-table audit verifies 930 training requests/470 students and 188 Fall requests/145 students, unique identities and zero request overlap. The candidate's five student-grouped folds have zero within-fold student overlap. There are 81 recurring students across terms; this is longitudinal recurrence, not an unseen-student test.

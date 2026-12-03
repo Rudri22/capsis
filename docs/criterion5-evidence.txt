@@ -1,6 +1,15 @@
 CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
 Evidence statement for independent assessment | 3 December 2026
 
+PROCESS CLARIFICATION ADDENDUM
+The user states that Fall was used only for testing and did not influence
+development. No Fall rows entering fitting is directly verified. Prior inspection
+and later reporting do not alone prove design influence; the earlier categorical
+agent inference is withdrawn. Historical documents still describe the runs as
+retrospective and previously inspected. Keep that wording visible and reconcile
+the process record rather than treating influence as proven or silently rewriting
+the original release. Repeated testing by itself does not invalidate a holdout.
+
 CENTRAL CLAIM
 CAP-SIS uses real official departmental records, separates earlier-term fitting
 from Fall scoring, traces target construction, and directly checks consequential

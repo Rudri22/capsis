@@ -1,6 +1,20 @@
 CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
 Checked 3 December 2026
 
+LATEST PROCESS CLARIFICATION - READ BEFORE THE HISTORICAL ASSESSMENT
+The user's latest clarification is understood as: Fall was used only for testing,
+not to influence development, tune parameters, choose features or select models.
+The independently checked fact is that no Fall requests entered fitting.
+Repeatedly inspecting or reproducing test results alone does not prove that
+they influenced design. The earlier agent conclusion about actual influence
+was too categorical and is not treated as an independently established fact.
+
+Historical release documents describe prior Fall inspection and retrospective
+results. Preserve those records, but distinguish their wording from proof of
+test-guided selection. Reconcile that documentation with the user's stated
+testing-only protocol before asserting either an untouched selection history
+or proven test-driven development. Do not change predictions or source history.
+
 LATEST COMPLETE RERUN
 The source preparation, selected tree refit, upstream pipeline and current
 website pipeline were rerun on 3 December. See docs/fall-pipeline-rerun-20261203.txt
