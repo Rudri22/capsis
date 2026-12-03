@@ -1,59 +1,114 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static tz %}
 {% block title %}Dashboard · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/collection.css' %}?v=7">{% endblock %}
 {% block content %}
-<div class="dashboard-layout">
-  <div class="product-heading dashboard-heading">
-    <div><h1>Dashboard</h1><div class="dashboard-semester"><span>{{ term.name }}</span><span class="dashboard-stage">{{ phase }}</span></div></div>
-    <div class="product-actions">{% if term.setup and perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a>{% endif %}<a class="btn btn-outline-primary btn-sm" href="{% url 'core:home' %}">Change semester</a></div>
+<div class="dashboard-layout" data-collection-token="{{ collection.token }}">
+<div class="product-heading dashboard-heading">
+  <div>
+    <h1>Dashboard</h1>
+    <p>{{ term.name }}</p>
   </div>
-
-    <section class="dashboard-counts" aria-label="Request totals">
-      <div class="dashboard-total"><span>Total Requests</span><strong>{{ count }}</strong></div>
-      <div class="dashboard-total"><span>Unique Students</span><strong>{{ students }}</strong></div>
-    </section>
-
-  <div class="dashboard-support">
-    <details class="dashboard-disclosure" {% if readiness_attention %}open{% endif %}>
-      <summary><span>Data checklist</span><span class="dashboard-check-count {% if readiness_attention %}has-issues{% endif %}">{{ readiness_ready }} of {{ readiness_checks|length }} ready</span></summary>
-      <div class="dashboard-disclosure-body">
-    <ul class="product-readiness" aria-label="Data readiness checklist">
-      {% for check in readiness_checks %}
-      <li class="product-readiness-item">
-        <span class="product-readiness-icon {% if check.ready %}is-ready{% else %}needs-attention{% endif %}" aria-hidden="true">{% if check.ready %}&#10003;{% else %}!{% endif %}</span>
-        <div><span class="visually-hidden">{% if check.ready %}Ready:{% else %}Needs attention:{% endif %} </span><strong>{{ check.label }}</strong><p>{{ check.detail }}</p>{% if check.action and perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm dashboard-check-action" href="{{ check.action }}">{{ check.action_label }}</a>{% endif %}</div>
-      </li>
-      {% endfor %}
-    </ul>
-
-      </div>
-    </details>
-    <details class="dashboard-disclosure">
-      <summary><span>Request forms</span><span class="dashboard-summary-hint">Forms {{ setup.forms_open|yesno:'open,closed' }}</span></summary>
-      <div class="dashboard-disclosure-body">
-<dl class="product-facts"><dt>Forms</dt><dd>{{ setup.forms_open|yesno:'Open,Closed' }}</dd><dt>Open date</dt><dd>{{ setup.opens_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Close date</dt><dd>{{ setup.closes_at|date:'M j, Y · H:i'|default:'Not set' }}</dd><dt>Registration deadline</dt><dd>{{ setup.registration_deadline|date:'M j, Y · H:i'|default:'Not set' }}</dd>{% if plan %}<dt>Plan</dt><dd>Version {{ plan.version }} · {{ plan.created_at|date:'M j, H:i' }}</dd>{% endif %}</dl>
-  {% if perms.core.generate_suggestions %}<div class="product-actions"><form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}{% if setup.forms_open %}<button class="btn btn-outline-primary" name="action" value="close_forms">Close forms</button>{% else %}<button class="btn btn-outline-secondary" name="action" value="reopen_forms">Reopen forms</button>{% endif %}</form><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:settings' %}?term={{ term.pk }}">Semester settings</a></div>{% endif %}
-
-      </div>
-    </details>
+  <div class="product-actions">
+    {% if term.setup and perms.core.upload_data %}<a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:semester_settings_hub' term.pk %}">Semester workspace</a>{% endif %}
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'core:home' %}">Change semester</a>
   </div>
-
-    <section class="product-phase dashboard-next" aria-labelledby="phase-title">
-      <div><span class="product-phase-label">Next step</span>
-        <h2 id="phase-title">{% if not count %}Start with your request data{% elif setup.forms_open %}Collecting requests{% elif not plan %}Find a solution for this semester{% elif phase == 'Coordinator review' %}Review the proposed placements{% else %}Follow up on approved offers{% endif %}</h2>
-        <p id="generation-help">{% if not plan and not can_generate %}Still needed: {% if readiness_attention %}{% for check in readiness_attention %}{{ check.label|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if setup.forms_open %}, then close the request forms{% endif %}{% else %}close the request forms{% endif %}. The checklist above shows the fix for each item.{% elif not plan %}Find suitable placements across all student requests.{% elif phase == 'Coordinator review' %}Check the recommendations before approving them.{% else %}Check student responses and registration updates.{% endif %}</p>
-        <div class="dashboard-next-action">
-        {% if not plan and perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating coordinated plan…">{% csrf_token %}<input type="hidden" name="action" value="generate"><button class="btn btn-primary" {% if not can_generate %}disabled aria-describedby="generation-help"{% endif %}>Find a solution</button></form>
-        {% elif setup.forms_open %}<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">View requests</a>
-        {% elif plan and phase == 'Coordinator review' %}<a class="btn btn-primary" href="{% url 'workflow:solutions' %}?term={{ term.pk }}">Review Solutions</a>
-        {% elif plan %}<a class="btn btn-primary" href="{% url 'workflow:tracking' %}?term={{ term.pk }}">Track registration</a>{% endif %}
-        </div>
-      </div>
-    </section>
-
-  <details class="dashboard-disclosure dashboard-progress" {% if cards %}open{% endif %}>
-    <summary><span>{% if plan and phase != 'Coordinator review' %}Registration progress{% else %}Request outcomes{% endif %}</span><span class="dashboard-summary-hint">{% if cards %}View breakdown{% else %}Not generated yet{% endif %}</span></summary>
-    {% if cards %}<div class="product-outcomes">{% for card in cards %}<a href="{{ card.url }}"><span>{{ card.label }}</span><strong>{{ card.value }}</strong></a>{% endfor %}</div>
-    {% else %}<p class="dashboard-empty-outcomes">Request outcomes will appear after you find a solution.</p>{% endif %}
-  </details>
 </div>
-{% endblock %}
+<div class="dashboard-summary{% if plan or walkthrough_ready %} product-surface dashboard-review-card{% elif collection.responses or review %} dashboard-summary-split{% endif %}">
+<section class="product-surface collection-current dashboard-task" aria-labelledby="current-task">
+{% if plan or walkthrough_ready %}
+<h2 id="current-task">Review capacity requests</h2>
+<div class="dashboard-review-actions">
+<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">Review requests <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+</div>
+{% elif collection.stage == 'dates' %}
+<h2 id="current-task">When should requests open?</h2><p>Set opening and closing times for the student form.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'workflow:collection_dates' term.pk %}">Set request period</a>{% endif %}
+{% elif collection.stage == 'prepare' %}
+<h2 id="current-task">Prepare the student form</h2><p>Connect the external form to get the link students will use.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% if term.setup.intake_provider == 'google_app' %}{% url 'workflow:google_intake' term.pk %}{% else %}{% url 'workflow:google_form' term.pk %}{% endif %}">Student form settings</a>{% endif %}
+{% elif collection.stage == 'scheduled' or collection.stage == 'collecting' or collection.stage == 'opening' %}
+<h2 id="current-task">{% if collection.stage == 'scheduled' %}Requests open soon{% elif collection.stage == 'opening' %}Opening the student form{% else %}Collecting requests{% endif %}</h2>
+{% if collection.deadline %}<p>{% if collection.stage == 'scheduled' %}Opens{% else %}Closes{% endif %} {{ collection.deadline|timezone:'Asia/Beirut'|date:'l, j F Y · g:i A' }} · Beirut time</p><p class="collection-timer" data-countdown="{{ collection.deadline|date:'c' }}">Calculating time remaining…</p>{% endif %}
+<p>{% if collection.stage == 'opening' %}CAP-SIS is updating the external form. This page will update automatically.{% elif collection.connection %}When the form closes, CAP-SIS will copy responses automatically. You’ll then be asked to upload student schedules.{% else %}Close collection when all student requests have been received.{% endif %}</p>
+{% if collection.stage == 'scheduled' and perms.core.upload_data %}<a class="btn btn-outline-primary" href="{% url 'workflow:collection_dates' term.pk %}">Go back to request period</a>{% endif %}
+{% if not collection.connection and perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}">{% csrf_token %}<button class="btn btn-outline-primary" name="action" value="close_forms">Close forms</button></form>{% endif %}
+{% if collection.connection.responder_url %}<div class="collection-share"><label for="student-link">Student form link</label><div class="product-actions"><input class="form-control" id="student-link" readonly value="{{ collection.connection.responder_url }}"><button type="button" class="btn btn-outline-primary" data-copy-link>Copy link</button></div><span data-copy-status role="status"></span></div>{% endif %}
+{% elif collection.stage == 'syncing' %}
+<h2 id="current-task"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Copying student responses</h2><p>The form is closed. CAP-SIS is retrieving the latest responses from Google. This page will update automatically.</p>
+{% elif collection.stage == 'connection_attention' %}
+<h2 id="current-task">Check the form connection</h2><p>The form could not open automatically. Check the connection and the staff account’s access in Settings.</p><a class="btn btn-outline-primary" href="{% if term.setup.intake_provider == 'google_app' %}{% url 'workflow:google_intake' term.pk %}{% else %}{% url 'workflow:google_form' term.pk %}{% endif %}">Form settings</a>
+{% elif collection.stage == 'sync_error' %}
+<h2 id="current-task">Response sync needs a retry</h2><p>Your Google responses are preserved. CAP-SIS will retry automatically; you can also check the form connection in Settings.</p><a class="btn btn-outline-primary" href="{% if term.setup.intake_provider == 'google_app' %}{% url 'workflow:google_intake' term.pk %}{% else %}{% url 'workflow:google_form' term.pk %}{% endif %}">Check form connection</a>
+{% elif collection.stage == 'empty' %}
+<h2 id="current-task">Collection has ended</h2><p>No student responses were received for this period.</p>
+{% elif collection.stage == 'schedules' %}
+{% if collection.has_schedules %}
+<h2 id="current-task">Review schedule matches</h2>
+{% if collection.unmatched_student_count %}<p>{{ collection.unmatched_student_count }} requesting student{{ collection.unmatched_student_count|pluralize }} still need a verified schedule. Placement generation is paused.</p>{% else %}<p>Check the saved registrations against the latest RESIS catalog.</p>{% endif %}
+{% if replay_review_available and perms.core.generate_suggestions %}
+<a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">Review requests</a>
+{% if perms.core.upload_data %}<p class="mt-3 mb-0"><a href="{% url 'workflow:department_schedules' term.pk %}">Review schedule matches</a></p>{% endif %}
+{% elif perms.core.upload_data %}
+<a class="btn btn-primary" href="{% url 'workflow:department_schedules' term.pk %}">Review schedule matches</a>
+{% endif %}
+{% else %}
+<h2 id="current-task">Upload student schedules</h2><p>Upload the department’s registration Excel with each student’s ID, semester and CRNs. CAP-SIS builds the timetables using RESIS.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'workflow:department_schedules' term.pk %}">Upload registration Excel</a>{% endif %}
+{% endif %}
+{% elif collection.stage == 'schedule_excel' %}
+<h2 id="current-task">Create the timetable Excel</h2><p>Download the matched timetable Excel to continue.</p><a class="btn btn-primary" href="{% url 'workflow:department_schedules' term.pk %}">Create timetable Excel</a>
+{% elif collection.stage == 'responses' %}
+<h2 id="current-task">Review unmatched responses</h2><p>Some responses still need checking after schedule matching. Their original Google copies are preserved.</p><a class="btn btn-primary" href="{% if term.setup.intake_provider == 'google_app' %}{% url 'workflow:google_intake' term.pk %}{% else %}{% url 'workflow:google_form' term.pk %}{% endif %}">Review response copies</a>
+{% else %}
+{% if can_generate %}
+<h2 id="current-task">Generate decisions</h2>
+<p>CAP-SIS checks student timetables and room limits. Review the proposed placements before approval.</p>
+{% if perms.core.generate_suggestions %}<form method="post" action="{% url 'workflow:action' %}?term={{ term.pk }}" data-busy-form="Generating decisions…">{% csrf_token %}<button class="btn btn-primary" name="action" value="generate">Generate decisions</button></form>{% endif %}
+{% elif readiness_attention %}
+{% with check=readiness_attention|first %}
+<h2 id="current-task">{{ check.label }}</h2>
+<p>{{ check.detail }}</p>
+{% if perms.core.upload_data and check.action and not setup_locked or perms.core.upload_data and check.action_label == "Google form controls" %}<a class="btn btn-primary" href="{{ check.action }}">{{ check.action_label }}</a>{% endif %}
+{% endwith %}
+{% else %}
+<h2 id="current-task">Finish semester setup</h2>
+<p>Complete the setup steps to generate decisions.</p>
+{% if term.setup and perms.core.upload_data and not setup_locked %}<a class="btn btn-primary" href="{% url 'workflow:semester_setup' term.pk %}">Continue setup</a>{% endif %}
+{% endif %}
+{% endif %}
+{% if collection.can_reopen and perms.core.upload_data %}
+{% if not plan and not walkthrough_ready %}
+<div class="mt-3"><a class="btn btn-outline-primary" href="{% url 'workflow:collection_reopen' term.pk %}">Reopen student form</a></div>
+{% endif %}
+{% endif %}
+</section>
+{% if collection.responses or review %}
+<section class="product-surface dashboard-activity" aria-labelledby="semester-activity-heading">
+  <h2 id="semester-activity-heading"{% if plan or walkthrough_ready %} class="visually-hidden"{% endif %}>Semester activity</h2>
+  {% if collection.responses %}
+  <dl class="dashboard-metrics">
+    <div>
+      <dt>Responses received</dt>
+      <dd>{{ collection.responses }}</dd>
+    </div>
+    <div>
+      <dt>Students</dt>
+      <dd>{{ collection.students }}</dd>
+    </div>
+  </dl>
+  {% endif %}
+  {% if review %}
+  <div class="dashboard-review review-progress{% if review.reviewed == review.total %} dashboard-review-complete{% endif %}">
+    <label for="dashboard-review-progress">Review progress</label>
+    <progress id="dashboard-review-progress" value="{{ review.reviewed }}" max="{{ review.total }}">{{ review.reviewed }} of {{ review.total }}</progress>
+    <p>{{ review.reviewed }} of {{ review.total }} {{ review.unit }} reviewed</p>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% if plan or walkthrough_ready %}
+{% if collection.can_reopen and perms.core.upload_data %}
+<div class="dashboard-review-footer"><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:collection_reopen' term.pk %}">Reopen student form</a></div>
+{% endif %}
+{% endif %}
+</div>
+{% if cards %}<section aria-label="Request outcomes"><h2>Request outcomes</h2><div class="product-outcomes">{% for card in cards %}<a href="{{ card.url }}"><span>{{ card.label }}</span><strong>{{ card.value }}</strong></a>{% endfor %}</div></section>{% endif %}
+</div>{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard-collection.js' %}" defer></script>{% endblock %}

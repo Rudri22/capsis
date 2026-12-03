@@ -1,0 +1,141 @@
+CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
+Checked 3 December 2026
+
+LATEST PROCESS CLARIFICATION - READ BEFORE THE HISTORICAL ASSESSMENT
+The user's latest clarification is understood as: Fall was used only for testing,
+not to influence development, tune parameters, choose features or select models.
+The independently checked fact is that no Fall requests entered fitting.
+Repeatedly inspecting or reproducing test results alone does not prove that
+they influenced design. The earlier agent conclusion about actual influence
+was too categorical and is not treated as an independently established fact.
+
+Historical release documents describe prior Fall inspection and retrospective
+results. Preserve those records, but distinguish their wording from proof of
+test-guided selection. Reconcile that documentation with the user's stated
+testing-only protocol before asserting either an untouched selection history
+or proven test-driven development. Do not change predictions or source history.
+
+LATEST COMPLETE RERUN
+The source preparation, selected tree refit, upstream pipeline and current
+website pipeline were rerun on 3 December. See docs/fall-pipeline-rerun-20261203.txt
+and experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/results.json. Fresh 1.9.1
+native inference matches all 188 frozen website predictions; upstream 1.6.1
+differs on three. This checks a concrete reproducibility risk rather than
+assuming equal version behavior. The current website remains 161 offers or
+confirmations / 27 reviews / 111 exact department CRNs on rebuilt inputs.
+
+REAL SOURCE DATA
+The project user confirms that the department supplies authentic official records.
+The intended workflow is to close intake and export the current state for CAP-SIS.
+Manual transfer is not a data-quality defect and requires no direct API connection.
+
+DEPARTMENT VERIFICATION AND FINAL REVIEW - USER CONFIRMATION, 3 DECEMBER
+The user confirms that all decision-time inputs were verified by the department
+and the team. The user also reports that the final evaluation outputs were passed
+to the department for its own checking and received positive feedback. Credit
+these as reported stakeholder verification and external review; do not continue
+to describe decision-time verification as wholly absent.
+No reviewer identity, review date, written sign-off, item-level corrections or
+independent software rerun is inferred from that confirmation. Positive feedback
+does not itself quantify accuracy or staff time savings. Original reconstruction
+methods and the documented history of Fall inspection remain visible: department
+review of final outputs does not independently establish the full selection history.
+
+CHECKED COHORT SEPARATION
+The trusted prepared tables contain 930 training requests from 470 students in
+terms 202520, 202610 and 202620. Fall 202710 contains 188 requests/145 students.
+Request identities are unique, with zero overlap between training and Fall and
+zero missing student identities. These checks verify supplied prepared tables;
+they do not independently recover the deployed fitted model's entire history.
+
+There are 81 recurring students across earlier terms and Fall. Recurrence is
+expected in longitudinal university data and is not itself proof of leakage.
+The selected tree's ten inputs do not include student or request identity.
+Do not claim that all Fall students were unseen during training.
+
+The separate shared-capacity retraining candidate's five student-grouped folds
+each contain 744 fitting requests and 186 validation requests, with zero student
+overlap within every fold. This reproduces the candidate recipe's split; it is
+not a new cross-validation score for the deployed tree.
+
+LABEL PREPARATION
+All 13 Fall target-category interpretations have already been traced to source
+rules. The same frozen predictions agree with 123/188 raw targets and 127/188
+interpreted targets. Preserve both definitions and the original department
+records. See docs/pipeline-validation.txt; do not silently relabel outcomes.
+
+WHAT THIS DOES NOT YET PROVE
+HISTORY CHECK: THE FROZEN FALL TEST DID HAPPEN
+Commit 5f3270c199193f1a3bfa46858ef9b8ec98f3a284, 22 November 2026,
+"Score the frozen decision tree on Fall 2026-2027", records the saved 34-input
+artifact scored without changing its weights or recommendation settings. The
+same commit's model/reports/selected_tree/semester_test.md explicitly says Fall
+had been inspected in previous experiments and calls the run retrospective.
+That older run scored 189 requests; do not substitute its counts for the current
+188-request corrected-cohort results.
+
+Commit 188f31e8f2c8e7219bdef1fd107d895f6f1fab92, 30 November, integrated the
+competition-input selected system after the earlier Fall analyses. Commit
+7e44769a612fd332992cbc7aa419da0396b94cf2, 1 December, removed the post-decision
+estimated_openings input and refitted on earlier-term training data. Its
+last-and-final-system/SELECTED_MODEL.md explicitly describes the selected
+10-input Fall results as retrospective development evidence, not an untouched
+future-semester test. These are substantive improvements, not direct fitting
+on Fall labels. They do not erase prior access to Fall evaluation outcomes.
+
+Thus "we froze and tested on Fall" is true. The missing evidence is narrower:
+a genuinely untouched final assessment of the current complete system. Merely
+viewing a valid test after completion would not invalidate its original result;
+here the original report itself already documents prior inspection.
+
+Fall has been repeatedly inspected while reporting model and policy comparisons.
+The user confirms testing-only use; the earlier inference that Fall actually
+guided development is withdrawn as categorical. The checked records verify
+fitting separation, but do not independently establish every selection decision.
+Accordingly, report the frozen Fall results and their provenance without calling
+this latest rerun a newly blinded test or asserting proven test-driven selection.
+The walkthrough's starting enrollment is explicitly reconstructed from historical
+counts, and preparation notes include partial reconstructed schedules. Authentic
+source records do not remove those historical timing limitations. This does not
+invalidate the intended current-state production workflow.
+
+FROZEN FINAL-EVALUATION PROTOCOL
+1. Before seeing outcomes, pin the deployed tree, allocator, standing guard,
+   feature preparation, capacity policy, configuration and exact source revision.
+   Keep the tree -> allocator pipeline intact; no standalone allocator comparison.
+2. Choose a genuinely uninspected authorized cohort, ideally a future intake.
+   Do not take a fresh random split of repeatedly inspected Fall and call it an
+   untouched test. Do not retrain or tune against final evaluation outcomes.
+3. Record form-close and export timestamps and extract the official current
+   requests, registrations, section enrollment and verified physical room facts.
+   Include every relevant cross-listed room user. Preserve source hashes and
+   unknown values rather than replacing them with invented facts.
+4. Before revealing department outcomes, save all per-request model inputs and
+   complete-pipeline proposals in a private immutable run. Include unresolved
+   cases and missing-data handoffs. Record exclusions and reasons before scoring.
+5. Have authorized staff record independent outcomes and permitted schedule
+   changes using the same information cutoff/resources. Log any later facts or
+   overrides separately so unequal information is visible in the comparison.
+6. Score course access first, projected room-fill spread next, unresolved review
+   workload next and historical/preference agreement last, after feasibility.
+   Report existing confirmations separately; staff review is not rejection.
+7. Keep a student's requests together for uncertainty estimates. Report counts,
+   variation, missingness, exclusions and both target definitions where relevant.
+   Preserve the final result even if it is unfavorable. Tune only on development
+   data and reserve a new final cohort for any subsequently changed system.
+
+REPRODUCIBLE PUBLIC SPLIT AUDIT
+Use the trusted local preparation environment. From the repository root:
+  python model/scripts/audit_data_split.py --prepared PATH/website-updated --output PATH/new-split-audit.json
+Pickle inputs must be approved local preparation outputs, not uploaded files.
+The script refuses an existing output and publishes aggregate counts/hashes only.
+Recorded output: docs/data-split-audit.json.
+
+CURRENT EVIDENCE STATUS
+Fitting separation, grouped-fold checks, removal of the unavailable feature,
+label sensitivity and native/full-pipeline reproduction are directly checked.
+The user reports department/team verification of decision-time inputs and a
+testing-only protocol. Those confirmations are credited with their source named.
+Source records are authentic; the replay's starting occupancy is reconstructed.
+A prospective cutoff-stamped cohort would strengthen generalization evidence;
+it is not mislabelled as already collected. No model was changed by this audit.

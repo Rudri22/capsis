@@ -1,0 +1,91 @@
+FALL 2026-2027 - CURRENT COMPLETE PIPELINE RERUN
+Executed 3 December 2026 | 188 requests / 145 students
+
+VERSION AND EXECUTION ORDER
+Latest Karen PR #70 checked against GitHub: 6043ccc73be343a4e07f67b7217c367b66167574.
+Fresh official-archive preparation -> preliminary feasibility checks -> selected
+10-input tree -> historical standing guard -> constrained section allocation ->
+department review. The tree controls the requested/alternative route; the
+allocator is downstream, never an independent competing model. The current
+website adapter additionally enforces its shared-physical-vacancies-v2 ledger
+and hard known-timetable constraints. Nothing registers a student automatically.
+
+MAIN COMPARISON: CURRENT WEBSITE, SAME 188 REQUESTS
+Measure                                  Department       CAP-SIS
+Course grants / offers or confirmations   181 (96.28%)      161 (85.64%)
+Requested / preferred section             122 (64.89%)      125 (66.49%)
+Another section                           59 (31.38%)       36 (19.15%)
+Recorded rejection                         7 ( 3.72%)        0 automatic rejections
+Unresolved placement review                 n/a             27 (14.36%)
+
+All percentages above use 188 requests. Department requested/alternative are raw
+recorded labels. CAP-SIS preferred means one of the recorded preferred sections;
+the definitions are shown explicitly rather than silently relabelling records.
+CAP-SIS's 161 includes 153 new suggestions and 8 existing-registration
+confirmations. Confirmations spend no new seat. Every suggestion still needs
+department approval; 27 is the unresolved-placement count, not total staff work.
+
+MATCHING AND QUALITY
+- Exact final department CRN matches: 111/188 = 59.04%.
+- Exact matches among 156 requests granted/offered by both: 111/156 = 71.15%.
+- Of seven department rejections, CAP-SIS offers five and leaves two unresolved;
+  those two are not claimed as successful automatic rejections.
+- Of 181 department grants, CAP-SIS offers/confirms 156 and leaves 25 unresolved.
+- Frozen tree category agreement: 123/188 (65.43%) against raw categories;
+  127/188 (67.55%) against interpreted targets. These differ from final CRN match.
+- Mean projected limiting-room fill spread: 28.35 percentage points under the
+  documented reconstructed baseline. Lower is more even. This is not the spread
+  of newly accepted request counts or proof of superiority over the department.
+- The course-offer-rate difference is -10.64 pp versus recorded department grants;
+  paired student-cluster bootstrap 95% interval [-16.67, -4.98] pp in this cohort.
+  Historical inputs/constraints may differ; no causal or future-semester claim.
+
+INDEPENDENT OUTPUT SAFETY CHECKS
+- Zero additional section/shared physical violations against supplied inventory.
+- All 153 new suggestions have known supplied meeting times.
+- Zero new-suggestion overlaps with supplied existing schedules.
+- 37 pairs of new suggestions for the same student checked; zero overlaps.
+- No department decisions or actual registrations changed. The command used a
+  separate database copy, checked state and rolled back its transaction.
+
+UNRESOLVED PLACEMENT REASONS (27 TOTAL)
+8: No preferred CRN or explicit any-section permission recorded.
+15: No proposal under the supplied constraints; review capacity/alternatives.
+4: Tree recommends a new section; staff must confirm details.
+These reasons must not all be described as missing-room or missing-schedule cases.
+The separately deferred real flagged-case follow-up remains pending.
+
+FRESH PREPARATION AND TRAINING REPRODUCTION
+All 188 inputs were rebuilt from the approved source workbooks and preliminary
+checks. Two missing-major representations changed from the string NA to null;
+both encode as unknown. The native 1.9.1 refit matches all 188 frozen website
+predictions. The deployed frozen JSON artifact and fitted-model hash were kept.
+The branch's older requirements-reproducible.txt uses scikit-learn 1.6.1; an
+independent native refit with that environment matches only 185/188 predictions.
+This is a reproducibility finding, not a reason to replace the deployed model.
+Use model/requirements-selected-release.txt for the matching refit environment;
+website JSON scoring itself is independent of scikit-learn.
+
+UPSTREAM RELEASE REPLAY - DIFFERENT CAPACITY / CLASH POLICY
+The fresh upstream 1.9.1 run yields 145 proposals, 43 requests without a proposal,
+and 104 exact department CRN matches; two proposals also carry staff-review flags.
+It preserves requested routes first (107 fixed suggestions, 38 allocator
+suggestions). That archive-minus-selected-cohort capacity/advisory-clash replay
+differs from the current website's shared physical ledger/hard-clash policy.
+Do not mix its figures with the website's 161/27/111 comparison. The upstream
+additional physical violation audit is zero. Its hypothetical expansion scenario
+is not an approved offer or an authorized room-capacity increase.
+
+WHERE TO LOOK
+results.json: aggregates, source and input hashes, uncertainty, group outcomes,
+             optimizer diagnostics and both native-environment parity checks.
+Section distribution.txt: all 32 requested course codes, same section order,
+                          department vs model request counts, including zeros.
+docs/fall-pipeline-rerun-20261203.txt: exact reproduction route and scope.
+
+WHAT THIS ESTABLISHES FOR CRITERION 5
+The selected release can be rebuilt and its current website result reproduced;
+the environment sensitivity is directly checked and documented. Source records
+are authentic departmental data. This rerun does not turn repeatedly inspected
+Fall outcomes or reconstructed starting counts into an untouched final test.
+Neither a prospective study nor an independent human review is invented.

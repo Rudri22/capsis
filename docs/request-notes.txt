@@ -1,0 +1,51 @@
+REQUEST NOTES AND INTERNAL DECISION REASONS
+3 December 2026
+
+Student context
+The review sidebar shows nonblank student note text in its own card before the
+model decision. The current form's reason field and note/explanation answers are
+supported; identical text is displayed once. Text is escaped and line breaks are
+preserved. Empty notes do not create an empty card. This does not change model
+features, category predictions or physical/timetable checks.
+
+Department record
+The optional Decision reason field applies to both Agree and Disagree. Its
+1,000-character limit is checked server-side. The reason is saved with the
+decision audit. Later edits save automatically when staff leave the field; no
+separate Save reason button is shown. This retains the section,
+agreement state and pending-seat accounting. Existing decision history stays in
+the audit. Reasons are internal and are not inserted into student email drafts.
+Neither notes nor reasons grant academic eligibility or register a student.
+Completed course reviews can be downloaded as Excel, with requested and given
+sections and the saved department reason. The combined report becomes available
+after all course reviews finish. Exported free text is stored literally, never
+as an Excel formula; downloads require the existing export permission.
+
+Fall source recovery
+The saved Fall replay originally contained no note text. Original student Notes
+were recovered from the authorized departmental source through the existing
+request_notes linking logic: exact term/course/completion-time matches, with
+ambiguous rows left unresolved. Of 56 prepared references with source text, 44
+belong to the current 188-request demo and were restored in that local UI copy.
+Twelve references outside this demo cohort were not assigned. Duplicate workbook
+tabs are deduplicated; staff annotations are not relabelled as student notes.
+Raw source text and private note mappings remain outside Git.
+
+For another authorized archived demo copy, use the verified original note map:
+python manage.py restore_student_notes --term 202710 --notes-file PRIVATE/notes.json
+The JSON maps stable replay_reference to original text. The command refuses an
+unlinked cohort or cross-semester references and preserves any existing notes.
+It does not import notes by changing request numbers, invent text from note flags,
+or modify decisions and registrations. No form question or deployment ZIP changed.
+
+Checks
+Regression cases cover escaping/deduplication, both decision outcomes, editable
+reasons with unchanged seat balances, repeated saves, the server length bound,
+and repeatable source restoration that preserves later corrections. Autosave
+updates only its small status message, keeping the timetable and scroll position
+in place; a refused save is shown explicitly and preserves the previous reason.
+The full web suite passed 566 tests, with one platform-dependent skip. After the
+popup style adjustment, 23 focused note/questionnaire checks passed; lint passed.
+The complete model audit still produces 161 supported outcomes, 27 reviews and
+111 exact department CRNs. Private reproduction packets continue to strip notes,
+contacts and actual user accounts rather than publishing supporting free text.

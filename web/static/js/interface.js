@@ -135,3 +135,39 @@
   document.addEventListener('htmx:responseError', showConnectionError);
   document.addEventListener('htmx:timeout', showConnectionError);
 })();
+
+/* Keep room setup focused on capacities that still need a staff decision. */
+(() => {
+  const forms = Array.from(document.querySelectorAll('form')).filter(form =>
+    form.querySelector('input[name="action"][value="room"]'));
+  if (!forms.length) return;
+  const table = forms[0].closest('table');
+  if (!table) return;
+  if (table.closest('[data-review-rooms]')) return;
+  document.querySelectorAll('.setup-note').forEach(note => {
+    if (note.textContent.startsWith('53 rooms from the department list.')) note.remove();
+  });
+  let pending = 0;
+  for (const form of forms) {
+    const status = form.querySelector('select[name="status"]');
+    if (!status) continue;
+    if (status.value === 'confirmed') {
+      form.closest('tr').hidden = true;
+      continue;
+    }
+    pending++;
+    // A single explicit confirmation saves the entered capacity and its status.
+    status.closest('label').hidden = true;
+    const button = form.querySelector('button');
+    if (button) button.textContent = 'Confirm capacity';
+    form.addEventListener('submit', () => { status.value = 'confirmed'; });
+  }
+  const summary = document.createElement('p');
+  summary.className = 'setup-note';
+  summary.setAttribute('role', 'status');
+  summary.textContent = pending
+    ? `${forms.length - pending} rooms confirmed. ${pending} need confirmation below.`
+    : `All ${forms.length} imported room limits are confirmed.`;
+  table.closest('.table-responsive').before(summary);
+  if (!pending) table.closest('.table-responsive').hidden = true;
+})();

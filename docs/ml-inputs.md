@@ -23,12 +23,13 @@ not grant control of the linked department form.
    IDs and resolve each CRN against the same semester's RESIS catalog. CRNs are
    reused between semesters, so matching by CRN alone is invalid.
 4. View timetables on the website or download the original schedule Excel layout.
-5. Supply department course seat budgets, public registration limits, enrollment,
-   physical/shared-room limits and eligibility evidence before generation.
+5. Supply public registration limits, enrollment, verified physical/shared-room
+   limits and eligibility evidence before generation. Cross-listed courses spend
+   the same physical vacancies; no separate course budget is required.
 6. Prepare model inputs and review proposed placements. Historical decisions are
    separate labels, not request-time features.
 
-See the [six-step department workflow](semester-setup.md). Copies waiting for a
+See the [department workflow](semester-setup.md). Copies waiting for a
 department schedule remain preserved; schedule import retries them. Repeated
 syncs do not create duplicate canonical student/course requests.
 

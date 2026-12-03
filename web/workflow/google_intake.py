@@ -22,6 +22,7 @@ from django.utils.dateparse import parse_datetime
 from .google_client import GoogleError, digest, read_private, save_private
 from .google_forms import load_copy
 from .google_intake_models import GoogleIntakeResponse
+from .intake_defaults import NEW_QUESTIONS
 from .intake_inventory import section_options
 from .setup_forms import StudentRequestForm
 
@@ -29,8 +30,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "integrations" / "google-student-form"
 
 
-def definition(term, *, accepting=False):
-    setup = term.setup
+def definition(term, *, accepting=False, setup=None):
+    if setup is None:
+        setup = term.setup
     form = StudentRequestForm(term=term, setup=setup)
     fields = []
     for name, field in form.fields.items():
@@ -42,6 +44,9 @@ def definition(term, *, accepting=False):
         )
         if isinstance(field, forms.BooleanField):
             choices = [["", "No"], ["on", "Yes"]]
+        help_text = str(field.help_text)
+        if name == "mobile_number" and help_text == NEW_QUESTIONS["mobile_number"][1]:
+            help_text = "Choose your country or region and enter your mobile number."
         fields.append(
             {
                 "name": name,
@@ -51,7 +56,7 @@ def definition(term, *, accepting=False):
                 "choices": choices,
                 "kind": "long_text" if isinstance(field.widget, forms.Textarea) else "text",
                 "max_length": getattr(field, "max_length", None),
-                "help_text": str(field.help_text),
+                "help_text": help_text,
             }
         )
     semester = term.workflow
@@ -92,16 +97,26 @@ def secret_for(term):
     return config["secret"]
 
 
-def html(term, *, preview=False):
+def html(term, *, preview=False, toolbar="", preview_setup=None):
     page = (SOURCE / "Index.html").read_text(encoding="utf-8")
     css = (ROOT / "web/static/css/intake-editor.css").read_text(encoding="utf-8")
     js = "\n".join(
         (ROOT / f"web/static/js/{name}.js").read_text(encoding="utf-8")
         for name in ("student-intake", "intake-steps")
     )
-    page = page.replace("/*__FORM_CSS__*/", css).replace("/*__FORM_JS__*/", js)
+    calling_codes = json.loads((SOURCE / "calling-codes.json").read_text(encoding="utf-8"))
+    page = (
+        page.replace("/*__FORM_CSS__*/", css)
+        .replace("/*__FORM_JS__*/", js)
+        .replace(
+            "/*__CALLING_CODES__*/", json.dumps(calling_codes["regions"], separators=(",", ":"))
+        )
+    )
+    page = page.replace("<!-- staff-preview-toolbar -->", toolbar if preview else "", 1)
     if preview:
-        config = json.dumps(definition(term), ensure_ascii=True).replace("<", "\\u003c")
+        config = json.dumps(definition(term, setup=preview_setup), ensure_ascii=True).replace(
+            "<", "\\u003c"
+        )
         page = page.replace("<?= term ?>", term.code)
         page = page.replace(
             "<script>", f"<script>window.CAPSIS_PREVIEW_CONFIG={config};</script><script>", 1
@@ -114,7 +129,13 @@ def bundle(term):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for name in ("Code.gs", "Rules.gs", "appsscript.json"):
             archive.writestr(name, (SOURCE / name).read_text(encoding="utf-8"))
-        archive.writestr("Index.html", html(term))
+        form_source = html(term)
+        archive.writestr("Index.html", form_source)
+        archive.writestr("Index-source.txt", form_source)
+        archive.writestr(
+            "form-definition.json",
+            json.dumps(definition(term), ensure_ascii=False, indent=2) + "\n",
+        )
         archive.writestr(
             "Bootstrap.gs",
             "const BOOTSTRAP = "
@@ -123,6 +144,31 @@ def bundle(term):
         )
         archive.writestr("README.md", (SOURCE / "README.md").read_text(encoding="utf-8"))
     return out.getvalue()
+
+
+def build_public_site(term, directory):
+    """Build the cookie-independent student frontend for the separate Sites checkout."""
+    from pathlib import Path
+
+    page = html(term).replace(
+        "const TERM = '<?= term ?>';",
+        "const TERM = new URLSearchParams(location.search).get('term') || '';\n"
+        "window.CAPSIS_PUBLIC_TRANSPORT = true;",
+    )
+    handler = (SOURCE / "student-gateway.mjs").read_text(encoding="utf-8")
+    worker = Path(directory) / "worker" / "index.js"
+    worker.parent.mkdir(parents=True, exist_ok=True)
+    worker.write_text(
+        "const FORM_HTML = "
+        + json.dumps(page)
+        + ";\nconst UPSTREAM = "
+        + json.dumps(validate_url(term.google_intake.deployment_url))
+        + ";\n"
+        + handler
+        + "\nexport default createGateway(FORM_HTML, UPSTREAM);\n",
+        encoding="utf-8",
+    )
+    return worker
 
 
 def validate_url(url):
@@ -171,6 +217,17 @@ def bridge(connection, action, data):
         if len(raw) > 8 * 1024 * 1024:
             raise GoogleError("The Google response is too large. Originals remain in Google.")
         result = json.loads(raw)
+        if action == "configure" and isinstance(result, dict) and not result.get("ok"):
+            if result.get("error_code") == "INDEX_MISSING":
+                raise GoogleError(
+                    "In Apps Script, add an HTML file named Index. Paste in Index-source.txt "
+                    "from the ZIP, deploy a new version, and try again."
+                )
+            if result.get("error_code") == "INDEX_INVALID":
+                raise GoogleError(
+                    "Replace the contents of Index.html with Index-source.txt from the ZIP. "
+                    "Deploy a new version and try again."
+                )
         if not isinstance(result, dict) or not result.get("ok"):
             raise GoogleError(
                 "Google could not complete this action. Check the deployment and pairing file."
@@ -306,7 +363,9 @@ def set_accepting(connection, opening, actor):
         connection.closed_at = timezone.now()
     connection.save(update_fields=["opened_at", "closed_at"])
     semester.forms_open = opening
-    semester.save(update_fields=["forms_open"])
+    if semester.automate_intake:
+        semester.intake_paused = not opening
+    semester.save(update_fields=["forms_open", "intake_paused"])
     record(actor, term, "custom_google_open" if opening else "custom_google_close")
 
 
@@ -316,7 +375,11 @@ def readiness(term):
         return False, "Connect the Google-hosted student form."
     if connection.accepting:
         return False, "Close the student form before finding a solution."
-    if not connection.last_sync_at or connection.last_sync_error:
+    if (
+        not connection.last_sync_at
+        or connection.last_sync_error
+        or (connection.closed_at and connection.last_sync_at < connection.closed_at)
+    ):
         return False, "Sync student responses successfully before finding a solution."
     if connection.copies.filter(state="copied").exists():
         return False, "Review the student responses that have not been loaded."

@@ -1,4 +1,6 @@
 (() => {
+  const preview = Boolean(document.querySelector('[data-form-preview]'));
+  if (preview && !document.getElementById('id_preferred_sections')) return;
   const studentId = document.getElementById('id_student_id');
   function validateStudentId() {
     const position = studentId.selectionStart;
@@ -9,14 +11,12 @@
       studentId.setSelectionRange(before, before);
     }
     const lower = Number(studentId.dataset.idMin), upper = Number(studentId.dataset.idMax);
-    studentId.setCustomValidity(digits && lower && upper && (Number(digits) < lower || Number(digits) > upper)
-      ? `ID must be between ${lower} and ${upper}.` : '');
+    studentId.setCustomValidity(digits && digits.length !== 9 ? 'Enter exactly 9 digits.'
+      : digits && lower && upper && (Number(digits) < lower || Number(digits) > upper)
+        ? `ID must be between ${lower} and ${upper}.` : '');
   }
   studentId?.addEventListener('input', validateStudentId);
   if (studentId) validateStudentId();
-  document.querySelectorAll('[data-form-preview]').forEach(form => {
-    form.addEventListener('submit', event => event.preventDefault());
-  });
   const course = document.getElementById('id_course');
   const data = document.getElementById('section-options');
   const inventory = data ? JSON.parse(data.textContent) : [];
@@ -27,7 +27,7 @@
     return node;
   };
   const normalize = text => text.toLowerCase().replace(/\s+/g, '');
-  if (course) {
+  if (course && !preview) {
     const search = element('input');
     search.id = course.id + '_search';
     search.type = 'text';
@@ -122,7 +122,7 @@
     });
   }
   const scheduleField = document.getElementById('id_current_schedule');
-  if (scheduleField && typeof HTMLDialogElement !== 'undefined') {
+  if (!preview && scheduleField && typeof HTMLDialogElement !== 'undefined') {
     const selectedIds = () => new Set(Array.from(scheduleField.selectedOptions).map(o => o.value));
     const summary = element('p', 'intake-help');
     const open = element('button', 'btn btn-outline-primary', 'Edit my schedule');
@@ -279,26 +279,102 @@
     scheduleField.addEventListener('change', refreshSummary);
     refreshSummary();
   }
-  const sections = ['requested_section', 'current_section', 'alternative_sections']
+  const sections = ['requested_section', 'preferred_sections', 'current_section', 'alternative_sections']
     .map(key => document.getElementById('id_' + key)).filter(Boolean);
   if (!course || !data) return;
   const courses = new Map(inventory.map(s => [String(s.id), String(s.course)]));
   const originals = new Map(sections.map(section => [section,
     Array.from(section.options).map(o => o.cloneNode(true))]));
-  function update() {
+  function update(courseId = course.value) {
     for (const section of sections) {
       const selected = new Set(Array.from(section.selectedOptions).map(o => o.value));
-      section.replaceChildren(...originals.get(section).filter(o => !o.value || courses.get(o.value) === course.value).map(o => o.cloneNode(true)));
+      section.replaceChildren(...originals.get(section).filter(o => !o.value || courses.get(o.value) === courseId).map(o => o.cloneNode(true)));
       Array.from(section.options).forEach(o => { o.selected = selected.has(o.value); });
     }
   }
-  course.addEventListener('change', update);
-  update();
   const purpose = document.getElementById('id_request_purpose');
   const current = document.getElementById('id_current_section');
+  const requested = document.getElementById('id_requested_section');
+  const anySection = document.getElementById('id_any_section');
+  const preferred = document.getElementById('id_preferred_sections');
+  const petition = document.getElementById('id_has_petition');
+  const petitionNumber = document.getElementById('id_petition_number');
+  const checklist = preferred && document.createElement('div');
+  if (checklist) {
+    const label = document.querySelector('label[for="id_preferred_sections"]');
+    checklist.className = 'intake-radio-options intake-crn-checklist';
+    checklist.setAttribute('role', 'group');
+    if (label) {
+      label.id = 'preferred-crns-label';
+      label.removeAttribute('for');
+      checklist.setAttribute('aria-labelledby', label.id);
+    }
+    preferred.hidden = true;
+    preferred.after(checklist);
+  }
+  function validatePreferred() {
+    const first = checklist?.querySelector('input');
+    first?.setCustomValidity(
+      anySection?.value === 'no' && !preferred.selectedOptions.length
+        ? 'Choose at least one preferred CRN.' : ''
+    );
+  }
+  function renderPreferred() {
+    if (!checklist) return;
+    checklist.replaceChildren();
+    for (const option of preferred.options) {
+      if (!option.value) continue;
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = option.selected;
+      checkbox.disabled = preview || preferred.disabled;
+      checkbox.addEventListener('change', () => {
+        option.selected = checkbox.checked;
+        validatePreferred();
+        preferred.dispatchEvent(new Event('change', {bubbles: true}));
+      });
+      const section = inventory.find(section => String(section.id) === option.value);
+      const text = section ? `Section ${section.number} · CRN ${section.crn}` : option.textContent;
+      label.append(checkbox, text);
+      checklist.append(label);
+    }
+    if (!checklist.children.length) {
+      checklist.textContent = course.value ? 'No sections are listed.' : 'Choose a course to see its sections.';
+    }
+    validatePreferred();
+  }
+  if (preview) {
+    const sample = inventory[0];
+    if (sample) {
+      checklist.before(element('p', 'intake-help', `Example sections for ${sample.code}`));
+      update(String(sample.course));
+    }
+    renderPreferred();
+    return;
+  }
   const scheduleStatus = document.getElementById('id_schedule_status');
   const schedule = document.getElementById('id_current_schedule');
   function conditional() {
+    if (anySection && requested) {
+      const acceptsAny = anySection.value === 'yes';
+      requested.required = anySection.value === 'no';
+      requested.closest('.intake-question').hidden = acceptsAny;
+      if (acceptsAny) requested.value = '';
+    }
+    if (preferred) {
+      const chooseSections = anySection?.value === 'no';
+      preferred.closest('.intake-question').hidden = !chooseSections;
+      if (!chooseSections) preferred.selectedIndex = -1;
+      renderPreferred();
+    }
+    if (petition && petitionNumber) {
+      const hasPetition = petition.type === 'checkbox' ? petition.checked
+        : ['on', 'true', '1', 'yes'].includes(petition.value.toLowerCase());
+      petitionNumber.closest('.intake-question').hidden = !hasPetition;
+      petitionNumber.required = hasPetition;
+      if (!hasPetition) petitionNumber.value = '';
+    }
     if (purpose && current) {
       const changingSection = purpose.value === 'section_change';
       current.required = changingSection;
@@ -315,7 +391,14 @@
       }
     }
   }
+  course.addEventListener('change', () => {
+    update();
+    conditional();
+  });
+  update();
+  petition?.addEventListener('change', conditional);
   purpose?.addEventListener('change', conditional);
+  anySection?.addEventListener('change', conditional);
   scheduleStatus?.addEventListener('change', conditional);
   conditional();
 })();

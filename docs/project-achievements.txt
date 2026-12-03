@@ -1,0 +1,26 @@
+CAP-SIS - FINAL PROJECT ACHIEVEMENTS
+
+The final release brings the student form and deployment package, RESIS connector,
+semester setup, verified schedules, shared physical-capacity accounting, selected
+10-input tree, downstream allocator, explanations, staff decisions/notes and Excel
+exports into one department application. See final/README.md for the entry point.
+
+The final pipeline preserves classifications and handles uncertain evidence with
+staff review. The frozen tree is unchanged. Final Fall replay supports 158 of 188
+requests (150 new + 8 existing confirmations), with 30 reviews and no added supplied
+capacity or known timetable violations. It matches 101 exact department CRNs.
+
+The controlled predictor-plus-assignment comparison favors our tree on course
+access and unresolved workload among the tested configurations. Balance and
+historical matching are reported honestly; our system is not best on every metric.
+Recovery checks restore the original result after missing preferences/room facts.
+A clean environment and new database reproduce all current summary/distribution
+and timetable checks. Public evidence contains aggregate results, not student rows.
+
+The study remains retrospective, with reconstructed initial occupancy and unresolved
+reviews. No registration is automatic; prospective benefit, measured staff labor
+saving and a full grade are not claimed. Actual department testing and operating
+constraint acceptance are user-reported as documented in the criterion map.
+
+Final artifacts: final/manifest.json, final/results/fall/, final/results/baselines/.
+Earlier work: experiments/README.md. Full evidence map: docs/final-review.json.

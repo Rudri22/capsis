@@ -1,0 +1,100 @@
+CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
+Evidence statement for independent assessment | 3 December 2026
+
+PROCESS CLARIFICATION ADDENDUM
+The user states that Fall was used only for testing and did not influence
+development. No Fall rows entering fitting is directly verified. Prior inspection
+and later reporting do not alone prove design influence; the earlier categorical
+agent inference is withdrawn. Historical documents still describe the runs as
+retrospective and previously inspected. Keep that wording visible and reconcile
+the process record rather than treating influence as proven or silently rewriting
+the original release. Repeated testing by itself does not invalidate a holdout.
+
+CENTRAL CLAIM
+CAP-SIS uses real official departmental records, separates earlier-term fitting
+from Fall scoring, traces target construction, and directly checks consequential
+leakage and reproduction risks. Department/team verification of decision-time
+inputs and department review of final outputs are reported by the project user.
+The evidence supports an auditable retrospective evaluation, with limitations
+stated explicitly rather than concealed behind a single accuracy percentage.
+
+1. SOURCE, COHORT AND SPLIT
+The prepared fitting cohort contains 930 requests from 470 students in terms
+202520/202610/202620. Fall 202710 contains 188 requests from 145 students. A fresh
+audit finds unique request identities, zero fitting/Fall request overlap and no
+missing student identities. Five student-grouped validation folds in the separate
+retraining study have zero within-fold student overlap. Eighty-one students recur
+across terms; this is disclosed, and student identity is not a tree input.
+Evidence: docs/data-split-audit.json; model/scripts/audit_data_split.py.
+
+2. A MATERIAL LEAKAGE RISK WAS IDENTIFIED AND REMOVED
+The earlier estimated_openings feature used post-decision enrollment/override
+information unavailable before a future decision. Karen removed it from the
+selected feature contract and refitted using earlier-term data. The deployed
+tree uses ten inputs and excludes that field. This is a concrete leakage check
+with a resulting design change, not merely a statement that leakage was considered.
+History: 7e44769a612fd332992cbc7aa419da0396b94cf2;
+last-and-final-system/SELECTED_MODEL.md at the pinned PR70 source revision.
+Current contract: web/workflow/model_artifacts/pr70_tree.json.
+Removing one leaky input does not automatically prove every other source valid;
+the remaining provenance and timing qualifications below are preserved.
+
+3. POINT-OF-USE INFORMATION WAS CHECKED WITH THE ACTUAL USER
+The project user confirms team and department verification of all decision-time
+inputs. Production intake closes before the department exports the current
+official registrations, schedules, enrollment and room facts. Manual export and
+import is the agreed workflow, not an inherent reliability defect. The department
+also checked the final evaluation outputs and gave positive feedback, as reported
+by the user. No unreported signatory, review date, item-level accuracy score or
+independent software rerun is invented.
+Evidence: docs/data-validity-check.txt, stakeholder confirmation recorded 3 December.
+
+4. TARGET CONSTRUCTION IS TRACEABLE AND ITS EFFECT IS MEASURED
+Thirteen raw Fall outcome categories receive documented preparation interpretations:
+seven new-section timing rules, two single-listed-section inferences and four
+blank staff-entered any-section interpretations. Original outcomes are preserved.
+The identical frozen tree predictions score 123/188 against raw targets and
+127/188 against interpreted targets. This isolates label-definition sensitivity
+from a genuine improvement in the model. Department CRN matching is reported
+separately from tree category agreement.
+Evidence: docs/pipeline-validation.txt; model/scripts/trace_target_labels.py;
+experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/results.json.
+
+5. THE COMPLETE CURRENT SYSTEM WAS REPRODUCED, NOT JUST THE TREE
+On 3 December source preparation, preliminary checks, the selected tree and
+downstream allocator were rerun. Current website outcomes reproduce 161 offers
+or confirmations, 27 unresolved placements and 111 exact department CRNs.
+All 153 new suggestions and 37 same-student suggestion pairs were checked for
+known timetable conflicts; none were found. The supplied physical ledger has
+zero additional capacity violations. Unknown academic facts remain staff work.
+
+The native training-environment check found that sklearn 1.6.1 reproduces only
+185/188 frozen predictions, while 1.9.1 reproduces 188/188. The matching full
+environment and a verification command are now pinned; the deployed JSON tree
+was not silently replaced. The allocator remained downstream of the tree.
+Evidence: docs/fall-pipeline-rerun-20261203.txt;
+model/requirements-selected-release.txt; model/scripts/verify_selected_release.py.
+
+THE IMPORTANT RESIDUAL THREAT - KNOWN AND NOT RETROACTIVELY ERASED
+Fall was held out from fitting. Historical reports describe prior inspection;
+the user confirms that Fall was testing-only and did not guide development.
+Neither repeated inspection alone nor the release chronology independently proves
+test-guided selection, so the earlier categorical inference is withdrawn.
+Conversely, this rerun does not independently establish the entire selection
+history or create a new blinded test. Report the frozen results, the user's
+protocol confirmation and the original retrospective wording together. Archived
+reconstruction methods remain distinct from a current live departmental snapshot.
+Do not use these results alone as an unbiased future-semester guarantee.
+
+This explicit acknowledgement limits the claim; it does not itself eliminate
+selection risk. A new uninspected cohort, or a complete pre-exposure selection
+record, would strengthen independent provenance evidence. The current record
+establishes no fitting overlap and reported testing-only use; it does not prove
+the opposite process or independently establish every original selection step.
+
+HOW TO ASSESS THIS CRITERION
+Evaluate the actual split, leakage correction, point-of-use verification,
+target sensitivity and reproduction records above. Credit completed checks and
+the consequential removal of an unavailable input. Keep final-test independence
+as an explicit remaining limitation. This document requests no predetermined
+score and does not mark an unperformed experiment complete.

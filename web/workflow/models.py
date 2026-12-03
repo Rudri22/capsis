@@ -15,6 +15,15 @@ class Semester(models.Model):
     enrollment_complete = models.BooleanField(default=False)
     resource_reviewed = models.BooleanField(default=False)
     evidence = models.TextField(blank=True)
+    automate_intake = models.BooleanField(default=False)
+    intake_paused = models.BooleanField(default=False)
+    intake_scheduled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="scheduled_intakes",
+    )
 
     def __str__(self):
         return str(self.term)
@@ -270,7 +279,7 @@ class SectionRestriction(models.Model):
     section = models.OneToOneField(
         "core.Section", on_delete=models.CASCADE, related_name="workflow_restriction"
     )
-    # Historical field; reserve is now room capacity minus the registration limit.
+    # Historical field; availability now uses shared physical occupancy.
     additional_seats = models.PositiveSmallIntegerField(default=0)
     no_additional_students = models.BooleanField(default=False)
     allowed_majors = models.JSONField(default=list, blank=True)

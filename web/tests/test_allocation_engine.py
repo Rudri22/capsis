@@ -51,6 +51,30 @@ def test_projected_balance_uses_occupancy_rates():
     assert "balance" in result.completed_objectives
 
 
+def test_balance_can_precede_requested_section_preference():
+    resources = {
+        "fuller": Resource(2, balance_group="course", occupied=8, capacity=10),
+        "quieter": Resource(8, balance_group="course", occupied=2, capacity=10),
+    }
+    candidates = [Candidate("student", {"fuller": 1}, value=1000000),
+                  Candidate("student", {"quieter": 1})]
+    assert allocate(candidates, resources).chosen == (0,)
+    result = allocate(candidates, resources, balance_before_score=True)
+    assert result.chosen == (1,)
+    objectives = result.completed_objectives
+    assert objectives.index("balance_spread") < objectives.index("score")
+
+
+def test_balance_never_sacrifices_access_or_breaks_preference_ties():
+    resources = {name: Resource(1, balance_group="course", occupied=0, capacity=1)
+                 for name in ("one", "two")}
+    candidates = [Candidate("a", {"one": 1}, value=10), Candidate("a", {"two": 1}),
+                  Candidate("b", {"one": 1})]
+    assert allocate(candidates, resources, balance_before_score=True).chosen == (1, 2)
+    tied = allocate(candidates[:2], resources, balance_before_score=True)
+    assert tied.chosen == (0,)
+
+
 def test_expansion_budgets_and_shared_resources_are_hard():
     resources = {
         "a": Resource(0, extra_limit=3, expansion_group="course"),

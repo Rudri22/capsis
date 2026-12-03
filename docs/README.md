@@ -1,4 +1,10 @@
-# Project guide
+# Final project documentation
+
+Start with [the final release](../final/README.md), its [manifest](../final/manifest.json) and [latest results](../final/results/fall/README.md). Earlier studies are [experiments](../experiments/README.md).
+
+For the reviewed application release, start with [current workflow](current-workflow.txt),
+[grading evidence](grading-evidence.txt), and the [final criterion map](final-review.json).
+Older task/design pages preserve history and do not override the selected release.
 
 - [Student Google Form and ML input handoff](ml-inputs.md)
 - [Shared allocation engine, constraints and objective order](shared-optimizer.md)

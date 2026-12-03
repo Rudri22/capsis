@@ -1,0 +1,31 @@
+FINAL PIPELINE VALIDATION
+Selected release: final/README.md and final/manifest.json.
+
+Order: approved data preparation -> preliminary checks -> frozen ten-input tree
+-> separate standing/evidence review holds -> classification-preserving section
+assignment -> department review. No allocator-only model is selected.
+
+Final Fall: 188 requests / 145 students; 158 supported (150 new + 8 existing),
+30 unresolved reviews, 101 exact department CRNs, 28.68 pp occupancy spread.
+Department: 181 grants, 7 rejections; department occupancy spread 27.29 pp.
+All supplied physical/timetable checks passed. Tree label agreement is separately
+123/188 raw and 127/188 interpreted; neither is final CRN matching accuracy.
+
+All final baseline runs use the same downstream assignment/safety policy.
+See final/results/baselines/ for the full comparison and fixed recipes.
+Fall preparation/native verification history is in docs/fall-pipeline-rerun-20261203.txt;
+its earlier downstream counts remain historical and do not override final results.
+Fresh classification-preserving source reproduction matches all summary,
+course/CRN distribution and known-timetable checks. See
+scripts/reproduce_fall.py and docs/reviewer-clean-reproduction.json.
+
+Evidence loss and recovery were rerun under the final policy: preferences
+158 -> 148 -> 158; room evidence 158 -> 103 -> 8 -> 158. Eight existing
+registrations remain confirmations in the all-room-loss condition; no new seat
+is offered without verified physical room evidence. See the machine-readable
+failure-recovery-audit.json and criterion8-constraint-results.json in docs/.
+
+This is an inspected retrospective cohort with reconstructed starting enrollment.
+No prospective superiority, automatic academic decision or measured labor-time
+saving is claimed. Private reviewer data require authorized sharing.
+Earlier text is preserved under experiments/documentation/.

@@ -1,0 +1,30 @@
+{% load static %}
+<div class="staff-preview-toolbar">
+  <nav aria-label="Form preview controls">
+    <a href="{{ back_url }}">← Back to setup</a>
+    <div>
+      {% if show_editor %}<button type="button" class="btn btn-outline-primary" id="toggle-form-editor" aria-controls="staff-form-editor" aria-expanded="{{ editing|yesno:'true,false' }}">{% if editing %}Hide editor{% else %}Edit form{% endif %}</button>{% endif %}
+      {% if form_controls_url %}<a href="{{ form_controls_url }}">Google form setup</a>{% endif %}
+    </div>
+  </nav>
+  {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+</div>
+{% if show_editor %}
+<aside id="staff-form-editor" class="staff-form-editor" aria-labelledby="staff-editor-title" {% if not editing %}hidden{% endif %}>
+  <h2 id="staff-editor-title" aria-live="polite">Edit this page</h2>
+  {% if unsaved_preview %}<p role="status">Previewing unsaved changes.</p>{% endif %}
+  <form method="post" action="{% url 'workflow:google_intake_preview' term.pk %}" id="intake-editor" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="preview_page" id="staff-preview-page" value="{{ preview_page }}">
+    {% include 'workflow/form_editor_fields.html' %}
+    <p id="staff-page-empty" hidden>There are no questions to edit on this page.</p>
+    <div class="staff-editor-actions">
+      <button class="btn btn-primary" name="action" value="save">Save form</button>
+      <button class="btn btn-outline-primary" name="action" value="preview">Preview changes</button>
+    </div>
+  </form>
+  <template id="extra-question-template">{% include 'workflow/extra_question_editor.html' with question=extras.empty_form %}</template>
+</aside>
+<script src="{% static 'js/intake-editor.js' %}?v=2" defer></script>
+<script src="{% static 'js/form-preview-editor.js' %}?v=3" defer></script>
+{% endif %}

@@ -1,0 +1,281 @@
+{
+  "model_name": "Shared Capacity 10 v1",
+  "basis": "published-capped-retrospective-v1",
+  "recipe": {
+    "max_depth": 5,
+    "min_samples_leaf": 5,
+    "class_weight": null,
+    "random_state": 0,
+    "new_section_threshold": 0.7
+  },
+  "sklearn_version": "1.9.1",
+  "labels": [
+    "requested section",
+    "another section",
+    "new section",
+    "rejected"
+  ],
+  "cohorts": {
+    "training": {
+      "requests": 930,
+      "students": 470,
+      "terms": [
+        "202520",
+        "202610",
+        "202620"
+      ],
+      "changed": {
+        "asked_room_seats_left_at_open": 708,
+        "course_unmet_room": 851,
+        "course_total_requests_per_seat": 591
+      },
+      "missing": {
+        "major": 12,
+        "class_level": 1,
+        "submit_rank": 0,
+        "course_total_requests_per_seat": 36,
+        "asked_fill_rank": 277,
+        "asked_room_seats_left_at_open": 81,
+        "course_unmet_room": 42,
+        "requested_crn_requests": 42,
+        "higher_priority_competitors": 42,
+        "clash_free_alternatives": 0
+      }
+    },
+    "fall": {
+      "requests": 188,
+      "students": 145,
+      "terms": [
+        "202710"
+      ],
+      "changed": {
+        "asked_room_seats_left_at_open": 147,
+        "course_unmet_room": 160,
+        "course_total_requests_per_seat": 44
+      },
+      "missing": {
+        "major": 0,
+        "class_level": 3,
+        "submit_rank": 0,
+        "course_total_requests_per_seat": 0,
+        "asked_fill_rank": 36,
+        "asked_room_seats_left_at_open": 13,
+        "course_unmet_room": 3,
+        "requested_crn_requests": 10,
+        "higher_priority_competitors": 10,
+        "clash_free_alternatives": 0
+      }
+    }
+  },
+  "baseline_reproduction": {
+    "matched": 188,
+    "requests": 188
+  },
+  "grouped_validation": {
+    "baseline_inputs": {
+      "accuracy": 0.6752688172043011,
+      "balanced_accuracy": 0.5419966458800303,
+      "correct": 628,
+      "requests": 930,
+      "predicted_counts": {
+        "requested section": 643,
+        "another section": 163,
+        "new section": 102,
+        "rejected": 22
+      },
+      "confusion_matrix": [
+        [
+          456,
+          68,
+          7,
+          5
+        ],
+        [
+          138,
+          69,
+          2,
+          0
+        ],
+        [
+          35,
+          24,
+          91,
+          5
+        ],
+        [
+          14,
+          2,
+          2,
+          12
+        ]
+      ]
+    },
+    "shared_inputs": {
+      "accuracy": 0.7053763440860215,
+      "balanced_accuracy": 0.6021168802921647,
+      "correct": 656,
+      "requests": 930,
+      "predicted_counts": {
+        "requested section": 589,
+        "another section": 190,
+        "new section": 131,
+        "rejected": 20
+      },
+      "confusion_matrix": [
+        [
+          439,
+          77,
+          18,
+          2
+        ],
+        [
+          109,
+          96,
+          3,
+          1
+        ],
+        [
+          29,
+          14,
+          108,
+          4
+        ],
+        [
+          12,
+          3,
+          2,
+          13
+        ]
+      ]
+    }
+  },
+  "fall": {
+    "baseline": {
+      "accuracy": 0.675531914893617,
+      "balanced_accuracy": 0.3246433423913043,
+      "correct": 127,
+      "requests": 188,
+      "predicted_counts": {
+        "requested section": 137,
+        "another section": 47,
+        "new section": 4
+      },
+      "confusion_matrix": [
+        [
+          105,
+          21,
+          2,
+          0
+        ],
+        [
+          22,
+          22,
+          2,
+          0
+        ],
+        [
+          5,
+          2,
+          0,
+          0
+        ],
+        [
+          5,
+          2,
+          0,
+          0
+        ]
+      ]
+    },
+    "shared_capacity": {
+      "accuracy": 0.5851063829787234,
+      "balanced_accuracy": 0.25662364130434784,
+      "correct": 110,
+      "requests": 188,
+      "predicted_counts": {
+        "requested section": 144,
+        "another section": 38,
+        "new section": 6
+      },
+      "confusion_matrix": [
+        [
+          98,
+          26,
+          4,
+          0
+        ],
+        [
+          33,
+          12,
+          1,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          0
+        ]
+      ]
+    },
+    "always_requested": {
+      "accuracy": 0.6808510638297872,
+      "balanced_accuracy": 0.25,
+      "correct": 128,
+      "requests": 188,
+      "predicted_counts": {
+        "requested section": 188
+      },
+      "confusion_matrix": [
+        [
+          128,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "safe_json_parity": {
+    "training": 930,
+    "fall": 188
+  },
+  "source_hashes": {
+    "local-output\\website-updated\\training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
+    "local-output\\website-updated\\fall_updated.pkl": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03",
+    "local-output\\website-competition\\training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135",
+    "local-output\\website-competition\\fall-competition-features.csv": "f6b34667a4932a778d71bfd71337f652e8f469d95ee9a7351974b460e936efb6",
+    "local-output\\website-input-prep\\sources\\resis\\sections.csv": "375bcc7190ec1b9ade89f0eb8fc961a080e2805b3b1b6ecf6f541840ff9477f9",
+    "local-output\\website-input-prep\\sources\\resis\\meetings.csv": "1fcad04eb3a7c39f46cf53e5480694506d8820d3784b62b3d464bc972a6fe4fa"
+  },
+  "deployment_status": "candidate_only_requires_allocator_evaluation",
+  "limitations": [
+    "Post-semester enrollment capped at published limits is a simulation.",
+    "Missing capacity stays unknown; no department decisions or overrides fill it.",
+    "Fall is retrospective development evidence, not an untouched prospective test."
+  ]
+}

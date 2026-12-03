@@ -213,6 +213,17 @@ class IdentityForm(forms.Form):
 def workspace(request, pk):
     term = get_object_or_404(Term, pk=pk)
     setup = guard(term)
+    if services.setup_locked(term):
+        if request.method == "POST" and request.POST.get("action") in {
+            "use_google",
+            "create",
+            "recover",
+            "reset_creation",
+            "push",
+        }:
+            raise PermissionDenied("Semester setup is complete and locked.")
+        if request.method == "GET" and setup.intake_provider != "google":
+            return redirect("workflow:semester_settings_hub", pk=pk)
     connection = GoogleFormConnection.objects.filter(term=term).first()
     account = GoogleFormsAccount.objects.filter(user=request.user).first()
     if request.method == "POST":

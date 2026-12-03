@@ -1,26 +1,69 @@
 <section id="course-capacity-panel" hx-get="{{ request.get_full_path }}" hx-trigger="workflowChanged from:body" hx-swap="outerHTML" aria-label="Course seat capacity">
 
-<div class="course-seat-summary"><div><span>Course budget remaining</span><strong{% if not seat_budget %} class="course-value-unset"{% endif %}>{% if seat_budget %}{{ budget_left }}{% else %}Not set{% endif %}</strong><small>{% if seat_budget.from_history %}Starting value from historical extra seats · {% endif %}{{ budget_used }} approved{% if seat_budget %} / {{ seat_budget.seats }} extra seats for this allocation round{% endif %}</small></div><div><span>Seats you can assign now</span><strong>{{ assignable }}</strong><small>Limited by the course budget and available room headroom</small></div></div>
+{% if replay_seat_baseline or course_progress %}
+<dl class="course-seat-summary">
+  {% if replay_seat_baseline %}<div><dt class="visually-hidden">Enrollment source</dt><dd>Simulated enrollment</dd></div>{% endif %}
+  {% if course_progress %}
+  <div class="review-progress{% if course_progress.reviewed == course_progress.total %} course-review-complete{% endif %}">
+    <dt>Reviewed</dt><dd>{{ course_progress.reviewed }} of {{ course_progress.total }} requests</dd>
+  </div>
+  {% endif %}
+</dl>
+{% endif %}
 
-{% if perms.core.upload_data %}<details class="product-surface" {% if not seat_budget %}open{% endif %}><summary>Set course extra-seat budget</summary><p>Set the extra seats to distribute across this course’s sections. The starting value adds up positive extra seats previously given; you can change it. Room limits still apply.</p><form method="post" action="{% url 'workflow:course_budget' %}?term={{ term.pk }}" class="product-form product-actions">{% csrf_token %}<input type="hidden" name="course" value="{{ selected_course.pk }}"><label>Extra seats for this round<input type="number" name="seats" min="{{ budget_used }}" max="32767" required value="{{ seat_budget.seats }}"></label><button class="btn btn-primary">Save course budget</button></form></details>{% endif %}
+{% if unchecked_sections %}<p class="product-warning">{{ unchecked_sections }} section{{ unchecked_sections|pluralize }} need{{ unchecked_sections|pluralize:'s,' }} verified seat data. Check their room limits before assigning seats.{% if perms.core.upload_data and not setup_locked and not has_headroom_source %} <a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:section_data' %}?term={{ term.pk }}">Fix section data</a>{% endif %}</p>{% endif %}
 
-{% if budget_family_codes|length > 1 %}<p class="product-muted">One shared course budget: {{ budget_family_codes|join:", " }}.</p>{% endif %}
-{% if unchecked_sections %}<p class="product-warning">{{ unchecked_sections }} section{{ unchecked_sections|pluralize }} need{{ unchecked_sections|pluralize:'s,' }} verified seat data. Their seats are excluded from the totals.{% if perms.core.upload_data and not has_headroom_source %} <a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:section_data' %}?term={{ term.pk }}">Fix section data</a>{% endif %}</p>{% endif %}
+<details id="course-sections-details" class="course-section-disclosure">
+<summary>Sections &amp; rooms <span>{{ course_sections|length }} section{{ course_sections|length|pluralize }}</span></summary>
 
-<div class="course-section-heading"><h2>Sections &amp; rooms</h2><p>Distribute the course budget across sections without exceeding their remaining room capacity.</p></div>
+<div class="course-sections">
+{% for section in course_sections %}
+<article class="course-section">
+  <header>
+    <h3>{% if section.course_id != selected_course.pk %}{{ section.course.code }} · {% endif %}Section {{ section.number }}</h3>
+    <span>CRN {{ section.crn }}</span>
+  </header>
+  <p class="course-room">{% for room in section.rooms %}{{ room }}{% if not forloop.last %} · {% endif %}{% empty %}Room not recorded{% endfor %}</p>
+  <p class="product-muted">{{ section.time_label }}</p>
+  <div class="course-section-data">
+  {% if replay_seat_baseline or not has_headroom_source or section.balance.source %}
+    <dl class="course-section-facts">
+      <div><dt>Enrolled</dt><dd>{{ section.display_seats.starting_enrolled|default_if_none:'Unknown' }}{% if section.display_seats.starting_enrolled != None and section.display_seats.approved %} <span class="course-seat-delta course-seat-delta--added">+{{ section.display_seats.approved }}</span>{% endif %}</dd></div>
+      <div><dt>Room capacity</dt><dd>{{ section.balance.room_capacity|default_if_none:'Unknown' }}</dd></div>
+      <div><dt>Room for extra seats</dt><dd>{{ section.display_seats.starting_available|default_if_none:'Unverified' }}{% if section.extra_seats_used %} <span class="course-seat-delta course-seat-delta--used">−{{ section.extra_seats_used }}</span>{% endif %}</dd></div>
+    </dl>
+    {% if section.display_seats.shared_with or section.extra_seats_used %}
+    <p class="product-muted">{% if section.display_seats.shared_with %}Combined enrollment: {{ section.display_seats.shared_enrolled }} across linked courses. {% endif %}{% if section.extra_seats_used %}{{ section.display_seats.available }} extra places remain after agreements.{% elif section.display_seats.shared_with %}The extra-seat count includes all these students.{% endif %}</p>
+    {% endif %}
+    <details class="course-section-source">
+      <summary>{% if section.balance.source %}RESIS snapshot · {{ section.balance.source.captured_on|date:'M j, Y' }}{% else %}Seat details{% endif %}</summary>
+      <p>Public registration limit: {{ section.balance.public_capacity|default_if_none:'Unknown' }}</p>
+      {% if replay_seat_baseline and section.balance.source %}<p>Recorded enrollment: {{ section.balance.source.enrolled|default_if_none:'Unknown' }}</p>{% endif %}
+      {% if section.display_seats.shared_with %}<p>Shared with: {{ section.display_seats.shared_with|join:"; " }}.</p><p>Approvals in either course use the same physical seats.</p>{% elif section.balance.source.note %}<p>{{ section.balance.source.note }}</p>{% endif %}
+    </details>
+  {% elif unchecked_sections %}
+    <p class="product-alert-label">Not included in the supplied report. No seats are counted.</p>
+  {% endif %}
 
-<div class="course-sections">{% for section in course_sections %}<article class="course-section"><header><h3>{% if section.course_id != selected_course.pk %}{{ section.course.code }} · {% endif %}Section {{ section.number }}</h3><span>CRN {{ section.crn }}</span></header><p class="course-room">{% for room in section.rooms %}{{ room }}{% if not forloop.last %} · {% endif %}{% empty %}Room not recorded{% endfor %}</p><p class="product-muted">{{ section.time_label }}</p>
+{% if section.closed %}<p class="product-alert-label">Reserve closed to additional placements</p>
+{% elif section.issues %}<p class="product-alert-label">Capacity needs verification</p>
+{% elif replay_seat_baseline %}
+  {% if not section.replay_balance.available %}<p class="product-muted">No extra seats can be assigned here.</p>{% endif %}
+{% elif section.balance.reserve_used > section.balance.reserve_total %}<p class="product-alert-label">Previous approvals need revalidation</p>
+{% elif not section.balance.reserve_total %}<p class="product-muted">No reserve seats in this section.</p>
+{% elif not section.balance.reserve_remaining %}<p class="product-muted">Reserve fully assigned.</p>{% endif %}
 
-{% if not has_headroom_source or section.balance.source %}<dl class="course-section-facts"><dt>Public registration limit</dt><dd>{{ section.balance.public_capacity|default_if_none:'Missing' }}</dd><dt>Currently enrolled</dt><dd>{{ section.balance.enrolled|default_if_none:'Missing' }}</dd><dt>Extra seats already given</dt><dd>{{ section.balance.already_given|default_if_none:'Unknown' }}</dd><dt>Room capacity</dt><dd>{{ section.balance.room_capacity|default_if_none:'Missing' }}</dd><dt>Room headroom remaining</dt><dd>{{ section.balance.physical_remaining|default_if_none:'Unverified' }}</dd><dt>Extra reserve usable</dt><dd>{{ section.balance.reserve_remaining|default_if_none:'Unverified' }}</dd></dl>{% endif %}
+{% if perms.core.upload_data and not setup_locked %}<details class="course-seat-controls"><summary>Section settings</summary><form method="post" action="{% url 'workflow:section_data' %}?{{ seat_action_query }}" class="product-form product-seat-form">{% csrf_token %}<input type="hidden" name="action" value="restriction"><input type="hidden" name="section" value="{{ section.pk }}">{% if not section.balance.source or section.balance.source.resources == None %}<label>Room name<input name="room_name" maxlength="40" value="{{ section.room }}" placeholder="Room identifier"></label>{% endif %}<label><input type="checkbox" name="closed" {% if section.closed %}checked{% endif %}>Close reserve to additional placements</label><label>Allowed majors<input name="allowed_majors" maxlength="200" value="{{ section.workflow_restriction.allowed_majors|join:", " }}" placeholder="All majors, or e.g. CCE, ECE, CSE"></label><label>Department reason<input name="reason" maxlength="500" value="{{ section.workflow_restriction.reason }}"></label><button class="btn btn-outline-primary">Save section settings</button></form></details>{% endif %}
 
-{% if section.balance.source %}<p class="product-muted">Resis snapshot · {{ section.balance.source.captured_on|date:'M j, Y' }}</p>{% if section.balance.source.note %}<p class="product-alert-label">{{ section.balance.source.note }}</p>{% endif %}{% elif unchecked_sections %}<p class="product-alert-label">Not included in the supplied report. No seats are counted.</p>{% endif %}
+  </div>
+</article>
+{% empty %}
+<p class="product-muted">No sections are loaded for this course.</p>
+{% endfor %}
+</div>
 
-{% if section.balance.source.seats_left < 0 %}<p class="product-alert-label">Reported room is over capacity. No new seats can be assigned.</p>{% elif section.closed %}<p class="product-alert-label">Reserve closed to additional placements</p>{% elif section.issues %}<p class="product-alert-label">Data needs fixing</p>{% elif section.balance.reserve_used > section.balance.reserve_total %}<p class="product-alert-label">Previous approvals need revalidation</p>{% elif not section.balance.reserve_total %}<p class="product-muted">No reserve seats in this section.</p>{% elif not section.balance.reserve_remaining %}<p class="product-muted">Reserve fully assigned.</p>{% endif %}
+<details class="course-capacity-note"><summary>How availability is calculated</summary><p class="product-muted">Available places equal room capacity minus combined enrollment and new approvals for courses sharing the meeting. The tightest lecture or lab room sets the limit.{% if replay_seat_baseline %} Demo starting enrollment is capped at the published registration limit; original RESIS counts are preserved.{% endif %}</p></details>
 
-{% if perms.core.upload_data %}<details class="course-seat-controls"><summary>Section settings</summary><form method="post" action="{% url 'workflow:section_data' %}?{{ seat_action_query }}" class="product-form product-seat-form">{% csrf_token %}<input type="hidden" name="action" value="restriction"><input type="hidden" name="section" value="{{ section.pk }}">{% if not section.balance.source or section.balance.source.resources == None %}<label>Room name<input name="room_name" maxlength="40" value="{{ section.room }}" placeholder="Room identifier"></label>{% endif %}<label><input type="checkbox" name="closed" {% if section.closed %}checked{% endif %}>Close reserve to additional placements</label><label>Allowed majors<input name="allowed_majors" maxlength="200" value="{{ section.workflow_restriction.allowed_majors|join:", " }}" placeholder="All majors, or e.g. CCE, ECE, CSE"></label><label>Department reason<input name="reason" maxlength="500" value="{{ section.workflow_restriction.reason }}"></label><button class="btn btn-outline-primary">Save section settings</button></form></details>{% endif %}
-
-</article>{% empty %}<p>No sections are loaded for this course.</p>{% endfor %}</div>
-
-<p class="product-muted course-capacity-note">Each new approval uses one course-budget seat and one room place. Shared rooms use the imported meeting groups and each lecture or lab room limit. Historical enrollment is a snapshot, not a reconstruction of when seats were approved.</p>
+</details>
 
 </section>

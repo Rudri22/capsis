@@ -1,0 +1,489 @@
+{
+  "summary": {
+    "baseline": {
+      "section_offers_or_existing_confirmations": 161,
+      "new_seat_suggestions": 153,
+      "existing_registration_confirmations": 8,
+      "unresolved_staff_review": 27,
+      "same_course_grant_outcome": 158,
+      "exact_department_crn_matches": 111,
+      "section_distribution_count_l1": 108,
+      "mean_course_projected_room_fill_spread_pp": 28.350570641445593,
+      "additional_physical_violations": 0
+    },
+    "shared_capacity": {
+      "section_offers_or_existing_confirmations": 158,
+      "new_seat_suggestions": 150,
+      "existing_registration_confirmations": 8,
+      "unresolved_staff_review": 30,
+      "same_course_grant_outcome": 155,
+      "exact_department_crn_matches": 103,
+      "section_distribution_count_l1": 111,
+      "mean_course_projected_room_fill_spread_pp": 28.03926795945325,
+      "additional_physical_violations": 0
+    }
+  },
+  "candidate_eligible_for_review": false,
+  "deployment_decision": "retain_current_model",
+  "policy": "shared-physical-vacancies-v2",
+  "comparison_priorities": [
+    "section_offers_or_existing_confirmations",
+    "mean_course_projected_room_fill_spread_pp",
+    "unresolved_staff_review",
+    "exact_department_crn_matches"
+  ],
+  "distributions": {
+    "EECE 310": {
+      "department": {
+        "11362": 3,
+        "11361": 1,
+        "11363": 1
+      },
+      "baseline": {
+        "11362": 2,
+        "11361": 1,
+        "11360": 1,
+        "11363": 1
+      },
+      "shared_capacity": {
+        "11361": 3,
+        "11363": 2
+      }
+    },
+    "EECE 310L": {
+      "department": {
+        "11365": 4,
+        "11367": 3,
+        "11364": 1,
+        "11371": 2,
+        "11369": 2,
+        "11366": 1
+      },
+      "baseline": {
+        "11365": 3,
+        "11367": 3,
+        "11372": 1,
+        "11364": 1,
+        "11371": 3,
+        "11369": 1,
+        "11366": 1
+      },
+      "shared_capacity": {
+        "11365": 3,
+        "11367": 3,
+        "11372": 1,
+        "11364": 1,
+        "11371": 3,
+        "11369": 1,
+        "11366": 1
+      }
+    },
+    "EECE 320": {
+      "department": {
+        "11388": 2,
+        "11389": 1,
+        "11387": 1
+      },
+      "baseline": {
+        "11388": 3,
+        "11386": 1
+      },
+      "shared_capacity": {
+        "11386": 3,
+        "11388": 1
+      }
+    },
+    "EECE 330": {
+      "department": {
+        "11391": 2,
+        "11390": 1,
+        "11393": 3,
+        "11395": 1,
+        "11392": 2,
+        "11398": 2,
+        "11394": 1
+      },
+      "baseline": {
+        "11391": 9,
+        "11396": 2
+      },
+      "shared_capacity": {
+        "11395": 1,
+        "11391": 3,
+        "11394": 1,
+        "11396": 2,
+        "11397": 2,
+        "11398": 1,
+        "11392": 1
+      }
+    },
+    "EECE 331": {
+      "department": {
+        "11400": 2
+      },
+      "baseline": {
+        "11400": 2
+      },
+      "shared_capacity": {
+        "11400": 2
+      }
+    },
+    "EECE 332": {
+      "department": {
+        "11402": 1,
+        "11401": 4
+      },
+      "baseline": {
+        "11401": 2
+      },
+      "shared_capacity": {
+        "11401": 2
+      }
+    },
+    "EECE 380": {
+      "department": {
+        "13462": 1
+      },
+      "baseline": {
+        "11407": 1
+      },
+      "shared_capacity": {
+        "11407": 1
+      }
+    },
+    "EECE 425": {
+      "department": {
+        "11411": 1
+      },
+      "baseline": {
+        "11411": 1
+      },
+      "shared_capacity": {
+        "11411": 1
+      }
+    },
+    "EECE 430": {
+      "department": {
+        "11412": 2,
+        "11413": 2,
+        "11414": 1
+      },
+      "baseline": {
+        "11412": 2,
+        "11413": 1,
+        "11414": 1
+      },
+      "shared_capacity": {
+        "11412": 2,
+        "11413": 1,
+        "11414": 1
+      }
+    },
+    "EECE 432": {
+      "department": {
+        "11415": 1
+      },
+      "baseline": {
+        "11415": 1
+      },
+      "shared_capacity": {
+        "11415": 1
+      }
+    },
+    "EECE 435L": {
+      "department": {
+        "11421": 16,
+        "11420": 6,
+        "11422": 2,
+        "13506": 7,
+        "11419": 3
+      },
+      "baseline": {
+        "11420": 24,
+        "11421": 9,
+        "11419": 2,
+        "11422": 2
+      },
+      "shared_capacity": {
+        "11420": 24,
+        "11421": 9,
+        "11419": 2,
+        "11422": 2
+      }
+    },
+    "EECE 439": {
+      "department": {
+        "11424": 3
+      },
+      "baseline": {
+        "11424": 3
+      },
+      "shared_capacity": {
+        "11424": 3
+      }
+    },
+    "EECE 442": {
+      "department": {
+        "11428": 1
+      },
+      "baseline": {
+        "11428": 1
+      },
+      "shared_capacity": {
+        "11428": 1
+      }
+    },
+    "EECE 451L": {
+      "department": {
+        "11430": 1,
+        "11431": 2,
+        "11433": 1,
+        "11432": 3,
+        "11434": 1
+      },
+      "baseline": {
+        "11430": 2,
+        "11431": 1,
+        "11433": 2,
+        "11434": 1,
+        "11432": 2
+      },
+      "shared_capacity": {
+        "11430": 2,
+        "11431": 1,
+        "11433": 2,
+        "11434": 1,
+        "11432": 2
+      }
+    },
+    "EECE 455": {
+      "department": {
+        "11436": 6,
+        "11438": 4,
+        "11439": 3
+      },
+      "baseline": {
+        "11436": 2,
+        "11438": 3,
+        "11439": 3,
+        "11437": 3
+      },
+      "shared_capacity": {
+        "11436": 2,
+        "11438": 3,
+        "11439": 3,
+        "11437": 3
+      }
+    },
+    "EECE 460": {
+      "department": {
+        "11440": 4
+      },
+      "baseline": {
+        "11440": 2
+      },
+      "shared_capacity": {
+        "11440": 2
+      }
+    },
+    "EECE 460L": {
+      "department": {
+        "11443": 1,
+        "11441": 2
+      },
+      "baseline": {
+        "11443": 1,
+        "11441": 2
+      },
+      "shared_capacity": {
+        "11443": 1,
+        "11441": 2
+      }
+    },
+    "EECE 470L": {
+      "department": {
+        "11444": 2,
+        "11445": 3
+      },
+      "baseline": {
+        "11445": 2,
+        "11444": 1
+      },
+      "shared_capacity": {}
+    },
+    "EECE 471": {
+      "department": {
+        "11446": 1
+      },
+      "baseline": {
+        "11446": 1
+      },
+      "shared_capacity": {
+        "11446": 1
+      }
+    },
+    "EECE 475": {
+      "department": {
+        "11447": 2
+      },
+      "baseline": {
+        "11447": 2
+      },
+      "shared_capacity": {
+        "11447": 2
+      }
+    },
+    "EECE 480": {
+      "department": {
+        "11448": 3
+      },
+      "baseline": {
+        "11448": 3
+      },
+      "shared_capacity": {
+        "11448": 3
+      }
+    },
+    "EECE 480L": {
+      "department": {
+        "11449": 3,
+        "11450": 3
+      },
+      "baseline": {
+        "11450": 4,
+        "11449": 2
+      },
+      "shared_capacity": {
+        "11450": 4,
+        "11449": 2
+      }
+    },
+    "EECE 486": {
+      "department": {
+        "11451": 2
+      },
+      "baseline": {
+        "11451": 1
+      },
+      "shared_capacity": {
+        "11451": 1
+      }
+    },
+    "EECE 490": {
+      "department": {
+        "11452": 8,
+        "11453": 4,
+        "13382": 6
+      },
+      "baseline": {
+        "11452": 10,
+        "11453": 6,
+        "13382": 1,
+        "11454": 1
+      },
+      "shared_capacity": {
+        "11452": 10,
+        "11453": 6,
+        "13382": 1,
+        "11454": 1
+      }
+    },
+    "EECE 503G": {
+      "department": {
+        "11457": 7
+      },
+      "baseline": {
+        "11457": 6
+      },
+      "shared_capacity": {
+        "11457": 6
+      }
+    },
+    "EECE 503M": {
+      "department": {
+        "11459": 6
+      },
+      "baseline": {
+        "11459": 6
+      },
+      "shared_capacity": {
+        "11459": 6
+      }
+    },
+    "EECE 503P": {
+      "department": {
+        "11462": 2
+      },
+      "baseline": {},
+      "shared_capacity": {}
+    },
+    "EECE 648": {
+      "department": {
+        "11474": 1
+      },
+      "baseline": {
+        "11474": 1
+      },
+      "shared_capacity": {
+        "11474": 1
+      }
+    },
+    "EECE 655L": {
+      "department": {
+        "11481": 4,
+        "11482": 2
+      },
+      "baseline": {},
+      "shared_capacity": {}
+    },
+    "EECE 660": {
+      "department": {
+        "11484": 4
+      },
+      "baseline": {
+        "11484": 4
+      },
+      "shared_capacity": {
+        "11484": 4
+      }
+    },
+    "EECE 675": {
+      "department": {
+        "11492": 1
+      },
+      "baseline": {
+        "11492": 1
+      },
+      "shared_capacity": {
+        "11491": 1
+      }
+    },
+    "EECE 798S": {
+      "department": {
+        "11506": 1,
+        "11507": 1
+      },
+      "baseline": {},
+      "shared_capacity": {}
+    }
+  },
+  "notes": [
+    "No department decisions, registrations, or saved model runs were changed.",
+    "Existing-registration confirmations use no additional seat.",
+    "Section-count L1 includes accepted-total differences; lower is closer.",
+    "Room-fill spread is the mean gap between a course's fullest and emptiest limiting physical groups; lower is more even.",
+    "Archived schedules and simulated occupancy make this retrospective evidence."
+  ],
+  "comparison_policy_update": {
+    "recorded_on": "2026-12-02",
+    "previous_priority_order": [
+      "mean_course_projected_room_fill_spread_pp",
+      "section_offers_or_existing_confirmations",
+      "unresolved_staff_review"
+    ],
+    "previous_eligibility_for_review": true,
+    "previous_deployment_decision": "requires_review",
+    "reason": "Correct comparison ordering to the user-agreed course access first, then balance, workload and historical matching.",
+    "summary_and_distributions_unchanged": true
+  }
+}

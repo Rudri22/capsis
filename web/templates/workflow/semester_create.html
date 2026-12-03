@@ -1,12 +1,23 @@
 {% extends 'base.html' %}{% load static %}
-{% block title %}Create semester · CAP-SIS{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}">{% endblock %}
+{% block title %}{% if draft %}Edit semester details{% else %}Create semester{% endif %} · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/semester-setup.css' %}?v=3">{% endblock %}
 {% block content %}
 <div class="semester-create">
-  <h1>Create semester</h1><p>Choose the semester and academic year.</p>
-  <p class="setup-note">Next, we’ll guide you through courses, the student form, room limits and seat allowances, one step at a time.</p>
-  <form method="post" class="product-form" data-busy-form="Creating semester…">{% csrf_token %}{{ form.as_p }}
-    <div class="product-actions"><a class="btn btn-outline-secondary" href="{% url 'core:home' %}">Cancel</a><button class="btn btn-primary">Create and continue</button></div>
+  <h1>{% if draft %}Edit semester details{% else %}Create semester{% endif %}</h1><p>Choose the semester and academic year.</p>
+  <form method="post" class="product-form" data-busy-form="{% if draft %}Saving semester…{% else %}Creating semester…{% endif %}">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form.hidden_fields %}{{ field.errors }}{{ field }}{% endfor %}
+    <p>{{ form.season.label_tag }}{{ form.season }}{{ form.season.errors }}</p>
+    <div class="semester-year-field">
+      {{ form.year.label_tag }}
+      <div class="semester-year-range" data-academic-year>
+        {{ form.year }}<output for="{{ form.year.id_for_label }}" aria-label="Academic year ends in"></output>
+      </div>
+      {{ form.year.errors }}
+    </div>
+    {% if form.existing_term %}<p>This semester is already saved. You can continue without creating another copy.</p><p><a class="btn btn-outline-primary" href="{% if form.existing_term.setup and not form.existing_term.setup.onboarding_complete %}{% url 'workflow:semester_onboarding' form.existing_term.pk %}{% else %}{% url 'workflow:dashboard' %}?term={{ form.existing_term.pk }}{% endif %}">Open {{ form.existing_term.name }}</a></p>{% endif %}
+    <div class="product-actions"><a class="btn btn-outline-secondary" href="{% if draft %}{% url 'workflow:semester_onboarding' draft.pk %}{% else %}{% url 'core:home' %}{% endif %}">Cancel</a><button class="btn btn-primary">{% if draft %}Save and continue{% else %}Create and continue{% endif %}</button></div>
   </form>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/academic-year.js' %}" defer></script>{% endblock %}

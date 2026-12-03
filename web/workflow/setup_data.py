@@ -14,7 +14,7 @@ from django.utils.crypto import salted_hmac
 from core.imports import CLASSES
 from core.models import Course, Section, Student
 
-from .models import CourseSeatBudget, Meeting, SeatHeadroom, StudentAccess
+from .models import Meeting, SeatHeadroom, StudentAccess
 from .setup_models import SemesterRoom, SemesterStudent
 
 HEADERS = {
@@ -32,7 +32,6 @@ HEADERS = {
         "instructor",
     ],
     "meetings": ["crn", "kind", "room", "days", "start_time", "end_time"],
-    "budgets": ["course", "extra_seats", "budget_group"],
     "students": ["username", "major", "class"],
     "schedules": ["username", "crn"],
 }
@@ -47,11 +46,6 @@ GUIDANCE = {
         "Optional: all lecture, lab and tutorial meetings for each included CRN. "
         "Replaces the full meeting list for those CRNs. Sections without this file "
         "use their main timetable."
-    ),
-    "budgets": (
-        "extra_seats is the department's total additional-seat allowance per "
-        "course. Leave budget_group blank for independent courses; use the same "
-        "group and the same allowance for courses sharing ONE budget."
     ),
     "students": (
         "Existing verified account username, major and class (E1-E4, GR or PhD). "
@@ -73,7 +67,6 @@ def fingerprint(term):
         "sections": list(term.sections.values()),
         "headroom": list(SeatHeadroom.objects.filter(section__term=term).values()),
         "meetings": list(Meeting.objects.filter(section__term=term).values()),
-        "budgets": list(CourseSeatBudget.objects.filter(term=term).values()),
         "students": list(term.student_roster.values()),
         "access": list(StudentAccess.objects.values()),
         "accounts": list(
@@ -117,9 +110,18 @@ def slot(row):
 def parse_file(kind, raw, term):
     if kind not in HEADERS or len(raw) > 2 * 1024 * 1024:
         raise ValidationError("Choose a supported CSV file smaller than 2 MB.")
+    if kind == "rooms" and raw.startswith(b"PK"):
+        from .room_defaults import import_rows
+
+        rows = import_rows(raw, term)
+        if not rows:
+            raise ValidationError("The file has no room rows.")
+        validate_rows(kind, rows, term)
+        return rows
     try:
         reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), strict=True)
-        if reader.fieldnames != HEADERS[kind]:
+        headers = HEADERS[kind]
+        if reader.fieldnames != headers:
             raise ValidationError(
                 "Use the downloaded template, keeping its column names and order."
             )
@@ -147,7 +149,6 @@ def parse_file(kind, raw, term):
 
 def validate_rows(kind, rows, term):
     seen = set()
-    groups = {}
     for line, row in enumerate(rows, 2):
         try:
             key = (
@@ -158,7 +159,6 @@ def validate_rows(kind, rows, term):
                     for k in {
                         "rooms": ["room"],
                         "sections": ["crn"],
-                        "budgets": ["course"],
                         "students": ["username"],
                         "schedules": ["username", "crn"],
                     }.get(kind, [])
@@ -209,19 +209,6 @@ def validate_rows(kind, rows, term):
                         raise ValueError("Import this CRN in the section file first.")
                     if not row["kind"] or len(row["kind"]) > 20:
                         raise ValueError("Meeting kind is required (up to 20 characters).")
-            if kind == "budgets":
-                if not Course.objects.filter(code=row["course"]).exists():
-                    raise ValueError("Course does not exist. Import its sections first.")
-                seats = integer(row["extra_seats"], "Extra seats")
-                group = row["budget_group"]
-                if len(group) > 100:
-                    raise ValueError("Budget group must be at most 100 characters.")
-                if group and group in groups and groups[group] != seats:
-                    raise ValueError(
-                        "Courses in one budget group must use the same total allowance."
-                    )
-                if group:
-                    groups[group] = seats
             if kind in ("students", "schedules"):
                 user = (
                     get_user_model()
@@ -274,21 +261,6 @@ def validate_rows(kind, rows, term):
                     f"CRN {crn}: linked registrations exceed the section's reported "
                     f"enrollment. Correct the section total first."
                 )
-    if kind == "budgets":
-        merged = {
-            b.course.code: (b.seats, b.pool_key)
-            for b in CourseSeatBudget.objects.filter(term=term).select_related("course")
-        }
-        merged.update({r["course"]: (int(r["extra_seats"]), r["budget_group"]) for r in rows})
-        totals = {}
-        for seats, group in merged.values():
-            if group and group in totals and totals[group] != seats:
-                raise ValidationError(
-                    "An existing course shares this budget group with a different "
-                    "allowance. Include every course in that group in the "
-                    "correction."
-                )
-            totals[group] = seats
 
 
 def apply_rows(kind, rows, term):
@@ -357,17 +329,6 @@ def apply_rows(kind, rows, term):
                 start_minute=start,
                 end_minute=end,
             )
-    elif kind == "budgets":
-        for r in rows:
-            CourseSeatBudget.objects.update_or_create(
-                term=term,
-                course=Course.objects.get(code=r["course"]),
-                defaults={
-                    "seats": int(r["extra_seats"]),
-                    "pool_key": r["budget_group"],
-                    "from_history": False,
-                },
-            )
     elif kind == "students":
         for r in rows:
             user = get_user_model().objects.get(username=r["username"])
@@ -403,7 +364,7 @@ def apply_rows(kind, rows, term):
 def refresh_resources(term):
     """Every overlapping room/time segment is one shared seat constraint.
 
-    Protect public vacancies as well as existing enrollment. A student placed in
+    Count combined enrollment against the verified physical room capacity. A student placed in
     a section consumes one seat in every meeting resource used by that section.
     """
     rooms = {r.room: r for r in term.setup_rooms.all()}
@@ -440,10 +401,11 @@ def refresh_resources(term):
             known = (
                 room
                 and room.status == "confirmed"
-                and all(hasattr(s, "headroom") for s in active.values())
+                and all(hasattr(s, "headroom") and s.headroom.enrolled is not None
+                        for s in active.values())
             )
             occupied = sum(
-                max(s.capacity or 0, s.headroom.enrolled or 0)
+                s.headroom.enrolled or 0
                 for s in active.values()
                 if hasattr(s, "headroom")
             )
@@ -452,6 +414,7 @@ def refresh_resources(term):
                 "key": f"setup:{name}:{day}:{start}:{end}",
                 "room": name,
                 "left": left,
+                "capacity": room.capacity if room and room.status == "confirmed" else None,
                 "status": "confirmed" if known else "uncertain",
             }
             for pk in active:
@@ -466,7 +429,7 @@ def refresh_resources(term):
         source.resources = resources[s.pk]
         source.seats_left = min((r["left"] for r in source.resources), default=0)
         source.note = (
-            "Shared room limits protect existing enrollment and public registration places."
+            "Shared room vacancies equal physical capacity minus combined enrollment."
         )
         source.source_digest = hashlib.sha256(
             json.dumps(source.resources, sort_keys=True).encode()
@@ -500,7 +463,6 @@ def section_ready(s, rooms=None):
 
 def setup_checks(term):
     sections = list(term.sections.select_related("headroom").prefetch_related("meetings"))
-    budgets = set(CourseSeatBudget.objects.filter(term=term).values_list("course_id", flat=True))
     rooms = {r.room: r for r in term.setup_rooms.all()}
     issues = [s for s in sections if not section_ready(s, rooms)]
     checks = [
@@ -508,11 +470,6 @@ def setup_checks(term):
             bool(sections) and not issues,
             "Rooms and section timetable",
             f"{len(sections)} sections · {len(issues)} need review",
-        ),
-        (
-            bool(sections) and all(s.course_id in budgets for s in sections),
-            "Department seat budgets",
-            "Set an additional-seat allowance for every course, including zero.",
         ),
         (
             term.student_roster.exists(),
@@ -531,10 +488,10 @@ def setup_checks(term):
         from .department_schedules import readiness
 
         ready, detail = readiness(term)
-        checks[2] = (
+        checks[1] = (
             term.requests.exists(),
             "Student requests",
             f"{term.requests.count()} requests matched by student ID",
         )
-        checks[3] = (ready, "Department student schedules", detail)
+        checks[2] = (ready, "Department student schedules", detail)
     return checks

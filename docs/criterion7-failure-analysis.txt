@@ -1,0 +1,14 @@
+FINAL FAILURE CAUSE AND RECOVERY CHECK
+Read docs/failure-recovery-audit.json for the actual final-policy experiment.
+
+Ten requests across ten courses were selected from baseline suggestions. Removing
+recorded CRN preferences and any-section consent causes those ten suggestions to
+become staff reviews, with the explicit missing-preference reason. Restoring the
+exact original evidence restores all ten. Whole-cohort supported totals are
+158 -> 148 -> 158. This is controlled evidence loss, not an estimate of prevalence
+or a recorded real staff correction.
+
+Final ordinary unresolved reviews: 18 no feasible permitted assignment, 7 missing
+CRN/permission, 4 new-section predictions, 1 standing hold. They are not all
+missing-schedule cases. The real flag -> department correction -> rerun trace
+remains deferred. No fabricated correction or automatic rejection is claimed.

@@ -1,0 +1,12 @@
+{
+  "term": "202710",
+  "source": "Original Fall 2026-2027 EECE course request workbook, EECE 490 sheet, row 21",
+  "requests": [
+    {
+      "student": "S-ce00c3b145",
+      "course": "EECE 490",
+      "preferred_crns": ["11452", "11453"],
+      "any_section": false
+    }
+  ]
+}

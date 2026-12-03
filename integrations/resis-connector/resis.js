@@ -1,7 +1,10 @@
 // This script reads course inventory only. It never reads login fields, cookies,
 // personal saved schedules, or response.registered, and never modifies RESIS.
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || message.action !== "readCourses") return;
+  if (!message || sender?.id !== chrome.runtime.id || message.action !== "readCourses") return;
+  const respond = value => {
+    try { reply(value); } catch { /* The requesting tab or worker was closed. */ }
+  };
   (async () => {
     function fail(text, code) {
       const error = new Error(text);
@@ -38,8 +41,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     }
     if (!Object.keys(courses).length)
       fail("No sections returned; existing data was kept.", "NO_COURSES");
-    reply({ok: true, payload: {time: source.time, semester: source.semester, courses}});
-  })().catch(error => reply({ok:false, code:error.publicCode || "READ_FAILED",
+    respond({ok: true, payload: {time: source.time, semester: source.semester, courses}});
+  })().catch(error => respond({ok:false, code:error.publicCode || "READ_FAILED",
     error:error.publicCode ? error.message : "Cannot read RESIS courses. Refresh the RESIS tab and retry."}));
   return true;
 });

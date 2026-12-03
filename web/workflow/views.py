@@ -6,9 +6,11 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest
+from django.db.models import Case, Count, Exists, OuterRef, Q, When
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -21,7 +23,7 @@ from core.models import Request, Student, Term
 from core.reporting import csv_cell, selected_term
 from core.reporting_models import ExportLog
 
-from . import communications, enrollment, services
+from . import communications, demo_tree, enrollment, services
 from .forms import EnrollmentForm, RevisionForm, SemesterForm
 from .models import (
     Audit,
@@ -71,18 +73,34 @@ def labeled(value):
     return value.replace("_", " ").capitalize()
 
 
-def rows_for(request, term, plan):
+def rows_for(request, term, plan, demo_results=None):
+    demo_results = demo_results or {}
     rows = list(
-        term.requests.select_related("student", "course", "requested_section")
+        term.requests.select_related("student", "course", "requested_section", "submission")
         .filter(**({"course__code": request.GET["course"]} if request.GET.get("course") else {}))
         .order_by("submitted_at", "pk")
     )
-    items = {i.request_id: i for i in plan.items.select_related("section")} if plan else {}
+    items = {i.request_id: i for i in plan.items.select_related("section__course")} if plan else {}
     facts = {f.request_id: f for f in ReviewFacts.objects.filter(request__term=term)}
+    section_catalog = {section.pk: section for section in term.sections.all()}
     for row in rows:
+        row.requested_sections = sorted(
+            (section_catalog[pk] for pk in services.preferred_section_ids(row)
+             if pk in section_catalog and section_catalog[pk].course_id == row.course_id),
+            key=lambda section: (
+                not section.number.isdigit(),
+                int(section.number) if section.number.isdigit() else section.number,
+            ),
+        )
         row.item = items.get(row.pk)
         row.priority_label = facts[row.pk].priority if row.pk in facts else "Not assessed"
-        row.outcome_label = row.item.get_outcome_display() if row.item else "Not analyzed"
+        if not row.item:
+            row.demo_choice = demo_results.get(str(row.pk))
+            row.outcome_label = demo_tree.LABELS.get(row.demo_choice, "Awaiting recommendation")
+        elif row.item.approval == Item.Approval.PENDING and not row.item.section_id:
+            row.outcome_label = "Human Intervention Needed"
+        else:
+            row.outcome_label = row.item.get_outcome_display()
         row.approval_label = row.item.get_approval_display() if row.item else "Not reviewed"
         row.offer = (
             row.item.offers.filter(active=True, revision=row.item.revision).first()
@@ -123,12 +141,38 @@ def rows_for(request, term, plan):
         value = request.GET.get(name, "")
         if value:
             rows = [r for r in rows if getter(r) == value]
-    if request.GET.get("sort") == "student":
-        rows.sort(key=lambda r: r.student.pseudonym)
-    elif request.GET.get("sort") == "course":
-        rows.sort(key=lambda r: r.course.code)
-    elif request.GET.get("sort") == "priority":
-        rows.sort(key=lambda r: -(facts[r.pk].priority if r.pk in facts else -1))
+
+    section_id = request.GET.get("section")
+    if section_id:
+        rows = [
+            row for row in rows if section_id in map(str, services.preferred_section_ids(row))
+        ]
+
+    def submitted(row, direction):
+        return (
+            row.submitted_at is None,
+            direction * row.submitted_at.timestamp() if row.submitted_at else 0,
+        )
+
+    ordering = {
+        "submitted": lambda r: submitted(r, 1),
+        "newest": lambda r: submitted(r, -1),
+        "student": lambda r: r.student.pseudonym,
+        "course": lambda r: r.course.code,
+        "priority": lambda r: -(facts[r.pk].priority if r.pk in facts else -1),
+        "year_asc": lambda r: (not r.student.class_level, r.student.class_level),
+        "year_desc": lambda r: (not r.student.class_level, -r.student.class_level),
+    }
+    primary = request.GET.get("sort")
+    if primary not in ordering:
+        primary = "submitted"
+    secondary = request.GET.get("then_by")
+    if secondary not in ordering or secondary == primary:
+        secondary = "submitted"
+    # The stable primary sort keeps the secondary order within each group.
+    rows.sort(key=ordering[secondary])
+    if primary != secondary:
+        rows.sort(key=ordering[primary])
     return rows
 
 
@@ -149,13 +193,31 @@ def dashboard(request):
             return redirect("workflow:semester_onboarding", pk=term.pk)
         return render(request, "workflow/semester_pending.html", {"term": term, "onboarding": True})
     setup, _ = Semester.objects.get_or_create(term=term)
+    from .intake_lifecycle import collection_state, generation_blocker
+
+    collection = collection_state(term)
+    from .department_schedules import reconstructed_schedules, unmatched_requests
+
+    if request.GET.get("status") == "1":
+        return JsonResponse({"token": collection["token"]})
     plan = services.latest_plan(term)
+    reconstructed = reconstructed_schedules(term) if collection["stage"] == "schedules" else {}
+    walkthrough_ready = bool(reconstructed) and not unmatched_requests(term).exclude(
+        student__pseudonym__in=reconstructed
+    ).exists()
     count = term.requests.count()
     unique = term.requests.values("student_id").distinct().count()
     phase = "Forms open" if setup.forms_open else "Ready for analysis"
     cards = []
+    review = None
     if plan:
-        pending = plan.items.filter(approval="pending").exists()
+        totals = plan.items.aggregate(
+            total=Count("pk"),
+            reviewed=Count("pk", filter=~Q(approval=Item.Approval.PENDING)),
+        )
+        pending = totals["reviewed"] < totals["total"]
+        if totals["total"]:
+            review = {**totals, "unit": "requests"}
         phase = "Coordinator review" if pending else "Registration tracking"
         if pending:
             counts = Counter(plan.items.values_list("outcome", flat=True))
@@ -167,38 +229,22 @@ def dashboard(request):
                 }
                 for value, label in Item.Outcome.choices
             ]
-        else:
-            counts = Counter(item_state(item) for item in plan.items.filter(approval="approved"))
-            for value, label in [
-                ("resolved", "Resolved"),
-                ("awaiting_response", "Awaiting Response"),
-                ("awaiting_registration", "Awaiting Registration"),
-            ]:
-                cards.append(
-                    {
-                        "label": label,
-                        "value": counts[value],
-                        "url": url("tracking", term, registration=value),
-                    }
-                )
-            attention = sum(
-                counts[v]
-                for v in [
-                    "needs_review",
-                    "needs_attention",
-                    "conditions_not_met",
-                    "declined",
-                    "expired",
-                    "unverified",
-                ]
+    elif walkthrough_ready:
+        from .course_capacity import review_progress
+
+        recommendations = demo_tree.results(term)
+        if recommendations:
+            progress = review_progress(
+                term.requests.filter(error_type="capacity"),
+                recommendations,
+                demo_tree.department_reviews(term),
             )
-            cards.append(
-                {
-                    "label": "Needs Attention",
-                    "value": attention,
-                    "url": url("tracking", term, attention="1"),
+            if progress:
+                review = {
+                    "total": len(progress),
+                    "reviewed": sum(row["reviewed"] == row["total"] for row in progress.values()),
+                    "unit": "courses",
                 }
-            )
     section_count = term.sections.count()
     from .section_data import section_issues
 
@@ -210,17 +256,6 @@ def dashboard(request):
         if section_issues(s)
     ]
     readiness_checks = [
-        {
-            "ready": not term.requests.exclude(
-                course_id__in=services.CourseSeatBudget.objects.filter(term=term).values(
-                    "course_id"
-                )
-            ).exists(),
-            "label": "Course extra-seat budgets",
-            "detail": "Set the department's budget for each course before finding a solution.",
-            "action": url("requests", term),
-            "action_label": "Set course budgets",
-        },
         {
             "ready": count > 0,
             "label": "Requests loaded" if count else "Requests missing",
@@ -257,10 +292,13 @@ def dashboard(request):
 
         setup_url = reverse("workflow:semester_setup", args=[term.pk])
         checks = setup_checks(term)
-        readiness_checks[0]["ready"] = checks[1][0]
         for check in readiness_checks:
-            check["action"] = setup_url
-            check["action_label"] = "Semester setup"
+            if check["action"] == url("section_data", term):
+                check["action"] = setup_url + "?step=rooms"
+                check["action_label"] = "Review rooms and meetings"
+            else:
+                check["action"] = setup_url + "?step=review"
+                check["action_label"] = "Review semester settings"
         readiness_checks.extend(
             {
                 "ready": ready,
@@ -301,6 +339,7 @@ def dashboard(request):
         {
             "term": term,
             "setup": setup,
+            "collection": collection,
             "plan": plan,
             "phase": phase,
             "count": count,
@@ -309,9 +348,17 @@ def dashboard(request):
             "last_import": term.enrollment_batches.filter(confirmed_at__isnull=False).first(),
             "section_count": section_count,
             "readiness_checks": readiness_checks,
-            "can_generate": data_ready and not setup.forms_open,
+            "can_generate": (
+                data_ready
+                and not setup.forms_open
+                and not generation_blocker(term, setup, collection["stage"])
+            ),
             "readiness_attention": [check for check in readiness_checks if not check["ready"]],
             "readiness_ready": sum(check["ready"] for check in readiness_checks),
+            "replay_review_available": services.replay_review_available(term),
+            "walkthrough_ready": walkthrough_ready,
+            "review": review,
+            "setup_locked": services.setup_locked(term),
             "active_page": "dashboard",
         },
     )
@@ -329,16 +376,34 @@ def requests_page(request):
     archived = render_archive(request, term, "requests")
     if archived is not None:
         return archived
-    from .course_capacity import capacity_context, course_list
+    from .course_capacity import capacity_context, course_list, review_progress
 
     if not request.GET.get("course"):
-        return course_list(request, term)
+        plan = services.latest_plan(term)
+        review = plan_review_context(term, plan) if plan else {}
+        return course_list(request, term, review)
     params = request.GET.copy()
     params["request_type"] = "all" if params.get("request_type") == "all" else "capacity"
     request.GET = params
-    course_context = capacity_context(request, term)
     plan = services.latest_plan(term)
-    rows = rows_for(request, term, plan)
+    demo_results = demo_tree.results(term) if not plan else {}
+    demo_reviews = demo_tree.department_reviews(term) if not plan else {}
+    course_context = capacity_context(request, term)
+    course_id = course_context["selected_course"].pk
+    course_requests = term.requests.filter(course_id=course_id)
+    if params["request_type"] == "capacity":
+        course_requests = course_requests.filter(error_type="capacity")
+    course_progress = review_progress(course_requests, demo_results, demo_reviews).get(course_id)
+    from .review_export import completed_rows
+
+    _, course_review_complete = completed_rows(
+        term, course=course_context["selected_course"].code, request_type=params["request_type"])
+    rows = rows_for(request, term, plan, demo_results)
+    for row in rows:
+        if getattr(row, "demo_choice", None):
+            row.demo_department_decision = {True: "Agreed", False: "Disagreed"}.get(
+                demo_reviews.get(row.pk), "Awaiting decision"
+            )
     page = Paginator(rows, 20).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
@@ -362,6 +427,43 @@ def requests_page(request):
                 "url": reverse("workflow:requests") + "?" + tab_params.urlencode(),
             }
         )
+    sort_labels = {
+        "submitted": "Oldest requests first",
+        "newest": "Newest requests first",
+        "year_asc": "Year (E1 to E4)",
+        "year_desc": "Year (E4 to E1)",
+        "student": "Student reference (A–Z)",
+    }
+    if plan or "priority" in (params.get("sort"), params.get("then_by")):
+        sort_labels["priority"] = "Highest review priority first"
+    selected_sorts = [
+        key for key in dict.fromkeys((params.get("sort"), params.get("then_by")))
+        if key in sort_labels
+    ]
+
+    def sort_url(keys):
+        updated = params.copy()
+        for field in ("sort", "then_by", "drawer", "updated"):
+            updated.pop(field, None)
+        for field, key in zip(("sort", "then_by"), keys, strict=False):
+            updated[field] = key
+        updated["filters"] = "open"
+        return "?" + updated.urlencode()
+
+    active_sorts = [
+        {
+            "key": key,
+            "label": sort_labels[key],
+            "url": sort_url([value for value in selected_sorts if value != key]),
+        }
+        for key in selected_sorts
+    ]
+    available_sorts = [
+        {"key": key, "label": label, "url": sort_url([*selected_sorts[:1], key])}
+        for key, label in sort_labels.items()
+        if key not in selected_sorts
+    ]
+
     template = {
         "capacity-results": "workflow/requests_table.html",
         "course-capacity-panel": "workflow/course_capacity_panel.html",
@@ -371,6 +473,9 @@ def requests_page(request):
         template,
         {
             **course_context,
+            "has_demo_results": bool(demo_results),
+            "course_progress": course_progress,
+            "course_review_complete": course_review_complete,
             "term": term,
             "plan": plan,
             "page": page,
@@ -378,6 +483,12 @@ def requests_page(request):
             "outcome": request.GET.get("outcome", ""),
             "filter_query": params.urlencode(),
             "query": request.GET,
+            "requested_sections": [
+                section for section in course_context["course_sections"]
+                if section.course_id == course_id
+            ],
+            "active_sorts": active_sorts,
+            "available_sorts": available_sorts,
             "courses": term.requests.order_by("course__code")
             .values_list("course__code", flat=True)
             .distinct(),
@@ -406,7 +517,10 @@ def schedule_rows(sections, kinds=None):
                 {
                     "course": section.course.code,
                     "section": section.number,
+                    "crn": section.crn,
                     "days": meeting.days or "TBA",
+                    "start": meeting.start_minute,
+                    "end": meeting.end_minute,
                     "time": (
                         f"{meeting.start_minute // 60:02}:{meeting.start_minute % 60:02}–"
                         f"{meeting.end_minute // 60:02}:{meeting.end_minute % 60:02}"
@@ -420,6 +534,25 @@ def schedule_rows(sections, kinds=None):
     return sorted(rows, key=lambda row: (row["days"], row["time"], row["course"]))
 
 
+def weekly_timetable(rows):
+    sections = {}
+    for row in rows:
+        start, end, days = row.get("start"), row.get("end"), row["days"]
+        if (
+            start is None
+            or end is None
+            or not 0 <= start < end <= 1440
+            or set(days) - set("MTWRFSU")
+        ):
+            continue
+        section = sections.setdefault(
+            row["crn"],
+            {"course": row["course"], "section": row["section"], "crn": row["crn"], "meetings": []},
+        )
+        section["meetings"].append({"days": days, "start": start, "end": end})
+    return list(sections.values())
+
+
 def profile_data(student, term, plan):
     roster = term.student_roster.filter(access__student=student).first()
     if roster:
@@ -429,9 +562,9 @@ def profile_data(student, term, plan):
         student.major = roster.major
         student.class_code = roster.class_code
         student.class_level = roster.class_level
-    from .department_schedules import student_sections
+    from .department_schedules import review_schedule
 
-    current = student_sections(student, term)
+    current, linked_schedule, reconstructed, missing_schedule = review_schedule(student, term)
     proposed = {s.pk: s for s in current}
     kinds, current_kinds = {}, {}
     items = (
@@ -468,7 +601,11 @@ def profile_data(student, term, plan):
                 conflicts.append(f"{a.course.code} conflicts with {b.course.code}")
     return {
         "student": student,
+        "current_sections": current,
         "current_schedule": schedule_rows(current, current_kinds),
+        "linked_schedule": linked_schedule,
+        "reconstructed_schedule": bool(reconstructed),
+        "missing_schedule": missing_schedule,
         "proposed_schedule": schedule_rows(proposed_list, kinds),
         "conflicts": conflicts,
         "student_requests": term.requests.filter(student=student).select_related("course"),
@@ -481,7 +618,10 @@ def profile_data(student, term, plan):
 @never_cache
 def request_detail(request, pk):
     row = get_object_or_404(
-        Request.objects.select_related("term", "student", "course", "requested_section"), pk=pk
+        Request.objects.select_related(
+            "term", "student", "course", "requested_section__course", "submission"
+        ),
+        pk=pk,
     )
     term = term_for(request)
     if not term:
@@ -535,6 +675,11 @@ def request_detail(request, pk):
     context = {
         "term": term,
         "row": row,
+        "student_notes": getattr(getattr(row, "submission", None), "student_notes", []),
+        "student_request_details": [
+            answer for answer in getattr(getattr(row, "submission", None), "answers", [])
+            if answer.get("id") == "petition_number" and answer.get("value")
+        ],
         "item": item,
         "form": form,
         "seat_balance": services.seat_balances(term).get(item.section_id) if item else None,
@@ -544,6 +689,222 @@ def request_detail(request, pk):
         "filter_query": params.urlencode(),
         **profile_data(row.student, term, plan),
     }
+    requested_sections = sorted(
+        term.sections.filter(pk__in=services.preferred_section_ids(row), course=row.course),
+        key=lambda section: (
+            not section.number.isdigit(),
+            int(section.number) if section.number.isdigit() else section.number,
+        ),
+    )
+    context["requested_sections"] = requested_sections
+    context["section_previews"] = {
+        section.pk: {
+            **(weekly_timetable(schedule_rows([section])) or [{
+                "course": row.course.code, "section": section.number, "crn": section.crn,
+                "meetings": [],
+            }])[0],
+            "requestedChoice": True,
+        }
+        for section in requested_sections
+    }
+    context["initial_requested_section"] = requested_sections[0] if requested_sections else None
+    context["current_week"] = weekly_timetable(context["current_schedule"])
+    if requested_sections:
+        requested = requested_sections[0]
+        on_schedule = next(
+            (section for section in context["current_week"] if section["crn"] == requested.crn),
+            None,
+        )
+        if on_schedule is not None:
+            on_schedule["requested"] = True
+            on_schedule["registered"] = True
+            context["requested_on_schedule"] = True
+        else:
+            preview = weekly_timetable(schedule_rows([requested], {}))
+            if preview:
+                preview[0]["requested"] = True
+                context["current_week"].extend(preview)
+            else:
+                context["requested_time_missing"] = True
+    context["proposed_week"] = weekly_timetable(context["proposed_schedule"])
+    demo_run = demo_tree.saved_run(term)
+    pending = demo_tree.pending_allocations(
+        row, demo_run.get("recommendations", {}), demo_tree.review_records(term)
+    )
+    if plan:
+        pending = [
+            (other.section, {"crn": other.drop_section.crn} if other.drop_section else None)
+            for other in plan.items.filter(request__student=row.student, approval="approved")
+            .exclude(request=row).exclude(section=None)
+            .select_related("section__course", "drop_section")
+        ]
+    context["pending_allocations"] = [section for section, _ in pending]
+    pending_drops = {drop["crn"] for _, drop in pending if drop}
+    context["review_current_sections"] = [
+        section for section in context["current_sections"] if section.crn not in pending_drops
+    ]
+    for entry in context["current_week"]:
+        if entry["crn"] in pending_drops:
+            entry["previewLabel"] = "Pending drop"
+    registered = {section.crn for section in context["current_sections"]}
+    for section, _ in pending:
+        if section.crn not in registered:
+            for entry in weekly_timetable(schedule_rows([section])):
+                entry["previewLabel"] = "Pending allocation"
+                context["current_week"].append(entry)
+    context["student_course_tabs"] = []
+    for other in context["student_requests"].order_by("course__code"):
+        tab_params = params.copy()
+        for key in ("q", "section", "page"):
+            tab_params.pop(key, None)
+        tab_params["course"] = other.course.code
+        context["student_course_tabs"].append({
+            "course": other.course.code,
+            "active": other.pk == row.pk,
+            "pending": other.course_id in {section.course_id for section, _ in pending},
+            "url": reverse("workflow:request", args=[other.pk]) + "?" + tab_params.urlencode(),
+        })
+    choice = demo_run.get("recommendations", {}).get(str(row.pk))
+    if choice:
+        context["demo_recommendation"] = demo_tree.LABELS[choice]
+        context["demo_tree_recommendation"] = demo_tree.LABELS.get(
+            demo_run.get("tree_predictions", {}).get(str(row.pk)), demo_tree.LABELS[choice]
+        )
+        context["demo_recommendation_detail"] = demo_tree.DETAILS[choice]
+        context["demo_checks"] = demo_run.get("paths", {}).get(str(row.pk), [])
+        context["demo_reason_bullets"] = demo_tree.reason_bullets(row, demo_run)
+        allocation = demo_run.get("allocations", {}).get(str(row.pk))
+        if allocation is not None:
+            context["demo_allocator_review"] = allocation["review"]
+            context["demo_suggested_section"] = term.sections.filter(
+                pk=allocation["section_id"]
+            ).first()
+            context["show_allocator_section"] = bool(context["demo_suggested_section"]) and (
+                context["demo_tree_recommendation"] != "Requested section"
+                or len(requested_sections) != 1
+                or allocation["section_id"] != requested_sections[0].pk
+            )
+    if request.user.has_perm("core.decide_request"):
+        context["can_prepare_email"] = True
+        if choice and not plan and request.GET.get("drawer") == "1":
+            records = demo_tree.review_records(term)
+            current = records.get(row.pk, {})
+            recommendations = demo_run["recommendations"]
+            assigned_id = demo_tree.assigned_sections(term, recommendations, records).get(row.pk)
+            context["demo_review"] = {
+                "agreed": current.get("agreed"),
+                "reason": current.get("reason", ""),
+                "recorded": bool(current),
+                "already_registered": current.get("already_registered", False),
+                "drop": current.get("drop") if assigned_id else None,
+                "section": term.sections.filter(pk=assigned_id).first() if assigned_id else None,
+            }
+            review = context["demo_review"]
+            if assigned_id:
+                options = [(review["section"], review["drop"])] if review["section"] else []
+            else:
+                balances, _ = demo_tree.section_balances(term, recommendations, records)
+                choices = (
+                    {}
+                    if context["missing_schedule"]
+                    else demo_tree.section_options(
+                        row, context["review_current_sections"], balances,
+                        pending=context["pending_allocations"],
+                    )
+                )
+                review["sections"] = [section for section, drop in choices.values() if not drop]
+                review["conditional_sections"] = [
+                    (section, drop) for section, drop in choices.values() if drop
+                ]
+                requested_ids = {section.pk for section in requested_sections}
+                review["requested_options"] = [
+                    (section, drop) for section, drop in choices.values()
+                    if section.pk in requested_ids
+                ]
+                review["other_options"] = [
+                    (section, drop) for section, drop in choices.values()
+                    if section.pk not in requested_ids
+                ]
+                review["unavailable_requested"] = [
+                    (section, "Student timetable needs linking" if context["missing_schedule"]
+                     else demo_tree.section_option_issue(
+                         row, section, context["review_current_sections"], balances,
+                         pending=context["pending_allocations"],
+                     ))
+                    for section in requested_sections if section.pk not in choices
+                ]
+                options = [
+                    (section, {"crn": drop.crn, "course": drop.course.code} if drop else None)
+                    for section, drop in choices.values()
+                ]
+            context["section_previews"].update({
+                section.pk: {**preview[0], "drop": drop}
+                for section, drop in options
+                if (preview := weekly_timetable(schedule_rows([section])))
+            })
+            for section in requested_sections:
+                context["section_previews"][section.pk]["requestedChoice"] = True
+        context["email_draft"] = communications.review_email_draft(row, item, demo_run)
+
+    if choice:
+        from . import decision_explanations
+
+        context["demo_reason_bullets"] = decision_explanations.verified_factors(row, demo_run)
+        records = demo_tree.review_records(term)
+        context["model_placement_status"] = decision_explanations.placement_status(
+            row, demo_run, context["current_sections"], context["missing_schedule"],
+            review=records.get(row.pk),
+        )
+        context["model_guard_reasons"] = [
+            check["evidence"] for check in demo_run.get("paths", {}).get(str(row.pk), [])
+            if check.get("label") == "Historical class-standing guard"
+        ]
+        balances, _ = demo_tree.section_balances(term, demo_run["recommendations"], records)
+        agreed_id = demo_tree.assigned_sections(
+            term, demo_run["recommendations"], records
+        ).get(row.pk)
+        checks = {}
+        for section in term.sections.filter(pk__in=context["section_previews"], course=row.course):
+            checks[section.pk] = {
+                **decision_explanations.section_check(
+                    row, section, context["review_current_sections"],
+                    context["pending_allocations"], context["missing_schedule"], balances,
+                ),
+                "requested": section.pk in services.preferred_section_ids(row),
+                "agreed": section.pk == agreed_id,
+                "confirmed": section.pk == agreed_id
+                and records.get(row.pk, {}).get("already_registered", False),
+                "suggested": section.pk == demo_run.get("allocations", {}).get(
+                    str(row.pk), {}).get("section_id"),
+            }
+        context["section_explanation_checks"] = checks
+        initial_id = getattr(context.get("demo_review", {}).get("section"), "pk", None)
+        initial_id = initial_id or getattr(context["initial_requested_section"], "pk", None)
+        context["initial_section_check"] = checks.get(initial_id)
+
+    from .course_capacity import review_capacity_rows
+
+    capacity_balances = balances if choice else services.seat_balances(term)
+    context["review_capacity_sections"] = review_capacity_rows(term, row.course, capacity_balances)
+
+    from .historical_test_replay import PREDICTIONS, evaluation
+
+    replay = evaluation(term, request.user)
+    if row.pk in replay.get("archive_requests", []):
+        context["test_prediction"] = PREDICTIONS.get(replay["predictions"].get(str(row.pk)))
+        context["has_test_replay"] = True
+        schedule = replay["schedules"].get(str(row.student_id))
+        context["has_test_schedule"] = schedule is not None
+        context["test_schedule"] = [
+            {
+                **section,
+                "display_meetings": [
+                    (days, f"{start // 60:02}:{start % 60:02}", f"{end // 60:02}:{end % 60:02}")
+                    for days, start, end in section["meetings"]
+                ],
+            }
+            for section in schedule or []
+        ]
     template = (
         "workflow/request_panel.html"
         if request.GET.get("drawer") == "1"
@@ -586,7 +947,82 @@ def solutions(request):
     archived = render_archive(request, term, "solutions")
     if archived is not None:
         return archived
-    plan = services.latest_plan(term)
+    explicit_preview = request.GET.get("preview") == "1"
+    replay_available = request.user.has_perm(
+        "core.generate_suggestions"
+    ) and services.replay_review_available(term)
+    if explicit_preview and not replay_available:
+        raise Http404
+    if replay_available and explicit_preview:
+        from .department_schedules import (
+            reconstructed_schedules,
+            replay_identity_coverage,
+            unmatched_requests,
+        )
+
+        reconstructed = reconstructed_schedules(term)
+        missing = unmatched_requests(term)
+        rows = (
+            term.requests.select_related("course", "student")
+            .annotate(has_schedule=~Exists(missing.filter(pk=OuterRef("pk"))))
+            .order_by("-has_schedule", "course__code", "pk")
+        )
+        from .historical_test_replay import PREDICTIONS, evaluation
+
+        evaluated = evaluation(term, request.user)
+        if evaluated:
+            rows = rows.annotate(
+                test_scored=Case(When(pk__in=evaluated["predictions"], then=1), default=0),
+                test_timetable=Case(When(student_id__in=evaluated["schedules"], then=1), default=0),
+            ).order_by("-test_scored", "-test_timetable", "course__code", "pk")
+        page = Paginator(rows, 25).get_page(request.GET.get("page"))
+        archive_id_status, _ = replay_identity_coverage(term)
+        archived_requests = set(evaluated.get("archive_requests", []))
+        for row in page:
+            if evaluated and row.pk in archived_requests:
+                row.test_prediction = PREDICTIONS.get(
+                    evaluated["predictions"].get(str(row.pk)), "Outside scored cohort"
+                )
+                row.has_test_schedule = str(row.student_id) in evaluated["schedules"]
+            row.has_reconstructed_schedule = row.student.pseudonym in reconstructed
+            row.review_status = (
+                "Awaiting recommendation"
+                if row.has_schedule or row.has_reconstructed_schedule
+                else "Human Intervention Needed"
+            )
+            if row.has_reconstructed_schedule and not row.has_schedule:
+                row.review_reason = "Reconstructed timetable linked for the demo."
+            elif not row.has_schedule:
+                status = archive_id_status.get(row.student.pseudonym)
+                if status is True:
+                    row.review_reason = "ID matched. A verified request-time schedule is needed."
+                elif status is False:
+                    row.review_reason = "ID recovered. Student is missing from this upload."
+                else:
+                    row.review_reason = "No verified schedule is linked to this request."
+            else:
+                row.review_reason = "Review the timetable and room limits."
+        return render(
+            request,
+            "workflow/solutions.html",
+            {
+                "term": term,
+                "active_page": "solutions",
+                "replay_review": page,
+                "test_replay": evaluated,
+                "test_accuracy": 100 * evaluated["exact"] / evaluated["scored"]
+                if evaluated and evaluated["scored"]
+                else None,
+                "missing_schedule_count": missing.exclude(
+                    student__pseudonym__in=reconstructed
+                ).count(),
+                "reconstructed_student_count": len(reconstructed),
+            },
+        )
+    return requests_page(request)
+
+
+def plan_review_context(term, plan):
     items = (
         list(plan.items.select_related("request__student", "request__course", "section"))
         if plan
@@ -602,11 +1038,22 @@ def solutions(request):
     balances = services.seat_balances(term)
     for item in items:
         item.seat_balance = balances.get(item.section_id)
+    intervention_items = [
+        item
+        for item in items
+        if item.approval != Item.Approval.REJECTED
+        and (
+            item.validation_errors
+            or (not item.section_id and item.approval == Item.Approval.PENDING)
+        )
+    ]
+    from .intake_lifecycle import generation_blocker
     from .section_data import section_issues
 
     setup, _ = Semester.objects.get_or_create(term=term)
     can_generate = (
         not setup.forms_open
+        and not generation_blocker(term, setup)
         and term.requests.exists()
         and term.sections.exists()
         and not any(
@@ -627,19 +1074,13 @@ def solutions(request):
                 from .google_intake import readiness
 
             can_generate = can_generate and readiness(term)[0]
-    return render(
-        request,
-        "workflow/solutions.html",
-        {
-            "term": term,
-            "plan": plan,
-            "active_page": "solutions",
-            "items": items,
-            "stale_plan": stale_plan,
-            "can_generate": can_generate,
-            "audits": Audit.objects.filter(term=term).select_related("actor")[:15],
-        },
-    )
+    return {
+        "plan": plan,
+        "intervention_items": intervention_items,
+        "stale_plan": stale_plan,
+        "can_generate": can_generate,
+        "audits": Audit.objects.filter(term=term).select_related("actor")[:15],
+    }
 
 
 @permission_needed("core.generate_suggestions")
@@ -649,6 +1090,17 @@ def action(request):
     if not term:
         return redirect("core:home")
     kind = request.POST.get("action")
+    if kind == "generate_demo_decisions":
+        try:
+            recommendations = demo_tree.generate(term, request.user)
+        except services.WorkflowError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(
+                request,
+                f"{demo_tree.MODEL_NAME} generated {len(recommendations)} recommendations."
+            )
+        return redirect(url("requests", term))
     try:
         if kind in ("close_forms", "reopen_forms"):
             if hasattr(term, "setup") and term.setup.intake_provider == "google_app":
@@ -715,9 +1167,64 @@ def action(request):
             return HttpResponseBadRequest("Unknown action")
     except services.WorkflowError as exc:
         messages.error(request, str(exc))
+        if kind == "generate" and not services.latest_plan(term):
+            return redirect(url("dashboard", term))
     else:
-        messages.success(request, "Semester workflow updated.")
-    return redirect(url("solutions" if kind in ("generate", "revalidate") else "dashboard", term))
+        if kind == "generate":
+            messages.success(request, "Decisions are ready for review.")
+        else:
+            messages.success(request, "Semester workflow updated.")
+    return redirect(url("requests" if kind in ("generate", "revalidate") else "dashboard", term))
+
+
+@permission_needed("core.decide_request")
+@require_POST
+def demo_decision(request, pk):
+    term = term_for(request)
+    if not term:
+        raise Http404
+    row = get_object_or_404(term.requests.select_related("course"), pk=pk)
+    action = request.POST.get("decision")
+    if action not in {"agree", "disagree", "save_reason"}:
+        return HttpResponseBadRequest("Unknown decision")
+    saved = False
+    if action == "save_reason":
+        error = ""
+        try:
+            demo_tree.update_review_reason(term, request.user, row.pk,
+                                           request.POST.get("reason", ""))
+            saved = True
+        except services.WorkflowError as exc:
+            error = str(exc)
+            if request.GET.get("reason_only") != "1":
+                messages.error(request, error)
+        if request.GET.get("reason_only") == "1":
+            return render(request, "workflow/decision_reason_status.html", {"error": error})
+    try:
+        section_id = request.POST.get("section")
+        if action == "agree" and section_id and (
+            not section_id.isdecimal() or len(section_id) > 18
+        ):
+            raise services.WorkflowError("Choose a valid section.")
+        if action != "save_reason":
+            demo_tree.review(
+                term, request.user, row.pk, agreed=action == "agree",
+                section_id=int(section_id) if action == "agree" and section_id else None,
+                drop_crn=request.POST.get("drop_crn", "") if action == "agree" else "",
+                reason=request.POST.get("reason", ""),
+            )
+            saved = True
+    except services.WorkflowError as exc:
+        messages.error(request, str(exc))
+    params = request.GET.copy()
+    params["term"] = term.pk
+    params["course"] = row.course.code
+    if request.headers.get("HX-Request") == "true" and params.get("drawer") == "1":
+        if saved:
+            params["updated"] = "1"
+        return redirect(reverse("workflow:request", args=[row.pk]) + "?" + params.urlencode())
+    params.pop("drawer", None)
+    return redirect(reverse("workflow:requests") + "?" + params.urlencode() + f"#request-{row.pk}")
 
 
 @permission_needed("core.decide_request")
@@ -772,7 +1279,7 @@ def decision(request, pk):
             + "&updated=1"
         )
         return response
-    return redirect(url("solutions", term))
+    return redirect(url("requests", term))
 
 
 @permission_needed("core.decide_request")
@@ -785,12 +1292,13 @@ def bulk_approve(request):
     try:
         if not plan:
             raise services.WorkflowError("Generate a plan first.")
-        services.approve(plan, request.user)
+        placement_ids = plan.items.filter(section__isnull=False).values("pk")
+        services.approve(plan, request.user, item_ids=placement_ids)
     except services.WorkflowError as exc:
         messages.error(request, str(exc))
     else:
-        messages.success(request, "All remaining valid decisions approved.")
-    return redirect(url("solutions", term))
+        messages.success(request, "All remaining valid placements approved.")
+    return redirect(url("requests", term))
 
 
 @permission_needed("core.export_data")
@@ -1012,11 +1520,17 @@ def semester_settings(request):
     term = term_for(request)
     if not term:
         return redirect("core:home")
+    if request.method == "GET" and services.setup_locked(term):
+        if request.user.has_perm("core.upload_data"):
+            return redirect("workflow:semester_settings_hub", pk=term.pk)
+        return redirect(url("dashboard", term))
     setup, _ = Semester.objects.get_or_create(term=term)
     form = SemesterForm(request.POST or None, instance=setup)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
-            Term.objects.select_for_update().get(pk=term.pk)
+            locked_term = Term.objects.select_for_update().get(pk=term.pk)
+            if services.setup_locked(locked_term):
+                raise PermissionDenied("Semester setup is complete and locked.")
             form.save()
             services.record(request.user, term, "semester_settings", evidence=setup.evidence)
             if plan := services.latest_plan(term):
@@ -1112,3 +1626,23 @@ def export(request):
     ExportLog.objects.create(actor=request.user, term=term, file_format=kind, row_count=len(values))
     response["Content-Disposition"] = f'attachment; filename="capsis-{term.code}-workflow.{kind}"'
     return response
+
+
+@permission_needed("core.export_data")
+@require_GET
+@never_cache
+@transaction.atomic
+def review_decisions_export(request):
+    from .review_export import completed_rows, workbook_response
+
+    term = term_for(request)
+    if not term:
+        return HttpResponseBadRequest("Choose a semester.")
+    Term.objects.select_for_update().get(pk=term.pk)
+    course = request.GET.get("course", "")
+    rows, complete = completed_rows(
+        term, course=course, request_type=request.GET.get("request_type", "capacity"))
+    if not complete:
+        return HttpResponse(
+            "Finish reviewing every request before exporting decisions.", status=409)
+    return workbook_response(term, request.user, rows, course=course)

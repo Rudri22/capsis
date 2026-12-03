@@ -1,0 +1,11 @@
+# Isolated retraining environment; matches the fitted PR70 sklearn release.
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.15.2
+scikit-learn==1.9.1
+joblib==1.5.3
+threadpoolctl==3.6.0
+narwhals==2.30.0
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6

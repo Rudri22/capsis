@@ -1,58 +1,72 @@
-# CAP-SIS
+# CAP-SIS - final application release
 
-Course request review for the AUB EECE department: staff upload student course requests,
-the system suggests sections (scored by a model, then a joint optimizer), and staff approve,
-revise or reject each one with a full audit log.
+Course request review for the AUB EECE department: request collection, verified
+timetables, explainable recommendations, department decisions and Excel exports.
 
-For the semester-first interface, coordinated review, email offers and enrollment verification,
-see the [product workflow walkthrough and deployment notes](docs/product-workflow.md).
+**Start with [Final work](final/README.md).** The authoritative branch is
+`codex/final-release`, with `main` as the release integration target.
+Earlier models, allocation policies and result sets are [experiments](experiments/README.md).
 
-For the external student Google Form, department setup and ML input contract, start with
-the [student form and ML handoff](docs/ml-inputs.md). The
-[semester setup guide](docs/semester-setup.md) covers RESIS sync, editable templates,
-student schedule matching and course seat allowances.
+For assessment, use the [grader's first-ten-minutes guide](final/GRADER_GUIDE.md).
+The [strict provisional self-audit](final/GRADING_REVIEW.md) separates verified
+evidence from the remaining point-of-use and independent-access checks.
 
-## Find a task or file
+## Final selected system
 
-- [Sprint 2 tasks by category, owner, status, and branch](docs/tasks/sprint-2/README.md)
-- [Complete file map: what every file does](docs/file-map.md)
-- [Project category guide](docs/README.md)
+**Frozen 10-input decision tree + downstream allocator**, using
+`tree-classification-preserved-v1` and `shared-physical-vacancies-v2`.
+The allocator preserves the predictor's classification and enforces verified
+shared-room capacity and timetable constraints. Department staff retain control;
+the system never writes official registrations automatically.
 
-Tasks 1 and 2 are merged. Task 3 (data import) is implemented and awaiting review.
-Tasks 4–7 have separate task records and are still to do.
-Foundation scaffolding is identified explicitly in each record. Completed task records remain saved.
+Final Fall result: **188 requests / 145 students; 150 new suggestions + 8 existing
+confirmations = 158 supported requests; 30 unresolved staff reviews**. Exact
+department CRN matching is 101/188 (53.7%). Category agreement is separately
+127/188 (67.55%). The retrospective cohort and reconstructed occupancy limit claims.
 
-## Stack
-Django · HTMX + Bootstrap · PostgreSQL · Celery + Redis · Docker Compose.
-Scoring runs in its own worker container behind a fixed interface
-(`web/engine/scoring.py`). The current scorer uses explainable rules (Task 2); a trained model can replace it in a later task.
+- [Release manifest and model fingerprints](final/manifest.json)
+- [Final Fall results and section distribution](final/results/fall/README.md)
+- [Final predictor + allocator baseline comparison](final/results/baselines/Comparison.txt)
+- [Current website workflow](docs/current-workflow.txt)
+- [Student form, deployment ZIP and ML input contract](docs/ml-inputs.md)
+- [Demo walkthrough](DEMO_FALL%202026-2027_Walkthrough/README.md)
+- [RESIS Chrome extension](integrations/resis-connector/README.md)
+- [Application evidence map](docs/final-review.json) and [guide](docs/grading-evidence.txt)
+- [Clean-environment reproduction](docs/reviewer-reproduction.txt)
 
-```
-web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + optimizer)
-     │                                   │
-     └──────────────▶  db (PostgreSQL) ◀─┘
-```
+Raw student records, identity mappings, databases, credentials and private reviewer
+packets stay outside Git. Repository access and private evaluation inputs require
+authorized sharing. Spring investigations are not the final Fall result.
+
+## Source layout
+
+The active website remains in `web/`; data preparation in `pipeline/`; selected
+model verification and comparison tools in `model/`. Deployment paths and imports
+are preserved. Historical source modules may remain for regression compatibility;
+their presence does not select an old model. See [final/](final/README.md) for the
+authoritative artifact, policy and results, and [experiments/](experiments/README.md)
+for earlier work. Sprint pages and old PRs are history, not competing releases.
 
 ## Run it locally
 
 ### Shared Windows development environment
 
-The `model/` folder contains Karen's GNN environment scaffold and the existing CatBoost
-baseline. The pipeline code is in `pipeline/` (merged in PR #31).
+The website contains the pinned model artifacts and allocator in `web/workflow/`.
+The `model/` folder retains historical modeling tools; `pipeline/` contains import preparation.
 
 ```powershell
-.\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -Gnn -CleanDir "C:\path\to\clean"
+.\setup_test_env.ps1 -Python "C:\path\to\python3.12.exe" -CleanDir "C:\path\to\clean"
 .\scripts\dev.ps1 serve
 ```
 
-Omit `-Gnn` for web/pipeline/baseline work without PyTorch. The environment is stored at
+The environment is stored at
 `$env:USERPROFILE\capsis-env` outside OneDrive, with repo-specific paths saved only in
 ignored `.local/settings.json`. For a fresh checkout, copy `.env.example` to `.env`, set
 a random `SECRET_KEY`, and set `CELERY_TASK_ALWAYS_EAGER=True` for SQLite development.
 Then run `python manage.py migrate` and `python manage.py seed_demo` from `web/` using
 the environment's Python. Never copy raw data, the ID vault or keys into the repository.
 
-See [model/README.md](model/README.md) for Conda/CUDA and model checks.
+See [model release notes](docs/model-release-pr70.md) for the website’s model contract.
 
 ### Docker
 
@@ -97,7 +111,8 @@ web/
   config/      settings, URLs, Celery
   accounts/    roles and permission checks
   core/        data model, overview, upload, export
-  engine/      scoring interface, stub scorer, background jobs
+  workflow/    semester setup, intake, model adapter, allocation and department review
+  engine/      legacy scoring interface and background jobs
   review/      review queue and review screen
   templates/   HTML (Bootstrap + HTMX)
 ```
@@ -106,5 +121,6 @@ web/
 See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull request, one review, squash-merge.
 
 ## Data and privacy
-No real student data is stored in this repository. Development uses generated demo data.
-Students are identified only by pseudonym (see the SCRUM-8 preprocessing plan).
+Keep raw student data, ID mappings, local databases and secrets outside Git.
+The shareable walkthrough uses student codes; private source workbooks remain local.
+Do not make historical model-data branches public without a separate data review.

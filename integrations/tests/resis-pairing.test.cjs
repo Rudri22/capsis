@@ -8,14 +8,15 @@ const origin='chrome-extension://'+id+'/';
 const code='A'.repeat(43);
 const app={id,url:'http://127.0.0.1:8000/workflow/semesters/24/resis/',frameId:0};
 
-function worker(initial={},readResult=null) {
- let listener; const state={...initial}; const calls=[];
+function worker(initial={},readResult=null,failures={}) {
+ let listener; const state={...initial}; const calls=[]; const events={};
  const chrome={
-  storage:{local:{get:async()=>state,set:async value=>Object.assign(state,value)}},
-  alarms:{create:async()=>{},onAlarm:{addListener:()=>{}}},
-  runtime:{id,getURL:path=>origin+path,onStartup:{addListener:()=>{}},
+  storage:{local:{get:async()=>{if(failures.storage)throw new Error('Storage unavailable');return state;},set:async value=>Object.assign(state,value)}},
+  alarms:{create:()=>{if(failures.alarm)throw new Error('Alarm unavailable');return Promise.resolve();},onAlarm:{addListener:cb=>events.alarm=cb}},
+  runtime:{id,getURL:path=>origin+path,onStartup:{addListener:cb=>events.startup=cb},
    onMessage:{addListener:callback=>listener=callback}},
-  tabs:{query:async()=>[{id:1}],sendMessage:async()=>readResult || ({ok:true,payload:{courses:{}}})}
+  tabs:{query:async()=>[{id:1}],sendMessage:async()=>readResult || ({ok:true,payload:{courses:{}}}),
+   onUpdated:{addListener:cb=>events.updated=cb},onRemoved:{addListener:cb=>events.removed=cb}}
  };
  vm.runInNewContext(source,{chrome,URL,AbortSignal,fetch:async(url,options)=>{
   calls.push({url,options});
@@ -23,7 +24,7 @@ function worker(initial={},readResult=null) {
    ? {token:'private-persistent-token',term:'202820',name:'Spring 2027-2028'}
    : {sections:10,message:'Updated',updated:'test'}};
  }});
- return {state,calls,listener,send:(message,sender=app)=>new Promise(resolve=>{
+ return {state,calls,listener,events,send:(message,sender=app)=>new Promise(resolve=>{
   const accepted=listener(message,sender,resolve);
   if(accepted!==true) resolve(undefined);
  })};
@@ -53,7 +54,7 @@ test('RESIS, foreign hosts, wrong ports and iframes cannot initiate pairing',asy
  ]) {
   const w=worker();
   assert.equal(await w.send({action:'app-pair',code,term:'202820'},sender),undefined);
-  assert.equal(w.calls.length,0);
+  assert.equal(w.calls.filter(c=>!c.url.endsWith('/heartbeat/')).length,0);
  }
 });
 
@@ -61,7 +62,7 @@ test('page cannot use popup-only commands or sync a different paired semester',a
  const w=worker({connection:{term:'202720',token:'private'}});
  assert.equal(await w.send({action:'pair',code}),undefined);
  assert.equal((await w.send({action:'app-sync',term:'202820'})).ok,false);
- assert.equal(w.calls.length,0);
+ assert.equal(w.calls.filter(c=>!c.url.endsWith('/heartbeat/')).length,0);
 });
 
 test('the existing popup still pairs, while other extension pages cannot',async()=>{
@@ -73,7 +74,7 @@ test('the existing popup still pairs, while other extension pages cannot',async(
 test('invalid code is rejected before any request leaves the worker',async()=>{
  const w=worker();
  assert.equal((await w.send({action:'app-pair',code:'bad',term:'202820'})).ok,false);
- assert.equal(w.calls.length,0);
+ assert.equal(w.calls.filter(c=>!c.url.endsWith('/heartbeat/')).length,0);
 });
 test('sync preserves the real semester error instead of incorrectly asking for sign in',async()=>{
  const w=worker({connection:{term:'202820',name:'Spring 2027-2028',token:'private'}},
@@ -81,7 +82,7 @@ test('sync preserves the real semester error instead of incorrectly asking for s
  const result=await w.send({action:'app-sync',term:'202820'});
  assert.equal(result.ok,false);
  assert.match(result.message,/not available in RESIS/);
- assert.equal(w.calls.length,0);
+ assert.equal(w.calls.filter(c=>!c.url.endsWith('/heartbeat/')).length,0);
 });
 
 test('local content relay accepts only same-window, same-origin allowed messages',async()=>{
@@ -100,4 +101,43 @@ test('local content relay accepts only same-window, same-origin allowed messages
  assert.equal(calls[0].action,'app-pair');
  assert.equal(posts.at(-1).msg.id,'request-1');
  assert.equal(posts.at(-1).target,'http://127.0.0.1:8000');
+});
+
+test('malformed messages and incomplete tab events do not throw',async()=>{
+ const w=worker();
+ for(const message of [null,undefined,0,'sync',{},[]]) {
+  assert.equal(w.listener(message,app,()=>assert.fail('Malformed message was accepted')),undefined);
+ }
+ assert.equal(w.listener({action:'app-status'},undefined,()=>assert.fail()),undefined);
+ assert.doesNotThrow(()=>w.events.updated(1,undefined,undefined));
+ assert.doesNotThrow(()=>w.events.updated(1,{status:'complete'},undefined));
+});
+
+test('startup storage failures are handled and preserve the pairing',async()=>{
+ const connection={term:'202720',token:'private'};
+ const w=worker({connection},null,{storage:true});
+ assert.equal(w.events.startup(),undefined);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(w.state.connection,connection);
+ assert.match(w.state.status.message,/pairing has been kept/);
+ assert.equal(w.calls.length,0);
+});
+
+test('a synchronous alarm failure does not escape the startup event handler',async()=>{
+ const w=worker({},null,{alarm:true});
+ assert.doesNotThrow(()=>w.events.startup());
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(w.state.status.message,/automatic check could not finish/);
+});
+
+test('closing a requesting page does not cause a second failing reply or lose pairing',async()=>{
+ const connection={term:'202720',token:'private'};
+ const w=worker({connection});
+ let replies=0;
+ assert.equal(w.listener({action:'app-status',term:'202720'},app,()=>{
+  replies++;throw new Error('Message port closed');
+ }),true);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(replies,1);
+ assert.equal(w.state.connection,connection);
 });

@@ -1,0 +1,70 @@
+{
+  "cohorts": {
+    "training": {
+      "requests": 930,
+      "students": 470,
+      "terms": [
+        "202520",
+        "202610",
+        "202620"
+      ],
+      "unique_request_ids": true,
+      "missing_student_ids": 0
+    },
+    "fall": {
+      "requests": 188,
+      "students": 145,
+      "terms": [
+        "202710"
+      ],
+      "unique_request_ids": true,
+      "missing_student_ids": 0
+    }
+  },
+  "request_overlap_between_training_and_fall": 0,
+  "student_overlap_between_training_and_fall": 81,
+  "candidate_grouped_validation": [
+    {
+      "fold": 1,
+      "fit_requests": 744,
+      "validation_requests": 186,
+      "student_overlap": 0
+    },
+    {
+      "fold": 2,
+      "fit_requests": 744,
+      "validation_requests": 186,
+      "student_overlap": 0
+    },
+    {
+      "fold": 3,
+      "fit_requests": 744,
+      "validation_requests": 186,
+      "student_overlap": 0
+    },
+    {
+      "fold": 4,
+      "fit_requests": 744,
+      "validation_requests": 186,
+      "student_overlap": 0
+    },
+    {
+      "fold": 5,
+      "fit_requests": 744,
+      "validation_requests": 186,
+      "student_overlap": 0
+    }
+  ],
+  "source_sha256": {
+    "training": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
+    "fall": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03"
+  },
+  "limits": [
+    "Audits supplied prepared tables; does not independently recover fitting provenance.",
+    "Candidate folds reproduce the retraining recipe, not a new test of the deployed tree.",
+    "Longitudinal students can recur across terms; identities are not prediction features.",
+    "No new unseen-student generalization claim follows from temporal separation.",
+    "Disjoint requests do not prove an untouched test or decision-time feature validity.",
+    "Fall was previously inspected; the user reports testing-only use. Inspection alone does not prove design influence or independently establish the entire selection history."
+  ]
+}

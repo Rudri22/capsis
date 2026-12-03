@@ -1,0 +1,17 @@
+FINAL OPERATING-CONSTRAINT EXPERIMENT
+Department-exported snapshots and human resolution of missing critical evidence
+are the operating constraint. Professor acceptance was explicitly confirmed by
+the user; no independent written approval is invented.
+
+Final-policy room-evidence experiment (docs/criterion8-constraint-results.json):
+Baseline: 150 new + 8 existing = 158 supported; 30 reviews.
+Partial loss of ten selected confirmed room facts: 95 new + 8 existing = 103;
+85 reviews. Selection and per-section effects are in the receipt.
+All confirmed room evidence withheld: 0 new + 8 existing = 8; 180 reviews.
+Exact original evidence restored: 150 new + 8 existing = 158; 30 reviews.
+
+Supplied physical/timetable checks pass. Existing confirmations consume no new
+seat. The system does not invent a numerical room limit or treat missing capacity
+as a reason for automatic rejection. Effects apply to this replay snapshot, not
+all future outages. Real flagged-case correction remains deferred, distinct from
+this reversible fault-injection check. Earlier measurements are experiments.

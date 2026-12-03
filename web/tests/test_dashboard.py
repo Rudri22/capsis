@@ -38,7 +38,8 @@ def test_semester_selection_without_available_terms(client, staff_user):
     client.force_login(staff_user)
     html = client.get(reverse("core:home")).content.decode()
     assert "No semesters are available yet." in html
-    assert 'type="submit" disabled' in html
+    assert 'id="semester"' not in html
+    assert "<span>Continue</span>" not in html
     assert "No requests yet" not in html
 
 

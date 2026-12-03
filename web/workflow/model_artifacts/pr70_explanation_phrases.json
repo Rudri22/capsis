@@ -1,0 +1,66 @@
+{
+  "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574",
+  "source_sha256": "695d1abb8c2a7d50be567efbb1221bb45407e267f96a08f2f93a9cb59fa3f51b",
+  "phrases": {
+    "asked_fill_rank": [
+      "the requested section was not among the most full",
+      "the requested section was one of the most full"
+    ],
+    "asked_room_seats_left_at_open": [
+      "the requested section had few room seats left when the form opened",
+      "the requested section still had room seats when the form opened"
+    ],
+    "asked_section_registered_requesters": [
+      "few students had already registered for the requested section",
+      "many students had already registered for the requested section"
+    ],
+    "clash_free_alternatives": [
+      "no clash-free alternative section was available",
+      "a clash-free alternative section was available"
+    ],
+    "n_clash_free_options": [
+      "no clash-free alternative section was available",
+      "a clash-free alternative section was available"
+    ],
+    "class_level": [
+      "the student is in an earlier year of study",
+      "the student is in a later year of study"
+    ],
+    "course_total_requests_per_seat": [
+      "the course had enough seats for the students who requested it",
+      "the course had more requests than available seats"
+    ],
+    "course_unmet_room": [
+      "the course had little unmet room demand",
+      "the course had high unmet room demand"
+    ],
+    "estimated_openings": [
+      "few extra seats were expected to open up",
+      "many extra seats were expected to open up"
+    ],
+    "higher_priority_competitors": [
+      "few higher-priority students were competing for the same section",
+      "several higher-priority students were competing for the same section"
+    ],
+    "unresolved_priority_competitors": [
+      "few higher-priority students were still unplaced for the same section",
+      "several higher-priority students were still unplaced for the same section"
+    ],
+    "requested_crn_requests": [
+      "few students were competing for that exact section",
+      "many students were competing for that exact section"
+    ],
+    "submit_rank": [
+      "the student submitted their request early",
+      "the student submitted their request relatively late"
+    ],
+    "joker": [
+      "the student did not mark the request as flexible on the section",
+      "the student marked the request as flexible on the section"
+    ],
+    "other_course_jokers": [
+      "few flexible requests existed elsewhere in the course",
+      "many flexible requests existed elsewhere in the course"
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+# Website JSON inference and HiGHS solver; no training sklearn needed for this route.
+-r requirements.txt
+-c requirements-reviewer-constraints.txt
+numpy==2.2.6

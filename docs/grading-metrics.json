@@ -1,0 +1,317 @@
+{
+  "reviewed_runtime_commit": "11a7816",
+  "staff_use_feedback": {
+    "reported_on": "2026-12-03",
+    "source": "Project user confirmation of real department staff testing",
+    "actual_staff_application_use_reported": true,
+    "workflow_feedback": "Clear and smooth; positive feedback",
+    "time_benefit_feedback": "Staff anticipated time savings",
+    "measured_time_saving": null,
+    "staff_identity": null,
+    "actual_test_date": null,
+    "tested_version": null
+  },
+  "working_application_browser_task": {
+    "checked_on": "2026-12-03",
+    "guide": "docs/criterion10-working-application.txt",
+    "receipt": "docs/criterion10-ui-receipt.json",
+    "fresh_synthetic_database": true,
+    "actual_browser_actions": true,
+    "real_frozen_tree_and_allocator": true,
+    "model_output_preserved_after_human_choice": true,
+    "shared_places_before_agreement": 7,
+    "shared_places_after_agreement": 6,
+    "stored_checks_passed": 11,
+    "agreement_persisted_after_reload": true,
+    "actual_registration_created": false,
+    "email_sent": false,
+    "independent_reviewer_or_staff_session_claimed": false
+  },
+  "approved_constraint_followup": {
+    "recorded_on": "2026-12-03",
+    "professor_explicit_acceptance_reported_by_project_user": true,
+    "original_approval_date": null,
+    "written_approval_artifact_supplied": false,
+    "guide": "docs/criterion8-constraint-experiment.txt",
+    "results": "docs/criterion8-constraint-results.json",
+    "requests": 188,
+    "partial_room_confirmations_withheld": 10,
+    "all_confirmed_room_records_withheld": 52,
+    "offers_or_confirmations": [
+      161,
+      116,
+      8,
+      161
+    ],
+    "new_seat_suggestions": [
+      153,
+      108,
+      0,
+      153
+    ],
+    "staff_reviews": [
+      27,
+      72,
+      180,
+      27
+    ],
+    "phase_order": [
+      "baseline",
+      "partial_loss",
+      "all_loss",
+      "restored"
+    ],
+    "partial_affected_proposals_rerouted": 27,
+    "partial_affected_proposals_now_review": 42,
+    "unsafe_proposals_in_blocked_sections": 0,
+    "exact_baseline_placements_recovered": true,
+    "real_staff_correction_claimed": false
+  },
+  "reviewer_reproduction": {
+    "guide": "docs/criterion13-reproduction-evidence.txt",
+    "receipt": "docs/reviewer-clean-reproduction.json",
+    "clean_source_commit": "2606b49aa7d3a58e19a74916eafc57f835397304",
+    "new_environment_and_database": true,
+    "summary_and_all_course_distributions_match": true,
+    "private_packet_prepared": true,
+    "private_packet_published_to_git": false,
+    "independent_reviewer_run_claimed": false
+  },
+  "failure_analysis_followup": {
+    "guide": "docs/criterion7-failure-analysis.txt",
+    "results": "docs/failure-recovery-audit.json",
+    "cases_in_distinct_courses": 10,
+    "original_suggestions": 10,
+    "suggestions_after_injected_preference_loss": 0,
+    "suggestions_after_restoration": 10,
+    "tree_or_policy_changed": false,
+    "actual_staff_correction_claimed": false
+  },
+  "latest_complete_rerun": {
+    "executed_on": "2026-12-03",
+    "results": "experiments/model-studies/Selected 10 Course Balance Preference 2026-12-03/results.json",
+    "guide": "docs/allocation-priority-policy.txt",
+    "native_sklearn_1_9_1_frozen_prediction_matches": 188,
+    "upstream_sklearn_1_6_1_frozen_prediction_matches": 185,
+    "requests": 188,
+    "new_suggestions_checked_for_timetable_fit": 153,
+    "known_timetable_overlaps": 0,
+    "new_suggestion_pairs_checked": 37,
+    "untouched_test": false,
+    "live_department_data_refreshed": false,
+    "deployed_tree_changed": false,
+    "allocation_policy": "course-balance-preference-v1",
+    "deployed_allocation_policy_changed": true
+  },
+  "cohort": {
+    "term": "202710",
+    "requests": 188,
+    "students": 145,
+    "students_with_multiple_course_requests": 37,
+    "requests_from_multi_request_students": 80,
+    "requested_course_codes": 32,
+    "scope_note": "Selected 188-request comparison cohort; not all department submissions or an annual workload estimate."
+  },
+  "selected_model": "PR70 Selected 10; not Shared Capacity 10 v1 candidate",
+  "tree_evaluation": {
+    "target_counts": {
+      "requested section": 128,
+      "another section": 46,
+      "new section": 7,
+      "rejected": 7
+    },
+    "matches": 127,
+    "requests": 188,
+    "agreement_percent": 67.5531914893617,
+    "always_requested_matches": 128,
+    "always_requested_percent": 68.08510638297872
+  },
+  "department_final_placements": {
+    "requested": 122,
+    "another": 59,
+    "rejected": 7,
+    "accepted_total": 181
+  },
+  "final_model_recommendations": {
+    "requested_or_acceptable_preference": 93,
+    "another": 68,
+    "staff_review": 27,
+    "offered_or_confirmed": 161,
+    "new_seat_suggestions": 153,
+    "existing_registration_confirmations": 8,
+    "exact_department_crn_matches": 91,
+    "accepted_by_both": 156,
+    "offered_despite_department_rejection": 5,
+    "additional_physical_violations": 0
+  },
+  "target_reconciliation": [
+    {
+      "raw_department": "placed_requested",
+      "prepared_tree_target": "requested section",
+      "count": 122
+    },
+    {
+      "raw_department": "placed_alternative",
+      "prepared_tree_target": "another section",
+      "count": 46
+    },
+    {
+      "raw_department": "placed_alternative",
+      "prepared_tree_target": "requested section",
+      "count": 6
+    },
+    {
+      "raw_department": "placed_alternative",
+      "prepared_tree_target": "new section",
+      "count": 7
+    },
+    {
+      "raw_department": "rejected",
+      "prepared_tree_target": "rejected",
+      "count": 7
+    }
+  ],
+  "target_reconciliation_limit": "All 13 interpretations are traced: 7 source new-section timing rules, 2 single-listed-section inferences and 4 blank staff-entered any-section interpretations. These are label assumptions, not changes to raw department outcomes; they do not prove academic correctness or request-time feature validity.",
+  "new_request_distribution": {
+    "definition": "Current policy prioritizes projected physical occupancy over requested-CRN agreement; see per-course counts in the policy report.",
+    "projected_room_fill_spread_pp": 24.550314756943447,
+    "earlier_policy_spread_pp": 28.350570641445593
+  },
+  "verification": {
+    "current_release_ci": "https://github.com/Rudri22/capsis/actions/runs/47076450405",
+    "ci_web_tests": {
+      "passed": 560,
+      "skipped": 2
+    },
+    "focused_audit_tests": {
+      "passed": 38
+    },
+    "karen_source_tests": {
+      "passed": 127,
+      "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574"
+    },
+    "course_first_comparison_audit": {
+      "regression_tests_passed": 7,
+      "saved_summary_reproduced": true,
+      "saved_distributions_reproduced": true,
+      "candidate_deployment_decision": "retain_current_model"
+    },
+    "latest_local_full_web_suite": {
+      "recorded_on": "2026-12-03",
+      "passed": 578,
+      "skipped": 1
+    },
+    "fresh_http_recovery_test": "web/tests/test_application_recovery.py"
+  },
+  "limitations": [
+    "Retrospective reconstructed starting occupancy; not verified opening-day records.",
+    "The user reports testing-only Fall use; no fitting overlap is verified. Prior inspection alone does not prove development influence, and the latest rerun is not a new blinded test.",
+    "Staff review is neither a rejection nor a confirmed correct decision.",
+    "Zero additional violations is limited to the supplied inventory and simulated comparison.",
+    "No measured staff-time saving, prospective improvement, or globally superior balance is established."
+  ],
+  "manual_workflow_evidence": {
+    "source": "Actual EECE department verbal confirmation, relayed by project user on 2 December 2026",
+    "reported_turnaround": "Can take several days",
+    "kind": "Department-reported turnaround estimate, not a timed observation",
+    "active_handling_time_measured": false,
+    "measured_time_saving": null,
+    "department_confirmation_recorded": true,
+    "guide": "docs/application-problem-evidence.txt",
+    "confirmation_type": "Verbal; relayed by project user",
+    "confirmation_recorded_on": "2026-12-02",
+    "confirming_staff_role": null,
+    "department_discussion_date": null
+  },
+  "success_definition": {
+    "status": "Documented from already agreed user priorities",
+    "hard_gate": "Verified physical and timetable feasibility; unknown academic evidence stays with staff",
+    "ordered_priorities": [
+      "course_access",
+      "projected_section_balance",
+      "department_work",
+      "historical_crn_matching"
+    ],
+    "acceptance_condition": "First differing verified quality measure must improve in that order; no automatic deployment",
+    "reference": "docs/application-success-criteria.txt",
+    "professor_operating_constraint_approved": true,
+    "approval_evidence": "Explicit acceptance reported by project user on 2026-12-03; no written artifact supplied"
+  },
+  "responsible_ml_assessment": {
+    "written_topics": [
+      "privacy_and_access",
+      "allocation_fairness_and_standing_proxy",
+      "safety_transparency_and_human_oversight"
+    ],
+    "reference": "docs/responsible-ml-evidence.txt",
+    "empirical_fairness_audit_completed": false,
+    "descriptive_group_outcome_audit_completed": true
+  },
+  "pipeline_audit_reference": "docs/pipeline-audit.json",
+  "pipeline_verification_guide": "docs/pipeline-validation.txt",
+  "target_definition_sensitivity": {
+    "raw_department_tree_matches": 123,
+    "requests": 188,
+    "prepared_target_tree_matches": 127,
+    "weights_or_predictions_changed": false,
+    "interpretation": "Target-definition sensitivity, not a gain from new training or allocator changes."
+  },
+  "allocation_policy": "course-balance-preference-v1",
+  "historical_previous_policy_recommendations": {
+    "requested_or_acceptable_preference": 126,
+    "another": 35,
+    "staff_review": 27,
+    "offered_or_confirmed": 161,
+    "new_seat_suggestions": 153,
+    "existing_registration_confirmations": 8,
+    "exact_department_crn_matches": 111,
+    "same_final_category_matches": 125,
+    "accepted_by_both": 156,
+    "offered_despite_department_rejection": 5,
+    "additional_physical_violations": 0
+  },
+  "historical_previous_policy_new_request_distribution": {
+    "definition": "Per-course (largest section count - smallest section count) / total accepted requests; unweighted mean over 15 multi-section courses with at least one acceptance by each plan; reported section universe only. Not final classroom utilization.",
+    "department_mean_gap_pp": 43.72515501927266,
+    "model_mean_gap_pp": 50.24390474390474,
+    "model_minus_department_pp": 6.5187497246320785,
+    "model_better_courses": 4,
+    "equal_courses": 3,
+    "model_worse_courses": 8
+  },
+  "current_policy": "tree-classification-preserved-v1",
+  "current_alternative": {
+    "guide": "docs/criterion3-department-reference.txt",
+    "reference": "Recorded department decisions",
+    "manual_substitute_removed": true,
+    "standalone_allocator_comparison": false
+  },
+  "current_policy_summary": {
+    "tree_allocator": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 158,
+      "new_seat_suggestions": 150,
+      "existing_confirmations": 8,
+      "preferred_section_offers": 114,
+      "other_section_offers": 44,
+      "unresolved_reviews": 30,
+      "exact_department_crn_matches": 101,
+      "offered_by_both": 153,
+      "offer_despite_department_rejection": 5,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 28.68103041156053,
+      "additional_physical_violations": 0,
+      "observed_build_seconds": 10.6395
+    },
+    "recorded_department": {
+      "requests": 188,
+      "accepted_in_course": 181,
+      "outcomes": {
+        "placed_alternative": 59,
+        "placed_requested": 122,
+        "rejected": 7
+      }
+    }
+  }
+}

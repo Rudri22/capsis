@@ -1,0 +1,101 @@
+FINAL POLICY FOLLOW-UP: fresh headless UI task and twelve passing stored-state checks; see docs/criterion10-ui-receipt.json and output/ui-verification/final-review-agreed.png. Original steps remain the same. No personal screen, live university data or email was used.
+
+CAP-SIS - CRITERION 10: WORKING APPLICATION
+Fresh browser task verified | 3 December 2026
+
+CLAIM AND TASK
+A reviewer can use the application to generate a model recommendation, inspect
+the student's timetable, compare sections, make a department decision and see
+that decision persist with correct shared-seat accounting and course progress.
+The record below is an actual browser interaction against the real Django UI
+and frozen tree plus downstream allocator, not a mocked recommendation response.
+
+SAFE, REPEATABLE CASE
+All records are synthetic. A new isolated SQLite database, synthetic Admin login,
+separate session/CSRF cookies and local-only server were used. No real Fall
+semester, student, Google form, RESIS connection or email was changed.
+The fixture uses the walkthrough activation markers, explicitly tagged synthetic,
+to expose the current model-review route. It substitutes a synthetic paired-input
+file path, not the tree, allocator or decision handlers. It is a representative
+review task, not a fresh live-university intake demonstration or a staff session.
+
+INPUT / EXPECTED RESULT BEFORE THE TASK
+Student UI-DEMO-01, ECE E4, requests EECE 490 section 1, CRN 99001.
+Existing registration: ENGL 203, Monday 11:00-11:50 only.
+490 section 1: Monday 09:00-09:50, enrollment 25, public limit 25.
+Cross-listed 690 section 1: same room/time, enrollment 8, public limit 10.
+Shared physical room limit: 40. Available places: 40 - 25 - 8 = 7.
+490 section 2: Tuesday 10:00-10:50, enrollment/public limit 18, room limit 20;
+two additional places available. Both sections fit the existing timetable.
+The explicit synthetic feature vector is written by the fixture builder and
+checked by the real frozen runtime. Expected tree output: Another section.
+Expected allocator suggestion: 490 section 2, CRN 99002.
+The reviewer deliberately approves section 1 instead, exercising human control.
+Expected result: one pending agreement, shared availability 6, original baseline
+enrollment and actual registration unchanged; original model output preserved.
+
+ACTUAL BROWSER OBSERVATIONS
+1. Signed in through the application's username and password screens using the
+   newly created synthetic Admin account; opened Capacity Requests.
+2. Clicked Generate decisions once. The actual tree/allocator generated one
+   recommendation. The control changed to Decisions generated and the course
+   initially showed zero completed reviews.
+3. Opened EECE 490, inspected Sections & rooms, then opened Review. The full-screen
+   review displayed the student's existing course and requested section preview.
+   Model decision was Another section; allocator suggestion was section 2/99002.
+   The expandable explanation displayed the saved decision-path facts.
+4. With Choose a section selected, Agree was disabled. Selecting section 2/99002
+   enabled Agree, moved the preview to Tuesday 10:00 and showed two places left.
+   Selecting section 1/99001 moved it to Monday 09:00 and showed seven shared places.
+5. Clicked Agree once. The UI showed Agreed, section 1/99001, pending registration.
+   Shared availability became six: 40 physical places - 33 enrolled - one agreement.
+   The model's Another section and suggested section 2 remained visible unchanged.
+6. Inspected the accepted email preview with the correct course/CRNs, AUB branding
+   and red Note. Open Outlook was not clicked; no email was sent.
+7. Closed Review. The section card displayed enrolled 25 +1 and extra places 7 -1,
+   with combined enrollment 33 and six places remaining. Section 2 still had two.
+8. Reloaded the course page: the agreement and 1 of 1 reviewed persisted. Returned
+   to All courses: 1 of 1 courses complete, zero left, green Complete course state,
+   and Decisions generated still displayed.
+
+STORED-STATE VERIFICATION
+docs/criterion10-ui-receipt.json records eleven passing read-only checks:
+one actual generation audit, one agreement audit, correct chosen section,
+both cross-listed views at six available places, alternative still at two,
+baseline enrollment 25/8 preserved, only the original English registration,
+no granted-section registration, and original tree/allocator output preserved.
+The receipt checks stored state after browser actions; it does not simulate
+clicks or claim independent user observation. Screenshots contain only this
+synthetic case and can be safely inspected in output/ui-verification/.
+
+The fixture builder was also rerun successfully into a second new database after
+the browser task. Targeted validation passed 19 tests across application recovery,
+department workflow, PR70 and physical capacity. Whole-web Ruff checks passed.
+No production inference or decision-handler behavior was changed for this work.
+
+HOW ANOTHER REVIEWER REPEATS THE TASK
+From repository root, use Python 3.12 with the web requirements installed
+(web/requirements-reproduction.txt provides the verified pinned environment).
+Replace python below with that environment's Python executable.
+
+python web/scripts/prepare_review_task.py --output .local/my-new-ui-task
+python .local/my-new-ui-task/manage.py runserver 127.0.0.1:8132 --noreload
+
+Choose a free localhost port if 8132 is occupied. The builder refuses to overwrite
+an existing output directory. Read the generated private login.json locally;
+do not publish its password or the private database. Open:
+http://127.0.0.1:8132/workflow/requests/?term=1
+Perform steps 1-8 above. After the UI task, run from repository root:
+
+python .local/my-new-ui-task/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"
+
+Expected: all_checks_passed=true, all eleven checks true. verification.json is
+written beside the isolated database. Keep the command's process output as the
+reviewer's receipt. Stop only this isolated server when finished.
+
+EVIDENCE BOUNDARY
+This adds fresh direct browser evidence to the existing integration/recovery
+tests and the separately reported real staff-use feedback. It does not measure
+staff speed, prove live Google availability, test every browser/device, or award
+a grade. The reviewer can now complete this representative task without private
+university data, the developer's database, or external-service credentials.

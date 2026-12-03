@@ -1,27 +1,26 @@
 """Staff-only preview, deployment package and controls for custom Google intake."""
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_http_methods
 
 from accounts.decorators import permission_needed
 from core.models import Term
 
 from . import google_intake as intake
+from . import services
 from .google_client import GoogleError
 from .google_intake_models import GoogleIntakeConnection
+from .intake_editor import editor
+from .semester_progress import form_is_ready
 from .setup_views import guard
 
 
-@permission_needed("core.upload_data")
-@require_GET
-@never_cache
 def preview(request, pk):
-    term = get_object_or_404(Term, pk=pk)
-    guard(term)
-    return HttpResponse(intake.html(term, preview=True), content_type="text/html")
+    return editor(request, pk=pk, visual=True)
 
 
 @permission_needed("core.upload_data")
@@ -30,10 +29,19 @@ def preview(request, pk):
 def workspace(request, pk):
     term = get_object_or_404(Term, pk=pk)
     setup = guard(term)
+    locked = services.setup_locked(term)
+    if (
+        locked
+        and request.method == "POST"
+        and request.POST.get("action") in {"bundle", "connect", "configure"}
+    ):
+        raise PermissionDenied("Semester setup is complete and locked.")
     connection, _ = GoogleIntakeConnection.objects.get_or_create(term=term)
     if request.method == "POST":
         action = request.POST.get("action")
         try:
+            if action in ("open", "close", "sync") and not setup.onboarding_complete:
+                raise GoogleError("Finish semester setup before managing student intake.")
             if action == "bundle":
                 response = HttpResponse(intake.bundle(term), content_type="application/zip")
                 response["Content-Disposition"] = (
@@ -72,6 +80,8 @@ def workspace(request, pk):
                     request, "Student form opened." if action == "open" else "Student form closed."
                 )
             elif action == "sync":
+                if connection.accepting:
+                    raise GoogleError("Close intake before copying student responses.")
                 copied, loaded = intake.sync(connection)
                 messages.success(
                     request, f"{copied} new source copies; {loaded} new requests loaded."
@@ -108,6 +118,13 @@ def workspace(request, pk):
         {
             "term": term,
             "connection": connection,
+            "manage_intake": setup.onboarding_complete,
+            "setup_locked": locked,
+            "show_next_step": (
+                not setup.onboarding_complete
+                and setup.intake_provider == "google_app"
+                and form_is_ready(term, setup, connection)
+            ),
             "copies": connection.copies.select_related("request")[:100],
         },
     )

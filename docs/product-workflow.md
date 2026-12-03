@@ -1,5 +1,9 @@
 # CAP-SIS coordinated workflow
 
+> Historical workflow/design record. For the reviewed course-request interface,
+> use [current workflow](current-workflow.txt) and [selected model release](model-release-pr70.md).
+> Budgets, Solutions, offer links and Tracking below describe legacy routes.
+
 Implements the workflow in the user-approved **CAP-SIS Design Specification** (five pages), alongside the existing model and legacy reporting/review routes. The primary navigation is now Dashboard, Capacity Requests, Solutions and Registration Tracking. The maroon university banner, account/notification drawers and semester picker share the login identity.
 
 ## Walkthrough
@@ -208,10 +212,11 @@ preview cannot create duplicates. Imports and setup changes require a closed for
 and no generated plan. Historical semesters cannot be edited with these endpoints.
 
 Sections carry current aggregate enrollment separately from linked student
-schedules. Each overlapping room/day/time segment is a shared resource. Its extra
-seat limit protects the greater of enrollment and the public registration limit
-for every section using that segment. Every placement consumes all its meeting
-resources as well as its course budget. Unconfirmed or missing room data cannot
+schedules. Each overlapping room/day/time segment is a shared resource. Its available
+seats equal verified physical capacity minus combined enrollment across every
+section using that segment, including unfilled published places. Every new
+approval consumes one seat in each of its meeting resources. Historical course
+budgets and expansion ceilings do not limit this balance. Unconfirmed or missing room data cannot
 open intake or generate a solution.
 
 Student access files link existing active non-staff accounts; they do not create

@@ -23,13 +23,19 @@ function validateStudentAnswers_(config, submitted) {
   if (range && (Number(answers.student_id) < range[0] || Number(answers.student_id) > range[1])) throw new Error('ID must be between ' + range[0] + ' and ' + range[1] + '.');
   if (answers.mobile_number && (!/^\+?[0-9 ()\-\.]+$/.test(answers.mobile_number) || !/^[0-9]{7,15}$/.test(answers.mobile_number.replace(/[^0-9]/g,'')))) throw new Error('Enter a valid mobile number, including country code.');
   const byId = new Map(config.sections.map(s => [String(s.id), s]));
-  const requested = byId.get(answers.requested_section);
+  const preferred = answers.preferred_sections || (answers.requested_section ? [answers.requested_section] : []);
   const current = byId.get(answers.current_section);
-  if (requested && String(requested.course) !== answers.course) throw new Error('Choose a section of the requested course.');
+  if (answers.any_section === 'yes' && preferred.length) throw new Error('Choose a preferred CRN or accept any section.');
+  if (answers.any_section === 'no' && !preferred.length) throw new Error('Choose the CRN of the section you prefer.');
+  if (preferred.some(id => String(byId.get(id)?.course) !== answers.course)) throw new Error('Choose a section of the requested course.');
   if (answers.request_purpose === 'section_change') {
     if (!current || String(current.course) !== answers.course) throw new Error('Choose the section you currently hold.');
-    if (answers.requested_section === answers.current_section) throw new Error('Choose a different preferred section.');
+    if (preferred.includes(answers.current_section)) throw new Error('Choose a different preferred section.');
   } else answers.current_section = '';
+  if (fields.has('petition_number')) {
+    if (answers.has_petition === 'on' && !answers.petition_number) throw new Error('Enter the petition number.');
+    if (answers.has_petition !== 'on') answers.petition_number = '';
+  }
   if (answers.error_type === 'no_error' && !['section_change', 'conflict'].includes(answers.request_purpose)) throw new Error('Choose the registration error shown.');
   const schedule = answers.current_schedule || [];
   if (schedule.some(id => !byId.has(id))) throw new Error('A registered section is not in this semester.');

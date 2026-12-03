@@ -1,0 +1,287 @@
+{
+  "format_version": 1,
+  "model_name": "Shared Capacity 10 v1",
+  "model_version": "shared-capacity-10-v1",
+  "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574",
+  "capacity_basis": "published-capped-retrospective-v1",
+  "fitted_artifact_sha256": "dfb87a62346de797f6e3cb3f0804e5b22778cddc979a08a82315f05770248fd9",
+  "training_manifest_sha256": "94eb0ad5aba775615314b031facf02a97a62e94d53ae9b52ef6fcae08daf0c76",
+  "input_columns": [
+    "major",
+    "class_level",
+    "submit_rank",
+    "course_total_requests_per_seat",
+    "asked_fill_rank",
+    "asked_room_seats_left_at_open",
+    "course_unmet_room",
+    "requested_crn_requests",
+    "higher_priority_competitors",
+    "clash_free_alternatives"
+  ],
+  "categorical_levels": {
+    "major": [
+      "CCE",
+      "CSE",
+      "ECE"
+    ]
+  },
+  "categorical_has_unknown": {
+    "major": true
+  },
+  "unknown_category": "unknown",
+  "blank_category_values": [
+    "",
+    "nan",
+    "None",
+    "NA",
+    "<NA>",
+    "NaN",
+    "unknown"
+  ],
+  "new_section_threshold": 0.7,
+  "nodes": [
+    {
+      "feature": "course_unmet_room",
+      "threshold": 1.5,
+      "missing_goes_left": false,
+      "left": 1,
+      "right": 24
+    },
+    {
+      "feature": "clash_free_alternatives",
+      "threshold": 0.5,
+      "missing_goes_left": false,
+      "left": 2,
+      "right": 9
+    },
+    {
+      "feature": "class_level",
+      "threshold": 1.5,
+      "missing_goes_left": false,
+      "left": 3,
+      "right": 4
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "feature": "asked_room_seats_left_at_open",
+      "threshold": 2.5,
+      "missing_goes_left": true,
+      "left": 5,
+      "right": 6
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "course_unmet_room",
+      "threshold": -137.5,
+      "missing_goes_left": false,
+      "left": 7,
+      "right": 8
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "asked_room_seats_left_at_open",
+      "threshold": 9.0,
+      "missing_goes_left": false,
+      "left": 10,
+      "right": 17
+    },
+    {
+      "feature": "asked_fill_rank",
+      "threshold": 0.3229166716337204,
+      "missing_goes_left": false,
+      "left": 11,
+      "right": 14
+    },
+    {
+      "feature": "submit_rank",
+      "threshold": 0.5027675330638885,
+      "missing_goes_left": false,
+      "left": 12,
+      "right": 13
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "class_level",
+      "threshold": 2.5,
+      "missing_goes_left": true,
+      "left": 15,
+      "right": 16
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "requested_crn_requests",
+      "threshold": 21.0,
+      "missing_goes_left": true,
+      "left": 18,
+      "right": 21
+    },
+    {
+      "feature": "course_total_requests_per_seat",
+      "threshold": 0.07263513654470444,
+      "missing_goes_left": false,
+      "left": 19,
+      "right": 20
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "asked_room_seats_left_at_open",
+      "threshold": 23.5,
+      "missing_goes_left": false,
+      "left": 22,
+      "right": 23
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "feature": "course_total_requests_per_seat",
+      "threshold": 0.7146154046058655,
+      "missing_goes_left": true,
+      "left": 25,
+      "right": 40
+    },
+    {
+      "feature": "course_unmet_room",
+      "threshold": 9.5,
+      "missing_goes_left": false,
+      "left": 26,
+      "right": 33
+    },
+    {
+      "feature": "asked_room_seats_left_at_open",
+      "threshold": 27.0,
+      "missing_goes_left": false,
+      "left": 27,
+      "right": 30
+    },
+    {
+      "feature": "course_unmet_room",
+      "threshold": 7.5,
+      "missing_goes_left": true,
+      "left": 28,
+      "right": 29
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "recommendation": "rejected"
+    },
+    {
+      "feature": "clash_free_alternatives",
+      "threshold": 5.5,
+      "missing_goes_left": true,
+      "left": 31,
+      "right": 32
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "feature": "higher_priority_competitors",
+      "threshold": 4.5,
+      "missing_goes_left": false,
+      "left": 34,
+      "right": 37
+    },
+    {
+      "feature": "clash_free_alternatives",
+      "threshold": 3.5,
+      "missing_goes_left": true,
+      "left": 35,
+      "right": 36
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "feature": "class_level",
+      "threshold": 2.5,
+      "missing_goes_left": true,
+      "left": 38,
+      "right": 39
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "recommendation": "another section"
+    },
+    {
+      "feature": "higher_priority_competitors",
+      "threshold": 2.5,
+      "missing_goes_left": true,
+      "left": 41,
+      "right": 44
+    },
+    {
+      "feature": "course_unmet_room",
+      "threshold": Infinity,
+      "missing_goes_left": false,
+      "left": 42,
+      "right": 43
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "recommendation": "requested section"
+    },
+    {
+      "feature": "course_total_requests_per_seat",
+      "threshold": 1.2303921580314636,
+      "missing_goes_left": true,
+      "left": 45,
+      "right": 46
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "feature": "submit_rank",
+      "threshold": 0.7271241843700409,
+      "missing_goes_left": false,
+      "left": 47,
+      "right": 48
+    },
+    {
+      "recommendation": "new section"
+    },
+    {
+      "recommendation": "new section"
+    }
+  ]
+}

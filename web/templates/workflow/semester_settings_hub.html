@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Semester workspace · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/collection.css' %}">{% endblock %}
+{% block content %}<div class="collection-settings"><div class="product-heading"><div><h1>Semester workspace</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Dashboard</a></div>
+{% if spreadsheet_files %}
+<section class="product-surface mb-4" aria-labelledby="semester-files-title">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h2 id="semester-files-title">Semester spreadsheets</h2>
+      <p class="product-muted mb-0">Download Excel copies of the data saved for this semester.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'workflow:semester_spreadsheets' term.pk %}">Download all as ZIP</a>
+  </div>
+  <ul class="list-group list-group-flush mt-3">
+    {% for file in spreadsheet_files %}
+    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-3">
+      <strong>{{ file.name }}</strong>
+      {% if file.available %}
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:semester_spreadsheets' term.pk %}?file={{ file.key }}" aria-label="Download {{ file.name }}">Download Excel</a>
+      {% else %}
+      <span class="product-muted">No saved data</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+</div>{% endblock %}

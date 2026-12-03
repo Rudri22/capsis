@@ -1,0 +1,22 @@
+      <section class="product-surface form-editor-section">
+        <h2>Form details</h2>{% if is_template %}<p>{{ settings_form.template_name.label_tag }}{{ settings_form.template_name }}{{ settings_form.template_name.errors }}</p>{% endif %}
+        {{ settings_form.non_field_errors }}
+        <div data-form-details><p>{{ settings_form.form_title.label_tag }}{{ settings_form.form_title }}{{ settings_form.form_title.errors }}</p>
+        <p>{{ settings_form.instructions.label_tag }}{{ settings_form.instructions }}{{ settings_form.instructions.errors }}</p></div>
+        <fieldset data-request-types><legend>Registration errors students can choose</legend>{{ settings_form.request_types }}{{ settings_form.request_types.errors }}</fieldset>
+      </section>
+      <section class="product-surface form-editor-section" data-core-questions>
+        <h2>Student questions</h2>
+        <p class="setup-note">Course and section choices follow this semester's latest RESIS sync. Student answers are supporting information; verified account records remain separate.</p>
+        {% for question in core_forms %}
+        <details class="question-editor" data-core-question="{{ question.key }}" data-question-page="{{ question.page }}"><summary>{{ question.title }}{% if question.mandatory %}<small>Always included</small>{% endif %}</summary><div>{{ question.form.as_p }}</div></details>
+        {% endfor %}
+      </section>
+      <section class="product-surface form-editor-section" data-additional-questions>
+        <h2>Additional questions</h2>
+        <p class="setup-note">Add up to 10 questions: short answers, paragraphs, dropdowns, checkboxes or Yes / No. These answers are available to reviewers.</p>
+        {{ extras.management_form }}{{ extras.non_form_errors }}
+        <div id="extra-questions">{% for question in extras %}{% include 'workflow/extra_question_editor.html' %}{% endfor %}</div>
+        <button type="button" class="btn btn-outline-primary" id="add-question">Add question</button>
+        <p id="question-limit" role="status" class="setup-note"></p>
+      </section>

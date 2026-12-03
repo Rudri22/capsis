@@ -1,0 +1,89 @@
+FALL 2026-2027 - PREDICTOR + ALLOCATOR COMPARISON
+Recorded 3 December 2026 | 188 requests / 145 students
+Policy: tree-classification-preserved-v1 / shared-physical-vacancies-v2
+
+These are complete test pipelines. Every upstream predictor feeds the same
+downstream section-assignment, standing and safety checks. There is no
+allocator-only model. The deployed frozen decision tree is unchanged.
+
+Predictor + same allocator | Course supported | Staff reviews | Exact department CRN | Occupancy spread (pp)
+Decision tree + allocator (ours) | 158/188 (84.0%) | 30 | 101/188 (53.7%) | 28.68
+Previous base-input tree + allocator | 142/188 (75.5%) | 46 | 73/188 (38.8%) | 28.05
+Random forest + allocator | 137/188 (72.9%) | 51 | 97/188 (51.6%) | 27.76
+Gradient boosting + allocator | 135/188 (71.8%) | 53 | 92/188 (48.9%) | 28.72
+Always requested + allocator | 133/188 (70.7%) | 55 | 105/188 (55.9%) | 29.08
+Per-course majority + allocator | 120/188 (63.8%) | 68 | 78/188 (41.5%) | 27.90
+Training-frequency random + allocator (20-seed mean) | 107.85/188 (57.4%) | 80.15 | 67.90/188 | 27.97
+
+All configurations had zero added physical-capacity violations and zero known
+timetable conflicts. All joint solves completed their optimization objectives.
+Department state was unchanged; the deployed system reproduced its saved result.
+
+INTERPRETATION
+Our pipeline supports the most courses and leaves the fewest unresolved reviews
+among these tested configurations: 158 versus 142 for the next-best access result.
+That is 16 more supported requests (+8.51 percentage points) on this cohort.
+Versus forest: +21 supported requests. Versus boosting: +23.
+Always-requested matches 105 exact CRNs versus ours 101, while supporting 25 fewer
+requests. Forest has a smaller occupancy gap (27.76 pp versus ours 28.68 pp),
+while supporting 21 fewer requests. Thus our system is not best on every metric.
+Under the agreed priority of course access before balance and exact matching,
+the observed trade-off favors our pipeline. This is a retrospective finding.
+
+DEFINITIONS
+Supported means a feasible new suggestion or an existing-registration confirmation;
+it is not an executed university registration. Our 158 = 150 new + 8 existing.
+Reviews remain unresolved, never counted as correct automatic rejections.
+Exact CRN matching and category prediction agreement are different measures.
+Occupancy spread is the mean per-course fullest-minus-least-full shared physical
+occupancy gap from the same reconstructed starting ledger. Lower is more even.
+Different grant totals limit interpretation of balance differences.
+
+HOW THIS DIFFERS FROM THE SCREENSHOT
+The earlier table reported predictor category agreement, not complete assignment
+performance. Our category score remains 127/188 (67.55%) because downstream
+assignment preserves the tree classification. That is not final-section accuracy.
+The fresh matched-input forest/boosting predictors use the current ten inputs.
+The older compute_baselines.py comparison used a wider base+competition menu,
+including estimated_openings; those old 126/188 and 121/188 values are not reused.
+Fresh forest category agreement: 122/188 (64.89%); boosting: 123/188 (65.43%).
+Previous base-input tree: 97/188; per-course majority: 101/188; always requested:
+128/188. The previous tree uses eleven base fields, so it is not a matched-input
+ablation of the selected ten-input tree. No estimated_openings is used here.
+
+REPRODUCTION
+1. Use model/requirements-selected-release.txt and the authorized prepared inputs.
+2. Run model/scripts/prepare_predictor_baselines.py with --run, --encoder-source,
+   --paired-inputs, --artifact and a new private --output path.
+3. In an isolated website evaluation DB, run manage.py audit_predictor_baselines
+   with --term, --predictions, --prepared-inputs, --department-decisions,
+   --expected-system-report and a new aggregate --output path.
+Private predictions, prepared tables and student identities are not published.
+results.json contains aggregate outcomes, recipes and source fingerprints only.
+
+LIMITATIONS
+Retrospective comparison; Fall previously inspected.
+Alternative recipes reused, not retuned on this Fall comparison.
+RF/boosting use the current ten inputs; older screenshot used a different input menu.
+Previous base-input tree uses eleven base fields, so is not a matched-input ablation.
+Twenty seeded random runs describe variation, not prospective confidence intervals.
+Classification agreement and allocated CRN agreement are different metrics.
+Staff reviews are unresolved, not counted as automatic correct rejections.
+No prospective selection, labor-saving or academic correctness claim.
+These alternate test pipelines are not deployed or selected automatically.
+
+FINAL SETTINGS AND UNCERTAINTY FOLLOW-UP
+See sensitivity.json. Four prespecified neighboring forest/boosting settings
+support 135, 140, 137 and 139 requests; our selected system remains at 158.
+All ten deterministic pipelines passed supplied safety checks and completed
+optimization. Two thousand paired student-cluster bootstrap draws give access
+differences (ours minus comparator, percentage points):
+- Previous base tree: +8.51, 95% interval [4.40,12.83].
+- Default forest: +11.17, interval [6.50,16.49].
+- Default boosting: +12.23, interval [7.57,17.28].
+- Always requested: +13.30, interval [8.33,18.97].
+All four sensitivity comparisons also have positive intervals in this cohort.
+These are retrospective conditional intervals, not future-semester guarantees;
+models are not refitted in each bootstrap draw. Settings were not selected to
+replace the deployed model. The bundled model/capsis_model/predictor_encoder.py
+removes the need for an external encoder source; --encoder-source is optional.

@@ -121,6 +121,7 @@ class Request(models.Model):
         CLASS = "class", "Class restriction"
         PREREQ = "prereq", "Pre-requisite / test score"
         MAJOR = "major", "Major restriction"
+        HOLD = "hold", "Hold restriction"
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -137,7 +138,7 @@ class Request(models.Model):
     )
     error_type = models.CharField(max_length=10, choices=ErrorType.choices)
     has_petition = models.BooleanField(default=False)
-    submitted_at = models.DateTimeField()
+    submitted_at = models.DateTimeField(null=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     granted_section = models.ForeignKey(
         Section, null=True, blank=True, on_delete=models.SET_NULL, related_name="granted_requests"

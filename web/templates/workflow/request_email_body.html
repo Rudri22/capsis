@@ -1,0 +1,20 @@
+{% load static %}
+    <div data-email-formatted style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#242124;">
+      {{ email_draft.message|linebreaks }}
+      {% if email_draft.note %}
+      <p><strong><em style="color:#b00020;">Note:</em> {{ email_draft.note }}</strong></p>
+      {% endif %}
+      <p style="margin:0 0 16px;">Regards,</p>
+      <p style="margin:0 0 12px;"><strong>T</strong> {{ email_draft.phone }}</p>
+      <p><a href="http://aub.edu.lb/"><img src="{% static 'images/ece-email-signature.png' %}" alt="American University of Beirut, Maroun Semaan Faculty of Engineering and Architecture" width="285" style="max-width:100%;height:auto;"></a></p>
+      <p><a href="https://www.aub.edu.lb/ece" style="color:#840034;"><strong>Department of Electrical and Computer Engineering</strong></a></p>
+      <p>
+        <a href="https://www.facebook.com/MSFEA.AUB/">Facebook</a> /
+        <a href="https://twitter.com/MSFEA_AUB">X</a> /
+        <a href="https://www.instagram.com/msfea_aub/">Instagram</a> /
+        <a href="https://www.linkedin.com/school/msfea-aub/">LinkedIn</a> /
+        <a href="https://www.youtube.com/@msfea_aub/playlists">YouTube</a><br>
+        <a href="http://www.aub.edu.lb/msfea"><strong>aub.edu.lb/msfea</strong></a>
+      </p>
+      <p><a href="http://aub.edu.lb/"><img src="{% static 'images/aub-email-seal.png' %}" alt="American University of Beirut seal" width="40" height="40" style="display:block;"></a></p>
+    </div>

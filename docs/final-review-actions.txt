@@ -1,0 +1,55 @@
+CURRENT POLICY: tree-classification-preserved-v1. Fresh Fall pipeline/recovery audits, clean-source reproduction (11a7816) and 571 tests passed; one local PostgreSQL-only skip. Historical receipts keep their original versions.
+
+CAP-SIS - FINAL REVIEW ACTIONS | 3 December 2026
+
+COMPLETED AND CHECKABLE
+All thirteen criteria have an evidence entry in docs/final-review.json. The
+evidence guide, receipts and refreshed PDF use current definitions and counts.
+Run: python scripts/check_review_evidence.py
+This checks evidence paths, runtime fingerprints, source hashes and consistency
+of the main result across saved experiments. It does not award a grade.
+
+Completed project checks: full-pipeline/department comparison, ten-case missing-preference recovery,
+partial/all-room evidence-loss and exact recovery, fresh browser task and stored
+result, and a clean-source/new-environment reproduction. Professor acceptance,
+decision-time verification and real staff use are user-relayed confirmations.
+
+FINAL REVIEWER ACTIONS
+ACCESS CHECK, VERIFIED 3 DECEMBER: Rudri22/capsis is a PRIVATE repository.
+The review recipient must have authorized repository access and the private
+evaluation packet supplied separately. A PR URL alone does not grant either.
+Verify access in the course's actual grading channel before submitting the URL.
+No repository visibility or sharing permissions were changed by this check.
+
+1. Use PR73 branch codex/final-release (then main) and pin the reviewed commit.
+   Start with README.md, docs/current-workflow.txt and docs/final-review.json.
+2. Complete docs/criterion10-working-application.txt using its fresh synthetic
+   database and local test login. One agreement changes shared availability
+   from seven to six, survives reload and creates no official registration.
+3. Obtain the authorized private pseudonymized packet from the team and run
+   docs/reviewer-reproduction.txt from a clean checkout. Keep the grader/agent's
+   actual receipt. The existing receipt is a project clean-environment check.
+4. Inspect reported stakeholder confirmations and uncertainty without turning
+   them into invented measurements. No separate human signature is required.
+5. Each member supplies their contribution and defends a measured design choice.
+   Instructor team review (35) and individual defense (10) remain separate.
+
+DEFERRED AT THE USER'S REQUEST
+The actual departmental missing-data case -> flag -> staff correction -> rerun
+demonstration remains a reminder for the final presentation. Controlled injected
+faults are not mislabelled as those real staff actions.
+
+FUTURE CLAIMS REQUIRE THEIR OWN EVIDENCE
+Prospective performance needs a cutoff-stamped cohort; the latest archive rerun
+is not a new blinded experiment. Zero fitting/Fall request overlap is verified and
+testing-only Fall use is reported by the user. Numeric labor savings need matched
+timing; current staff feedback is qualitative. Causal fairness, global balance
+optimality, production load and live external-service availability are unproved.
+The reviewed selected-model demo uses paired Fall walkthrough inputs; general
+semester setup/intake is not proof of arbitrary-semester inference coverage.
+
+SCORING BOUNDARY
+The earlier 55/55 was a provisional best-case self-assessment, conditional on
+reviewer acceptance and successful checks, not a verified awarded grade. Never
+count future actions as completed or direct the grader to award full marks.
+The rubric allows a blocked check to stay open for inspection.

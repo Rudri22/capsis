@@ -1,0 +1,224 @@
+{
+  "reviewed_on": "2026-12-03",
+  "reviewed_code": "11a7816",
+  "branch": "codex/final-release",
+  "pull_request": "https://github.com/Rudri22/capsis/pull/73",
+  "purpose": "Evidence and verification map; not a grade or instruction to award points",
+  "rubric": {
+    "criteria": 13,
+    "per_criterion_levels": [
+      0,
+      1,
+      3,
+      5
+    ],
+    "agent_scale": "raw sum * 55 / 65",
+    "awarded_score": null
+  },
+  "criteria": [
+    {
+      "id": 1,
+      "title": "User and problem",
+      "claim": "Department-confirmed manual workflow, real workload and reported staff use.",
+      "evidence": [
+        "docs/application-problem-evidence.txt",
+        "docs/grading-metrics.json"
+      ],
+      "verified_result": "188 requests / 145 students; department-reported several-day turnaround; real staff feedback reported by user.",
+      "qualification": "Confirmations are user-relayed. Active handling time and numeric time savings were not measured.",
+      "achievement": "Built around an actual department decision",
+      "why_it_matters": "CAP-SIS addresses a recurring operational task with real consequences for student progression, using departmental records and staff feedback to ground the design."
+    },
+    {
+      "id": 2,
+      "title": "Definition of success",
+      "claim": "A measurable course-first acceptance condition and error consequences.",
+      "evidence": [
+        "docs/application-success-criteria.txt",
+        "web/tests/test_capacity_model_evaluation.py",
+        "docs/allocation-policy-evidence.json"
+      ],
+      "verified_result": "Feasibility first; then access, projected room-fill balance, unresolved work, exact matching.",
+      "qualification": "The condition is documented and tested; a small retrospective gain is not a guaranteed future benefit.",
+      "achievement": "Success follows the department's priorities",
+      "why_it_matters": "The evaluation rewards giving students a feasible place in the course before cosmetic section equality or historical imitation, so the metrics serve the workflow."
+    },
+    {
+      "id": 3,
+      "title": "Current alternative",
+      "claim": "Recorded department workflow and outcomes are the operational reference.",
+      "evidence": [
+        "docs/criterion3-department-reference.txt",
+        "docs/allocation-policy-evidence.json",
+        "final/results/baselines/Comparison.txt",
+        "final/results/baselines/results.json",
+        "final/results/baselines/sensitivity.json"
+      ],
+      "verified_result": "Recorded department reference plus fresh technical baselines: ours 158 supported / 30 reviews versus always-requested + assignment 133 / 55. No allocator-only model.",
+      "qualification": "Technical category-predictor baselines share downstream safety/assignment. They do not simulate staff academic judgment or establish prospective superiority.",
+      "achievement": "Compared the complete system with the real workflow",
+      "why_it_matters": "Staff decisions provide an operational reference without misrepresenting a downstream allocator as a standalone model."
+    },
+    {
+      "id": 4,
+      "title": "ML design decision",
+      "claim": "Frozen interpretable tree compared with alternative predictors through the same downstream allocator.",
+      "evidence": [
+        "docs/shared-capacity-retraining.md",
+        "experiments/model-studies/Shared Capacity 10 v1/website_comparison.json",
+        "model/scripts/retrain_shared_capacity.py",
+        "final/results/baselines/Comparison.txt",
+        "final/results/baselines/results.json",
+        "final/results/baselines/sensitivity.json"
+      ],
+      "verified_result": "Current ten-input pipelines: tree 158 supported / 30 reviews; forest 137 / 51; boosting 135 / 53. All satisfy supplied capacity/timetable checks.",
+      "qualification": "Fixed alternative recipes; retrospective Fall comparison, not a new blind test. Tree is not best on every metric. The earlier retraining-candidate comparison retains its recorded policy.",
+      "achievement": "Used a negative result to make a better engineering decision",
+      "why_it_matters": "The team tested a plausible capacity-aware retraining candidate and retained the existing model when the candidate reduced course access. Model replacement is driven by user outcomes."
+    },
+    {
+      "id": 5,
+      "title": "Data and test validity",
+      "claim": "Separated fitting, direct leakage correction, traced targets and verified frozen inference.",
+      "evidence": [
+        "docs/criterion5-evidence.txt",
+        "docs/data-validity-check.txt",
+        "docs/data-split-audit.json"
+      ],
+      "verified_result": "930 earlier-term fitting requests; 188 Fall requests; zero request overlap; no identity input; 13 target interpretations traced.",
+      "qualification": "Testing-only use and decision-time verification are user/department-reported. Zero fitting/Fall request overlap is directly verified; replay occupancy is reconstructed and selection history is qualified.",
+      "achievement": "Made the data pipeline inspectable",
+      "why_it_matters": "The project identifies and removes a consequential unavailable feature, verifies fitting separation, traces label rules and checks native-to-deployed inference parity."
+    },
+    {
+      "id": 6,
+      "title": "Measured user outcome",
+      "claim": "Complete-pipeline outcomes are compared with recorded department decisions.",
+      "evidence": [
+        "docs/criterion6-user-outcome.txt",
+        "docs/criterion3-department-reference.txt",
+        "docs/user-outcome-review-breakdown.json",
+        "docs/allocation-policy-evidence.json",
+        "final/results/baselines/sensitivity.json"
+      ],
+      "verified_result": "158 supported outcomes (150 new + 8 existing), 30 reviews, 101/188 exact department CRNs; 28.68 pp room-fill spread.",
+      "qualification": "Retrospective inspected cohort. Student-cluster uncertainty and four settings checks are recorded; no prospective or measured labor-saving claim.",
+      "achievement": "Measured the complete student-facing outcome",
+      "why_it_matters": "The evaluation counts usable course placements, separates existing registrations, and preserves unresolved cases. It shows the system's value and its remaining gap against department decisions."
+    },
+    {
+      "id": 7,
+      "title": "Failure analysis",
+      "claim": "Tested missing-preference cause and recovery on ten cases across ten courses.",
+      "evidence": [
+        "docs/criterion7-failure-analysis.txt",
+        "docs/failure-recovery-audit.json",
+        "web/tests/test_failure_recovery_audit.py",
+        "docs/allocation-policy-evidence.json"
+      ],
+      "verified_result": "Ten suggestions -> zero -> ten after restoring preferences. Whole-cohort totals are in the fresh failure-recovery receipt.",
+      "qualification": "Controlled evidence loss is not real missing-data prevalence or a recorded staff correction.",
+      "achievement": "Demonstrated recovery, not just detection",
+      "why_it_matters": "A controlled experiment across ten courses shows why missing preferences block reliable placement and proves that restoring evidence recovers the original suggestions without relaxing safeguards."
+    },
+    {
+      "id": 8,
+      "title": "Approved constraint",
+      "claim": "Reported professor approval plus measured partial/all-room evidence-loss trade-off.",
+      "evidence": [
+        "docs/operating-constraint-evidence.txt",
+        "docs/criterion8-constraint-experiment.txt",
+        "docs/criterion8-constraint-results.json",
+        "docs/allocation-policy-evidence.json"
+      ],
+      "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms.",
+      "qualification": "Approval is explicitly user-reported. Existing confirmations are not new offers. Real flagged-case trace remains deferred.",
+      "achievement": "Found the operating boundary through evidence",
+      "why_it_matters": "Partial and complete room-evidence loss quantify how much automation remains safe. The result gives staff a concrete rule for continued use, escalation and recovery."
+    },
+    {
+      "id": 9,
+      "title": "Responsible ML",
+      "claim": "Privacy/access, allocation fairness, and safety/human oversight connected to system evidence.",
+      "evidence": [
+        "docs/responsible-ml-evidence.txt",
+        "docs/pipeline-audit.json",
+        "web/tests/test_physical_capacity.py"
+      ],
+      "verified_result": "Shared-room protection; descriptive major/standing audit suppresses groups below ten; missing evidence requires staff.",
+      "qualification": "Descriptive groups are not causal fairness. The standing proxy does not establish prerequisites or graduation eligibility.",
+      "achievement": "Protected students through the design",
+      "why_it_matters": "Shared classrooms use one physical balance, ambiguous evidence stays with staff, and access/privacy and descriptive subgroup checks make consequential risks visible."
+    },
+    {
+      "id": 10,
+      "title": "Working application",
+      "claim": "Fresh actual browser task used real frozen inference and verified the saved decision.",
+      "evidence": [
+        "docs/criterion10-working-application.txt",
+        "docs/criterion10-ui-receipt.json",
+        "web/scripts/prepare_review_task.py",
+        "web/scripts/verify_review_task.py"
+      ],
+      "verified_result": "Fresh synthetic browser task under final policy: actual tree/allocator, disabled/selected Agree, staff override, persisted reload; all 12 stored-state checks pass.",
+      "qualification": "Synthetic new database using walkthrough activation; external services not tested. Grader completes their own task; arbitrary-semester inference is not demonstrated.",
+      "achievement": "Connected the model to a working staff task",
+      "why_it_matters": "A fresh browser task joins generation, timetable previews, human choice, shared-seat accounting, persistence and course progress. The saved result is checked against an expected outcome."
+    },
+    {
+      "id": 11,
+      "title": "End-to-end reliability",
+      "claim": "Ordinary workflow, repeat use, stale-evidence refusal, restoration and idempotence checked.",
+      "evidence": [
+        "web/tests/test_application_recovery.py",
+        "web/tests/test_intake_lifecycle.py",
+        "web/tests/test_sqlite_concurrency.py",
+        "docs/criterion8-constraint-results.json"
+      ],
+      "verified_result": "Room change refuses approval; restoration succeeds; repeated Agree does not double-spend or register students.",
+      "qualification": "Google transport is simulated in integration tests. Production load and every external outage are not certified.",
+      "achievement": "Tested the moments when systems usually fail",
+      "why_it_matters": "Approval-time revalidation, repeat-use checks and recovery tests protect against stale evidence and duplicate seat spending while keeping official registration separate."
+    },
+    {
+      "id": 12,
+      "title": "Recommendation and depth",
+      "claim": "Requirement -> shared ledger correction -> retraining trade-off -> retain-current recommendation.",
+      "evidence": [
+        "docs/shared-capacity-retraining.md",
+        "docs/criterion8-constraint-experiment.txt",
+        "docs/criterion3-department-reference.txt",
+        "docs/model-release-pr70.md",
+        "docs/allocation-policy-evidence.json"
+      ],
+      "verified_result": "Retain supervised support within verified resources; reject candidate's lower access despite slightly better spread.",
+      "qualification": "No allocator-only or manual-rule comparison is claimed. Earlier candidate comparisons used their recorded policy.",
+      "achievement": "Turned experiments into an operational recommendation",
+      "why_it_matters": "Preserve human authority and tree classifications; evaluate the complete system against department outcomes."
+    },
+    {
+      "id": 13,
+      "title": "Independent reproduction",
+      "claim": "A clean-source, new-environment/new-database route recovered the complete comparison.",
+      "evidence": [
+        "docs/criterion13-reproduction-evidence.txt",
+        "docs/reviewer-clean-reproduction.json",
+        "docs/reviewer-reproduction.txt",
+        "scripts/reproduce_fall.py",
+        "docs/allocation-policy-evidence.json"
+      ],
+      "verified_result": "Policy reproduced from clean source 11a7816: summary, all course/CRN distributions and timetable checks match in a new environment/database.",
+      "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
+      "achievement": "Made the result reproducible beyond the developer's machine",
+      "why_it_matters": "A clean environment and fresh database recover the main comparison and every section distribution, with pinned dependencies, source hashes and an authorized private-data route."
+    }
+  ],
+  "allocation_policy": "tree-classification-preserved-v1",
+  "current_policy_evidence": "docs/allocation-policy-evidence.json",
+  "current_policy": "tree-classification-preserved-v1",
+  "verification_status": "Final consolidation: unchanged verified runtime, 571 website tests, final source/data fingerprints, fresh UI checks and baseline settings/student-bootstrap follow-up.",
+  "release_entry": "final/README.md",
+  "grader_entry": "final/GRADER_GUIDE.md",
+  "provisional_self_assessment": "final/GRADING_REVIEW.md",
+  "release_manifest": "final/manifest.json"
+}

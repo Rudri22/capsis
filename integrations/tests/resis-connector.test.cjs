@@ -35,3 +35,14 @@ test('unavailable semester reports the mismatch without fetching another semeste
  assert.match(result.error,/Spring 2027-2028 is not available/);
  assert.equal(observed,null);
 });
+
+test('malformed messages are ignored and closed callers do not trigger an unhandled reply',async()=>{
+ assert.equal(listener(null,{id:'test'},()=>assert.fail()),undefined);
+ assert.equal(listener({action:'readCourses'},undefined,()=>assert.fail()),undefined);
+ let replies=0;
+ listener({action:'readCourses',term:'202720'},{id:'test'},()=>{
+  replies++;throw new Error('Message port closed');
+ });
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(replies,1);
+});

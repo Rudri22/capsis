@@ -7,7 +7,7 @@ import secrets
 import time
 
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -86,10 +86,17 @@ def correction_rows(source, term):
 @permission_needed("core.upload_data")
 @never_cache
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def workspace(request):
     term = term_for(request)
     if not term:
         return redirect("core:home")
+    if request.method == "POST":
+        term = Term.objects.select_for_update().get(pk=term.pk)
+    if services.setup_locked(term):
+        if request.method == "POST":
+            raise PermissionDenied("Semester setup is complete and locked.")
+        return redirect("workflow:semester_settings_hub", pk=term.pk)
     rows, preview, error = None, None, None
     editing_section = None
     if request.method == "POST":
@@ -107,7 +114,7 @@ def workspace(request):
                     request.GET.get("return_to") == "course"
                     and not term.sections.filter(
                         course__code=request.GET.get("course"),
-                        course_id__in=services.budget_family(term, section.course_id),
+                        course_id__in=services.course_family(term, section.course_id),
                     ).exists()
                 ):
                     raise Http404

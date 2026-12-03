@@ -8,6 +8,7 @@ from .google_models import GoogleFormResponse
 class GoogleIntakeConnection(models.Model):
     term = models.OneToOneField("core.Term", on_delete=models.PROTECT, related_name="google_intake")
     deployment_url = models.URLField(max_length=600, blank=True)
+    public_url = models.URLField(max_length=600, blank=True)
     spreadsheet_id = models.CharField(max_length=200, blank=True)
     definition_digest = models.CharField(max_length=64, blank=True)
     accepting = models.BooleanField(default=False)
@@ -22,7 +23,8 @@ class GoogleIntakeConnection(models.Model):
 
     @property
     def responder_url(self):
-        return f"{self.deployment_url}?term={self.term.code}" if self.deployment_url else ""
+        base = self.public_url or self.deployment_url
+        return f"{base}?term={self.term.code}" if base else ""
 
 
 class GoogleIntakeResponse(models.Model):

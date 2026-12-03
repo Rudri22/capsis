@@ -1,0 +1,41 @@
+HISTORICAL POLICY REPORT. The current allocation-policy rerun is in
+docs/allocation-policy-evidence.json; earlier measurements below remain dated evidence.
+
+HISTORICAL POLICY REPORT. The current allocation-policy rerun is in
+docs/allocation-policy-evidence.json; earlier measurements below remain dated evidence.
+
+CAP-SIS - FINAL SUBMISSION CHECK
+3 December 2026 | Reviewed source fcbb27971f4668b147c822860591ecf1c03b0875
+
+CHECKED
+- Git working tree was clean at the start of this check; PR72 is open on the
+  intended codex/fall-walkthrough-website branch.
+- GitHub CI run 47080719474 completed successfully on the reviewed source.
+- All eighteen public evidence-integrity checks passed.
+- The four private reviewer-packet payloads match their recorded SHA-256 hashes.
+- Sixteen targeted reviewer-packet, recovery, baseline and rollback tests passed.
+- Whole-web and final-review script lint passed. No production inference,
+  university registration, model weight or real semester was changed.
+
+FIXED HANDOFF GAP
+The repository is private. README.md, docs/reviewer-reproduction.txt and
+docs/final-review-actions.txt now explicitly require authorized access for the
+course's actual grading account/channel. A PR URL alone grants no access.
+Private evaluation data must be provided separately through the approved channel.
+No public upload, message to another person, visibility change or permission grant
+was performed. Recipient authorization is not inferred from the team's access.
+
+FRESH CURRENT-SOURCE REPRODUCTION
+The latest source was extracted from Git without a .env, existing database or
+application credentials. The official runner created a new Python environment,
+installed the locked dependencies, loaded a fresh database and executed the real
+frozen tree and downstream allocator. Its aggregate receipt is
+docs/final-check-reproduction.json. Read its checks, not a prefilled success claim.
+This is another project verification run, not the grader's own independent action.
+
+REMAINING EXTERNAL CHECKS
+Confirm that the actual grading account can read this private source and obtain
+the authorized packet. The grader completes the prepared fresh interface task and
+independent rerun; preserve their actual result. The real departmental flagged-
+case/correction demonstration remains deferred. These actions are not marked
+complete by this project check, and no grade is awarded in advance.

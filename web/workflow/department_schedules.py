@@ -24,6 +24,17 @@ MAX_BYTES = 20 * 1024 * 1024
 MAX_ROWS = 100000
 SCHEDULE_FIELDS = {"schedule_status", "current_schedule", "other_courses"}
 
+# Verified bytes for the Fall rehearsal workbook and its three correction files.
+# Keep recognition stable when resetting the local semester's audit history.
+FALL_WALKTHROUGH_SCHEDULE_DIGESTS = frozenset(
+    {
+        "5b46fa21d6eb597c5bb0e84882dbbcd27c8aed0acdb1911f7bba24543d899014",
+        "113ea9f8a72a20fd8529407646c3b58f1573ac7285b8f39147c73d612122e524",
+        "c13716fa808fe906f3d8ba0a4ce5e0cfdacb7dd2cd52b96860f5768e9d306c52",
+        "9b8cc1fcdf69374493748cb3983b752528d4a3241dd0a8e2c2de5e78d329e4cc",
+    }
+)
+
 
 def student_key(value):
     value = scalar(value)
@@ -188,7 +199,10 @@ def preview(raw, name, term):
         record = records.setdefault(key, {"key": key, "crns": [], "profile": profile})
         if record["profile"] != profile:
             issue(f"Row {number}: conflicting student major/class values.")
+        department = scalar(row.get("deptcode"))
         if not crn:
+            if department:
+                record.setdefault("department_codes", {}).setdefault(crn, department)
             blanks.add(key)
             continue
         if not re.fullmatch(r"[0-9]{5}", crn):
@@ -199,6 +213,8 @@ def preview(raw, name, term):
             continue
         pairs.add((key, crn))
         record["crns"].append(crn)
+        if department:
+            record.setdefault("department_codes", {})[crn] = department
         if not catalog:
             continue
         section = catalog.get(crn)
@@ -213,13 +229,18 @@ def preview(raw, name, term):
             section["number"]
         ).lstrip("0"):
             issue(f"Row {number}: CRN {crn} section number differs from RESIS.")
-        if not section["meetings"]:
+        if section.get("meetings_need_review"):
+            issue(
+                f"Row {number}: Verify the RESIS meeting schedule for CRN {crn} before importing."
+            )
+        elif not section["meetings"] or section.get("has_time_without_days"):
             timing_reviews[crn] = {
                 "crn": crn,
                 "course": section["course"],
                 "section": section["number"],
+                **({"has_time_without_days": True} if section.get("has_time_without_days") else {}),
             }
-        elif any(
+        if any(
             not m["days"] or m["start"] is None or m["end"] is None or m["end"] <= m["start"]
             for m in section["meetings"]
         ):
@@ -234,6 +255,20 @@ def preview(raw, name, term):
 
 @transaction.atomic
 def apply(report, term, actor, captured_at, no_fixed_crns=None):
+    if term.workflow.automate_intake:
+        from .intake_lifecycle import collection_state
+
+        if collection_state(term)["stage"] not in (
+            "schedules",
+            "responses",
+            "ready",
+            "empty",
+            "schedule_excel",
+        ):
+            raise ValidationError(
+                "Wait for the request form to close and responses to sync "
+                "before importing schedules."
+            )
     term = Term.objects.select_for_update().get(pk=term.pk)
     if term.workflow.forms_open or term.plans.exists():
         raise ValidationError(
@@ -284,16 +319,11 @@ def apply(report, term, actor, captured_at, no_fixed_crns=None):
             )
         return batch, False
     links = {}
-    for submission in StudentSubmission.objects.filter(request__term=term).select_related(
-        "request"
-    ):
-        for answer in submission.answers:
-            if answer["id"] == "student_id":
-                try:
-                    key = student_key(answer["value"])
-                    links.setdefault(key, set()).add(submission.request.student_id)
-                except ValidationError:
-                    pass
+    reconstructed = report["digest"] in reconstruction_digests(term)
+    if not reconstructed:
+        links = request_schedule_links(term)
+        for key, student in eligible_replay_schedule_links(term, captured_at).items():
+            links.setdefault(key, set()).add(student)
     for record in report["records"]:
         matches = links.get(record["key"], set())
         if len(matches) > 1:
@@ -301,6 +331,8 @@ def apply(report, term, actor, captured_at, no_fixed_crns=None):
                 "A student ID links to multiple CAP-SIS students. Review identity before importing."
             )
         current = DepartmentSchedule.objects.filter(term=term, student_key=record["key"]).first()
+        if reconstructed and current and current.student_id:
+            raise ValidationError("A reconstructed schedule cannot replace a verified timetable.")
         bound = next(iter(matches), current.student_id if current else None)
         if (
             bound
@@ -320,7 +352,14 @@ def apply(report, term, actor, captured_at, no_fixed_crns=None):
                 "batch": batch,
                 "student_id": bound,
                 "crns": sorted(record["crns"]),
-                "profile": record["profile"],
+                "profile": {
+                    **record["profile"],
+                    **(
+                        {"department_codes": record["department_codes"]}
+                        if record.get("department_codes")
+                        else {}
+                    ),
+                },
             },
         )
         bind_core(saved)
@@ -350,7 +389,9 @@ def resolved_sections(schedule, catalog=None, core=None):
             SimpleNamespace(
                 pk=local.pk if local else f"resis:{crn}",
                 crn=crn,
-                no_fixed_time=crn in schedule.batch.stats.get("no_fixed_crns", []),
+                no_fixed_time=(
+                    not source["meetings"] and crn in schedule.batch.stats.get("no_fixed_crns", [])
+                ),
                 number=source["number"],
                 course=SimpleNamespace(code=source["course"]),
                 course_id=local.course_id if local else None,
@@ -395,6 +436,33 @@ def resolved_for_term(term):
     return result
 
 
+def review_schedule(student, term):
+    """Resolve the same schedule for timetable review and section validation."""
+    requires_schedules = hasattr(term, "setup") and term.setup.form_schema.get(
+        "department_schedules"
+    )
+    linked_schedule = False
+    reconstructed = None
+    if requires_schedules:
+        saved = (
+            term.department_schedules.filter(student=student)
+            .select_related("batch__snapshot")
+            .first()
+        )
+        linked_schedule = bool(saved and catalog_matches([saved], term.resis_snapshots.first()))
+        if not linked_schedule:
+            reconstructed = reconstructed_schedules(term).get(student.pseudonym)
+        current = (
+            resolved_sections(saved if linked_schedule else reconstructed)
+            if (linked_schedule or reconstructed)
+            else []
+        )
+    else:
+        current = student_sections(student, term)
+    missing_schedule = bool(requires_schedules and not (linked_schedule or reconstructed))
+    return current, linked_schedule, reconstructed, missing_schedule
+
+
 def student_sections(student, term, cache=None):
     if cache is not None:
         if student.pk in cache:
@@ -410,12 +478,185 @@ def student_sections(student, term, cache=None):
     return list(student.current_sections.filter(term=term).prefetch_related("meetings"))
 
 
+def request_schedule_links(term):
+    links = {}
+    submissions = StudentSubmission.objects.filter(request__term=term).values_list(
+        "request__student_id", "answers"
+    )
+    for student_id, answers in submissions:
+        for answer in answers:
+            if answer["id"] == "student_id":
+                try:
+                    links.setdefault(student_key(answer["value"]), set()).add(student_id)
+                except ValidationError:
+                    continue
+    return links
+
+
+def schedule_match_preview(term, report):
+    """Count only matches by verified ID or a saved, current-snapshot link."""
+    incoming = {record["key"] for record in report["records"]}
+    requesting = set(term.requests.values_list("student_id", flat=True))
+    if report["digest"] in reconstruction_digests(term):
+        keys = replay_identity_keys(term)
+        matched = sum(key in incoming for key in keys.values())
+        return {
+            "matched": matched,
+            "unmatched": len(requesting) - matched,
+            "reconstructed": True,
+        }
+    saved = dict(
+        term.department_schedules.filter(batch__snapshot_id=report["snapshot_id"]).values_list(
+            "student_key", "student_id"
+        )
+    )
+    links = request_schedule_links(term)
+    matched = {student for student in saved.values() if student in requesting}
+    for key in incoming:
+        students = links.get(key, set())
+        if len(students) == 1 and (saved.get(key) is None or saved[key] in students):
+            matched.update(students)
+
+    # Google copies can be waiting to become requests until the ID can be matched.
+    pending = set()
+    connection = getattr(term, "google_intake", None)
+    if connection:
+        answers = connection.copies.filter(
+            state="copied", request__isnull=True, email_verified=True
+        ).values_list("payload__answers", flat=True)
+        for answer in answers:
+            if isinstance(answer, dict):
+                try:
+                    key = student_key(answer.get("student_id"))
+                except ValidationError:
+                    continue
+                if key not in links and saved.get(key) not in requesting:
+                    pending.add(key)
+    known_matches = len(matched) + len(pending & (incoming | saved.keys()))
+    return {"matched": known_matches, "unmatched": len(requesting) + len(pending) - known_matches}
+
+
+def unmatched_requests(term):
+    return term.requests.exclude(student__department_schedules__term=term)
+
+
+def replay_identity_keys(term):
+    from .models import Audit
+
+    match = Audit.objects.filter(term=term, action="historical_replay_identity_match").first()
+    return match.data["schedule_keys"] if match else {}
+
+
+def reconstruction_digests(term):
+    """Fingerprints of registration files recorded as reconstructed demo inputs."""
+    from .demo_tree import available
+
+    digests = set(
+        term.audit_set.filter(action="historical_demo_registrations").values_list(
+            "data__sha256", flat=True
+        )
+    )
+    if available(term) and replay_identity_keys(term):
+        digests.update(FALL_WALKTHROUGH_SCHEDULE_DIGESTS)
+    return digests
+
+
+def reconstructed_schedules(term):
+    """Resolve trusted demo IDs separately from verified schedule bindings."""
+    digests = reconstruction_digests(term)
+    if not digests:
+        return {}
+    by_key = {key: pseudonym for pseudonym, key in replay_identity_keys(term).items()}
+    rows = list(
+        term.department_schedules.filter(
+            batch__digest__in=digests, student_key__in=by_key
+        ).prefetch_related("batch__snapshot")
+    )
+    if rows and catalog_matches(rows, term.resis_snapshots.first()):
+        return {by_key[row.student_key]: row for row in rows}
+    return {}
+
+
+def eligible_replay_schedule_links(term, captured_at):
+    keys = replay_identity_keys(term)
+    if not keys:
+        return {}
+    archive = term.requests.filter(student__pseudonym__in=keys)
+    earliest = (
+        archive.filter(submitted_at__isnull=False)
+        .order_by("submitted_at")
+        .values_list("submitted_at", flat=True)
+        .first()
+    )
+    if earliest is None or captured_at > earliest:
+        return {}
+    return {
+        keys[pseudonym]: student_id
+        for pseudonym, student_id in archive.values_list("student__pseudonym", "student_id")
+        .order_by()
+        .distinct()
+    }
+
+
+def replay_identity_coverage(term):
+    """Compare recovered archive identities with this term's uploaded registrations."""
+    keys = replay_identity_keys(term)
+    if not keys:
+        return {}, 0
+    uploaded = set(
+        term.department_schedules.filter(student_key__in=keys.values()).values_list(
+            "student_key", flat=True
+        )
+    )
+    coverage = {pseudonym: key in uploaded for pseudonym, key in keys.items()}
+    return coverage, sum(coverage.values())
+
+
+def catalog_matches(rows, latest):
+    """Only changes affecting saved registrations require a new review."""
+    if not latest or not latest.applied:
+        return False
+
+    def timetable_signature(section):
+        times = sorted((m["days"], m["start"], m["end"]) for m in section["meetings"])
+        return (
+            section["course"],
+            section["number"],
+            times,
+            bool(section.get("has_time_without_days")),
+            bool(section.get("meetings_need_review")),
+        )
+
+    crns_by_snapshot = {}
+    snapshots = {}
+    for row in rows:
+        if row.batch.snapshot_id != latest.pk:
+            snapshots[row.batch.snapshot_id] = row.batch.snapshot
+            crns_by_snapshot.setdefault(row.batch.snapshot_id, set()).update(row.crns)
+    if not snapshots:
+        return True
+    current = {section["crn"]: timetable_signature(section) for section in latest.courses}
+    for snapshot_id, snapshot in snapshots.items():
+        previous = {
+            section["crn"]: timetable_signature(section)
+            for section in snapshot.courses
+            if section["crn"] in crns_by_snapshot[snapshot_id]
+        }
+        if any(
+            crn not in current or current[crn] != previous.get(crn)
+            for crn in crns_by_snapshot[snapshot_id]
+        ):
+            return False
+    return True
+
+
 def readiness(term):
     latest = term.resis_snapshots.first()
-    rows = term.department_schedules.select_related("batch").all()
+    rows = term.department_schedules.all()
     present = bool(latest and latest.applied and rows.exists())
-    stale = present and rows.exclude(batch__snapshot=latest).exists()
-    missing = term.requests.exclude(student__department_schedules__term=term).exists()
+    earlier = rows.exclude(batch__snapshot=latest).prefetch_related("batch__snapshot")
+    stale = present and not catalog_matches(earlier, latest)
+    missing = unmatched_requests(term).exists()
     return present and not stale and not missing, (
         "Upload department schedules after requests close, using this semester's RESIS catalog."
         if not present
@@ -432,8 +673,12 @@ def identity_for(copy, term, existing_student=None, answers=None):
     if answers is None:
         answers = copy.payload.get("answers", {})
     key = student_key(answers.get("student_id"))
-    schedule = DepartmentSchedule.objects.filter(term=term, student_key=key).first()
-    if not schedule:
+    schedule = (
+        DepartmentSchedule.objects.filter(term=term, student_key=key)
+        .select_related("batch")
+        .first()
+    )
+    if not schedule or schedule.batch.digest in reconstruction_digests(term):
         return None
     if existing_student:
         if (
@@ -467,9 +712,15 @@ def identity_for(copy, term, existing_student=None, answers=None):
         klass, level = levels.get(
             schedule.profile.get("class") or answers.get("year_level", ""), ("", 0)
         )
-        major = {"ECMP": "CCE", "EECE": "ECE", "CCE": "CCE", "ECE": "ECE", "CSE": "CSE"}.get(
-            schedule.profile.get("major") or answers.get("major", "")
-        )
+        major = {
+            "ECMP": "CCE",
+            "EECE": "ECE",
+            "CCE": "CCE",
+            "ECE": "ECE",
+            "CSE": "CSE",
+            "CSEN": "CSE",
+            "ECMP/CSEN": "CSE",
+        }.get(schedule.profile.get("major") or answers.get("major", ""))
         if not klass or not major:
             raise ValidationError(
                 "Review the student's major and class standing in the department file."

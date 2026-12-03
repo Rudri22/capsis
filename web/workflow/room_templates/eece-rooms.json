@@ -1,0 +1,377 @@
+{
+  "source": "Rooms 202620.xlsx",
+  "sheet": "202620",
+  "rooms": [
+    {
+      "room": "IOEC 402",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 422",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 302",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 203",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 217",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 213",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 205",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 215",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 207",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "SRB 201",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Computer Lab",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 202",
+      "capacity": 40,
+      "status": "confirmed",
+      "room_type": "Teaching Learning Studio",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 216",
+      "capacity": 40,
+      "status": "confirmed",
+      "room_type": "Teaching Learning Studio",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 217",
+      "capacity": 40,
+      "status": "confirmed",
+      "room_type": "Teaching Learning Studio",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 225",
+      "capacity": 40,
+      "status": "confirmed",
+      "room_type": "Teaching Learning Studio",
+      "notes": ""
+    },
+    {
+      "room": "SRB 404",
+      "capacity": 36,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "ARCH 101",
+      "capacity": 35,
+      "status": "uncertain",
+      "room_type": "Classroom",
+      "notes": "35 on the system, but it's 45"
+    },
+    {
+      "room": "ARCH 110",
+      "capacity": 35,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 312",
+      "capacity": 40,
+      "status": "confirmed",
+      "room_type": "E-Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 208",
+      "capacity": 42,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 209",
+      "capacity": 42,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 224C",
+      "capacity": 43,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 110",
+      "capacity": 45,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 224A",
+      "capacity": 45,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 224B",
+      "capacity": 45,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 518",
+      "capacity": 47,
+      "status": "confirmed",
+      "room_type": "E-Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 203",
+      "capacity": 48,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 201",
+      "capacity": 48,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 205",
+      "capacity": 48,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 109",
+      "capacity": 48,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 107",
+      "capacity": 59,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "SRB 413",
+      "capacity": 50,
+      "status": "confirmed",
+      "room_type": "E-Classroom",
+      "notes": ""
+    },
+    {
+      "room": "MAMC 207",
+      "capacity": 50,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 211",
+      "capacity": 60,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 111",
+      "capacity": 60,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 204",
+      "capacity": 60,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 212",
+      "capacity": 60,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "BECHTA 202",
+      "capacity": 80,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 210-A",
+      "capacity": 80,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 210-B",
+      "capacity": 80,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 224ABC",
+      "capacity": 133,
+      "status": "confirmed",
+      "room_type": "Classroom",
+      "notes": ""
+    },
+    {
+      "room": "ARCH 106",
+      "capacity": 134,
+      "status": "confirmed",
+      "room_type": "Auditorium",
+      "notes": ""
+    },
+    {
+      "room": "MAMC ELH",
+      "capacity": 200,
+      "status": "confirmed",
+      "room_type": "Auditorium",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 418",
+      "capacity": 12,
+      "status": "uncertain",
+      "room_type": "Specialized Space",
+      "notes": "Capacity marked 12? in the department list."
+    },
+    {
+      "room": "IOEC 502",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 510",
+      "capacity": 22,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 511",
+      "capacity": 22,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 521",
+      "capacity": 22,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 522",
+      "capacity": 20,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "IOEC 524",
+      "capacity": 12,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "RGB 104",
+      "capacity": 9,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "RGB 105",
+      "capacity": 9,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "RGB 207",
+      "capacity": 9,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    },
+    {
+      "room": "RGB 305",
+      "capacity": 12,
+      "status": "confirmed",
+      "room_type": "Specialized Space",
+      "notes": ""
+    }
+  ]
+}

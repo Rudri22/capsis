@@ -1,22 +1,75 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/intake-editor.css' %}">{% endblock %}
-{% block title %}Student schedules · {{ term.name }} · CAP-SIS{% endblock %}
+{% extends 'base.html' %}{% load static %}
+{% block title %}Student schedules · CAP-SIS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/intake-editor.css' %}"><link rel="stylesheet" href="{% static 'css/collection.css' %}">{% endblock %}
 {% block content %}
-<div class="product-heading"><div><h1>Student schedules</h1><p>{{ term.name }} · {{ term.code }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:semester_setup' term.pk %}">Semester setup</a></div>
-<section class="product-surface"><h2>Department registration file</h2>
-<p>After requests close, upload the department export. CAP-SIS groups registrations by the 9-digit student ID and matches each CRN to the same semester in RESIS. Days and times come from RESIS.</p>
-<p>Use the university export with TERM_CODE, ID and CRN columns, or the simple CSV template. Each listed student's rows must contain their complete current schedule. Other students and semesters are preserved. Dropped and withdrawn registrations are excluded; duplicate student/CRN rows are counted once.</p>
-<div class="product-actions"><a class="btn btn-outline-primary" href="{% url 'workflow:department_schedule_template' term.pk %}">Download CSV template</a><a class="btn btn-outline-primary" href="{% url 'workflow:resis' term.pk %}">RESIS sync</a>{% if batches %}<a class="btn btn-outline-primary" href="{% url 'workflow:department_schedule_export' term.pk %}">Export resolved schedules</a>{% endif %}</div>
-<p class="setup-note">{{ detail }}</p>
-{% if open %}<p role="status">Requests are still open. You can validate a file now; close requests before confirming its import.</p>{% endif %}
-<form method="post" enctype="multipart/form-data" class="product-form" data-busy-form="Checking semester and CRNs…">{% csrf_token %}{{ form.as_p }}<p class="product-muted">Use an export captured before department decisions when preparing training data. The capture time is supplied by the department; CAP-SIS cannot infer it from registration-add dates.</p><button class="btn btn-primary" name="action" value="preview">Validate file</button></form>
-</section>
-{% if preview %}<section class="product-surface"><h2>Validation results</h2><p>File semester: {{ preview.term_codes|join:', ' }} · {{ preview.rows }} source rows · {{ preview.students }} students · {{ preview.registrations }} unique registrations · {{ preview.duplicates }} duplicates removed · {{ preview.excluded }} dropped/withdrawn/non-enrolled rows excluded.</p>
-{% if preview.issue_count %}<p role="alert">{{ preview.issue_count }} issues must be fixed. Showing up to 200.</p><ul>{% for issue in preview.issues %}<li>{{ issue }}</li>{% endfor %}</ul>{% else %}<p>All CRNs match this semester's synced RESIS catalog. Nothing has been imported yet.</p><form method="post" data-busy-form="Building student schedules…">{% csrf_token %}<input type="hidden" name="token" value="{{ preview.token }}">{% if preview.timing_reviews %}<h3>No fixed meeting time listed</h3><p>These are still registered courses. Online, research or asynchronous courses may not have weekly meetings. Confirm that this is expected; otherwise correct RESIS and validate again.</p><details><summary>{{ preview.timing_reviews|length }} courses</summary><ul>{% for item in preview.timing_reviews %}<li>{{ item.course }} · Section {{ item.section }} · CRN {{ item.crn }}</li>{% endfor %}</ul></details><p><label><input type="checkbox" name="confirm_no_fixed" value="yes" required> I confirm the listed courses have no fixed meeting time.</label></p>{% endif %}<label>When was this export captured? <input class="form-control" type="datetime-local" name="captured_at" required></label><button class="btn btn-primary" name="action" value="confirm" {% if open %}disabled{% endif %}>Confirm schedule import</button></form>{% endif %}</section>{% endif %}
-{% if batches %}<section class="product-surface"><h2>Student timetables</h2><form method="get" class="product-form"><label>Browse imported schedules <select name="schedule" class="form-select" required><option value="">Select a student…</option>{% for schedule in schedule_options %}<option value="{{ schedule.pk }}" {% if selected_schedule.pk == schedule.pk %}selected{% endif %}>{% if schedule.student %}{{ schedule.student.pseudonym }}{% else %}S-{{ schedule.student_key|slice:':16' }}{% endif %}</option>{% endfor %}</select></label><button class="btn btn-outline-primary">View timetable</button></form><p>Or find a schedule by student ID:</p><form method="post">{% csrf_token %}{{ lookup.as_p }}<button class="btn btn-outline-primary" name="action" value="lookup">Find schedule</button></form>
-{% if has_student_schedule %}<p class="product-muted">Captured {{ selected_schedule.batch.captured_at }} · Matched to RESIS {{ selected_schedule.batch.snapshot.source_updated_at }}</p>{{ timetable|json_script:"department-timetable-data" }}<div id="department-timetable" class="schedule-timetable"></div><div class="product-table-wrap"><table class="table"><thead><tr><th>Course</th><th>Section / CRN</th><th>Days and times from RESIS</th></tr></thead><tbody>{% for section in student_sections %}<tr><td>{{ section.course.code }}</td><td>{{ section.number }} / {{ section.crn }}</td><td>{% if section.no_fixed_time %}No fixed meeting time{% endif %}{% for meeting in section.meetings.all %}{{ meeting.days }} · {{ meeting.time_label }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td></tr>{% empty %}<tr><td colspan="3">No current registrations.</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>
-<section class="product-surface"><h2>Model input export</h2><p>Download the original 53-column Student schedule format, with one row per student/CRN and up to five meeting groups. IDs, class and major come from your department file; times come from the matched RESIS snapshot. Confirmed courses without fixed meetings keep blank time fields.</p><p class="product-muted">Choose the original imported file to include its student IDs in the download. Unavailable department codes stay blank. This export retains the imported registrations; use a file captured before decisions when preparing training inputs.</p><form method="post" action="{% url 'workflow:department_schedule_training' term.pk %}" enctype="multipart/form-data">{% csrf_token %}<label>Original department file <input type="file" name="file" accept=".xlsx,.csv" required class="form-control"></label><button class="btn btn-outline-primary">Download training Excel</button></form></section><section class="product-surface"><h2>Imported files</h2><div class="product-table-wrap"><table class="table"><thead><tr><th>File</th><th>Captured</th><th>Students</th><th>Registrations</th></tr></thead><tbody>{% for batch in batches %}<tr><td>{{ batch.source_name }}</td><td>{{ batch.captured_at }}</td><td>{{ batch.stats.students }}</td><td>{{ batch.stats.registrations }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
-{% endblock %}
+<div class="schedule-workflow">
+<div class="product-heading"><div><h1>Student schedules</h1><p>{{ term.name }}</p></div><a class="btn btn-outline-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Dashboard</a></div>
+{% if schedule_stage != 'waiting' and schedule_stage != 'timetables' %}
+<ol class="schedule-progress" aria-label="Schedule preparation"><li {% if schedule_stage == 'upload' %}aria-current="step"{% endif %}>1. Upload registrations</li><li {% if schedule_stage == 'review' %}aria-current="step"{% endif %}>2. Review matches</li><li {% if schedule_stage == 'export' %}aria-current="step"{% endif %}>3. Create Excel</li></ol>
+{% endif %}
+{% if schedule_stage == 'waiting' %}
+<section class="product-surface"><h2>Finish collecting requests first</h2><p>When the form closes and the responses have synced, this page will guide you through uploading schedules.</p><a class="btn btn-primary" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Return to Dashboard</a></section>
+{% elif schedule_stage == 'upload' %}
+<section class="product-surface"><p class="setup-kicker">Step 1 of 3</p>
+{% if individual_request %}
+<h2>Add schedule for {{ individual_request.student.pseudonym }}</h2>
+<p>Request #{{ individual_request.pk }} · {{ individual_request.course.code }}</p>
+<p>Enter the selected student's university ID and one CRN per registered section. Leave the CRN blank only if the department has confirmed the student has no registrations.</p>
+<p><a class="btn btn-outline-primary" href="{% url 'workflow:department_schedule_template' term.pk %}?request={{ individual_request.pk }}">Download one-student template</a></p>
+{% else %}<h2>Upload student registrations</h2><p>Upload current registrations for every requesting student. Include <strong>TERM_CODE</strong>, the 9-digit student <strong>ID</strong> and <strong>CRN</strong>.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="product-form" data-busy-form="Matching CRNs to RESIS…">{% csrf_token %}{{ form.as_p }}<div class="product-actions"><button class="btn btn-primary" name="action" value="preview">Continue to review</button>{% if has_import or individual_request %}<a class="btn btn-outline-secondary" href="{% url 'workflow:department_schedules' term.pk %}">Cancel</a>{% endif %}</div></form>
+<details class="schedule-help"><summary>File requirements and template</summary><p>Use TERM_CODE, ID and CRN columns. ID is the 9-digit student ID, separate from PIDM. Include the complete current schedule for each listed student, with major and class standing. Duplicate registrations are counted once; dropped or withdrawn courses are excluded.</p><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:department_schedule_template' term.pk %}">Download template</a><p class="setup-note mt-3">For model inputs, use schedules captured before department decisions.</p></details></section>
+{% elif schedule_stage == 'review' %}
+<section class="product-surface"><p class="setup-kicker">Step 2 of 3</p><h2>Review the schedule matches</h2><p>{{ preview.students }} student{{ preview.students|pluralize }} · {{ preview.registrations }} registration{{ preview.registrations|pluralize }} · Semester {{ preview.term_codes|join:', ' }}</p>
+{% if preview.issue_count %}<p role="alert">{{ preview.issue_count }} issues need fixing before continuing.</p><ul>{% for issue in preview.issues %}<li>{{ issue }}</li>{% endfor %}</ul><a class="btn btn-primary" href="?replace=1{% if individual_request %}&amp;request={{ individual_request.pk }}{% endif %}">Choose a corrected file</a>
+{% else %}<p>Every CRN matches this semester’s RESIS catalog.</p>
+{% if individual_request %}<p><strong>Student ID verified for request #{{ individual_request.pk }}.</strong>{% if preview.individual_demo %} This timetable will be labeled reconstructed for the demo.{% endif %}</p>
+{% elif match_preview.matched or match_preview.unmatched %}
+<p><strong>{{ match_preview.matched }} requesting student{{ match_preview.matched|pluralize }} with a {% if match_preview.reconstructed %}reconstructed demo{% else %}schedule{% endif %} match.</strong>{% if match_preview.unmatched %} {{ match_preview.unmatched }} still need a linked schedule.{% endif %}</p>
+{% endif %}
+{% if preview.duplicates or preview.excluded %}<p class="setup-note">{{ preview.duplicates }} duplicate rows removed · {{ preview.excluded }} dropped or withdrawn rows excluded.</p>{% endif %}
+<form method="post" class="product-form" data-busy-form="Creating student timetables…">{% csrf_token %}<input type="hidden" name="token" value="{{ preview.token }}">
+{% if allow_individual_demo %}<p><input type="hidden" name="reconstructed" value=""><label><input type="checkbox" name="reconstructed" value="on" {% if request.POST.reconstructed == 'on' or request.method == 'GET' and preview.individual_demo %}checked{% endif %}> Use these registrations as a reconstructed demo timetable</label></p>{% endif %}
+{% if preview.timing_reviews %}<h3>Confirm unscheduled meetings</h3><p>Confirm that the missing days or times do not represent additional weekly meetings. Meetings with days and times are kept.</p><details><summary>{{ preview.timing_reviews|length }} courses to confirm</summary><ul>{% for item in preview.timing_reviews %}<li>{{ item.course }} · Section {{ item.section }} · CRN {{ item.crn }}{% if item.has_time_without_days %} · Time listed without weekdays{% endif %}</li>{% endfor %}</ul></details><p><label><input type="checkbox" name="confirm_no_fixed" value="yes" required {% if request.POST.confirm_no_fixed == 'yes' %}checked{% endif %}> I confirmed these entries have no additional weekly meetings.</label></p>{% endif %}
+<p><label for="schedule-capture">When was the department export captured? (Beirut time)</label><input id="schedule-capture" class="form-control" type="datetime-local" name="captured_at" value="{{ request.POST.captured_at }}" required><small>{% if allow_individual_demo or match_preview.reconstructed %}Use the source export time. If this is a later export reconstructed for the demo, select the checkbox above.{% else %}Use the time the registration data was exported, before decisions were applied.{% endif %}</small></p>
+<div class="product-actions"><button class="btn btn-primary" name="action" value="confirm" {% if open %}disabled{% endif %}>Confirm and continue</button><a class="btn btn-outline-secondary" href="?replace=1{% if individual_request %}&amp;request={{ individual_request.pk }}{% endif %}">Choose another file</a></div></form>{% endif %}</section>
+{% elif schedule_stage == 'export' %}
+<section class="product-surface"><p class="setup-kicker">Step 3 of 3</p><h2>Download student timetables</h2><p>Download the registrations matched to RESIS as a timetable Excel.</p>
+{% if reconstructed_student_count %}<p class="product-notice" role="status"><strong>{{ reconstructed_student_count }} demo students linked</strong> across {{ reconstructed_request_count }} requests. Live placement requires verified schedules.</p>{% endif %}
+{% if unmatched_schedules %}
+<div class="schedule-review-note" id="missing-schedules">
+  <p role="status"><strong>{{ unmatched_schedules|length }} student{{ unmatched_schedules|length|pluralize }} without a linked schedule</strong> · {{ requests_missing_schedule }} affected request{{ requests_missing_schedule|pluralize }}</p>
+  <details><summary>Show flagged students and requests</summary>
+    <ul class="mt-2">
+      {% for pseudonym, rows in unmatched_schedules.items %}
+      <li><strong>{{ pseudonym }}</strong>
+        {% for row in rows %}
+        {% if perms.core.view_request %}<a href="{% url 'workflow:request' row.pk %}?term={{ term.pk }}">{{ row.course.code }} · Request #{{ row.pk }}</a>{% else %}{{ row.course.code }} · Request #{{ row.pk }}{% endif %}{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+        <a class="btn btn-outline-primary btn-sm" href="?request={{ rows.0.pk }}">Add schedule</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  <p>Check that the registration export includes the student and that their ID is linked to their request.</p>
+  {% if reconstructed_student_count %}<p>These requests have no matching timetable in the reconstructed demo file.</p>{% elif replay_identity_count %}<p>Recovered {{ replay_identity_count }} archived student IDs. {{ replay_ids_found_in_upload }} are present in this upload and {{ replay_ids_missing_from_upload }} are missing. Use verified request-time registrations to clear the archived schedule flags.</p>
+  {% elif has_unmatched_replay %}<p>The archived replay uses student codes. To link those requests, use verified request-time schedules and the archive’s original ID mapping.</p>{% endif %}
+  <a href="?replace=1{% if individual_request %}&amp;request={{ individual_request.pk }}{% endif %}">Update registration file</a>
+</div>
+{% elif not ready and not reconstructed_student_count %}<p class="schedule-review-note" role="status">{{ detail }} <a href="?replace=1{% if individual_request %}&amp;request={{ individual_request.pk }}{% endif %}">Update registration file</a></p>{% endif %}
+<form method="post" action="{% url 'workflow:department_schedule_training' term.pk %}" class="product-form" data-no-loading>{% csrf_token %}
+<input type="hidden" name="identity" value="pseudonym">
+<button class="btn {% if model_excel_created %}btn-outline-primary{% else %}btn-primary{% endif %}">{% if model_excel_created %}Download timetable Excel{% else %}Create and download Excel{% endif %}</button></form>
 
+<div class="product-actions schedule-next">
+  {% if replay_review_available and perms.core.generate_suggestions %}<a class="btn btn-outline-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">Review requests</a>{% endif %}
+  <a class="btn btn-outline-primary" href="?view=timetables">View student timetables</a><a class="btn {% if model_excel_created %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'workflow:dashboard' %}?term={{ term.pk }}">Continue to Dashboard</a>
+</div>
+</section>
+<details class="schedule-help"><summary>Update file or view import history</summary><p>Exports use CAP-SIS student codes and any department codes saved with the import.</p><p><a class="btn btn-outline-primary btn-sm" href="?replace=1{% if individual_request %}&amp;request={{ individual_request.pk }}{% endif %}">Replace registration file</a></p><table class="table"><thead><tr><th>Imported file</th><th>Students</th><th>Registrations</th></tr></thead><tbody>{% for batch in batches %}<tr><td>{{ batch.source_name }}</td><td>{{ batch.stats.students }}</td><td>{{ batch.stats.registrations }}</td></tr>{% endfor %}</tbody></table></details>
+{% elif schedule_stage == 'timetables' %}
+<p><a class="btn btn-outline-primary" href="{% url 'workflow:department_schedules' term.pk %}">Back to Excel step</a></p>
+{% include 'workflow/schedule_timetables.html' %}
+{% endif %}
+</div>{% endblock %}
 {% block scripts %}<script src="{% static 'js/department-timetable.js' %}" defer></script>{% endblock %}

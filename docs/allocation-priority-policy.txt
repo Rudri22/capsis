@@ -1,0 +1,28 @@
+CAP-SIS - TREE CLASSIFICATION PRESERVED | 3 December 2026
+Policy: tree-classification-preserved-v1. Applies to Fall and Spring.
+
+The frozen tree determines the classification. Section assignment is downstream.
+Requested section: only the student's requested CRNs can be selected.
+Another section: only non-requested CRNs can be selected.
+New section/rejected: staff review, never automatic creation or rejection.
+Standing guard: separate review flag, never a changed tree classification.
+Explicit any-section permission broadens section choices while preserving the
+original classification. Staff can explicitly override a suggestion.
+
+Access, academic priority and occupancy balance optimize only within the tree's
+permitted routes. They cannot reclassify a requested-section result. Requested
+seats are checked/reserved against shared resources, not rerouted for balance.
+If no permitted choice is feasible, keep the label and add a staff-review flag.
+
+Hard checks: verified shared physical room and section resources, uploaded and
+pending timetables, mutually compatible new offers, and preserved staff choices.
+Missing evidence and unresolved contests require staff review. No official
+registrations are written. No allocator-only or manual-rule substitute is used.
+
+Fitted tree SHA-256 remains:
+6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462
+
+Stored runs keep their original policy; upgrading suggestions is explicit and
+preserves department reviews. The superseded course-balance-preference-v1 results
+allowed category departures and cannot be relabeled as current results.
+See docs/allocation-policy-evidence.json for the new complete-system evaluation.

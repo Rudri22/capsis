@@ -151,7 +151,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
         "mobile_number": "+961 3 123 456",
         "course": "EECE 310",
         "error_type": "Capacity",
-        "major": major,
+        "major": {"CCE": "ECMP", "CSE": "ECMP/CSEN"}[major],
         "year_level": "JR",
         "request_purpose": "capacity",
         "repeat_status": "first_time",
@@ -159,6 +159,7 @@ def test_native_google_form_waits_for_department_schedule_then_matches_by_studen
         "graduation_term": "Spring 2027",
         "confirmation": "yes",
         "has_petition": petition,
+        "petition_number": "00123" if petition == "Yes" else "",
     }
     for key, choices in definition["support_choices"].items():
         if key in values:

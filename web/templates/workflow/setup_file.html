@@ -1,2 +1,9 @@
-<div class="setup-file"><div><h3>{{ file.label }}</h3><p>{{ file.guide }}</p><a class="btn btn-outline-secondary btn-sm" href="{% url 'workflow:setup_template' term.pk file.kind %}">Download {{ file.kind }} template</a></div>
-<form method="post" enctype="multipart/form-data" data-busy-form="Validating file…">{% csrf_token %}<input type="hidden" name="action" value="preview"><input type="hidden" name="kind" value="{{ file.kind }}"><label class="visually-hidden" for="file-{{ file.kind }}">{{ file.label }} CSV</label><input class="form-control" id="file-{{ file.kind }}" type="file" name="file" accept=".csv,text/csv" required {% if not editable %}disabled{% endif %}><button class="btn btn-outline-primary btn-sm" {% if not editable %}disabled{% endif %}>Preview upload</button></form></div>
+<div class="setup-file{% if compact_rooms %} setup-room-file{% endif %}"><div>
+{% if compact_rooms %}
+<div class="setup-room-downloads">
+  <a href="{% url 'workflow:setup_template' term.pk 'rooms' %}?format=department">Download department Excel</a>
+  <a href="{% url 'workflow:setup_template' term.pk file.kind %}">Download room CSV template</a>
+</div>
+{% else %}
+<h3>{{ file.label }}</h3><p>{{ file.guide }}</p><a class="btn btn-outline-secondary btn-sm" href="{% url 'workflow:setup_template' term.pk file.kind %}">Download {{ file.kind }} template</a>{% endif %}</div>
+<form method="post" enctype="multipart/form-data" data-busy-form="Validating file…">{% csrf_token %}<input type="hidden" name="action" value="preview"><input type="hidden" name="kind" value="{{ file.kind }}"><label class="visually-hidden" for="file-{{ file.kind }}">{{ file.label }} file</label><input class="form-control" id="file-{{ file.kind }}" type="file" name="file" accept="{% if file.kind == 'rooms' %}.xlsx,.csv{% else %}.csv,text/csv{% endif %}" required {% if not editable %}disabled{% endif %}><button class="btn btn-outline-primary btn-sm" {% if not editable %}disabled{% endif %}>Preview upload</button></form></div>

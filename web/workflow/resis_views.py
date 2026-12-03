@@ -5,6 +5,7 @@ import secrets
 from datetime import timedelta
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +17,7 @@ from django.views.decorators.http import require_http_methods
 from accounts.decorators import permission_needed
 from core.models import Term
 
+from . import services
 from .resis import MAX_SNAPSHOT_BYTES, ResisError, receive
 from .resis_models import ResisConnection
 
@@ -30,10 +32,56 @@ def digest(value):
 def workspace(request, pk):
     term = get_object_or_404(Term, pk=pk)
     connection = ResisConnection.objects.filter(term=term).first()
+    if request.method == "GET" and request.GET.get("status") == "1":
+        paired = bool(
+            connection
+            and connection.enabled
+            and connection.owner.is_active
+            and connection.owner.has_perm("core.upload_data")
+        )
+        return JsonResponse(
+            {
+                "paired": paired,
+                "online": bool(
+                    paired
+                    and connection.last_seen
+                    and connection.last_seen > timezone.now() - timedelta(seconds=90)
+                ),
+                "resis_open": bool(paired and connection.resis_open),
+                "received": connection.last_received.isoformat()
+                if paired and connection.last_received
+                else "",
+                "error": connection.last_error if paired else "",
+            }
+        )
+    if services.setup_locked(term):
+        if request.method == "POST":
+            raise PermissionDenied("Semester setup is complete and locked.")
+        return redirect("workflow:semester_settings_hub", pk=pk)
     pairing = ""
     if request.method == "POST":
         action = request.POST.get("action")
-        if action in ("pair", "auto_pair"):
+        if action == "remote_sync":
+            if (
+                not connection
+                or not connection.enabled
+                or not connection.owner.is_active
+                or not connection.owner.has_perm("core.upload_data")
+            ):
+                return JsonResponse({"error": "Connect the Chrome connector first."}, status=400)
+            if (
+                not connection.last_seen
+                or connection.last_seen < timezone.now() - timedelta(seconds=90)
+                or not connection.resis_open
+            ):
+                return JsonResponse(
+                    {"error": "Open RESIS in Chrome with the connector enabled."}, status=400
+                )
+            connection.sync_requested = True
+            connection.last_error = ""
+            connection.save(update_fields=["sync_requested", "last_error"])
+            return JsonResponse({"queued": True})
+        elif action in ("pair", "auto_pair"):
             pairing = secrets.token_urlsafe(32)
             connection, _ = ResisConnection.objects.update_or_create(
                 term=term,
@@ -72,9 +120,7 @@ def workspace(request, pk):
             "pairing": pairing,
             "snapshot": term.resis_snapshots.first(),
             "active_page": "settings",
-            "onboarding": bool(
-                getattr(term, "setup", None) and not term.setup.onboarding_complete
-            ),
+            "onboarding": bool(getattr(term, "setup", None) and not term.setup.onboarding_complete),
         },
     )
 
@@ -94,14 +140,18 @@ def cors(request, response):
 @csrf_exempt
 @require_http_methods(["POST", "OPTIONS"])
 def bridge(request, action):
-    if action not in ("pair", "snapshot"):
+    if action not in ("pair", "snapshot", "heartbeat"):
         return HttpResponse(status=404)
     if request.method == "OPTIONS":
         return cors(request, HttpResponse(status=204))
+    authenticated_connection = None
     try:
         if len(request.body) > MAX_SNAPSHOT_BYTES:
             raise ResisError("Snapshot is too large.")
-        payload = json.loads(request.body)
+        try:
+            payload = json.loads(request.body)
+        except ValueError as exc:
+            raise ResisError("The connector sent invalid JSON.") from exc
         if not isinstance(payload, dict):
             raise ResisError("Invalid request.")
         with transaction.atomic():
@@ -149,10 +199,35 @@ def bridge(request, action):
                     "term": connection.term.code,
                     "name": connection.term.name,
                 }
+            elif action == "heartbeat":
+                connection.last_seen = timezone.now()
+                connection.resis_open = payload.get("resis_open") is True
+                if "error" in payload:
+                    connection.last_error = str(payload["error"])[:250]
+                wanted = connection.sync_requested and connection.resis_open
+                if wanted:
+                    connection.sync_requested = False
+                connection.save(
+                    update_fields=["last_seen", "resis_open", "last_error", "sync_requested"]
+                )
+                result = {"sync_requested": wanted}
             else:
+                authenticated_connection = connection
                 snapshot = receive(connection.term, payload)
                 connection.last_received = timezone.now()
-                connection.save(update_fields=["last_received"])
+                connection.last_seen = connection.last_received
+                connection.resis_open = True
+                connection.last_error = ""
+                connection.sync_requested = False
+                connection.save(
+                    update_fields=[
+                        "last_received",
+                        "last_seen",
+                        "resis_open",
+                        "last_error",
+                        "sync_requested",
+                    ]
+                )
                 result = {
                     "sections": len(snapshot.courses),
                     "applied": snapshot.applied,
@@ -183,16 +258,12 @@ def bridge(request, action):
                     "from student form controls."
                 )
         return cors(request, JsonResponse(result))
-    except (ResisError, ValueError, UnicodeError):
-        return cors(
-            request,
-            JsonResponse(
-                {
-                    "error": (
-                        "Invalid RESIS data, wrong semester, or stale source. "
-                        "Check the connector and retry."
-                    )
-                },
-                status=400,
-            ),
-        )
+    except ResisError as exc:
+        error = str(exc)
+        if authenticated_connection:
+            ResisConnection.objects.filter(
+                pk=authenticated_connection.pk,
+                enabled=True,
+                token_hash=authenticated_connection.token_hash,
+            ).update(last_error=error[:250])
+        return cors(request, JsonResponse({"error": error}, status=400))

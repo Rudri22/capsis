@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from celery import shared_task
 from django.contrib.auth import get_user_model
 from django.utils import timezone
@@ -29,7 +31,7 @@ def deliver_offers(plan_id, actor_id, base, reminder=False):
     return {"sent": sent, "failed": failed}
 
 
-def copy_connected_forms(term_id=None):
+def copy_connected_forms(term_id=None, *, scheduled_only=False):
     connections = (
         GoogleFormConnection.objects.filter(
             form_id__isnull=False,
@@ -41,6 +43,8 @@ def copy_connected_forms(term_id=None):
     )
     if term_id is not None:
         connections = connections.filter(term_id=term_id)
+    if scheduled_only:
+        connections = connections.filter(term__workflow__automate_intake=True)
     result = {"copied": 0, "loaded": 0, "failed": 0}
     from . import google_intake
     from .google_intake_models import GoogleIntakeConnection
@@ -52,8 +56,23 @@ def copy_connected_forms(term_id=None):
     )
     if term_id is not None:
         custom = custom.filter(term_id=term_id)
+    if scheduled_only:
+        custom = custom.filter(term__workflow__automate_intake=True)
     for connection in custom:
         try:
+            if not connection.term.setup.onboarding_complete:
+                continue
+            from .intake_lifecycle import update_custom_window
+
+            update_custom_window(connection)
+            semester = connection.term.workflow
+            if (
+                semester.automate_intake
+                and not semester.intake_paused
+                and semester.opens_at
+                and timezone.now() < semester.opens_at
+            ):
+                continue
             if (
                 connection.accepting
                 and connection.term.workflow.closes_at
@@ -64,6 +83,18 @@ def copy_connected_forms(term_id=None):
                 connection.save(update_fields=["closed_at"])
                 connection.term.workflow.forms_open = False
                 connection.term.workflow.save(update_fields=["forms_open"])
+            if connection.accepting or not connection.closed_at:
+                continue
+            # Responses become the department's next task only after collection closes.
+            if not connection.opened_at and not connection.term.workflow.automate_intake:
+                continue
+            if (
+                connection.last_sync_at
+                and connection.last_sync_at >= connection.closed_at
+                and not connection.last_sync_error
+                and connection.last_sync_at >= timezone.now() - timedelta(minutes=5)
+            ):
+                continue
             copied, loaded = google_intake.sync(connection)
             result["copied"] += copied
             result["loaded"] += loaded
@@ -74,8 +105,26 @@ def copy_connected_forms(term_id=None):
     for connection in connections:
         try:
             semester = connection.term.workflow
+            if semester.automate_intake and connection.term.setup.onboarding_complete:
+                from .intake_lifecycle import scheduled_open
+
+                opening = scheduled_open(semester) and not connection.term.plans.exists()
+                ended = semester.intake_paused or (
+                    semester.closes_at and semester.closes_at <= timezone.now()
+                )
+                if opening != connection.accepting or (ended and not connection.closed_at):
+                    set_accepting(connection, opening, connection.account.user, scheduled=True)
             if connection.accepting and semester.closes_at and semester.closes_at <= timezone.now():
                 set_accepting(connection, False, connection.account.user)
+            if connection.accepting or not connection.closed_at:
+                continue
+            if (
+                connection.last_sync_at
+                and connection.last_sync_at >= connection.closed_at
+                and not connection.last_sync_error
+                and connection.last_sync_at >= timezone.now() - timedelta(minutes=5)
+            ):
+                continue
             copied, loaded = sync(connection)
             result["copied"] += copied
             result["loaded"] += loaded

@@ -1,0 +1,124 @@
+{
+  "term": "202710",
+  "policy": "tree-classification-preserved-v1",
+  "metric": "Mean per-course maximum-minus-minimum limiting shared physical-room occupancy, same reconstructed starting ledger for both plans; lower is more even.",
+  "model_fill_gap_pp": 28.68103041156053,
+  "department_fill_gap_pp": 27.292014100034564,
+  "model_minus_department_pp": 1.3890163115259675,
+  "model_new_placements": 150,
+  "department_added_placements": 171,
+  "model_existing_confirmations": 8,
+  "department_already_in_supplied_schedule": 10,
+  "per_course_request_distribution": [
+    {
+      "course": "EECE 310",
+      "department_count_gap_pp": 60.0,
+      "model_count_gap_pp": 50.0
+    },
+    {
+      "course": "EECE 310L",
+      "department_count_gap_pp": 30.76923076923077,
+      "model_count_gap_pp": 23.076923076923077
+    },
+    {
+      "course": "EECE 320",
+      "department_count_gap_pp": 50.0,
+      "model_count_gap_pp": 75.0
+    },
+    {
+      "course": "EECE 330",
+      "department_count_gap_pp": 25.0,
+      "model_count_gap_pp": 81.81818181818181
+    },
+    {
+      "course": "EECE 331",
+      "department_count_gap_pp": 100.0,
+      "model_count_gap_pp": 100.0
+    },
+    {
+      "course": "EECE 332",
+      "department_count_gap_pp": 60.0,
+      "model_count_gap_pp": 100.0
+    },
+    {
+      "course": "EECE 380",
+      "department_count_gap_pp": 100.0,
+      "model_count_gap_pp": 100.0
+    },
+    {
+      "course": "EECE 430",
+      "department_count_gap_pp": 20.0,
+      "model_count_gap_pp": 25.0
+    },
+    {
+      "course": "EECE 435L",
+      "department_count_gap_pp": 41.1764705882353,
+      "model_count_gap_pp": 66.66666666666667
+    },
+    {
+      "course": "EECE 439",
+      "department_count_gap_pp": 100.0,
+      "model_count_gap_pp": 100.0
+    },
+    {
+      "course": "EECE 442",
+      "department_count_gap_pp": 100.0,
+      "model_count_gap_pp": 100.0
+    },
+    {
+      "course": "EECE 451L",
+      "department_count_gap_pp": 25.0,
+      "model_count_gap_pp": 37.5
+    },
+    {
+      "course": "EECE 455",
+      "department_count_gap_pp": 46.15384615384615,
+      "model_count_gap_pp": 9.090909090909092
+    },
+    {
+      "course": "EECE 460L",
+      "department_count_gap_pp": 66.66666666666667,
+      "model_count_gap_pp": 50.0
+    },
+    {
+      "course": "EECE 470L",
+      "department_count_gap_pp": 20.0,
+      "model_count_gap_pp": 33.333333333333336
+    },
+    {
+      "course": "EECE 480L",
+      "department_count_gap_pp": 0.0,
+      "model_count_gap_pp": 33.333333333333336
+    },
+    {
+      "course": "EECE 490",
+      "department_count_gap_pp": 44.44444444444444,
+      "model_count_gap_pp": 50.0
+    },
+    {
+      "course": "EECE 648",
+      "department_count_gap_pp": 100.0,
+      "model_count_gap_pp": 100.0
+    },
+    {
+      "course": "EECE 660",
+      "department_count_gap_pp": 100.0,
+      "model_count_gap_pp": 100.0
+    },
+    {
+      "course": "EECE 675",
+      "department_count_gap_pp": 100.0,
+      "model_count_gap_pp": 100.0
+    }
+  ],
+  "request_count_distribution": {
+    "scope": "Multi-section requested courses with nonzero accepted counts in both plans; all listed CRNs retained. Not physical utilization.",
+    "courses": 20,
+    "model_better": 4,
+    "equal": 7,
+    "model_worse": 9,
+    "department_mean_gap_pp": 59.460532931121165,
+    "model_mean_gap_pp": 66.74096736596736
+  },
+  "qualification": "Unequal grant counts (model 158 versus department 181), archived reconstructed occupancy and differing information/constraints prevent a causal superiority claim."
+}

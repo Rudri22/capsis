@@ -1,0 +1,99 @@
+CAP-SIS - FINAL EXTERNAL / UNRESOLVED CHECKS
+3 December 2026
+
+HISTORICAL CHECKLIST - SUPERSEDED
+Use docs/final-review-actions.txt for the current checklist. This earlier record
+is retained for provenance; pending approval, missing browser evidence and missing
+matched-baseline statements below have since been addressed.
+
+Completed repository evidence is indexed in docs/grading-evidence.txt and
+docs/pipeline-validation.txt. The following items are deliberately left until
+last because they need approval, access, new observations or a separate study.
+They are not marked complete by the agent.
+
+1. OPERATING CONSTRAINT - APPROVAL REPORTED AND EXPERIMENT COMPLETED
+FOLLOW-UP FLAG: real flagged-case traces are deferred at the user's request.
+The user will supply/show them later; revisit before final evidence submission.
+Latest update 3 December: the project user explicitly confirmed professor acceptance
+of the exported-snapshot / missing-critical-evidence staff-handoff constraint.
+The difficult room-evidence condition, complete loss and exact recovery have now
+been measured through the frozen full pipeline. Read
+docs/criterion8-constraint-experiment.txt and docs/criterion8-constraint-results.json.
+Provisional criterion 8 self-assessment is now 5/5. Approval is user-reported;
+no approver identity, original approval date or written artifact was supplied.
+
+The following proposal text records the earlier state and is superseded as to
+pending approval and unperformed measurements:
+Ready-to-send proposal and verification protocol:
+docs/operating-constraint-proposal.txt. Its 12 referenced synthetic checks passed
+on 3 December 2026. Approval and a full-pipeline condition comparison remain open.
+
+Proposed description to take to the professor:
+"CAP-SIS operates without direct access to official transcript/prerequisite
+systems. It uses student-reported request fields and department-imported schedules
+and room facts. Under that information limit it proposes concrete course sections;
+missing critical evidence is handed to staff, and it must not add a known
+physical-capacity or timetable violation. We will measure course offers, manual
+handoffs and room-fill spread under ordinary and missing-evidence conditions."
+
+This describes an existing system boundary; it is not a new claim of approval.
+The professor may require a different constraint. Record the approver, date,
+exact agreed scope and required measurements before calling criterion 8 complete.
+The 180-second subprocess timeout is an implementation limit, not a measured
+service guarantee or evidence of professor approval.
+Approval record: now recorded as explicit user-reported professor acceptance.
+
+2. UNTOUCHED / PROSPECTIVE REQUEST-TIME EVIDENCE
+The Fall archive has been repeatedly inspected and uses reconstructed starting
+counts. Do not relabel it as a new untouched test. Freeze the recipe and collect
+an authorized future/request-time cohort or an actually uninspected evaluation
+set with provenance. Confirm schedules and capacities were known at the decision
+cutoff. Preserve all outcomes, exclusions and failed cases. The current complete-
+pipeline audit remains useful development evidence.
+Status: NOT COMPLETED.
+
+3. STAFF TIME / DECISION QUALITY
+The department verbally confirmed its workflow and a several-day turnaround
+estimate. An actual timed observation has not been recorded. Use the blank
+observation record in docs/application-problem-evidence.txt; separate active work
+from queue/coordination delay. Compare matched tasks using equivalent evidence,
+and record corrections or handoffs. Have authorized staff assess disputed cases;
+historical agreement alone cannot establish which proposal is better.
+Status: FORMAL OBSERVATION NOT RECORDED.
+
+4. REVIEWER ACCESS / FRESH LIVE TASK
+Update 3 December: the CLI comparison now has a minimal private packet and a
+verified new-environment/new-database reproduction from clean source. Summary,
+all course distributions and timetable audits match. See
+docs/criterion13-reproduction-evidence.txt. Provide that packet to the authorized
+professor/grading agent and retain their own receipt; do not claim it is sent.
+The separate live interface task is not replaced by this CLI reproduction.
+The source branch is codex/fall-walkthrough-website; PR #72 is not merged into
+main. Give the grader the correct branch/commit and ensure repository access.
+Public synthetic checks and exact commands are ready. The full historical rerun
+needs the paired inputs and isolated demo database; provide them only with
+appropriate authorization or arrange controlled access. Do not publish raw student
+records to solve access. The private real-case packet is local, not in Git.
+A live task should include expected section/seat behavior and a recovery check.
+The HTTP fixture proves refusal/recovery for synthetic data; it is not a record
+that a human grader completed the live task or that Google was available.
+Status: ACCESS / HUMAN LIVE TASK NEED ARRANGEMENT.
+
+5. BALANCE MITIGATION / SENSITIVITY
+The concentration diagnostic includes preference and reconstructed headroom.
+A controlled mitigation study on additional development cases could test whether
+balance improves while preserving higher-priority course access. Keep tree ->
+allocator as the system. Do not silently change archived outcomes or deploy an
+untested policy merely to make request counts look even. Do not use a future
+final test for this iteration.
+Status: CAUSAL MITIGATION STUDY NOT COMPLETED.
+
+6. INDIVIDUAL PRESENTATION / CONTRIBUTION EVIDENCE
+Each member supplies their actual contribution, commit/PR evidence, a technical
+choice with a measured result, and an observation that could change their view.
+CONTRIBUTING.md and historical task pages provide starting links, not proof of
+hours worked or current ownership. Do not infer effort from commit counts.
+The slides state Friday 4 December: up to 10 minutes presentation + 5 minutes Q&A.
+They request a GitHub URL by midnight; confirm which midnight was intended.
+Individual defense cannot be completed or graded in advance by documentation.
+Status: TEAM MEMBERS COMPLETE THEIR OWN STATEMENTS / DEFENSE.

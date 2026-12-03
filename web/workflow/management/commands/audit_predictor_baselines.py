@@ -1,0 +1,128 @@
+"""Compare upstream predictors through the same downstream assignment policy."""
+
+import hashlib
+import json
+import statistics
+from pathlib import Path
+from unittest.mock import patch
+
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+from core.models import Term
+from workflow import demo_tree, pr70
+from workflow.application_evidence import audit_timetables, paired_student_interval, summarize
+from workflow.management.commands.audit_pipeline_evidence import department_state
+from workflow.physical_capacity import ledger
+
+
+class Command(BaseCommand):
+    help = "Read-only comparison of predictor + allocator pipelines; no model deployment."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--term", required=True)
+        parser.add_argument("--predictions", required=True, type=Path)
+        parser.add_argument("--prepared-inputs", required=True, type=Path)
+        parser.add_argument("--department-decisions", required=True, type=Path)
+        parser.add_argument("--expected-system-report", required=True, type=Path)
+        parser.add_argument("--output", required=True, type=Path)
+        parser.add_argument("--deterministic-only", action="store_true")
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        import csv
+
+        if options["output"].exists():
+            raise CommandError("Choose a new aggregate output path")
+        term = Term.objects.get(code=options["term"])
+        roster = demo_tree._roster(term)
+        predictions = json.loads(options["predictions"].read_bytes())
+        prepared = json.loads(options["prepared_inputs"].read_bytes())
+        artifact = json.loads(demo_tree.ARTIFACT.read_bytes())
+        expected = json.loads(options["expected_system_report"].read_bytes())
+        if (set(predictions["cohort"]) != set(roster)
+                or set(prepared["requests"]) != set(roster)
+                or predictions["selected_inputs"] != artifact["input_columns"]
+                or prepared.get("term") != term.code
+                or prepared.get("fitted_artifact_sha256") != pr70.FITTED_SHA256
+                or expected.get("allocation_policy") != pr70.ALLOCATION_POLICY):
+            raise CommandError("Comparison is not paired with the current frozen release/cohort")
+        with options["department_decisions"].open(encoding="utf-8-sig", newline="") as stream:
+            department = {r["request_id"]: r for r in csv.DictReader(stream)}
+        before = department_state(term, roster)
+        facts = ledger(term, replay=True)
+        balances, pools = demo_tree.section_balances(term, {}, {})
+        results, paired_access, ours = {}, {}, None
+        for name, values in predictions["predictions"].items():
+            if options["deterministic_only"] and name.startswith("Training-frequency random"):
+                continue
+            if len(values) != len(roster) or set(values) - {
+                    "requested section", "another section", "new section", "rejected"}:
+                raise CommandError("Unknown or incomplete predictor categories")
+            mapping = dict(zip(predictions["cohort"], values, strict=True))
+            if name == "Decision tree + allocator (ours)":
+                native = {ref: demo_tree.explain(prepared["requests"][ref]["features"], artifact)[0]
+                          for ref in roster}
+                if native != mapping:
+                    raise CommandError("Our predictions differ from the frozen deployed tree")
+            order = iter(mapping[ref] for ref in roster)
+            with patch.object(demo_tree, "explain", side_effect=lambda *_, order=order: (
+                    next(order), [])), \
+                    patch.object(demo_tree, "explanation_bullets", return_value=[]), \
+                    patch.object(demo_tree, "section_balances", return_value=(balances, pools)):
+                result = pr70.build(term, roster, artifact, prepared,
+                                    existing_reviews={}, existing_recommendations={})
+            if result["recommendations"] != result["tree_predictions"]:
+                raise CommandError("Assignment changed a predictor classification")
+            summary, rows = summarize(term, roster, result, department, facts)
+            timetable = audit_timetables(term, roster, result)
+            if (timetable["overlaps_with_supplied_existing_schedule"]
+                    or timetable["new_suggestion_pair_overlaps"]):
+                raise CommandError("An assignment contains a known timetable conflict")
+            if name == "Decision tree + allocator (ours)":
+                ours = rows
+                for field, value in expected["summary"]["tree_allocator"].items():
+                    if field != "observed_build_seconds" and summary[field] != value:
+                        raise CommandError("Our complete-system result did not reproduce: " + field)
+            elif ours is not None:
+                paired_access[name] = paired_student_interval(ours, rows)
+            results[name] = {"category_correct": predictions["category_correct"][name],
+                             "summary": summary, "timetable_audit": timetable,
+                             "optimizer_optimal": result["optimizer_diagnostics"].get("optimal")}
+            self.stdout.write(name + ": " + str(summary["offers_or_confirmations"]) +
+                              " supported; " + str(summary["unresolved_reviews"]) + " reviews")
+        if department_state(term, roster) != before:
+            raise CommandError("The comparison modified department state")
+        random = [v for name, v in results.items() if name.startswith("Training-frequency random")]
+        fields = ("offers_or_confirmations", "unresolved_reviews",
+                  "exact_department_crn_matches", "projected_room_fill_spread_pp")
+        random_summary = {field: {
+            "mean": statistics.mean(v["summary"][field] for v in random),
+            "min": min(v["summary"][field] for v in random),
+            "max": max(v["summary"][field] for v in random),
+        } for field in fields} if random else {}
+        report = {"term": term.code, "requests": len(roster),
+                  "allocation_policy": pr70.ALLOCATION_POLICY,
+                  "capacity_policy": pr70.CAPACITY_POLICY,
+                  "fitted_tree_sha256": pr70.FITTED_SHA256,
+                  "controls": {"same_downstream_allocator_and_safety_checks": True,
+                               "same_roster_snapshot_preferences_timetables": True,
+                               "predictor_classifications_preserved": True,
+                               "deployed_tree_not_refitted_or_replaced": True,
+                               "ours_reproduces_current_saved_report": True,
+                               "department_state_unchanged": True},
+                  "predictors": results, "random_20_seed_summary": random_summary,
+                  "paired_course_access_ours_minus_comparator": paired_access,
+                  "predictor_recipes": predictions["recipes"],
+                  "training_environment": predictions["sklearn_version"],
+                  "prediction_file_sha256": hashlib.sha256(
+                      options["predictions"].read_bytes()).hexdigest(),
+                  "preparation_sources_sha256": {
+                      Path(k).name: v for k, v in predictions["source_sha256"].items()},
+                  "limits": predictions["limits"] + [
+                      "Classification agreement and allocated CRN agreement are different metrics.",
+                      "Staff reviews are unresolved, not counted as automatic correct rejections.",
+                      "No prospective selection, labor-saving or academic correctness claim."]}
+        options["output"].parent.mkdir(parents=True, exist_ok=True)
+        options["output"].write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        transaction.set_rollback(True)

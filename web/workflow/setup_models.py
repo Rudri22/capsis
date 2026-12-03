@@ -102,3 +102,19 @@ class StudentSubmission(models.Model):
 
     def __str__(self):
         return f"Student submission for request {self.request_id}"
+
+    @property
+    def preferred_sections(self):
+        return next(
+            (answer for answer in self.answers if answer.get("id") == "preferred_sections"),
+            {},
+        )
+
+    @property
+    def student_notes(self):
+        """Current form notes and older explanation fields, without duplicate text."""
+        values = [self.reason]
+        values.extend(answer.get("value", "") for answer in self.answers
+                      if answer.get("id") in {"note", "reason", "explanation"})
+        return list(dict.fromkeys(value.strip() for value in values
+                                  if isinstance(value, str) and value.strip()))

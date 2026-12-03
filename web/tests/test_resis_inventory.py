@@ -6,7 +6,6 @@ from datetime import date
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.urls import reverse
 
 from core.models import Request, Student
 from tests import test_workflow
@@ -105,8 +104,8 @@ def bundle(tmp_path, request):
     return first, second
 
 
-def test_full_inventory_import_is_atomic_repeatable_and_preserves_manual_budget(
-    inventory_setup, tmp_path, client, admin_user
+def test_full_inventory_import_is_atomic_repeatable_and_keeps_cross_listings(
+    inventory_setup, tmp_path
 ):
     ready = inventory_setup
     first, second = bundle(tmp_path, ready)
@@ -121,28 +120,21 @@ def test_full_inventory_import_is_atomic_repeatable_and_preserves_manual_budget(
     assert Meeting.objects.filter(section=second).count() == 2
     assert services.reserve_budget(first) == 9
     assert services.reserve_budget(second) == 0  # lab is full even though lecture has room
-    assert set(services.budget_family(ready.term, ready.course_id)) == {
+    assert set(services.course_family(ready.term, ready.course_id)) == {
         first.course_id,
         second.course_id,
     }
-    assert services.course_budget(ready.term, ready.course_id) == 3
     call_command("import_resis_inventory", str(tmp_path), apply=True)
     assert SeatHeadroom.objects.filter(section__term=ready.term).count() == 2
     assert Meeting.objects.filter(section__term=ready.term).count() == 3
-    client.force_login(admin_user)
-    response = client.post(
-        reverse("workflow:course_budget") + f"?term={ready.term_id}",
-        {"course": ready.course_id, "seats": "12"},
-    )
-    assert response.status_code == 302
-    assert services.course_budget(ready.term, second.course_id) == 12
-    call_command("import_resis_inventory", str(tmp_path), apply=True)
-    assert services.course_budget(ready.term, ready.course_id) == 12
     path = tmp_path / "sharing_groups.csv"
     path.write_text(path.read_text().replace(",41,9", ",41,8"), encoding="utf-8")
     with pytest.raises(CommandError):
         call_command("import_resis_inventory", str(tmp_path), apply=True)
-    assert services.course_budget(ready.term, ready.course_id) == 12
+    assert services.course_family(ready.term, ready.course_id) == [
+        first.course_id,
+        second.course_id,
+    ]
 
 
 def test_distinct_meetings_in_same_room_are_not_one_pool(inventory_setup, admin_user):
@@ -158,7 +150,7 @@ def test_distinct_meetings_in_same_room_are_not_one_pool(inventory_setup, admin_
             enrolled=44,
             public_capacity=40,
             room="A",
-            room_capacity=60,
+            room_capacity=45,
             seats_left=1,
             note="",
             source_digest="a" * 64,
@@ -182,14 +174,16 @@ def test_distinct_meetings_in_same_room_are_not_one_pool(inventory_setup, admin_
     plan = services.generate(ready.term, admin_user)
     assert plan.items.exclude(section=None).count() == 2
     balances = services.seat_balances(ready.term)
-    assert services.assignable_capacity(ready.term, sections, balances, 2) == 2
+    assert services.assignable_capacity(ready.term, sections, balances) == 2
     source = sections[1].headroom
     source.resources = [{"key": "G0", "left": 1, "status": "confirmed", "room": "A"}]
     source.save()
+    # A newly confirmed shared room holds 89 students, with 88 enrolled.
+    SeatHeadroom.objects.filter(section__term=ready.term).update(room_capacity=89)
     # Refresh source relation caches after editing the snapshot.
     sections = list(ready.term.sections.select_related("headroom"))
     balances = services.seat_balances(ready.term)
-    assert services.assignable_capacity(ready.term, sections, balances, 2) == 1
+    assert services.assignable_capacity(ready.term, sections, balances) == 1
     plan = services.generate(ready.term, admin_user)
     assert plan.items.exclude(section=None).count() == 1
     plan.items.update(section=sections[0], outcome="accepted")

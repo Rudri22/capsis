@@ -1,1 +1,4 @@
-{% extends "base.html" %}{% block title %}Request {{ row.pk }} · CAP-SIS{% endblock %}{% block content %}<a href="{% url 'workflow:requests' %}?term={{ term.pk }}">← Capacity Requests</a><div class="product-surface product-full-detail">{% include "workflow/request_panel.html" %}</div>{% endblock %}
+{% extends "base.html" %}{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/intake-editor.css' %}">{% endblock %}
+{% block scripts %}<script src="{% static 'js/department-timetable.js' %}?v=15" defer></script>{% endblock %}
+{% block title %}Request {{ row.pk }} · CAP-SIS{% endblock %}{% block content %}<a href="{% url 'workflow:requests' %}?term={{ term.pk }}">← Capacity Requests</a><div class="product-surface product-full-detail">{% include "workflow/request_panel.html" %}</div>{% endblock %}

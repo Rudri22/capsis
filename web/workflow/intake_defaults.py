@@ -14,8 +14,10 @@ CHOICES = {
     "request_purpose": [
         ("capacity", "The section is full"),
         ("section_change", "I need to change sections"),
-        ("conflict", "I have a timetable conflict"),
-        ("other", "Another registration issue"),
+    ],
+    "any_section": [
+        ("yes", "Yes, I can take any section"),
+        ("no", "No, use my preferred sections"),
     ],
     "repeat_status": [
         ("first_time", "No, this is my first time taking it"),
@@ -31,6 +33,14 @@ CHOICES = {
     "confirmation": [("yes", "I have checked my answers and understand a seat is not guaranteed")],
 }
 
+# Optional department questions remain available in the editor and in saved forms.
+MODEL_INTAKE_OPTIONAL_QUESTIONS = {
+    "mobile_number",
+    "repeat_status",
+    "required_this_term",
+    "graduation_term",
+}
+
 NEW_QUESTIONS = {
     "student_id": ("ID No.", "Enter your 9-digit university student ID.", True),
     "mobile_number": ("Mobile No.", "Include your country code, for example +961 3 123 456.", True),
@@ -42,6 +52,17 @@ NEW_QUESTIONS = {
         "Required when requesting a section change. Leave blank if you do not hold a section.",
         False,
     ),
+    "any_section": (
+        "Can you take any section of this course?",
+        "Choose Yes only if you are willing to take any section the department can offer.",
+        False,
+    ),
+    "preferred_sections": (
+        "Preferred CRNs",
+        "Select all sections you would accept for this course.",
+        False,
+    ),
+    "petition_number": ("Petition number", "Required if you submitted a petition.", False),
     "alternative_sections": (
         "Other sections you would accept",
         "Optional. Choose alternatives for the same course. Blank means no stated alternatives.",
@@ -69,7 +90,7 @@ NEW_QUESTIONS = {
     "required_this_term": ("Is this course required for you this semester?", "", True),
     "graduation_term": (
         "Expected graduation semester",
-        "For example, Spring 2026–2027. Enter Not sure if you do not know yet.",
+        "For example, Spring 2026â€“2027. Enter Not sure if you do not know yet.",
         True,
     ),
     "confirmation": ("Review and confirm", "Check your answers before submitting.", True),
@@ -84,14 +105,19 @@ GROUPS = [
             "request_purpose",
             "error_type",
             "current_section",
+            "any_section",
             "requested_section",
+            "preferred_sections",
             "alternative_sections",
+            "has_petition",
+            "petition_number",
+            "reason",
         ],
     ),
     ("Current schedule", ["schedule_status", "current_schedule", "other_courses"]),
     (
         "Supporting details",
-        ["repeat_status", "required_this_term", "graduation_term", "has_petition", "reason"],
+        ["repeat_status", "required_this_term", "graduation_term"],
     ),
     ("Review", ["confirmation"]),
 ]
@@ -101,6 +127,9 @@ def question_choices(schema):
     choices = dict(CHOICES)
     if not schema.get("class_standing_codes"):
         choices["year_level"] = [(v, v) for v in ("E1", "E2", "E3", "E4", "Graduate", "Other")]
+    if schema.get("department_questionnaire"):
+        choices["major"] = [(v, v) for v in ("ECE", "ECMP", "ECMP/CSEN")]
+        choices["year_level"] = [(v, label) for v, label in choices["year_level"] if v != "Other"]
     return choices
 
 
@@ -108,20 +137,27 @@ def default_schema():
     return {
         "department_schedules": True,
         "class_standing_codes": True,
-        "student_id_range": [201400000, 202799999],
+        "department_questionnaire": True,
+        "student_id_range": [201400000, 202899999],
         "fields": {
             "has_petition": {"enabled": True, "required": False},
-            "reason": {"enabled": False, "required": False},
+            "reason": {
+                "enabled": True,
+                "required": False,
+                "label": "Note (optional)",
+                "help_text": "Up to 500 characters.",
+            },
             "error_type": {
                 "label": "Type of restriction error",
-                "help_text": "Choose the message shown by registration, or No registration error.",
+                "help_text": "Choose the restriction shown by registration.",
                 "required": True,
                 "enabled": True,
             },
             "course": {"label": "Course no.", "help_text": "Search for the course you need."},
             "requested_section": {
                 "label": "CRN / section",
-                "help_text": "Choose the requested section by its CRN, or any suitable section.",
+                "enabled": False,
+                "help_text": "Choose the CRN of the section you prefer.",
             },
             **{
                 key: {
@@ -129,7 +165,8 @@ def default_schema():
                     "help_text": help_text,
                     "required": required,
                     "enabled": key
-                    not in {
+                    not in MODEL_INTAKE_OPTIONAL_QUESTIONS
+                    | {
                         "alternative_sections",
                         "schedule_status",
                         "current_schedule",

@@ -1,0 +1,102 @@
+CAP-SIS - APPLICATION CRITERION 2: DEFINITION OF SUCCESS
+Agreed project priorities, recorded 2 December 2026
+
+SUCCESS STATEMENT
+CAP-SIS is useful if staff can give students feasible places in the courses they
+need, then improve section balance and reduce manual placement work, while
+retaining control over academic eligibility and final decisions.
+
+The project user has already specified the priority order. A new approval request
+for those same priorities is unnecessary. This records the user's project goals;
+it does not assert that the professor approved an operating constraint.
+
+HARD CONDITIONS BEFORE COMPARING QUALITY
+- No new placement may exceed a verified section or shared physical room limit.
+- Required meetings must fit the supplied timetable, including other pending
+  allocations, or an explicitly identified conditional change needs staff review.
+- Unknown schedules, eligibility or room facts need evidence/human action; do not
+  invent a verified zero, guaranteed eligibility or automatic registration.
+- Existing registrations are confirmations and consume no new seat.
+- The same request/cohort, information cutoff, resources and compute budget must
+  be used for the plans being compared. Preserve the historical outcome labels.
+Academic records, prerequisites and graduation requirements remain department
+checks; a historical standing floor is only a proxy.
+
+ORDERED QUALITY MEASURES
+1. COURSE ACCESS (highest priority)
+   Count requests receiving a concrete feasible section offer, with existing-
+   registration confirmations reported separately. Count each student/course
+   request once after normal intake deduplication. Another section still gives
+   the student the course. A requested-only prediction without a usable CRN is
+   not a verified placement, and staff review is not an automatic rejection.
+2. SECTION BALANCE
+   At equal course access, prefer the smaller mean projected room-fill spread
+   under verified physical/shared limits. Include starting enrollment and pending
+   seats. Compare only the same eligible course/resource universe and report any
+   excluded/unknown groups. Equal numbers of newly accepted requests are not the
+   same as balanced final classrooms, particularly with unequal rooms.
+3. DEPARTMENT WORK
+   At equal access and balance, prefer fewer unresolved placement cases. This
+   exception count is a workload proxy, not measured staff time: every proposal
+   still requires department review. Measure active handling time separately when
+   available. Several-day turnaround is the department's estimate, not labor time.
+4. PREFERENCE / HISTORICAL MATCHING (lowest priority)
+   Examine requested-section satisfaction and exact department CRN agreement after
+   access, balance and staff work. Requested preferences should also be reported
+   among the common granted cohort. Exact historical CRN matches break otherwise
+   equal comparison results; disagreement is not proof of either plan's quality.
+
+OBSERVABLE MODEL-COMPARISON ACCEPTANCE CONDITION
+For the same verified evaluation inputs, reject any proposal with a hard physical
+violation. A candidate merits review if its first differing quality measure is
+better in the order above. An improvement in a later measure cannot compensate
+for a worse earlier measure. Equal results retain the current simpler deployment.
+No arbitrary accuracy target, weighted score or retrospective pass threshold is
+introduced. Unknown comparison evidence leaves a check open, not a proven gain.
+
+In the current offline evaluator the ordered comparison is:
+  more offers/confirmations -> lower projected room-fill spread
+  -> fewer unresolved reviews -> more exact department CRN matches.
+A qualifying result means requires_review, not automatic model deployment.
+See web/workflow/management/commands/evaluate_capacity_model.py and
+web/tests/test_capacity_model_evaluation.py. Regression cases verify that:
+- Fewer course offers loses even with better balance.
+- More course offers wins review eligibility even with worse balance.
+- At equal offers, balance takes precedence over exact historical CRN matching.
+- Exact matching breaks an otherwise equal result.
+
+WHY ERRORS MATTER TO THE USER
+Unsafe offer: can create a timetable conflict or spend another course's shared
+seat; unsupported academic eligibility can also mislead staff. These are hard
+checks/handoffs, not errors to trade for a higher accuracy percentage.
+Missed feasible course offer: leaves a student needing manual resolution and may
+impede progression. This is why course access precedes cosmetic count equality.
+Unbalanced placements: concentrate demand and can leave other feasible sections
+underused. Balance is evaluated after preserving higher-priority access.
+Avoidable staff-review work: adds coordination effort, but a needed handoff is
+preferable to an unsupported automatic conclusion.
+Different requested section: may be acceptable if the student receives the course
+in a fitting, permitted section. Historical imitation is therefore a later measure.
+These are workflow consequences, not measured monetary costs or newly observed
+student harms. No unmeasured cost is assigned a fabricated numeric weight.
+
+WHAT THE SAVED RESULTS SAY UNDER THIS DEFINITION
+Current tree: 161 offers/confirmations, 27 unresolved placement reviews.
+Retrained candidate: 158 offers/confirmations, 30 reviews; projected room-fill
+spread improves only from 28.35 to 28.04 percentage points. The candidate loses
+on the first priority, so retain the current tree. Higher grouped validation
+accuracy does not override fewer course offers.
+The recorded department granted 181 courses versus the model's 161. That raw
+historical comparison does not establish equal or superior access by our model;
+a prospective outcome comparison remains needed. The removed manual-rule substitute is not current evidence. See docs/criterion3-department-reference.txt.
+The accepted-request distribution gap of 6.52 pp is not projected classroom fill
+and is not the balance score used by this comparison rule.
+
+RUBRIC STATUS
+The agreed user outcome, observable comparison condition and error consequences
+are now documented: criterion 2 has supported evidence. Demonstrating that the
+application achieves a useful benefit on fresh tasks belongs to measured outcome
+and final evaluation; it is not solved by writing this acceptance condition.
+The user subsequently confirmed explicit professor acceptance of the operating
+constraint; its difficult-condition experiment is documented separately in
+docs/criterion8-constraint-experiment.txt.

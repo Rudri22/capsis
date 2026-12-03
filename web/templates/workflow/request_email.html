@@ -1,0 +1,24 @@
+<section class="product-detail-section" aria-labelledby="request-email-heading" data-request-email>
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+    <h3 id="request-email-heading">Student email · {{ email_draft.outcome }}</h3>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary btn-sm" type="button" data-copy-request-email>Copy formatted message</button>
+      <a href="{{ email_draft.outlook_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+        Open Outlook<span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+  {% if email_draft.recipient %}
+  <p class="mb-2"><strong>To</strong> <span class="text-break">{{ email_draft.recipient }}</span></p>
+  {% elif not email_draft.walkthrough %}
+  <p class="mb-2"><strong>To</strong> No verified address on file</p>
+  {% endif %}
+  <span class="product-muted d-block mb-2" role="status" data-request-email-status></span>
+  <details open>
+    <summary>Preview email</summary>
+    <p class="mt-2"><strong>{{ email_draft.subject }}</strong></p>
+    {% include "workflow/request_email_body.html" %}
+    <label class="visually-hidden" for="request-email-body">Email message</label>
+    <textarea id="request-email-body" class="form-control mb-2 visually-hidden" rows="8" readonly>{{ email_draft.body }}</textarea>
+  </details>
+</section>

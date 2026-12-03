@@ -1,0 +1,85 @@
+CAP-SIS - OPERATING CONSTRAINT PROPOSAL
+Criterion 8 | Original proposal, retained for provenance
+
+SUPERSEDING UPDATE, 3 DECEMBER 2026
+The project user subsequently confirmed explicit professor acceptance of the
+snapshot-and-staff-handoff constraint. The full frozen-pipeline room-evidence
+experiment has now been run. Read docs/operating-constraint-evidence.txt and
+docs/criterion8-constraint-experiment.txt for the current record. The pending
+wording below is the earlier proposal, not the current approval status.
+
+UPDATE: Read docs/operating-constraint-evidence.txt first. The department's
+agreement and professor awareness have now been reported by the project user,
+along with real missing-data handoff cases. This proposal is retained as a
+measurement protocol, not a claim that those stakeholders are unaware.
+
+TEXT TO SEND TO THE PROFESSOR
+Our proposed operating constraint is limited access to official university data:
+CAP-SIS has no direct transcript or prerequisite-system integration. It must use
+the request form and department-supplied schedules, section enrollment and room
+limits. It provides tree-to-allocator recommendations for department review;
+staff retain responsibility for academic eligibility and final decisions.
+
+We propose testing the effect of incomplete or stale room evidence on feasible
+offers and staff handoffs. With verified evidence the system may propose seats;
+when a necessary room limit is unverified it must withhold affected automatic
+placements. It must recheck capacity when staff approve a suggestion, refuse
+an approval after the room evidence becomes unverified, and recover after
+confirmation without spending a seat twice.
+
+Would this be an acceptable operating constraint for criterion 8, or should we
+use a different constraint? Please confirm the scope and required measurements.
+
+WHY THIS IS A REAL CONSTRAINT
+The system has an actual information boundary, rather than an artificial
+restriction introduced to obtain a score. Missing evidence creates a trade-off:
+fewer automatic offers and more staff work in exchange for refusing unsupported
+physical-capacity decisions. The historical standing guard is only a proxy;
+it does not turn missing transcript evidence into verified academic eligibility.
+
+CURRENT VERIFICATION, WITHOUT CLAIMING APPROVAL
+Run from web/:
+  python -m pytest tests/test_physical_capacity.py tests/test_application_recovery.py -q
+
+Existing synthetic checks establish:
+- A shared 40-seat classroom with 25 undergraduate and 8 graduate registrations
+  provides 7 additional places across both course numbers together.
+- Spending 3 places leaves 4 in both linked views.
+- Unverified room evidence supplies 0 automatic places.
+- If room evidence becomes unverified after opening a review, Agree is refused
+  without recording an agreement. After confirmation, Agree succeeds and the
+  common balance becomes 6. Repeating Agree spends no additional place.
+- Approval does not create an official student registration.
+
+These are component and real-HTTP-view checks with synthetic data. The HTTP
+fixture supplies a synthetic saved recommendation. They are not a fresh full
+tree-to-allocator constraint experiment or measured university service results.
+
+MEASUREMENTS TO RUN AFTER THE SCOPE IS AGREED
+Freeze the current complete tree-to-allocator pipeline, cohort and resources.
+Use an isolated development database, never the live Fall semester. Compare
+the same development requests under verified evidence and a documented missing-
+evidence condition, preserving student request groups and all original labels.
+Keep the allocator downstream of the tree in every condition.
+
+Report for each condition:
+1. Concrete course offers, with existing registrations counted separately.
+2. Unresolved placement cases and cases affected by unavailable evidence.
+3. Known physical violations and approval refusals caused by stale evidence.
+4. Projected room-fill spread, with excluded unknown resources disclosed.
+5. Recovery results after restoring the same verified facts.
+
+Do not interpret staff handoff counts as measured time savings. Do not use the
+future final evaluation cohort to tune behavior. If the proposed constraint is
+changed, revise this protocol before running or reporting the experiment.
+
+APPROVAL RECORD
+Status: PENDING - no approval inferred from project discussions.
+Approving professor: [not recorded]
+Approval date: [not recorded]
+Exact approved constraint: [not recorded]
+Required condition and measurements: [not recorded]
+
+COMPLETION RULE
+This document prepares a reviewable proposal and records existing checks.
+Criterion 8 remains open until approval and the agreed empirical checks exist.

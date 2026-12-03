@@ -352,18 +352,23 @@ _DAYS = [
 def build_enrollments(term: Term, folder: str, pseudo) -> tuple[pd.DataFrame, pd.DataFrame, set]:
     path = find(folder, term.student_schedule)
     df = read_sheet(path, sheet_names(path)[0], header_row=0)
-    c_id = id_column(df)
+    model_ids = df["ID"].dropna().map(nz.clean_text) if "ID" in df else pd.Series(dtype=str)
+    pseudonyms = model_ids.str.fullmatch(r"S-[A-Za-z0-9-]{4,18}")
+    use_model_ids = pseudonyms.any()
+    if use_model_ids and not pseudonyms.all():
+        raise ValueError("Use one ID format per schedule file.")
+    c_id = "ID" if use_model_ids else id_column(df)
     rows, meets, ids = [], [], set()
     for _, r in df.iterrows():
-        sid = nz.student_id(r[c_id])
+        sid = nz.clean_text(r[c_id]) if use_model_ids else nz.student_id(r[c_id])
         crn = nz.crn(r.get("CRN_KEY"))
         if not sid:
             continue
-        ids.add(sid)
+        student = sid if use_model_ids else pseudo(sid)
+        ids.add(student)
         if not crn:
             continue
         code = f"{nz.clean_text(r.get('SUBJ_CODE'))} {nz.clean_text(r.get('CRSE_NUMBER'))}".upper()
-        student = pseudo(sid)
         rows.append(
             {
                 "student": student,
@@ -394,7 +399,7 @@ def build_enrollments(term: Term, folder: str, pseudo) -> tuple[pd.DataFrame, pd
                 )
     enr = pd.DataFrame(rows).drop_duplicates(["student", "crn"])
     met = pd.DataFrame(meets).drop_duplicates()
-    return _term_cols(enr, term), _term_cols(met, term), {pseudo(i) for i in ids}
+    return _term_cols(enr, term), _term_cols(met, term), ids
 
 
 def build_overrides(term: Term, folder: str, pseudo) -> pd.DataFrame:

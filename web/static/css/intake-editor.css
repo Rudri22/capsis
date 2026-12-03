@@ -16,6 +16,9 @@
 .extra-question { border-top: 1px solid #e9e4df; padding: 20px 0; max-width: 640px; }
 .extra-question.is-removed { opacity: .6; }
 .editor-actions { margin: 24px 0; }
+.intake-crn-checklist{display:grid;gap:10px;margin-top:10px}
+.intake-crn-checklist label{display:flex;align-items:baseline;gap:10px;font-weight:400;cursor:pointer}
+.student-intake .intake-crn-checklist input{flex:none;width:auto;margin:0}
 .intake-question { margin-bottom: 24px; }
 .student-intake { max-width: 760px; margin: 0 auto; }
 .student-intake .intake-question-group { counter-reset: question; }
@@ -47,6 +50,11 @@
 .intake-extra[open] summary { margin-bottom: 16px; }
 .intake-extra input, .intake-extra textarea { color: #302a2d; }
 .student-intake [hidden] { display: none !important; }
+.student-intake [aria-invalid="true"] { border-color: #b42318 !important; outline: 1px solid #b42318; outline-offset: -1px; }
+.student-intake [aria-invalid="true"]:focus { outline: 2px solid #b42318; outline-offset: 2px; }
+.student-intake .intake-question-invalid .intake-label > label,
+.student-intake .intake-field-error { color: #b42318; }
+.student-intake .intake-field-error { font-size: 14px; line-height: 1.5; margin: 8px 0 0; }
 .course-search { position: relative; }
 .course-search-options { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #cfc6cb; border-radius: 0 0 4px 4px; box-shadow: 0 5px 12px rgb(35 25 30 / 10%); }
 .course-search-option { cursor: pointer; padding: 11px 14px; border-bottom: 1px solid #eee8eb; font-size: 14px; }
@@ -105,3 +113,96 @@
 }
 @keyframes intake-step-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .intake-step-enter { animation: none; } }
+
+.staff-preview-toolbar {
+  max-width: 940px;
+  margin: 0 auto 1rem;
+  padding: .7rem 1rem;
+  border-radius: 6px;
+  background: #fff;
+  font-size: .9rem;
+}
+
+.staff-preview-toolbar nav,
+.staff-preview-toolbar nav > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.staff-preview-toolbar nav { justify-content: space-between; }
+.staff-preview-toolbar a { padding: .45rem 0; text-underline-offset: .2em; }
+.staff-preview-toolbar p { margin: .5rem 0 0; }
+
+.staff-form-editor {
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto 1rem;
+  background: #fff;
+  border-radius: 6px;
+  font-size: .9rem;
+}
+
+.staff-form-editor[hidden], .staff-form-editor [hidden] { display: none; }
+.staff-form-editor h2 { margin: 0 0 .8rem; font-size: 1.15rem; }
+.staff-form-editor h2:not(#staff-editor-title) { font-size: .95rem; }
+.staff-form-editor .form-editor-section { padding-top: .85rem; border-top: 1px solid #e7e1d8; }
+.staff-form-editor .form-editor-section > .setup-note { display: none; }
+.staff-form-editor #question-limit:not(:empty) { display: block; }
+.staff-form-editor form { margin: 0; }
+.staff-form-editor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.staff-form-editor legend { padding: 0; margin-bottom: .35rem; }
+.staff-form-editor label { display: block; margin-bottom: .25rem; }
+.staff-form-editor :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  padding: .45rem;
+  border: 1px solid #cfc6cb;
+  border-radius: 4px;
+  font: inherit;
+}
+.staff-form-editor .errorlist { color: #840034; }
+.staff-editor-actions { display: flex; gap: .45rem; flex-wrap: wrap; background: #fff; padding: .8rem 0 .25rem; }
+.staff-editor-actions .btn, .staff-preview-toolbar .btn { padding: .4rem .7rem; }
+.student-intake .staff-edit-question {
+  display: none;
+  margin-inline-start: .45rem;
+  color: #21687c;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font: inherit;
+  font-size: .8rem;
+}
+body:has(#staff-form-editor:not([hidden])) .staff-edit-question { display: inline; }
+
+@media (min-width: 1024px) {
+  body:has(#staff-form-editor:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 940px) minmax(300px, 350px);
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    justify-content: center;
+    column-gap: 1rem;
+    padding-top: 1.25rem;
+  }
+  body:has(#staff-form-editor:not([hidden])) > .staff-preview-toolbar {
+    grid-column: 1 / -1;
+    max-width: none;
+    width: 100%;
+  }
+  body:has(#staff-form-editor:not([hidden])) > .student-banner { grid-area: 2 / 1; width: 100%; }
+  body:has(#staff-form-editor:not([hidden])) > .student-intake { grid-area: 3 / 1; width: 100%; }
+  .staff-form-editor {
+    grid-area: 2 / 2 / span 2;
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    align-self: start;
+  }
+  .staff-editor-actions { position: sticky; bottom: 0; border-top: 1px solid #e7e1d8; }
+}

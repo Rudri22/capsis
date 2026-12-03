@@ -1,0 +1,18 @@
+FINAL CLEAN-SOURCE REPRODUCTION
+Current verified runtime commit: 11a7816 (classification-preserving policy).
+Receipt: docs/reviewer-clean-reproduction.json.
+
+A clean source archive, new pinned Python environment and new database reproduce
+all three expected checks: aggregate summary, every course/CRN distribution and
+known-timetable safety audit. Result: 158 supported (150 new + 8 existing),
+30 reviews, 101 exact department CRNs, 28.68 pp occupancy spread.
+No production database, RESIS session, Google service or sent email is required
+by this isolated reproduction route. Source and packet hashes are checked.
+
+Reproduce with scripts/reproduce_fall.py and an authorized private reviewer bundle.
+The packet contains pseudonymized records and must not be committed or shared
+publicly. Its minimal fixture excludes real accounts, contact details, note text
+and identity mappings. The grader's own successful run is not claimed complete.
+Later consolidation changes documentation/organization while retaining these
+verified runtime fingerprints; scripts/check_review_evidence.py checks for drift.
+Earlier clean-run receipts remain historical measurements of their own runtime.

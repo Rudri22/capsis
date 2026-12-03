@@ -21,6 +21,7 @@ class ResisError(ValueError):
 
 
 MAX_SNAPSHOT_BYTES = 16 * 1024 * 1024
+CLOCK = re.compile(r"(?:[01]?\d|2[0-3]):[0-5]\d")
 
 
 def text(value, maximum):
@@ -30,12 +31,18 @@ def text(value, maximum):
 
 
 def count(value):
-    if not isinstance(value, str) or not re.fullmatch(r"\d{1,5}", value):
-        raise ResisError("Invalid RESIS capacity or enrollment.")
-    number = int(value)
-    if number > 32767:
-        raise ResisError("RESIS count is out of range.")
-    return number
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{1,5}", value.strip()):
+        value = int(value)
+    return value if type(value) is int and 0 <= value <= 32767 else None
+
+
+def clock_minutes(value, *, end=False):
+    if end and value == "24:00":
+        return 1440
+    if not isinstance(value, str) or not CLOCK.fullmatch(value):
+        return None
+    hours, minutes = map(int, value.split(":"))
+    return hours * 60 + minutes
 
 
 def validate(term, payload):
@@ -78,6 +85,8 @@ def validate(term, payload):
         if not isinstance(seats, dict) or not isinstance(sessions, list) or len(sessions) > 30:
             raise ResisError("Invalid RESIS section data.")
         meetings = []
+        has_time_without_days = False
+        meetings_need_review = False
         for m in sessions:
             if not isinstance(m, dict):
                 raise ResisError("Invalid meeting.")
@@ -85,16 +94,16 @@ def validate(term, payload):
             start, end = m.get("start"), m.get("end")
             if not days and start in ("TBA", "") and end in ("TBA", ""):
                 continue
-            if not days or set(days) - set("MTWRFSU"):
-                raise ResisError("Invalid meeting days.")
-            for clock in (start, end):
-                if not isinstance(clock, str) or not re.fullmatch(
-                    r"(?:[01]\d|2[0-3]):[0-5]\d", clock
-                ):
-                    raise ResisError("Invalid RESIS meeting time.")
-            a, b = [int(v[:2]) * 60 + int(v[3:]) for v in (start, end)]
-            if a >= b:
-                raise ResisError("A meeting must end after it starts.")
+            a, b = clock_minutes(start), clock_minutes(end, end=True)
+            if set(days) - set("MTWRFSU") or a is None or b is None or a >= b:
+                # Retain the CRN and any verified meetings; staff must resolve this
+                # section before using it in a timetable or proposing new seats.
+                meetings_need_review = True
+                continue
+            if not days:
+                # A clock range without weekdays is not a weekly meeting.
+                has_time_without_days = True
+                continue
             meetings.append(
                 {
                     "days": days,
@@ -115,6 +124,8 @@ def validate(term, payload):
                 "capacity": count(seats.get("capacity")),
                 "enrolled": count(seats.get("reserved")),
                 "meetings": meetings,
+                **({"has_time_without_days": True} if has_time_without_days else {}),
+                **({"meetings_need_review": True} if meetings_need_review else {}),
             }
         )
     courses.sort(key=lambda r: r["crn"])
@@ -127,6 +138,10 @@ def validate(term, payload):
 @transaction.atomic
 def receive(term, payload):
     term = Term.objects.select_for_update().get(pk=term.pk)
+    if getattr(getattr(term, "setup", None), "form_schema", {}).get("test_recreate_pending"):
+        raise ResisError(
+            "Create this semester in CAP-SIS before syncing courses. Pairing is retained."
+        )
     updated, courses, digest = validate(term, payload)
     existing = ResisSnapshot.objects.filter(term=term).first()
     if existing and updated < existing.source_updated_at:
@@ -185,7 +200,8 @@ def receive(term, payload):
         )
         if section.course_id != course.pk:
             raise ResisError("A CRN changed course identity; review it before updating.")
-        main = row["meetings"][0] if row["meetings"] else None
+        confirmed_meetings = [] if row.get("meetings_need_review") else row["meetings"]
+        main = confirmed_meetings[0] if confirmed_meetings else None
         section.number, section.capacity = row["number"], row["capacity"]
         section.instructor = row["instructor"][:120]
         section.days = main["days"] if main else ""
@@ -207,7 +223,7 @@ def receive(term, payload):
                     end_minute=m["end"],
                     room=m["room"][-40:],
                 )
-                for m in row["meetings"]
+                for m in confirmed_meetings
             ]
         )
         # Removing/recreating a semester preserves imported headroom as unlinked
@@ -254,5 +270,13 @@ def receive(term, payload):
         )
     snapshot.applied = True
     snapshot.note = "Timetable and enrollment counts updated. Review physical room headroom."
+    if any(row.get("meetings_need_review") for row in courses):
+        snapshot.note += " Some sections have meeting times that need review."
+    if any(row["capacity"] is None or row["enrolled"] is None for row in courses):
+        snapshot.note += " Some sections have unverified seat counts."
     snapshot.save(update_fields=["applied", "note"])
+    if term.setup_rooms.exists():
+        from .setup_data import refresh_resources
+
+        refresh_resources(term)
     return snapshot

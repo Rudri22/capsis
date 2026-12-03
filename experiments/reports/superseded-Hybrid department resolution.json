@@ -1,0 +1,17 @@
+{
+  "policy": "course-balance-preference-v1",
+  "scenario": "Keep all model proposals; resolve only the 27 unresolved cases exactly as the recorded department decisions. No changes are made to actual department state.",
+  "resolved_review_cases": {
+    "department_grant": 25,
+    "already_in_supplied_schedule": 3,
+    "department_rejection": 2
+  },
+  "model_fill_gap_pp": 24.550314756943447,
+  "hybrid_fill_gap_pp": 24.835277386652113,
+  "department_fill_gap_pp": 27.292014100034564,
+  "model_new_seats": 153,
+  "hybrid_new_seats": 175,
+  "qualification": "Counterfactual combination of archived choices, not approval of any staff decision. Department choices may require schedule changes or capacity evidence absent from this replay.",
+  "capacity_violation_count": 6,
+  "known_timetable_conflict_count": 7
+}

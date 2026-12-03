@@ -145,7 +145,7 @@ def request_detail(request, pk):
     codes = [row.course]
     if course:
         codes = list(
-            Course.objects.filter(pk__in=services.budget_family(term, course.pk)).values_list(
+            Course.objects.filter(pk__in=services.course_family(term, course.pk)).values_list(
                 "code", flat=True
             )
         )

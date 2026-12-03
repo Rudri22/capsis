@@ -85,7 +85,7 @@ def test_saved_template_copies_questions_without_changing_existing_semesters(cli
     response = client.post(reverse("workflow:form_template_editor"), data)
     assert response.status_code == 302
     preset = SemesterPreset.objects.get()
-    assert preset.is_default and len(preset.request_types) == 4
+    assert preset.is_default and preset.request_types == list(Request.ErrorType.values)
     assert preset.form_schema["questions"][0]["label"] == "Expected graduation term"
     response = client.post(
         reverse("workflow:semester_create"),

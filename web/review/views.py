@@ -169,14 +169,13 @@ def _is_htmx(request):
 
 def _next_open(req):
     """The next undecided request in the same term, in queue order (oldest first)."""
-    return (
-        Request.objects.filter(term_id=req.term_id, status__in=OPEN_STATUSES)
-        .filter(
-            Q(submitted_at__gt=req.submitted_at) | Q(submitted_at=req.submitted_at, pk__gt=req.pk)
-        )
-        .order_by("submitted_at", "id")
-        .first()
-    )
+    rows = Request.objects.filter(term_id=req.term_id, status__in=OPEN_STATUSES)
+    if req.submitted_at is None:
+        return rows.filter(submitted_at__isnull=True, pk__gt=req.pk).order_by("pk").first()
+    following = rows.filter(
+        Q(submitted_at__gt=req.submitted_at) | Q(submitted_at=req.submitted_at, pk__gt=req.pk)
+    ).order_by("submitted_at", "pk").first()
+    return following or rows.filter(submitted_at__isnull=True).order_by("pk").first()
 
 
 def _detail_context(request, req, selected_id=None, error=None, reason=""):

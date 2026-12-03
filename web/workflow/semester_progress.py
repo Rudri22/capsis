@@ -5,9 +5,7 @@ from django.urls import reverse
 from .models import Meeting
 
 
-def progress(term, setup, semester, checks, connection, selected=None):
-    latest = term.resis_snapshots.first()
-    catalog_ready = bool(latest and latest.applied and term.sections.exists())
+def form_is_ready(term, setup, connection):
     external = setup.intake_provider in {"google", "google_app"}
     connected = (
         bool(
@@ -33,6 +31,14 @@ def progress(term, setup, semester, checks, connection, selected=None):
 
             current_version = digest(definition(term))
         form_ready = connection.definition_digest == current_version
+    return form_ready
+
+
+def progress(term, setup, semester, checks, connection, selected=None):
+    latest = term.resis_snapshots.first()
+    catalog_ready = bool(latest and latest.applied and term.sections.exists())
+    external = setup.intake_provider in {"google", "google_app"}
+    form_ready = form_is_ready(term, setup, connection)
     collected = not semester.forms_open and bool(
         connection.closed_at
         if external and connection
@@ -105,16 +111,14 @@ def progress(term, setup, semester, checks, connection, selected=None):
         (
             "schedules",
             "Match student schedules",
-            bool(checks[3][0]),
-            checks[3][2] if checks[3][0] else "After requests close: upload the department Excel",
+            bool(checks[2][0]),
+            checks[2][2] if checks[2][0] else "After requests close: upload the department Excel",
         ),
         (
-            "capacity",
-            "Set rooms and seat budgets",
-            bool(checks[0][0] and checks[1][0]),
-            "Limits and budgets checked"
-            if checks[0][0] and checks[1][0]
-            else "Confirm room limits and the extra seats allowed for each course",
+            "rooms",
+            "Confirm room limits",
+            bool(checks[0][0]),
+            "Room limits checked" if checks[0][0] else "Confirm room limits and section timetables",
         ),
         (
             "review",
@@ -167,25 +171,18 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
         term.setup_rooms.filter(status="confirmed").values_list("room", flat=True)
     )
     room_ready = not (required_rooms - confirmed_rooms)
-    budget_ready = bool(checks[1][0])
     initial_checks = [
         {
             "ready": state["steps"][0]["complete"],
-            "title": "Semester courses synced",
+            "title": "Courses synced",
             "step": "catalog",
             "detail": state["steps"][0]["detail"],
         },
         {
             "ready": state["steps"][1]["complete"],
-            "title": "Student Google Form prepared",
+            "title": "Student form ready",
             "step": "form",
             "detail": state["steps"][1]["detail"],
-        },
-        {
-            "ready": budget_ready,
-            "title": "Course seat allowances entered",
-            "step": "capacity",
-            "detail": "Set each course's allowance. Enter zero if no extra seats are allowed.",
         },
         {
             "ready": room_ready,
@@ -206,14 +203,8 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
             "detail": "Review the physical capacity of each room",
         },
         {
-            **state["steps"][4],
-            "number": 4,
-            "title": "Set course seat allowances",
-            "complete": budget_ready,
-        },
-        {
             "key": "review",
-            "number": 5,
+            "number": 4,
             "title": "Finish setup",
             "complete": setup.onboarding_complete,
             "detail": "Check your settings and open the Dashboard",
@@ -230,6 +221,7 @@ def onboarding_progress(term, setup, semester, checks, connection, selected=None
         "step": active,
         "initial_checks": initial_checks,
         "initial_ready": ready,
+        "required_rooms": required_rooms,
         "completed_steps": sum(s["complete"] for s in steps),
         "previous_step": steps[index - 1] if index else None,
         "next_step": steps[index + 1] if index < len(steps) - 1 else None,

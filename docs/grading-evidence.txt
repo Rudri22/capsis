@@ -1,0 +1,56 @@
+CAP-SIS - FINAL APPLICATION EVIDENCE GUIDE
+Final work: final/README.md | Release identity: capsis-final-2026-12-03
+
+The final selected application is the frozen 10-input tree + downstream allocator,
+with tree-classification-preserved-v1 and shared-physical-vacancies-v2 policies.
+Earlier model choices, experiments and allocation policies are historical and
+are not alternative final releases. No allocator-only comparison is presented.
+
+FINAL RESULTS
+188 Fall requests / 145 students. 158 supported outcomes: 150 new suggestions and
+8 existing confirmations. 30 unresolved staff reviews; zero automatic rejections.
+Exact department CRNs: 101/188 (53.7%); category agreement: 127/188 (67.55%).
+Mean room occupancy gap: ours 28.68 pp versus department 27.29 pp; lower is more even.
+Unequal grant totals and differing historical evidence limit comparison.
+
+MODEL CHOICE AND BASELINES
+The same assignment/safety stage is used for all predictors. Our tree supports
+158 courses / 30 reviews, compared with previous base tree 142/46, forest 137/51,
+boosting 135/53, always-requested 133/55, per-course majority 120/68, and random
+20-seed mean 107.85/80.15. Our system leads course access and unresolved workload
+on this cohort, not every metric. All 26 solves completed and passed supplied
+physical/timetable checks. The frozen deployed tree was not refitted or replaced.
+See final/results/baselines/Comparison.txt and results.json for recipes and limits.
+
+WHERE TO VERIFY THE THIRTEEN APPLICATION CRITERIA
+docs/final-review.json is the criterion-by-criterion evidence map. Each entry
+states the achievement, result, qualification and exact source/evidence paths.
+1. User/problem: docs/application-problem-evidence.txt.
+2. Success definition: docs/application-success-criteria.txt.
+3. Department reference and simple technical baselines: docs/criterion3-department-reference.txt.
+4. Model design: final/results/baselines/ and the archived retraining-candidate study.
+5. Data/test validity: docs/data-validity-check.txt; docs/data-split-audit.json.
+6. Student-facing outcomes: final/results/fall/results.json.
+7. Failure and recovery: docs/failure-recovery-audit.json (158 -> 148 -> 158).
+8. Operating constraint: docs/criterion8-constraint-results.json (158 -> 103 -> 8 -> 158).
+9. Responsible ML: docs/responsible-ml-evidence.txt and capacity/approval tests.
+10. Working application: docs/criterion10-working-application.txt and stored UI receipt.
+11. Reliability: web/tests/ and the latest verified CI.
+12. Recommendation: retain supervised assistance, preserve labels and report trade-offs.
+13. Reproduction: docs/reviewer-clean-reproduction.json; scripts/reproduce_fall.py.
+
+CHECKS AND LIMITS
+Run python scripts/check_review_evidence.py for evidence consistency and runtime
+fingerprints, and python scripts/check_final_release.py for final release integrity.
+The private reviewer packet requires authorized access. Earlier CI and browser
+receipts retain their recorded versions. Fresh source reproduction matches the
+current policy's summaries, section distributions and timetable checks.
+
+Fall is an inspected retrospective evaluation with reconstructed starting
+occupancy. No prospective generalization, academic correctness guarantee, numeric
+labor saving or awarded grade is claimed. Department/professor confirmations are
+user-relayed where indicated. The real flagged-case -> staff correction -> rerun
+demonstration remains deferred. The grader's independent checks and defense remain
+theirs. See docs/final-review-actions.txt.
+
+Superseded versions of this guide are preserved in experiments/documentation/.

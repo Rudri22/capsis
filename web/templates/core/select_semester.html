@@ -1,22 +1,29 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Select a Semester · CAP-SIS{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/semester-selection.css' %}?v=7">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/semester-selection.css' %}?v=8">{% endblock %}
 {% block content %}
 <section class="semester-selection" aria-labelledby="semester-heading">
   <img class="semester-selection__logo" src="{% static 'login_page/capsis_identity/capsis-logo.png' %}" alt="CAP-SIS" width="1992" height="796">
   <h1 id="semester-heading">Select a Semester</h1>
+  {% if terms %}
   <p class="semester-selection__intro">Choose the semester you want to work on.</p>
   <form action="{% url 'workflow:dashboard' %}" method="get">
     <label for="semester">Semester</label>
-    <select id="semester" name="term" required {% if not terms %}disabled{% endif %}>
+    <select id="semester" name="term" required>
       <option value="" selected disabled>Select a semester…</option>
       {% for semester in terms %}<option value="{{ semester.pk }}">{{ semester }}</option>{% endfor %}
     </select>
-    {% if not terms %}<p class="semester-selection__empty" role="status">No semesters are available yet.</p>{% endif %}
-    <button type="submit" {% if not terms %}disabled{% endif %}><span>Continue</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="submit"><span>Continue</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </form>
-  {% if perms.core.upload_data %}<div class="mt-4 text-center"><a class="btn btn-outline-primary" href="{% url 'workflow:semester_create' %}">Create semester</a> <a class="btn btn-outline-primary" href="{% url 'workflow:form_template_editor' %}">Student form template</a></div>{% endif %}
+  {% else %}
+  <p class="semester-selection__empty" role="status">No semesters are available yet.</p>
+  {% endif %}
+  {% if perms.core.upload_data %}
+  <div class="semester-selection__actions">
+    <a class="btn {% if terms %}btn-outline-primary{% else %}btn-primary{% endif %}" href="{% url 'workflow:semester_create' %}">Create semester</a>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/semester-selection.js' %}" defer></script>{% endblock %}

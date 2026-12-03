@@ -1,0 +1,83 @@
+CAP-SIS - OPERATING CONSTRAINT EVIDENCE ADDENDUM
+Recorded 3 December 2026; supersedes the claim that the boundary is unknown.
+
+LATEST APPROVAL AND MEASUREMENT UPDATE
+On 3 December the project user explicitly confirmed the professor accepted this
+as the operating constraint: CAP-SIS works from department-exported snapshots,
+with missing critical evidence sent to staff. This is approval relayed by the
+project user, not an independently obtained written approval. No approver name
+or original approval date was provided. It supersedes the earlier awareness-only
+and pending-approval statements below and in the retained proposal.
+
+The complete frozen-pipeline experiment is now in
+docs/criterion8-constraint-experiment.txt and docs/criterion8-constraint-results.json.
+It withholds ten room confirmations (161 -> 116 offers/confirmations), then all
+52 (zero new seats, eight existing confirmations), and restores the exact original
+evidence (161 and every original proposed section recovered). No affected section
+receives a new suggestion; physical and known-timetable checks pass. This is a
+controlled intervention in a disposable replay, not claimed live missing-data
+prevalence or a recorded staff correction.
+
+CURRENT SELF-ASSESSMENT
+Provisional 5/5: reported explicit approval plus measured difficult conditions,
+exact recovery and a concrete usefulness boundary. Retain the supplementary real
+flagged-case demonstration below as deferred. The following 3/5 assessment is the
+historical state before this approval confirmation and full-pipeline experiment.
+
+EARLIER STAKEHOLDER CONFIRMATION (SUPERSEDED AS TO APPROVAL STATUS)
+The project user reports that the department knows and agrees with the data
+boundary and that the professor is aware of it. The intended operating workflow
+is to close intake, export current official departmental records, and evaluate
+requests against that decision-time snapshot. Direct university API integration
+is not required by that workflow. No additional approval date or wording is
+invented; awareness is recorded separately from explicit rubric approval.
+
+REAL DIFFICULT CASES REPORTED BY THE PROJECT USER
+The departmental records contain missing schedules and room capacities written
+as question marks. The user reports that CAP-SIS identified and flagged these
+cases, handing insufficient-evidence requests to authorized staff rather than
+assuming missing facts, automatically rejecting students, or offering unverified
+seats. These are reported observations of actual departmental data, not invented
+synthetic examples. A per-case before/after audit is not attached to this statement.
+
+REPOSITORY EVIDENCE ALREADY VERIFIED
+- The walkthrough contains/references real archived departmental requests,
+  registrations, room information and private student-level corrections.
+- The complete frozen tree-to-allocator audit covers 188 requests/145 students:
+  161 offers or existing-registration confirmations; 27 unresolved placement
+  reviews; zero additional physical violations against the supplied inventory.
+- The 27 cases are not all attributed to missing information: their causes must
+  be traced individually before reporting a missing-data handoff rate.
+- Twelve synthetic physical-capacity and HTTP recovery checks passed on
+  3 December. They include unknown-room refusal, stale room evidence, recovery,
+  shared-seat accounting and no duplicate seat spend. Their scope is documented
+  in docs/operating-constraint-proposal.txt and docs/pipeline-validation.txt.
+
+PROVENANCE DISTINCTION
+Real source data and untouched decision-time evaluation are different claims.
+The walkthrough README explicitly states that replay starting enrollment is
+simulated by capping historical counts at published limits while preserving
+underfilled counts. Live imports use the actual reported enrollment.
+Do not relabel the archived replay as an unchanged prospective snapshot merely
+because the underlying records came from the department. The intended live
+workflow is valid; the historical evaluation retains its documented caveat.
+
+EARLIER CRITERION 8 SELF-ASSESSMENT
+FOLLOW-UP FLAG - DEFERRED AT USER REQUEST, 3 DECEMBER 2026
+The user will show the real flagged cases later. Keep this item pending in the
+project checklist; do not block the next criterion or treat this as completed.
+When supplied, record: input defect -> system flag/refusal -> authorized staff
+correction -> rerun outcome, plus affected and unresolved request counts.
+No scheduled notification was requested.
+
+Provisional supported evidence: 3/5, conditional on the professor accepting the
+documented boundary as the rubric's approved operating constraint. This revises
+the earlier overly low 1/5 estimate by recognizing realistic operational cases,
+aggregate outcomes, reported handoffs and verified refusal/recovery protections.
+
+For a defensible verified-depth assessment, attach de-identified real case
+references, input defect, actual flag/action, staff resolution and rerun result.
+Quantify affected requests and the remaining failure rate without counting every
+staff review as a missing-data case. Verify complete-pipeline behavior and
+record where the system remains useful. Do not publish raw student identifiers.
+The professor/reviewer determines the final mark; no 5/5 is asserted here.
