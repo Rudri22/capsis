@@ -23,6 +23,10 @@ Each completed objective is locked before solving the next. Section preference
 cannot outweigh a balance improvement, and balance cannot sacrifice maximum
 access. Equal counts across unequal room sizes are not the target; occupancy
 rates are used with the supplied capacity ledger.
+The selected joint solve has a 90-second bound inside the adapter's 180-second
+process limit. If a later objective remains unfinished, diagnostics retain the
+completed objectives. An unverified submission tie-break is described as a time
+limit, never falsely reported as a missing or duplicated timestamp.
 
 Hard constraints are unchanged: verified section/shared-room resources, schedule
 compatibility, at most one section per request, and mutually compatible new

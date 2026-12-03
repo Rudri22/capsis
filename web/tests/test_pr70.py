@@ -115,6 +115,41 @@ def test_selected_policy_balances_all_eligible_routes_before_preference(term, se
     assert objectives.index("balance_spread") < objectives.index("score")
 
 
+def test_unfinished_balance_does_not_claim_timestamps_are_missing():
+    vendor = Path(pr70.__file__).with_name("pr70_vendor")
+    code = '''
+import sys,json
+from dataclasses import replace
+sys.path.insert(0,sys.argv[1])
+import joint_stage as stage
+real_allocate=stage.allocate
+def unfinished(*args,**kwargs):
+    solved=real_allocate(*args,**kwargs)
+    return replace(solved,optimal=False,
+                   completed_objectives=('placements','priority','balance'),
+                   stopped_at='balance_spread')
+stage.allocate=unfinished
+requests=[dict(request_id=str(i),term_code='202720',prediction='requested section',
+               requested_crn='12345',requested_crns=['12345'],any_section=False,
+               semester_type='spring',class_level='E4',technical_elective=None,
+               submitted_at=f'2026-01-01T10:0{i}:00Z') for i in range(2)]
+options=[dict(request_id=str(i),term_code='202720',crn='12345',
+              section_resource='section',room_resources=['room'],
+              hard_failure=False,clash=False) for i in range(2)]
+result=stage.propose('202720',requests,options,
+                     {'section':stage.Resource(1),'room':stage.Resource(1)},
+                     resource_term_code='202720',
+                     allocation_policy='course-balance-preference-v1')
+print(json.dumps(result))
+'''
+    process = subprocess.run([sys.executable, "-c", code, str(vendor)], text=True,
+                             capture_output=True, check=True, timeout=30)
+    result = json.loads(process.stdout)
+    assert result["staff_review"]
+    assert all("time limit" in reason for reason in result["staff_review"].values())
+    assert all("missing" not in reason for reason in result["staff_review"].values())
+
+
 @pytest.mark.django_db
 def test_pr70_standing_guard_and_expansion_never_register_students(a_request, monkeypatch):
     from workflow import department_schedules

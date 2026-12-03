@@ -258,12 +258,17 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     pc,pr,pl,primary_advisory=prepare_advisory(primary_candidates,primary_options,resources,proposal_conflicts,fixed_proposals=fixed_proposals)
     fc,fr,fl,fallback_advisory=prepare_advisory(candidates,source_options,resources,proposal_conflicts,fixed_proposals=fixed_proposals)
     primary_result = allocate(pc, pr, expansion_limits=pl, stable_order=False,
-                              balance_before_score=balance_first)
+                              balance_before_score=balance_first,
+                              time_limit=90 if balance_first else 15)
     fallback_probe = primary_result if balance_first else allocate(fc, fr, expansion_limits=fl, stable_order=False)
     fallback_diagnostics = fallback_probe.diagnostics
     using_fallback = bool(_priority_proven(fallback_probe) and _priority_proven(primary_result) and
                           len(fallback_probe.chosen)>len(primary_result.chosen))
-    if using_fallback:
+    if balance_first:
+        result = primary_result
+        first_come_verified = bool(result.optimal or "score" in result.completed_objectives)
+        main_advisory = primary_advisory
+    elif using_fallback:
         result, first_come_verified = _allocate_first_come(fc, fr, timestamps, expansion_limits=fl, balance_first=balance_first)
         main_advisory=fallback_advisory
     else:
@@ -301,7 +306,11 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     pending_tie_proposals = [o for o in chosen if o["request_id"] in tied_ids]
     chosen = [o for o in chosen if o["request_id"] not in tied_ids]
     for rid in tied_ids:
-        review[rid] = "Same-priority competition with missing or identical submission times: staff must decide."
+        review[rid] = (
+            "Same-priority competition with missing or identical submission times: staff must decide."
+            if first_come_verified else
+            "Submission-order tie-break was not verified within the solver time limit; staff must decide."
+        )
     graduating_e4_competitions=[]
     for key,resource in resources.items():
         ids={c.request for c in candidates if key in c.resources and request_map[c.request].get('class_level')=='E4'
