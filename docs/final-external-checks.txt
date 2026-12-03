@@ -7,6 +7,10 @@ last because they need approval, access, new observations or a separate study.
 They are not marked complete by the agent.
 
 1. OPERATING CONSTRAINT - PROPOSAL FOR APPROVAL, NOT APPROVED
+Ready-to-send proposal and verification protocol:
+docs/operating-constraint-proposal.txt. Its 12 referenced synthetic checks passed
+on 3 December 2026. Approval and a full-pipeline condition comparison remain open.
+
 Proposed description to take to the professor:
 "CAP-SIS operates without direct access to official transcript/prerequisite
 systems. It uses student-reported request fields and department-imported schedules
