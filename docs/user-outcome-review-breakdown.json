@@ -1,0 +1,32 @@
+{
+  "requests": 188,
+  "staff_review_cases": 27,
+  "reason_by_department_outcome": [
+    {
+      "reason": "New section recommended; staff must confirm details.",
+      "department_outcome": "department_granted",
+      "requests": 4
+    },
+    {
+      "reason": "No preferred CRN or explicit permission for any section is recorded.",
+      "department_outcome": "department_granted",
+      "requests": 7
+    },
+    {
+      "reason": "No preferred CRN or explicit permission for any section is recorded.",
+      "department_outcome": "department_rejected",
+      "requests": 1
+    },
+    {
+      "reason": "No proposed section under the supplied constraints; review seat capacity and alternatives.",
+      "department_outcome": "department_granted",
+      "requests": 14
+    },
+    {
+      "reason": "No proposed section under the supplied constraints; review seat capacity and alternatives.",
+      "department_outcome": "department_rejected",
+      "requests": 1
+    }
+  ],
+  "scope": "Unresolved placement cases, not all staff work or measured time saving"
+}

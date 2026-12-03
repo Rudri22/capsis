@@ -131,6 +131,7 @@ Still needed: Fall has been repeatedly inspected for selection and analysis; it 
 
 6. MEASURED USER OUTCOME
 Status: Supported (retrospective scope)
+Consolidated evidence: docs/criterion6-user-outcome.txt connects the agreed course-first acceptance condition to observed counts and student-cluster uncertainty. It explicitly reports that course access does not exceed department grants. The actual 27-case breakdown is in docs/user-outcome-review-breakdown.json; 25 were department grants and 2 rejections. Department review is credited as qualitative feedback; no time saving is invented.
 Evidence: A fresh full-pipeline run reproduces 161 offers/confirmations, 27 placement reviews and 111 exact CRN matches versus 181 recorded department grants. A 2,000-draw paired student-cluster bootstrap reports the offer-rate difference and interval. No time saving or prospective superiority is claimed.
 Look at: docs/pipeline-audit.json; docs/pipeline-validation.txt; Model Choice/Shared Capacity 10 v1/website_comparison.json
 Still needed: Measure end-to-end staff time and independent decision quality on a fresh task. Student-grouped retrospective variation is now reported; it does not create an untouched final test or establish live benefit.
