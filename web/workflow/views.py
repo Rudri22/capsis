@@ -1184,12 +1184,17 @@ def demo_decision(request, pk):
         return HttpResponseBadRequest("Unknown decision")
     saved = False
     if action == "save_reason":
+        error = ""
         try:
             demo_tree.update_review_reason(term, request.user, row.pk,
                                            request.POST.get("reason", ""))
             saved = True
         except services.WorkflowError as exc:
-            messages.error(request, str(exc))
+            error = str(exc)
+            if request.GET.get("reason_only") != "1":
+                messages.error(request, error)
+        if request.GET.get("reason_only") == "1":
+            return render(request, "workflow/decision_reason_status.html", {"error": error})
     try:
         section_id = request.POST.get("section")
         if action == "agree" and section_id and (

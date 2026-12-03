@@ -91,13 +91,10 @@
     {% endif %}
     {% endif %}
     <label class="request-decision-reason d-block w-100" for="department-decision-reason">Decision reason <span>(optional)</span>
-      <textarea class="form-control w-100" id="department-decision-reason" name="reason" rows="3" maxlength="1000" placeholder="Add a short explanation…" aria-describedby="department-reason-help">{{ demo_review.reason }}</textarea>
+      <textarea class="form-control w-100" id="department-decision-reason" name="reason" rows="3" maxlength="1000" placeholder="Add a short explanation…" aria-describedby="department-reason-help"{% if demo_review.recorded %} hx-post="{% url 'workflow:demo_decision' row.pk %}?{{ filter_query }}&amp;reason_only=1" hx-trigger="change" hx-include="closest form" hx-vals='{"decision":"save_reason"}' hx-target="#department-reason-help" hx-swap="outerHTML"{% endif %}>{{ demo_review.reason }}</textarea>
     </label>
-    <small id="department-reason-help" class="request-reason-help">Internal only · up to 1,000 characters.</small>
+    <small id="department-reason-help" class="request-reason-help" role="status">{% if demo_review.recorded %}Edits save automatically when you leave this field.{% else %}Saved with Agree or Disagree · internal only.{% endif %}</small>
     <div class="request-decision-buttons">
-    {% if demo_review.recorded %}
-      <button class="btn btn-outline-primary btn-sm" name="decision" value="save_reason" formnovalidate>Save reason</button>
-    {% endif %}
     {% if not demo_review.section %}
     {% if demo_review.sections or demo_review.conditional_sections or demo_review.unavailable_requested %}
       <button class="btn btn-primary btn-sm" name="decision" value="agree" disabled>Agree</button>

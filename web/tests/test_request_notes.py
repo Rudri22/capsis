@@ -67,8 +67,23 @@ def test_decision_reason_saves_and_edits_without_spending_twice(
     assert before == demo_tree.section_balances(row.term, demo_tree.results(row.term),
                                                demo_tree.review_records(row.term))[0]
     assert b"Updated explanation" in response.content
+    assert b">Save reason</button>" not in response.content
+    assert b'hx-trigger="change"' in response.content
+    saved_response = client.post(route + "&reason_only=1", {
+        "decision": "save_reason", "reason": "Autosaved explanation",
+    }, HTTP_HX_REQUEST="true")
+    assert saved_response.status_code == 200
+    assert b"Reason saved" in saved_response.content
+    assert b"request-review-sheet" not in saved_response.content
+    assert demo_tree.review_records(row.term)[row.pk]["reason"] == "Autosaved explanation"
+    refused = client.post(route + "&reason_only=1", {
+        "decision": "save_reason", "reason": "x" * 1001,
+    }, HTTP_HX_REQUEST="true")
+    assert b"Not saved:" in refused.content
+    assert b'role="alert"' in refused.content
+    assert demo_tree.review_records(row.term)[row.pk]["reason"] == "Autosaved explanation"
     audits = Audit.objects.filter(term=row.term, action=demo_tree.REVIEW_ACTION).count()
-    demo_tree.update_review_reason(row.term, admin_user, row.pk, "Updated explanation")
+    demo_tree.update_review_reason(row.term, admin_user, row.pk, "Autosaved explanation")
     assert Audit.objects.filter(term=row.term, action=demo_tree.REVIEW_ACTION).count() == audits
     row.refresh_from_db()
     assert row.granted_section_id is None

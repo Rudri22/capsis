@@ -11,7 +11,8 @@ features, category predictions or physical/timetable checks.
 Department record
 The optional Decision reason field applies to both Agree and Disagree. Its
 1,000-character limit is checked server-side. The reason is saved with the
-decision audit. Staff can edit it through Save reason; this retains the section,
+decision audit. Later edits save automatically when staff leave the field; no
+separate Save reason button is shown. This retains the section,
 agreement state and pending-seat accounting. Existing decision history stays in
 the audit. Reasons are internal and are not inserted into student email drafts.
 Neither notes nor reasons grant academic eligibility or register a student.
@@ -36,7 +37,9 @@ or modify decisions and registrations. No form question or deployment ZIP change
 Checks
 Regression cases cover escaping/deduplication, both decision outcomes, editable
 reasons with unchanged seat balances, repeated saves, the server length bound,
-and repeatable source restoration that preserves later corrections.
+and repeatable source restoration that preserves later corrections. Autosave
+updates only its small status message, keeping the timetable and scroll position
+in place; a refused save is shown explicitly and preserves the previous reason.
 The full web suite passed 566 tests, with one platform-dependent skip. After the
 popup style adjustment, 23 focused note/questionnaire checks passed; lint passed.
 The complete model audit still produces 161 supported outcomes, 27 reviews and

@@ -32,8 +32,9 @@ Reviewed source 97dd902 | 3 December 2026
    with +n / -n deltas. Disagree releases a pending agreement. No action here
    creates an official university registration; capacity is rechecked at approval.
    Both Agree and Disagree accept an optional internal reason (up to 1,000
-   characters). Save reason edits that record without changing the choice or
-   spending another seat. The reason stays out of the student email.
+   characters). Later reason edits save automatically when the field loses focus,
+   without changing the choice or spending another seat. The reason stays out
+   of the student email.
 9. Preview/copy the formatted decision message and open an Outlook compose page
    with its subject. Sending remains the staff member's action. The current
    browser proof checked the preview only; it did not send an email.
