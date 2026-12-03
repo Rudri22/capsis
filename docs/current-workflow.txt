@@ -1,0 +1,54 @@
+CAP-SIS - CURRENT WEBSITE WORKFLOW
+Reviewed source 97dd902 | 3 December 2026
+
+1. Select or create a semester. Before finishing setup, correct draft details and
+   navigate back through completed steps. The current setup has four steps:
+   sync semester courses, prepare the student form, confirm room limits, finish.
+   It has no course-budget step or Save usual setup control.
+2. Preview/edit the form by its page, keep the hosted deployment package in sync,
+   and connect the authorized Google-hosted form. Students submit to that form;
+   CAP-SIS copies responses through its configured connection.
+3. Use Dashboard to manage intake and its deadline. After closing intake, supply
+   current official registration exports, resolve schedule matches and confirm
+   necessary room facts. The department retains the original source records.
+4. Semester workspace holds the semester's downloadable files. Use Review
+   requests to enter the course list; completed courses show review progress.
+5. Generate decisions once for the linked Fall walkthrough cohort. The current
+   selected model is PR70 Selected 10, followed by its standing guard and joint
+   downstream allocator, with shared-physical-vacancies-v2 capacity enforcement.
+   Do not infer support for arbitrary new-semester model inference from this
+   archived prepared-input walkthrough. Live intake/setup capabilities and model
+   cohort coverage are distinct; see docs/model-release-pr70.md and demo_tree.py.
+6. Open a course and Review a request. Use requested-section tabs to switch the
+   timetable preview, and course tabs for the student's other requests. Pending
+   department agreements appear separately from actual registrations.
+7. Inspect Model decision, suggested section/CRN, optional explanation and the
+   current section check. Sections & rooms is accessible during review. Requested
+   and other available CRNs are grouped in Section to approve.
+8. Choose a section before Agree becomes active. Agree records a pending choice
+   and consumes one shared physical place. Enrollment baselines remain visible
+   with +n / -n deltas. Disagree releases a pending agreement. No action here
+   creates an official university registration; capacity is rechecked at approval.
+9. Preview/copy the formatted decision message and open an Outlook compose page
+   with its subject. Sending remains the staff member's action. The current
+   browser proof checked the preview only; it did not send an email.
+10. Verify review progress and leave academic eligibility, ambiguous facts and
+    exceptions with authorized department staff. Missing evidence is not an
+    automatic rejection or permission to exceed a shared classroom limit.
+
+PUBLIC FRESH TASK
+docs/criterion10-working-application.txt provides a new synthetic database,
+private local test login, actual tree/allocator generation, UI task and read-only
+expected-result checker. It needs no university data or external integrations.
+
+HISTORICAL FULL COMPARISON
+docs/reviewer-reproduction.txt supplies the authorized private-packet route.
+It recovers 161 offers/confirmations, 27 reviews and 111 exact department CRNs.
+Raw department results remain 181 grants and seven rejections. The replay uses
+documented reconstructed starting enrollment, not a newly collected live snapshot.
+
+OLDER DOCUMENTS
+docs/product-workflow.md, docs/semester-setup.md and docs/shared-optimizer.md
+retain legacy plans, reserve budgets, offer-link/Tracking routes and older engines.
+Those routes and tests may remain in source for history; they are not alternative
+descriptions of the current course-review interface or selected model engine.

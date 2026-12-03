@@ -4,6 +4,8 @@ Course request review for the AUB EECE department. Staff collect requests, match
 timetables, review model recommendations and record department decisions.
 
 For EECE 490 application review, start with the [grading evidence guide](docs/grading-evidence.txt).
+The [final criterion map](docs/final-review.json) and [current workflow](docs/current-workflow.txt)
+distinguish completed measurements, reported stakeholder confirmations and the grader's own checks.
 The [user and problem evidence](docs/application-problem-evidence.txt) records the confirmed manual workflow, historical workload and remaining observation needs.
 The [success criteria](docs/application-success-criteria.txt) define the course-first priorities; the [responsible-ML evidence](docs/responsible-ml-evidence.txt) maps risks to protections and remaining checks.
 The [pipeline validation guide](docs/pipeline-validation.txt) gives the comparison, target-label audit, fresh failure/recovery check and reproduction commands; [aggregate results](docs/pipeline-audit.json) are machine-readable.
@@ -24,8 +26,9 @@ cross-listed courses draw from one room balance, including pending department ap
 
 Historical experiments and old PRs are reference material, not alternative website releases.
 
-For the semester-first interface, coordinated review, email offers and enrollment verification,
-see the [product workflow walkthrough and deployment notes](docs/product-workflow.md).
+For the current semester setup, course review and decision-email preview, use the
+[current workflow](docs/current-workflow.txt). The
+[older coordinated workflow](docs/product-workflow.md) is retained as legacy documentation.
 
 For the external student Google Form, department setup and ML input contract, start with
 the [student form and ML handoff](docs/ml-inputs.md). The

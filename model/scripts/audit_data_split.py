@@ -54,7 +54,8 @@ def main():
             "Longitudinal students can recur across terms; identities are not prediction features.",
             "No new unseen-student generalization claim follows from temporal separation.",
             "Disjoint requests do not prove an untouched test or decision-time feature validity.",
-            "Fall was repeatedly inspected; the archive remains development evidence.",
+            "Fall was previously inspected; the user reports testing-only use. Inspection alone "
+            "does not prove design influence or independently establish the entire selection history.",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

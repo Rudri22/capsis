@@ -1,5 +1,9 @@
 # CAP-SIS coordinated workflow
 
+> Historical workflow/design record. For the reviewed course-request interface,
+> use [current workflow](current-workflow.txt) and [selected model release](model-release-pr70.md).
+> Budgets, Solutions, offer links and Tracking below describe legacy routes.
+
 Implements the workflow in the user-approved **CAP-SIS Design Specification** (five pages), alongside the existing model and legacy reporting/review routes. The primary navigation is now Dashboard, Capacity Requests, Solutions and Registration Tracking. The maroon university banner, account/notification drawers and semester picker share the login identity.
 
 ## Walkthrough

@@ -76,17 +76,21 @@ Evidence: docs/fall-pipeline-rerun-20261203.txt;
 model/requirements-selected-release.txt; model/scripts/verify_selected_release.py.
 
 THE IMPORTANT RESIDUAL THREAT - KNOWN AND NOT RETROACTIVELY ERASED
-Fall was held out from fitting, but had been inspected in earlier experiments
-and later design comparisons. The original frozen-run report already states
-this. Authentic source data, department verification, a fresh rerun and positive
-feedback do not make the current evaluation an untouched final test. Archived
-reconstruction methods are disclosed separately from the intended live snapshot.
-Do not use Fall results to claim an unbiased future-semester performance estimate.
+Fall was held out from fitting. Historical reports describe prior inspection;
+the user confirms that Fall was testing-only and did not guide development.
+Neither repeated inspection alone nor the release chronology independently proves
+test-guided selection, so the earlier categorical inference is withdrawn.
+Conversely, this rerun does not independently establish the entire selection
+history or create a new blinded test. Report the frozen results, the user's
+protocol confirmation and the original retrospective wording together. Archived
+reconstruction methods remain distinct from a current live departmental snapshot.
+Do not use these results alone as an unbiased future-semester guarantee.
 
 This explicit acknowledgement limits the claim; it does not itself eliminate
-selection risk. A new uninspected cohort, or an assessment of a genuinely
-pre-exposure frozen experiment if such a record exists, would strengthen final
-evidence. The checked history does not establish that latter condition for Fall.
+selection risk. A new uninspected cohort, or a complete pre-exposure selection
+record, would strengthen independent provenance evidence. The current record
+establishes no fitting overlap and reported testing-only use; it does not prove
+the opposite process or independently establish every original selection step.
 
 HOW TO ASSESS THIS CRITERION
 Evaluate the actual split, leakage correction, point-of-use verification,

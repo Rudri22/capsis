@@ -1,6 +1,11 @@
 CAP-SIS - FINAL EXTERNAL / UNRESOLVED CHECKS
 3 December 2026
 
+HISTORICAL CHECKLIST - SUPERSEDED
+Use docs/final-review-actions.txt for the current checklist. This earlier record
+is retained for provenance; pending approval, missing browser evidence and missing
+matched-baseline statements below have since been addressed.
+
 Completed repository evidence is indexed in docs/grading-evidence.txt and
 docs/pipeline-validation.txt. The following items are deliberately left until
 last because they need approval, access, new observations or a separate study.

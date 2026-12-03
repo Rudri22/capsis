@@ -1,6 +1,7 @@
 CAP-SIS - EECE 490 APPLICATION PROJECT EVIDENCE GUIDE
-Updated 3 December 2026. Original UI/CI evidence is pinned to 49d2e7b;
-the full-pipeline and synthetic recovery audits below were rechecked on 3 December.
+Updated 3 December 2026. Final reviewed code: 97dd902, PR #72.
+Start with docs/final-review.json and the refreshed grading-readiness PDF.
+Original releases and receipts retain their own source revisions for provenance.
 
 PURPOSE
 This is a navigation and verification guide, not a replacement rubric or a request
@@ -29,11 +30,11 @@ use model/requirements-selected-release.txt for matching refit predictions.
      python -m pip install -r web/requirements-dev.txt
      cd web
      python -m pytest tests/test_physical_capacity.py tests/test_pr70.py tests/test_intake_lifecycle.py tests/test_department_workflow_e2e.py -q
-   Original focused audit: 38 passed. Latest full web audit: 550 passed, 1 skipped.
+   Latest local full web audit: 561 passed, 1 skipped.
    Tests create a separate test database; they do not
    modify the live Fall semester. Complete CI at the pinned runtime revision:
-   https://github.com/Rudri22/capsis/actions/runs/46872891667
-   Four jobs passed. PostgreSQL web suite: 536 passed, 2 skipped.
+   https://github.com/Rudri22/capsis/actions/runs/47076450405
+   Four jobs passed on 97dd902. PostgreSQL web suite: 560 passed, 2 skipped.
 5. Inspect the ordinary workflow test in test_department_workflow_e2e.py and
    test_pr70.py for actual inference checks. Google transport in the end-to-end
    fixture is simulated. For a UI demo, use the local setup instructions in
@@ -51,7 +52,8 @@ use model/requirements-selected-release.txt for matching refit predictions.
    system cannot infer verified capacity. A failed Google close records the
    error and does not copy responses as if closure succeeded.
    Inspect test_unverified_room_cannot_supply_shared_seats and
-   test_failed_close_retries_without_copying. Follow-up UI recording is pending.
+   test_failed_close_retries_without_copying. The fresh synthetic browser task is
+   recorded in docs/criterion10-working-application.txt and output/ui-verification/.
 
 WHAT IS CURRENT
 - Karen's PR #70 selected 10-input tree, historical standing proxy and joint
@@ -64,7 +66,8 @@ WHAT IS CURRENT
   contain historical sections about budgets, Solutions and Tracking. Those
   sections do not describe the current UI; use current templates, tests and
   docs/model-release-pr70.md when checking the deployed path. Documentation
-  reconciliation is still a submission gap, not proof that removed UI exists.
+  are marked as legacy material; the current-release guide is
+  docs/current-workflow.txt. They are not proof that removed UI exists.
 
 MEASURED RESULTS AND LIMITS
 - Frozen tree agreement: 127/188 = 67.55% against prepared four-class targets.
@@ -121,21 +124,21 @@ Look at: model/scripts/retrain_shared_capacity.py; model/capsis_model/shared_cap
 Verified: The feature-rebuild control keeps the model recipe and allocator fixed, reproduces the original tree outputs, and records why the candidate was not deployed. Pinned-source and pipeline tests verify the handoff. A consequential negative finding supports the recommendation; it is not a claim of predictive superiority.
 
 5. DATA AND TEST VALIDITY
-Status: Partial
+Status: Split/leakage checks verified; protocol and replay qualifications explicit
 Latest clarification: the user states Fall was testing-only and did not influence development. Zero Fall fitting rows is verified; repeated inspection alone does not prove test-guided design. The prior agent inference of influence is withdrawn as categorical. Historical retrospective/prior-inspection wording is retained as a documentation issue to reconcile; read the addendum in docs/data-validity-check.txt first.
 Rubric-aligned evidence statement: docs/criterion5-evidence.txt. It leads with the actual leakage correction, split checks, department verification, target sensitivity and native/full-pipeline reproduction, while retaining the documented Fall selection limitation.
 Stakeholder update, 3 December: the user confirms team/department verification of all decision-time inputs and department checking of the final evaluation outputs with positive feedback. This is credited as reported verification and external review, not labelled a successful independent code rerun or an untouched test. See docs/data-validity-check.txt.
 Evidence: A direct prepared-table audit verifies 930 training requests/470 students and 188 Fall requests/145 students, unique identities and zero request overlap. The candidate's five student-grouped folds have zero within-fold student overlap. There are 81 recurring students across terms; this is longitudinal recurrence, not an unseen-student test.
 Look at: docs/data-validity-check.txt; docs/data-split-audit.json; model/scripts/audit_data_split.py; docs/shared-capacity-retraining.md; Model Choice/Shared Capacity 10 v1/evaluation.json
 Follow-up check: The full source-to-website rerun, environment parity, reconstructed-input limits and exact reproduction route are in docs/fall-pipeline-rerun-20261203.txt. Independent timetable checks cover all 153 new suggestions and 37 within-student suggestion pairs, finding no known overlaps. Authenticity and frozen inference are credited without calling the archive untouched.
-Still needed: Fall has been repeatedly inspected for selection and analysis; it is retrospective development evidence. Verify temporal availability of every input and freeze a genuinely untouched or prospective test. The two target definitions and all 13 rules are now traced. The same predictions score 123/188 on raw department categories and 127/188 on interpreted targets, so interpretation sensitivity is explicit.
+Qualification: The user confirms testing-only use, no influence on development, and department/team verification of decision-time inputs. No Fall fitting rows is directly verified. Earlier categorical inferences of test-guided design are withdrawn; historical prior-inspection wording is retained without treating it as proof of influence. Replay occupancy is reconstructed, and this latest rerun is not a new blinded test. Both target definitions and all 13 rules are traced: 123/188 raw agreement versus 127/188 interpreted agreement for the same predictions.
 
 6. MEASURED USER OUTCOME
-Status: Supported (retrospective scope)
+Status: Measured course-access outcome and uncertainty; retrospective scope
 Consolidated evidence: docs/criterion6-user-outcome.txt connects the agreed course-first acceptance condition to observed counts and student-cluster uncertainty. It explicitly reports that course access does not exceed department grants. The actual 27-case breakdown is in docs/user-outcome-review-breakdown.json; 25 were department grants and 2 rejections. Department review is credited as qualitative feedback; no time saving is invented.
 Evidence: A fresh full-pipeline run reproduces 161 offers/confirmations, 27 placement reviews and 111 exact CRN matches versus 181 recorded department grants. A 2,000-draw paired student-cluster bootstrap reports the offer-rate difference and interval. No time saving or prospective superiority is claimed.
 Look at: docs/pipeline-audit.json; docs/pipeline-validation.txt; Model Choice/Shared Capacity 10 v1/website_comparison.json
-Still needed: Measure end-to-end staff time and independent decision quality on a fresh task. Student-grouped retrospective variation is now reported; it does not create an untouched final test or establish live benefit.
+Follow-up: The matched rule comparator in criterion 3 provides the current observable acceptance-condition check: 161 versus 160 supported requests, with uncertainty crossing zero. Measured labor-time savings and prospective benefit remain unclaimed. Department review and real staff use are reported qualitative feedback; neither is invented as a timed study.
 
 7. FAILURE ANALYSIS
 Status: Strong evidence for the tested missing-preference failure and recovery
@@ -174,7 +177,7 @@ Verified: tests/test_application_recovery.py opens the current review view with 
 Status: Strong evidence
 Evidence: Shared-seat logic was corrected; retraining improved grouped validation but reduced Fall offers and agreement, so the current tree was retained.
 Look at: docs/shared-capacity-retraining.md; Model Choice/Shared Capacity 10 v1/README.md; docs/model-release-pr70.md
-Still needed: Trace requirement -> capacity correction -> controlled retraining -> measured trade-off -> keep-current decision. Recommend supervised decision support only; define when missing evidence requires manual processing.
+Trace: Shared room occupancy correction -> fixed-recipe feature rebuild -> candidate 158 offers/30 reviews versus current 161/27, despite slightly lower spread -> retain current model. The criterion 8 experiment defines the verified-resource operating boundary. The criterion 3 comparison reveals only a small, uncertain advantage over a simple rule. Recommend supervised support and continued comparison, not unconditional ML superiority.
 
 13. INDEPENDENT REPRODUCTION
 Status: Clean-checkout reproduction verified; authorized reviewer handoff remains
@@ -189,9 +192,9 @@ A. Start with the complete-pipeline comparison, target sensitivity and source
 B. Run the public synthetic fresh-review / refusal / recovery and repeat-use tests.
 C. Read the measured group outcomes and responsible-ML protections and limits.
 D. Trace the controlled feature rebuild and the keep-current recommendation.
-E. Finally address docs/final-external-checks.txt: approval, untouched evidence,
-   timed staff benefit, authorized live access, causal balance mitigation and
-   individual contribution / defense. These need new evidence or external action.
+E. Finally address docs/final-review-actions.txt: authorized reviewer access,
+   the grader's own runs, deferred real-case trace and individual defense.
+   Prospective timing/generalization studies remain future strengthening work.
 
 TEAM REVIEW AND INDIVIDUAL DEFENSE
 The supplied rubric allocates 55 agent points (13 criteria scored 0/1/3/5,
@@ -223,7 +226,10 @@ Completed: full pipeline versus recorded department outcomes, same-target simple
 category baseline, student-cluster variation, descriptive subgroup audit, all
 13 target rules traced, concentration diagnostics, fresh HTTP refusal/recovery,
 repeat approval/idempotence, and a public synthetic / private historical rerun guide.
-Remaining external or unresolved evidence: professor-approved constraint; untouched
-request-time test; measured staff handling; a controlled balance mitigation;
-authorized reviewer data/live-demo access; individual contribution and defense.
+Also completed: matched-input manual-rule/settings comparison; approved-constraint
+confirmation relayed by the user; partial/all-room evidence-loss and exact recovery;
+fresh browser task with stored-state receipt; verified portable clean reproduction.
+Remaining reviewer actions: authorized private packet access and the grader's own
+fresh task/rerun. Deferred/future evidence: real flagged-case resolution trace,
+prospective cutoff-stamped evaluation, measured labor-time benefit and defense.
 These are not claimed complete merely because documentation has been improved.

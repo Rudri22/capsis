@@ -1,5 +1,8 @@
 # Department semester setup
 
+> Historical setup/design record. The current setup has four steps and no course
+> budget or saved-usual-setup control. Use [current workflow](current-workflow.txt).
+
 Create a semester from **Standard templates (editable)** or a saved usual setup. Only form settings, room defaults and course allowances are reused. Courses, registration snapshots, students, requests, decisions and collection dates start fresh.
 
 ## Before entering the Dashboard

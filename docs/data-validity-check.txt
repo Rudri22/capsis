@@ -39,7 +39,7 @@ No reviewer identity, review date, written sign-off, item-level corrections or
 independent software rerun is inferred from that confirmation. Positive feedback
 does not itself quantify accuracy or staff time savings. Original reconstruction
 methods and the documented history of Fall inspection remain visible: department
-review of final outputs does not undo prior use of Fall in development choices.
+review of final outputs does not independently establish the full selection history.
 
 CHECKED COHORT SEPARATION
 The trusted prepared tables contain 930 training requests from 470 students in
@@ -88,9 +88,12 @@ a genuinely untouched final assessment of the current complete system. Merely
 viewing a valid test after completion would not invalidate its original result;
 here the original report itself already documents prior inspection.
 
-Fall has been repeatedly inspected while comparing models and policies. Even
-without placing Fall rows in fitting, choosing a deployment after observing its
-results makes it unsuitable as a fresh untouched final evaluation today.
+Fall has been repeatedly inspected while reporting model and policy comparisons.
+The user confirms testing-only use; the earlier inference that Fall actually
+guided development is withdrawn as categorical. The checked records verify
+fitting separation, but do not independently establish every selection decision.
+Accordingly, report the frozen Fall results and their provenance without calling
+this latest rerun a newly blinded test or asserting proven test-driven selection.
 The walkthrough's starting enrollment is explicitly reconstructed from historical
 counts, and preparation notes include partial reconstructed schedules. Authentic
 source records do not remove those historical timing limitations. This does not
@@ -128,8 +131,11 @@ Pickle inputs must be approved local preparation outputs, not uploaded files.
 The script refuses an existing output and publishes aggregate counts/hashes only.
 Recorded output: docs/data-split-audit.json.
 
-STATUS / FOLLOW-UP FLAG
-Split and label evidence is documented. Untouched evaluation and decision-time
-provenance remain pending until an actual qualifying cohort is supplied.
-No new model has been trained or deployed by this audit. Criterion 5 is not
-promoted to verified depth merely by documenting this protocol.
+CURRENT EVIDENCE STATUS
+Fitting separation, grouped-fold checks, removal of the unavailable feature,
+label sensitivity and native/full-pipeline reproduction are directly checked.
+The user reports department/team verification of decision-time inputs and a
+testing-only protocol. Those confirmations are credited with their source named.
+Source records are authentic; the replay's starting occupancy is reconstructed.
+A prospective cutoff-stamped cohort would strengthen generalization evidence;
+it is not mislabelled as already collected. No model was changed by this audit.

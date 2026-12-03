@@ -1,5 +1,10 @@
 # One CAP-SIS allocation engine
 
+> Historical shared-engine design. The selected website model uses the pinned
+> PR70 joint allocator through `workflow/pr70.py`; see
+> [model release](model-release-pr70.md) and [current workflow](current-workflow.txt).
+> This page's engine/budget descriptions apply to the older coordinated routes.
+
 ## What is shared
 
 `web/capsis_allocation/engine.py` is the single allocation implementation. It has

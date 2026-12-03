@@ -37,7 +37,9 @@ outcomes is -10.64 percentage points, with a 95% percentile interval of
 [-16.67, -4.98] pp within this archive. This is an observational retrospective
 comparison: information, permitted actions and resource facts may differ. It is
 not proof of a causal treatment effect, measured staff time saving or prospective
-quality. Repeated inspection of Fall makes it development evidence.
+quality. The user reports testing-only use of Fall; prior inspection is documented,
+but does not by itself prove design influence. Read docs/criterion5-evidence.txt
+for the reconciled provenance statement. This rerun is not a new blinded test.
 
 TARGET DEFINITION AUDIT - SAME PREDICTIONS, DIFFERENT TARGETS
 Raw categories: 122 requested / 59 alternative / 7 rejected.

@@ -1,5 +1,5 @@
 {
-  "reviewed_runtime_commit": "49d2e7b7b4368a5e1ab281157051823a6c532623",
+  "reviewed_runtime_commit": "97dd902746517032f1762190a37683214fd3d9b1",
   "current_alternative_followup": {
     "checked_on": "2026-12-03",
     "guide": "docs/criterion3-current-alternative.txt",
@@ -178,9 +178,9 @@
     "model_worse_courses": 8
   },
   "verification": {
-    "current_release_ci": "https://github.com/Rudri22/capsis/actions/runs/46872891667",
+    "current_release_ci": "https://github.com/Rudri22/capsis/actions/runs/47076450405",
     "ci_web_tests": {
-      "passed": 536,
+      "passed": 560,
       "skipped": 2
     },
     "focused_audit_tests": {
@@ -205,7 +205,7 @@
   },
   "limitations": [
     "Retrospective reconstructed starting occupancy; not verified opening-day records.",
-    "Fall has been repeatedly inspected; do not present it as an untouched final test.",
+    "The user reports testing-only Fall use; no fitting overlap is verified. Prior inspection alone does not prove development influence, and the latest rerun is not a new blinded test.",
     "Staff review is neither a rejection nor a confirmed correct decision.",
     "Zero additional violations is limited to the supplied inventory and simulated comparison.",
     "No measured staff-time saving, prospective improvement, or globally superior balance is established."
