@@ -23,7 +23,8 @@ RUNTIME_FILES = [
     "web/workflow/application_evidence.py", "web/workflow/department_schedules.py",
     "web/workflow/management/commands/audit_pipeline_evidence.py",
     "web/workflow/pr70_vendor/manifest.json", "web/workflow/model_artifacts/pr70_tree.json",
-    "web/requirements-reproduction.txt", "scripts/reproduce_fall.py",
+    "web/requirements.txt", "web/requirements-reproduction.txt",
+    "web/requirements-reviewer-constraints.txt", "scripts/reproduce_fall.py",
 ]
 
 

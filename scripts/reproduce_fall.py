@@ -32,7 +32,11 @@ def compare(actual, expected):
     if isinstance(expected, list):
         return isinstance(actual, list) and len(actual) == len(expected) and all(
             compare(a, b) for a, b in zip(actual, expected, strict=True))
-    if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+    if isinstance(expected, bool):
+        return isinstance(actual, bool) and actual == expected
+    if isinstance(expected, int):
+        return isinstance(actual, int) and not isinstance(actual, bool) and actual == expected
+    if isinstance(expected, float):
         return isinstance(actual, (int, float)) and math.isclose(
             actual, expected, rel_tol=0, abs_tol=1e-8)
     return actual == expected

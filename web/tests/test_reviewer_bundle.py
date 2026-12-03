@@ -79,3 +79,5 @@ def test_verifier_rejects_changed_data_before_creating_an_environment(tmp_path, 
     assert not output.exists()
     assert module.compare({"count": 1, "rate": .25}, {"count": 1, "rate": .25 + 1e-10})
     assert not module.compare({"count": 2}, {"count": 1})
+    assert not module.compare({"count": 1.000000001}, {"count": 1})
+    assert not module.compare(True, 1)
