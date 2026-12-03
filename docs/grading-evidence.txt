@@ -96,7 +96,8 @@ MEASURED RESULTS AND LIMITS
 RUBRIC MAP - APPLICATION CRITERIA (1-13)
 
 1. USER AND PROBLEM
-Status: Supported
+Status: Strong evidence, including reported actual staff use
+Staff-use update, recorded 3 December: the user confirms a real department staff member used/tested CAP-SIS, found the workflow clear and smooth, and gave positive feedback about expected time savings. This is credited as actual-user feedback alongside the real workload, traceable case and department-confirmed manual process. No numeric or timed saving, staff identity, test date or tested version is invented.
 Evidence: The department verbally confirmed the manual workflow and several-day turnaround estimate, as relayed by the project user on 2 December 2026. The estimate is not a timed observation. The selected archive contains 188 requests / 145 students; 37 multi-request students account for 80 requests. A private real-case packet is prepared.
 Look at: docs/application-problem-evidence.txt; docs/grading-metrics.json; DEMO_FALL 2026-2027_Walkthrough/README.md
 Department confirmation: Recorded; no longer missing. Strengthen the evidence with the confirming staff role/date if available and authorized redacted case access. Formal timing remains useful for workload quantification and measured user benefit; the blank observation record is not a completed study.
@@ -157,6 +158,7 @@ Verified descriptive audit: Offer, review and match counts by recorded major/sta
 
 10. WORKING APPLICATION
 Status: Supported
+Additional stakeholder evidence: a real department staff member used/tested the application and reported a clear, smooth workflow and expected time benefit, according to the project user's 3 December confirmation. This is actual-user feedback; a specific fresh case with expected/observed output remains a separate record.
 Evidence: The setup-to-intake-to-schedule path is exercised in tests; model execution and request review are tested separately and checked in the UI.
 Look at: web/tests/test_department_workflow_e2e.py; web/tests/test_pr70.py; docs/model-release-pr70.md
 Still needed: Provide one fresh representative UI case with expected output and observed result. Test fixtures mock Google transport; do not describe them as proof of the live external service. The reviewer must be able to complete a task independently.

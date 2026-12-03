@@ -1,5 +1,5 @@
 CAP-SIS - APPLICATION CRITERION 1: USER AND PROBLEM
-Updated 2 December 2026
+Updated 3 December 2026
 
 CLAIM
 EECE department staff need to review capacity requests while considering academic
@@ -22,6 +22,22 @@ The department reports that overall turnaround can be several days because of
 request volume, administrative workload and coordination. This is a department-
 reported estimate, not a formally timed observation.
 Actual timed observation: NOT YET MEASURED.
+
+ACTUAL STAFF USE AND FEEDBACK
+On 3 December 2026 the project user confirmed that a real department staff member
+used and tested CAP-SIS. The user reports that the staff member found the workflow
+clear and smooth, gave positive feedback, and said it would save them time.
+This is reported firsthand-user testing and qualitative expected-benefit feedback,
+not merely a team claim that staff might find the tool useful.
+
+No staff identity, test date, application version, exact case list or timed saving
+was supplied; none is invented here. The date above records the user's report,
+not an assumed testing date. The positive feedback supports the actual user's
+need and the proposed workflow. It does not establish a numeric time reduction.
+Together with the real workload records, traceable case and department-confirmed
+manual process/turnaround, it strengthens the full-credit case for criterion 1.
+It also supports criterion 10, while a fresh case's expected/observed UI result
+remains a separate verification record.
 
 Do not convert several days of turnaround into several days of staff labor per
 request. Turnaround includes waiting and coordination; active handling time needs
