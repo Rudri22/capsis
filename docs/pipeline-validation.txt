@@ -1,3 +1,9 @@
+HISTORICAL POLICY REPORT. The current allocation-policy rerun is in
+docs/allocation-policy-evidence.json; earlier measurements below remain dated evidence.
+
+HISTORICAL POLICY REPORT. The current allocation-policy rerun is in
+docs/allocation-policy-evidence.json; earlier measurements below remain dated evidence.
+
 CAP-SIS - COMPLETE PIPELINE VALIDATION AND REPRODUCTION
 Recorded 3 December 2026 | Application criteria 3-7, 9-13
 

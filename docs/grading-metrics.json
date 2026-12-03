@@ -1,5 +1,5 @@
 {
-  "reviewed_runtime_commit": "97dd902746517032f1762190a37683214fd3d9b1",
+  "reviewed_runtime_commit": "2606b49aa7d3a58e19a74916eafc57f835397304",
   "current_alternative_followup": {
     "checked_on": "2026-12-03",
     "guide": "docs/criterion3-current-alternative.txt",
@@ -8,10 +8,17 @@
     "matched_snapshot_and_safety_checks": true,
     "full_model_offers_or_confirmations": 161,
     "primary_rule_offers_or_confirmations": 160,
-    "rule_variants_offers_or_confirmations": [160, 159, 160],
+    "rule_variants_offers_or_confirmations": [
+      160,
+      159,
+      160
+    ],
     "model_minus_primary_rule_offer_rate_pp": 0.5319148936170213,
-    "student_cluster_interval_95_pp": [-1.098901098901099, 2.512562814070352],
-    "model_room_fill_spread_pp": 28.350570641445593,
+    "student_cluster_interval_95_pp": [
+      -1.098901098901099,
+      2.512562814070352
+    ],
+    "model_room_fill_spread_pp": 24.550314756943447,
     "primary_rule_room_fill_spread_pp": 29.3639681634638,
     "actual_staff_judgment_reproduced": false,
     "standalone_project_allocator_used": false,
@@ -54,10 +61,30 @@
     "requests": 188,
     "partial_room_confirmations_withheld": 10,
     "all_confirmed_room_records_withheld": 52,
-    "offers_or_confirmations": [161, 116, 8, 161],
-    "new_seat_suggestions": [153, 108, 0, 153],
-    "staff_reviews": [27, 72, 180, 27],
-    "phase_order": ["baseline", "partial_loss", "all_loss", "restored"],
+    "offers_or_confirmations": [
+      161,
+      116,
+      8,
+      161
+    ],
+    "new_seat_suggestions": [
+      153,
+      108,
+      0,
+      153
+    ],
+    "staff_reviews": [
+      27,
+      72,
+      180,
+      27
+    ],
+    "phase_order": [
+      "baseline",
+      "partial_loss",
+      "all_loss",
+      "restored"
+    ],
     "partial_affected_proposals_rerouted": 27,
     "partial_affected_proposals_now_review": 42,
     "unsafe_proposals_in_blocked_sections": 0,
@@ -67,7 +94,7 @@
   "reviewer_reproduction": {
     "guide": "docs/criterion13-reproduction-evidence.txt",
     "receipt": "docs/reviewer-clean-reproduction.json",
-    "clean_source_commit": "40575d1",
+    "clean_source_commit": "2606b49aa7d3a58e19a74916eafc57f835397304",
     "new_environment_and_database": true,
     "summary_and_all_course_distributions_match": true,
     "private_packet_prepared": true,
@@ -86,8 +113,8 @@
   },
   "latest_complete_rerun": {
     "executed_on": "2026-12-03",
-    "results": "Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json",
-    "guide": "docs/fall-pipeline-rerun-20261203.txt",
+    "results": "Model Choice/Selected 10 Course Balance Preference 2026-12-03/results.json",
+    "guide": "docs/allocation-priority-policy.txt",
     "native_sklearn_1_9_1_frozen_prediction_matches": 188,
     "upstream_sklearn_1_6_1_frozen_prediction_matches": 185,
     "requests": 188,
@@ -96,7 +123,9 @@
     "new_suggestion_pairs_checked": 37,
     "untouched_test": false,
     "live_department_data_refreshed": false,
-    "deployed_tree_changed": false
+    "deployed_tree_changed": false,
+    "allocation_policy": "course-balance-preference-v1",
+    "deployed_allocation_policy_changed": true
   },
   "cohort": {
     "term": "202710",
@@ -128,14 +157,13 @@
     "accepted_total": 181
   },
   "final_model_recommendations": {
-    "requested_or_acceptable_preference": 126,
-    "another": 35,
+    "requested_or_acceptable_preference": 93,
+    "another": 68,
     "staff_review": 27,
     "offered_or_confirmed": 161,
     "new_seat_suggestions": 153,
     "existing_registration_confirmations": 8,
-    "exact_department_crn_matches": 111,
-    "same_final_category_matches": 125,
+    "exact_department_crn_matches": 91,
     "accepted_by_both": 156,
     "offered_despite_department_rejection": 5,
     "additional_physical_violations": 0
@@ -169,13 +197,9 @@
   ],
   "target_reconciliation_limit": "All 13 interpretations are traced: 7 source new-section timing rules, 2 single-listed-section inferences and 4 blank staff-entered any-section interpretations. These are label assumptions, not changes to raw department outcomes; they do not prove academic correctness or request-time feature validity.",
   "new_request_distribution": {
-    "definition": "Per-course (largest section count - smallest section count) / total accepted requests; unweighted mean over 15 multi-section courses with at least one acceptance by each plan; reported section universe only. Not final classroom utilization.",
-    "department_mean_gap_pp": 43.72515501927266,
-    "model_mean_gap_pp": 50.24390474390474,
-    "model_minus_department_pp": 6.5187497246320785,
-    "model_better_courses": 4,
-    "equal_courses": 3,
-    "model_worse_courses": 8
+    "definition": "Current policy prioritizes projected physical occupancy over requested-CRN agreement; see per-course counts in the policy report.",
+    "projected_room_fill_spread_pp": 24.550314756943447,
+    "earlier_policy_spread_pp": 28.350570641445593
   },
   "verification": {
     "current_release_ci": "https://github.com/Rudri22/capsis/actions/runs/47076450405",
@@ -198,7 +222,7 @@
     },
     "latest_local_full_web_suite": {
       "recorded_on": "2026-12-03",
-      "passed": 566,
+      "passed": 578,
       "skipped": 1
     },
     "fresh_http_recovery_test": "web/tests/test_application_recovery.py"
@@ -255,5 +279,28 @@
     "prepared_target_tree_matches": 127,
     "weights_or_predictions_changed": false,
     "interpretation": "Target-definition sensitivity, not a gain from new training or allocator changes."
+  },
+  "allocation_policy": "course-balance-preference-v1",
+  "historical_previous_policy_recommendations": {
+    "requested_or_acceptable_preference": 126,
+    "another": 35,
+    "staff_review": 27,
+    "offered_or_confirmed": 161,
+    "new_seat_suggestions": 153,
+    "existing_registration_confirmations": 8,
+    "exact_department_crn_matches": 111,
+    "same_final_category_matches": 125,
+    "accepted_by_both": 156,
+    "offered_despite_department_rejection": 5,
+    "additional_physical_violations": 0
+  },
+  "historical_previous_policy_new_request_distribution": {
+    "definition": "Per-course (largest section count - smallest section count) / total accepted requests; unweighted mean over 15 multi-section courses with at least one acceptance by each plan; reported section universe only. Not final classroom utilization.",
+    "department_mean_gap_pp": 43.72515501927266,
+    "model_mean_gap_pp": 50.24390474390474,
+    "model_minus_department_pp": 6.5187497246320785,
+    "model_better_courses": 4,
+    "equal_courses": 3,
+    "model_worse_courses": 8
   }
 }

@@ -1,6 +1,6 @@
 {
   "reviewed_on": "2026-12-03",
-  "reviewed_code": "97dd902746517032f1762190a37683214fd3d9b1",
+  "reviewed_code": "2606b49aa7d3a58e19a74916eafc57f835397304",
   "branch": "codex/fall-walkthrough-website",
   "pull_request": "https://github.com/Rudri22/capsis/pull/72",
   "purpose": "Evidence and verification map; not a grade or instruction to award points",
@@ -35,7 +35,8 @@
       "claim": "A measurable course-first acceptance condition and error consequences.",
       "evidence": [
         "docs/application-success-criteria.txt",
-        "web/tests/test_capacity_model_evaluation.py"
+        "web/tests/test_capacity_model_evaluation.py",
+        "docs/allocation-policy-evidence.json"
       ],
       "verified_result": "Feasibility first; then access, projected room-fill balance, unresolved work, exact matching.",
       "qualification": "The condition is documented and tested; a small retrospective gain is not a guaranteed future benefit.",
@@ -49,7 +50,8 @@
       "evidence": [
         "docs/criterion3-current-alternative.txt",
         "docs/criterion3-current-alternative-results.json",
-        "web/workflow/manual_baseline.py"
+        "web/workflow/manual_baseline.py",
+        "docs/allocation-policy-evidence.json"
       ],
       "verified_result": "Model 161 versus primary rule 160; three fixed rule settings; paired 95% interval [-1.10,+2.51] pp.",
       "qualification": "Substitute is justified, not actual staff judgment. Search effort differs and is disclosed; no decisive ML superiority.",
@@ -66,7 +68,7 @@
         "model/scripts/retrain_shared_capacity.py"
       ],
       "verified_result": "Fixed-recipe candidate: 158 offers/30 reviews versus existing 161/27; tree-to-allocator handoff preserved.",
-      "qualification": "Complete-design evidence includes a negative result. It does not isolate a large benefit of the tree alone.",
+      "qualification": "Complete-design evidence includes a negative result. It does not isolate a large benefit of the tree alone. The retraining-candidate comparison used the earlier allocation policy; the current policy update keeps the same frozen tree and separately reruns the downstream system.",
       "achievement": "Used a negative result to make a better engineering decision",
       "why_it_matters": "The team tested a plausible capacity-aware retraining candidate and retained the existing model when the candidate reduced course access. Model replacement is driven by user outcomes."
     },
@@ -91,9 +93,10 @@
       "evidence": [
         "docs/criterion6-user-outcome.txt",
         "docs/criterion3-current-alternative-results.json",
-        "docs/user-outcome-review-breakdown.json"
+        "docs/user-outcome-review-breakdown.json",
+        "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "161 supported outcomes/27 reviews; department 181 grants; matched rule 160. Eight existing confirmations separated.",
+      "verified_result": "161 supported outcomes/27 reviews; 91 exact department CRNs; 24.55 pp projected room-fill spread. Department 181 grants; matched rule 160. Eight existing confirmations separated.",
       "qualification": "Historical matching is not academic correctness. No measured staff labor saving or prospective superiority is claimed.",
       "achievement": "Measured the complete student-facing outcome",
       "why_it_matters": "The evaluation counts usable course placements, separates existing registrations, and preserves unresolved cases. It shows the system's value and its remaining gap against department decisions."
@@ -105,7 +108,8 @@
       "evidence": [
         "docs/criterion7-failure-analysis.txt",
         "docs/failure-recovery-audit.json",
-        "web/tests/test_failure_recovery_audit.py"
+        "web/tests/test_failure_recovery_audit.py",
+        "docs/allocation-policy-evidence.json"
       ],
       "verified_result": "Ten suggestions -> zero -> ten after exact restoration; whole cohort 161 ->151 ->161; safety checks pass.",
       "qualification": "Controlled evidence loss is not real missing-data prevalence or a recorded staff correction.",
@@ -119,7 +123,8 @@
       "evidence": [
         "docs/operating-constraint-evidence.txt",
         "docs/criterion8-constraint-experiment.txt",
-        "docs/criterion8-constraint-results.json"
+        "docs/criterion8-constraint-results.json",
+        "docs/allocation-policy-evidence.json"
       ],
       "verified_result": "161 ->116 ->8 ->161 supported outcomes; all-loss phase has zero new seats; original placements recover exactly.",
       "qualification": "Approval is explicitly user-reported. Existing confirmations are not new offers. Real flagged-case trace remains deferred.",
@@ -178,10 +183,11 @@
         "docs/shared-capacity-retraining.md",
         "docs/criterion8-constraint-experiment.txt",
         "docs/criterion3-current-alternative.txt",
-        "docs/model-release-pr70.md"
+        "docs/model-release-pr70.md",
+        "docs/allocation-policy-evidence.json"
       ],
       "verified_result": "Retain supervised support within verified resources; reject candidate's lower access despite slightly better spread.",
-      "qualification": "The simple rule remains credible. Do not claim autonomous academic decisions, universal safety or a decisive future gain.",
+      "qualification": "The simple rule remains credible. Do not claim autonomous academic decisions, universal safety or a decisive future gain. The retraining-candidate comparison used the earlier allocation policy; the current policy update keeps the same frozen tree and separately reruns the downstream system.",
       "achievement": "Turned experiments into an operational recommendation",
       "why_it_matters": "The evidence supports a specific deployment decision: retain supervised assistance within verified resources, preserve human authority and continue comparison against a credible simple rule."
     },
@@ -193,12 +199,15 @@
         "docs/criterion13-reproduction-evidence.txt",
         "docs/reviewer-clean-reproduction.json",
         "docs/reviewer-reproduction.txt",
-        "scripts/reproduce_fall.py"
+        "scripts/reproduce_fall.py",
+        "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "Summary, every course/CRN distribution and timetable checks match; code/data hashes and locked dependencies supplied.",
+      "verified_result": "Updated policy reproduced from clean source 2606b49: summary, every reported course/CRN distribution and timetable checks match in a new environment/database.",
       "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
       "achievement": "Made the result reproducible beyond the developer's machine",
       "why_it_matters": "A clean environment and fresh database recover the main comparison and every section distribution, with pinned dependencies, source hashes and an authorized private-data route."
     }
-  ]
+  ],
+  "allocation_policy": "course-balance-preference-v1",
+  "current_policy_evidence": "docs/allocation-policy-evidence.json"
 }

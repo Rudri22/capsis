@@ -1,5 +1,9 @@
+CURRENT POLICY UPDATE: 2606b49 / course-balance-preference-v1.
+See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
+Earlier candidate, CI and browser-task checks retain their explicitly recorded versions.
+
 CAP-SIS - EECE 490 APPLICATION PROJECT EVIDENCE GUIDE
-Updated 3 December 2026. Final reviewed code: 97dd902, PR #72.
+Updated 3 December 2026. Final reviewed code: 2606b49, PR #72.
 Start with docs/final-review.json and the refreshed grading-readiness PDF.
 Original releases and receipts retain their own source revisions for provenance.
 Latest final check: docs/final-check-20261203.txt and
@@ -25,7 +29,7 @@ START HERE: FIRST TEN MINUTES
 Latest complete reproduction: docs/fall-pipeline-rerun-20261203.txt and
 Model Choice/Selected 10 Full Pipeline 2026-12-03/Comparison.txt. Fresh source
 preparation, native-tree parity and current website allocation reproduce the
-161/27/111 result. The 1.6.1 vs 1.9.1 refit discrepancy is explicitly checked;
+161/27/91 result. The 1.6.1 vs 1.9.1 refit discrepancy is explicitly checked;
 use model/requirements-selected-release.txt for matching refit predictions.
 
 1. User: EECE department staff handling capacity requests and reviewing timetable
@@ -86,7 +90,7 @@ MEASURED RESULTS AND LIMITS
   Always-requested: 128/188 = 68.09% on exactly those targets. Do not claim that
   this tree beats the simple baseline on category agreement.
 - Final system: 161 offered/confirmed (153 new seats + 8 existing registrations),
-  27 unresolved staff reviews; 111/188 exact department CRN matches.
+  27 unresolved staff reviews; 91/188 exact department CRN matches.
 - Raw department outcomes: 122 requested, 59 alternative, 7 rejected.
   Prepared tree targets: 128 requested, 46 alternative, 7 new, 7 rejected.
   Of 59 raw alternatives, six become requested and seven become new-section
@@ -95,7 +99,7 @@ MEASURED RESULTS AND LIMITS
   Original department records stay unchanged. These label schemes are not interchangeable.
 - Final allocation categories: 126 requested/acceptable preference, 35 another,
   27 review; requested includes any acceptable preference and no-preference cases.
-  Same final category: 125/188. The gap from tree agreement is not solely an
+  Earlier-policy final category: 125/188 (historical, not recalculated for the current section policy). The gap from tree agreement is not solely an
   allocator effect because the target definitions also differ.
 - 156 of the department's 181 accepted cases also receive model offers. Five
   department-rejected cases receive model offers. A historical disagreement does
@@ -125,7 +129,7 @@ Still needed: Measure the benefit against this condition prospectively. The retr
 
 3. CURRENT ALTERNATIVE
 Status: Matched-information manual-rule substitute and settings sensitivity verified
-Evidence: The full tree-to-allocator pipeline is compared with a declared requested-first manual-rule substitute on all 188 cases. CAP-SIS produces 161 offers/confirmations versus 160, room-fill spread 28.35 versus 29.36 pp, staff reviews 27 versus 28, and exact department CRNs 111 versus 113. Two fixed ordering/tie-break variants produce 159 and 160 offers. The primary paired access difference is +0.53 pp, 95% student-cluster interval [-1.10,+2.51]; no decisive future gain is claimed. Recorded departmental decisions remain the separate historical reference.
+Evidence: The full tree-to-allocator pipeline is compared with a declared requested-first manual-rule substitute on all 188 cases. CAP-SIS produces 161 offers/confirmations versus 160, room-fill spread 24.55 versus 29.36 pp, staff reviews 27 versus 28, and exact department CRNs 91 versus 113. Two fixed ordering/tie-break variants produce 159 and 160 offers. The primary paired access difference is +0.53 pp, 95% student-cluster interval [-1.10,+2.51]; no decisive future gain is claimed. Recorded departmental decisions remain the separate historical reference.
 Look at: docs/criterion3-current-alternative.txt; docs/criterion3-current-alternative-results.json; web/workflow/manual_baseline.py; web/workflow/management/commands/audit_current_alternative.py; web/tests/test_manual_baseline.py
 Fairness checked: same cohort, snapshot, resolved schedules, preferences, shared resources, standing floor, recorded restriction checks and existing-registration treatment. All plans pass independent physical/timetable checks. The rule uses a single pass; CAP-SIS uses joint search, with build times disclosed. This compares complete approaches, not the tree alone. Historical staff academic/context evidence is unavailable; the justified substitute does not claim to reproduce actual staff judgment. Staff labor remains unmeasured. The project's allocator remains downstream of its tree; this rule uses no project allocator.
 
@@ -148,7 +152,7 @@ Qualification: The user confirms testing-only use, no influence on development, 
 6. MEASURED USER OUTCOME
 Status: Measured course-access outcome and uncertainty; retrospective scope
 Consolidated evidence: docs/criterion6-user-outcome.txt connects the agreed course-first acceptance condition to observed counts and student-cluster uncertainty. It explicitly reports that course access does not exceed department grants. The actual 27-case breakdown is in docs/user-outcome-review-breakdown.json; 25 were department grants and 2 rejections. Department review is credited as qualitative feedback; no time saving is invented.
-Evidence: A fresh full-pipeline run reproduces 161 offers/confirmations, 27 placement reviews and 111 exact CRN matches versus 181 recorded department grants. A 2,000-draw paired student-cluster bootstrap reports the offer-rate difference and interval. No time saving or prospective superiority is claimed.
+Evidence: A fresh full-pipeline run reproduces 161 offers/confirmations, 27 placement reviews and 91 exact CRN matches versus 181 recorded department grants. A 2,000-draw paired student-cluster bootstrap reports the offer-rate difference and interval. No time saving or prospective superiority is claimed.
 Look at: docs/pipeline-audit.json; docs/pipeline-validation.txt; Model Choice/Shared Capacity 10 v1/website_comparison.json
 Follow-up: The matched rule comparator in criterion 3 provides the current observable acceptance-condition check: 161 versus 160 supported requests, with uncertainty crossing zero. Measured labor-time savings and prospective benefit remain unclaimed. Department review and real staff use are reported qualitative feedback; neither is invented as a timed study.
 

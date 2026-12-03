@@ -1,0 +1,163 @@
+FALL 2026-2027 - COURSE ACCESS, BALANCE, THEN PREFERENCE
+Each position uses the same CRN order. Counts are selected-cohort offers/
+confirmations, not final classroom enrollment. Zero entries retained.
+
+EECE 310
+CRNs:    11361 / 11362 / 11363
+Dept:    1 / 3 / 1
+CAP-SIS: 3 / 1 / 1
+
+EECE 310L
+CRNs:    11364 / 11365 / 11366 / 11367 / 11369 / 11370 / 11371 / 11372
+Dept:    1 / 4 / 1 / 3 / 2 / 0 / 2 / 0
+CAP-SIS: 1 / 3 / 1 / 2 / 2 / 1 / 2 / 1
+
+EECE 320
+CRNs:    11386 / 11387 / 11388 / 11389
+Dept:    0 / 1 / 2 / 1
+CAP-SIS: 2 / 0 / 2 / 0
+
+EECE 330
+CRNs:    11390 / 11391 / 11392 / 11393 / 11394 / 11395 / 11396 / 11398
+Dept:    1 / 2 / 2 / 3 / 1 / 1 / 0 / 2
+CAP-SIS: 0 / 9 / 0 / 0 / 0 / 0 / 2 / 0
+
+EECE 331
+CRNs:    11400
+Dept:    2
+CAP-SIS: 2
+
+EECE 332
+CRNs:    11401 / 11402
+Dept:    4 / 1
+CAP-SIS: 2 / 0
+
+EECE 380
+CRNs:    11407 / 13462
+Dept:    0 / 1
+CAP-SIS: 1 / 0
+
+EECE 425
+CRNs:    11411
+Dept:    1
+CAP-SIS: 1
+
+EECE 430
+CRNs:    11412 / 11413 / 11414
+Dept:    2 / 2 / 1
+CAP-SIS: 2 / 2 / 0
+
+EECE 432
+CRNs:    11415
+Dept:    1
+CAP-SIS: 1
+
+EECE 435L
+CRNs:    11419 / 11420 / 11421 / 11422 / 13506
+Dept:    3 / 6 / 16 / 2 / 7
+CAP-SIS: 2 / 27 / 8 / 0 / 0
+
+EECE 439
+CRNs:    11423 / 11424
+Dept:    0 / 3
+CAP-SIS: 1 / 2
+
+EECE 442
+CRNs:    11428
+Dept:    1
+CAP-SIS: 1
+
+EECE 451L
+CRNs:    11430 / 11431 / 11432 / 11433 / 11434
+Dept:    1 / 2 / 3 / 1 / 1
+CAP-SIS: 2 / 1 / 2 / 2 / 1
+
+EECE 455
+CRNs:    11436 / 11438 / 11439
+Dept:    6 / 4 / 3
+CAP-SIS: 5 / 6 / 0
+
+EECE 460
+CRNs:    11440
+Dept:    4
+CAP-SIS: 2
+
+EECE 460L
+CRNs:    11441 / 11442 / 11443
+Dept:    2 / 0 / 1
+CAP-SIS: 1 / 1 / 1
+
+EECE 470L
+CRNs:    11444 / 11445
+Dept:    2 / 3
+CAP-SIS: 1 / 2
+
+EECE 471
+CRNs:    11446
+Dept:    1
+CAP-SIS: 1
+
+EECE 475
+CRNs:    11447
+Dept:    2
+CAP-SIS: 2
+
+EECE 480
+CRNs:    11448
+Dept:    3
+CAP-SIS: 3
+
+EECE 480L
+CRNs:    11449 / 11450
+Dept:    3 / 3
+CAP-SIS: 3 / 3
+
+EECE 486
+CRNs:    11451
+Dept:    2
+CAP-SIS: 1
+
+EECE 490
+CRNs:    11452 / 11453 / 11454 / 13382
+Dept:    8 / 4 / 0 / 6
+CAP-SIS: 3 / 7 / 1 / 7
+
+EECE 503G
+CRNs:    11457
+Dept:    7
+CAP-SIS: 6
+
+EECE 503M
+CRNs:    11459
+Dept:    6
+CAP-SIS: 6
+
+EECE 503P
+CRNs:    11462
+Dept:    2
+CAP-SIS: 0
+
+EECE 648
+CRNs:    11474 / 11475
+Dept:    1 / 0
+CAP-SIS: 0 / 1
+
+EECE 655L
+CRNs:    11481 / 11482
+Dept:    4 / 2
+CAP-SIS: 0 / 0
+
+EECE 660
+CRNs:    11483 / 11484
+Dept:    0 / 4
+CAP-SIS: 3 / 1
+
+EECE 675
+CRNs:    11491 / 11492
+Dept:    0 / 1
+CAP-SIS: 1 / 0
+
+EECE 798S
+CRNs:    11506 / 11507
+Dept:    1 / 1
+CAP-SIS: 0 / 0

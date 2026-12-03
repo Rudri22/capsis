@@ -1,3 +1,7 @@
+CURRENT POLICY UPDATE: 2606b49 / course-balance-preference-v1.
+See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
+Earlier candidate, CI and browser-task checks retain their explicitly recorded versions.
+
 CAP-SIS
 Turning departmental requests into explainable, feasible course decisions
 
@@ -44,8 +48,8 @@ unavailable input and verified the selected native model against deployed JSON.
 
 A CREDIBLE BASELINE, NOT A CONVENIENT OPPONENT
 On the same snapshots and safety checks, CAP-SIS supports 161 requests versus
-160 for the declared requested-first rule, with room-fill spread 28.35 versus
-29.36 percentage points. The rule matches two more department CRNs. Sensitivity
+160 for the declared requested-first rule, with room-fill spread 24.55 versus
+29.36 percentage points. The rule matches 22 more department CRNs; exact CRN matching is the last priority. Sensitivity
 checks retain all three fixed rule settings; the access interval crosses zero.
 The result is a small observed trade-off, not decisive evidence of ML superiority.
 The department's 181 historical grants remain the separate operational reference.

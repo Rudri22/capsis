@@ -8,17 +8,17 @@
       "offers_or_confirmations": 161,
       "new_seat_suggestions": 153,
       "existing_confirmations": 8,
-      "preferred_section_offers": 125,
-      "other_section_offers": 36,
+      "preferred_section_offers": 93,
+      "other_section_offers": 68,
       "unresolved_reviews": 27,
-      "exact_department_crn_matches": 111,
+      "exact_department_crn_matches": 91,
       "offered_by_both": 156,
       "offer_despite_department_rejection": 5,
       "standing_guard_cases": 1,
-      "projected_room_fill_spread_pp": 28.350570641445593,
+      "projected_room_fill_spread_pp": 24.550314756943447,
       "additional_physical_violations": 0
     },
-    "observed_build_seconds": 11.2112,
+    "observed_build_seconds": 11.9327,
     "timetable_checks": {
       "new_suggestions_checked": 153,
       "unknown_time_new_suggestions": 0,
@@ -54,7 +54,7 @@
         "new_suggestion_pair_overlaps": 0,
         "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
       },
-      "observed_build_seconds": 7.3125,
+      "observed_build_seconds": 9.9564,
       "model_minus_rule_offer_rate": {
         "method": "paired student-cluster percentile bootstrap",
         "draws": 2000,
@@ -94,7 +94,7 @@
         "new_suggestion_pair_overlaps": 0,
         "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
       },
-      "observed_build_seconds": 7.0615,
+      "observed_build_seconds": 11.3204,
       "model_minus_rule_offer_rate": {
         "method": "paired student-cluster percentile bootstrap",
         "draws": 2000,
@@ -134,7 +134,7 @@
         "new_suggestion_pair_overlaps": 0,
         "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
       },
-      "observed_build_seconds": 6.3075,
+      "observed_build_seconds": 10.7264,
       "model_minus_rule_offer_rate": {
         "method": "paired student-cluster percentile bootstrap",
         "draws": 2000,
@@ -180,7 +180,7 @@
   ],
   "source_sha256": {
     "paired_inputs": "92d10172ad495e15a0f26b1f94ffe151714f123b1bd9a22c0e3e8841c79581ae",
-    "department_outcomes": "10e684451287cd1e9628e3aaeb83c3386bbb782c555578477d1b9149b533be21",
+    "department_outcomes": "921dcdc08f4a2b47087fb9906f465fca4255843b45a7490c5288f0ebd8542cc7",
     "manual_rule": "34d39c511ee029739841ba0fd5e939168fa8a0e2579680cbe3ab2e9f05c3dc07",
     "audit": "30ed1cd39ee1d1802b82b49b75d5c7e7fcfddfdf19889d3a59b118f5fb46c5ad"
   }

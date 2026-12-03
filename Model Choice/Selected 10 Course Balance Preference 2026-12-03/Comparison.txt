@@ -1,0 +1,20 @@
+FALL POLICY CHANGE - SAME 188 REQUESTS / 145 STUDENTS
+                         Previous policy     Balance-first policy
+Offers/confirmations     161                 161
+New suggestions          153                 153
+Existing confirmations   8                   8
+Staff review             27                  27
+Preferred-section offers 125                 93
+Other-section offers     36                  68
+Exact department CRNs    111 (59.04%)        91 (48.40%)
+Room-fill spread         28.35 pp            24.55 pp
+Added physical violations 0                  0
+Known timetable overlaps 0                   0
+
+The lower spread improves the requested second priority; exact section matching
+falls because it is now the last preference. This is an archived cohort with
+reconstructed starting occupancy, not a prospective or newly blinded test.
+Frozen tree unchanged. Course access still respects recorded academic priority
+and verified resources; no automatic registrations or academic approvals.
+Clean-checkout/new-venv/new-database reproduction matches all three checks.
+See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.

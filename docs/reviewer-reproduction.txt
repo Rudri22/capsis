@@ -1,3 +1,7 @@
+CURRENT POLICY UPDATE: 2606b49 / course-balance-preference-v1.
+See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
+Earlier candidate, CI and browser-task checks retain their explicitly recorded versions.
+
 CAP-SIS - REVIEWER REPRODUCTION
 Criterion 13 | Private data stay outside Git
 
@@ -26,8 +30,8 @@ It does not refit the model. Runtime JSON inference needs no sklearn or pickle.
 EXPECTED COMPARISON
 188 requests / 145 students; department 181 grants / 7 rejections.
 CAP-SIS 161 offers/confirmations: 153 new + 8 existing.
-125 preferred-section offers; 36 other-section offers; 27 unresolved placements.
-111 exact department CRNs. Zero added physical violations or known timetable
+93 preferred-section offers; 68 other-section offers; 27 unresolved placements.
+91 exact department CRNs. Zero added physical violations or known timetable
 overlaps, with 37 same-student new-suggestion pairs checked.
 Every reported per-course section count must also match the expected file.
 Counts must match exactly; reported floating-point metrics use absolute 1e-8

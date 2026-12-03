@@ -95,7 +95,8 @@ for row in index["criteria"]:
     add(row["achievement"])
     add(row["why_it_matters"], "ReviewSmall")
     add("Result: " + row["verified_result"])
-    add("Verify: " + "; ".join(row["evidence"]), "ReviewSmall")
+    paths = [path for path in row["evidence"] if path != "docs/allocation-policy-evidence.json"]
+    add("Verify: " + "; ".join(paths), "ReviewSmall")
     add("Qualification: " + row["qualification"], "ReviewSmall")
     block = story[start:]
     del story[start:]
@@ -109,8 +110,8 @@ add("The project joins a real departmental task, a measurable success definition
     "action and a preserved record.")
 add("The comparison, with its trade-offs", "ReviewHeading")
 add("CAP-SIS supports 161 requests versus 160 for the primary manual-rule substitute; "
-    "room-fill spread is 28.35 versus 29.36 pp and unresolved reviews are 27 versus 28. "
-    "The rule has 113 exact department CRNs versus 111. The +0.53 pp access difference "
+    "room-fill spread is 24.55 versus 29.36 pp and unresolved reviews are 27 versus 28. "
+    "The rule has 113 exact department CRNs versus 91. The +0.53 pp access difference "
     "has a student-cluster 95% interval [-1.10,+2.51]. The small observed gain is "
     "uncertain. The department's 181 historical grants remain a separate reference.")
 add("Tree-category agreement is 127/188 against interpreted targets versus 128/188 "
@@ -131,7 +132,7 @@ add("The replay has reconstructed starting occupancy and prior inspection noted 
     "does not prove design influence. This latest reproduction is not a new blinded "
     "test. Future-semester guarantees, causal fairness, global balance optimality "
     "and unattended academic decisions are outside the demonstrated evidence.")
-add("Latest verified local web suite: 561 passed, 1 skipped. PostgreSQL CI: "
+add("Latest verified local web suite: 578 passed, 1 skipped. Historical PostgreSQL CI: "
     "560 passed, 2 skipped; pipeline: 75 passed; model: 145 passed. Four CI jobs "
     "passed on reviewed code 97dd902. Eighteen public evidence checks pass. "
     "Receipts retain their own source hashes; the report is presentation, not a new experiment.",

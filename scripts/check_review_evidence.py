@@ -65,7 +65,7 @@ def check():
                           reproduction["summary"]["tree_allocator"]]
     expected = {"requests": 188, "students": 145, "offers_or_confirmations": 161,
                 "new_seat_suggestions": 153, "existing_confirmations": 8,
-                "unresolved_reviews": 27, "exact_department_crn_matches": 111}
+                "unresolved_reviews": 27, "exact_department_crn_matches": 91}
     checks["main_result_consistent_across_receipts"] = all(
         all(summary[key] == value for key, value in expected.items())
         for summary in baseline_summaries)

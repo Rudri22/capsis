@@ -1,3 +1,25 @@
+LATEST POLICY REPRODUCTION - 2606b49
+The current course-balance-preference-v1 release passed in a clean checkout,
+new virtual environment and new database. All summary, per-course distribution
+and timetable checks matched: 161 outcomes, 27 reviews, 91 exact department CRNs,
+153 new suggestions, eight existing confirmations, and 24.55 pp room-fill spread.
+The matching private packet is CAPSIS_Reviewer_Packet_BalanceFirst_Final_20261203.
+It stays outside Git. The grader still runs their independent check with access.
+Current receipt: docs/reviewer-clean-reproduction.json.
+
+HISTORICAL REPRODUCTION RECORDS BELOW - PREVIOUS ALLOCATION POLICY
+
+LATEST POLICY REPRODUCTION - f230866
+The current course-balance-preference-v1 release passed in a clean checkout,
+new virtual environment and new database. All summary, per-course distribution
+and timetable checks matched: 161 outcomes, 27 reviews, 91 exact department CRNs,
+153 new suggestions, eight existing confirmations, and 24.55 pp room-fill spread.
+The matching private packet is CAPSIS_Reviewer_Packet_BalanceFirst_Final_20261203.
+It stays outside Git. The grader still runs their independent check with access.
+Current receipt: docs/reviewer-clean-reproduction.json.
+
+HISTORICAL REPRODUCTION RECORDS BELOW - PREVIOUS ALLOCATION POLICY
+
 CAP-SIS - CRITERION 13: INDEPENDENT REPRODUCTION
 Verified clean-checkout route | 3 December 2026
 

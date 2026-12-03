@@ -1,5 +1,5 @@
 CAP-SIS - CURRENT WEBSITE WORKFLOW
-Reviewed source 97dd902 | 3 December 2026
+Reviewed source 2606b49 | 3 December 2026
 
 1. Select or create a semester. Before finishing setup, correct draft details and
    navigate back through completed steps. The current setup has four steps:
@@ -61,7 +61,9 @@ expected-result checker. It needs no university data or external integrations.
 
 HISTORICAL FULL COMPARISON
 docs/reviewer-reproduction.txt supplies the authorized private-packet route.
-It recovers 161 offers/confirmations, 27 reviews and 111 exact department CRNs.
+The current policy recovers 161 offers/confirmations, 27 reviews and 91 exact
+department CRNs, with 24.55 pp room-fill spread. The prior 111 exact-match result
+belongs to the previous requested-first allocation policy.
 Raw department results remain 181 grants and seven rejections. The replay uses
 documented reconstructed starting enrollment, not a newly collected live snapshot.
 

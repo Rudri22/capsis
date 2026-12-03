@@ -1,3 +1,9 @@
+HISTORICAL POLICY REPORT. The current allocation-policy rerun is in
+docs/allocation-policy-evidence.json; earlier measurements below remain dated evidence.
+
+HISTORICAL POLICY REPORT. The current allocation-policy rerun is in
+docs/allocation-policy-evidence.json; earlier measurements below remain dated evidence.
+
 CAP-SIS - FINAL SUBMISSION CHECK
 3 December 2026 | Reviewed source fcbb27971f4668b147c822860591ecf1c03b0875
 
