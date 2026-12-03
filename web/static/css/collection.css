@@ -138,10 +138,9 @@
 
 .dashboard-review-card .dashboard-task {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .75rem 1.25rem;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 1rem;
   border-top: 0;
   padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
 }
@@ -162,6 +161,13 @@
 .dashboard-review-actions .btn {
   margin: 0;
   white-space: nowrap;
+}
+
+.dashboard-review-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: .85rem clamp(1.25rem, 3vw, 2rem);
+  border-top: 1px solid #e9e3df;
 }
 
 .dashboard-review-card .dashboard-activity {

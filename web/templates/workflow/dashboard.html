@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static tz %}
 {% block title %}Dashboard · CAP-SIS{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/collection.css' %}?v=6">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/collection.css' %}?v=7">{% endblock %}
 {% block content %}
 <div class="dashboard-layout" data-collection-token="{{ collection.token }}">
 <div class="product-heading dashboard-heading">
@@ -19,7 +19,6 @@
 <h2 id="current-task">Review capacity requests</h2>
 <div class="dashboard-review-actions">
 <a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">Review requests <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
-{% if collection.can_reopen and perms.core.upload_data %}<a class="btn btn-outline-primary" href="{% url 'workflow:collection_reopen' term.pk %}">Reopen student form</a>{% endif %}
 </div>
 {% elif collection.stage == 'dates' %}
 <h2 id="current-task">When should requests open?</h2><p>Set opening and closing times for the student form.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'workflow:collection_dates' term.pk %}">Set request period</a>{% endif %}
@@ -103,6 +102,11 @@
   </div>
   {% endif %}
 </section>
+{% endif %}
+{% if plan or walkthrough_ready %}
+{% if collection.can_reopen and perms.core.upload_data %}
+<div class="dashboard-review-footer"><a class="btn btn-outline-primary btn-sm" href="{% url 'workflow:collection_reopen' term.pk %}">Reopen student form</a></div>
+{% endif %}
 {% endif %}
 </div>
 {% if cards %}<section aria-label="Request outcomes"><h2>Request outcomes</h2><div class="product-outcomes">{% for card in cards %}<a href="{{ card.url }}"><span>{{ card.label }}</span><strong>{{ card.value }}</strong></a>{% endfor %}</div></section>{% endif %}
