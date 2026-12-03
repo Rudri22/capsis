@@ -17,6 +17,8 @@ The [success criteria](docs/application-success-criteria.txt) define the course-
 The [pipeline validation guide](docs/pipeline-validation.txt) gives the comparison, target-label audit, fresh failure/recovery check and reproduction commands; [aggregate results](docs/pipeline-audit.json) are machine-readable.
 The [3 December complete rerun](docs/fall-pipeline-rerun-20261203.txt) rebuilds the source inputs and verifies the native tree, current website allocation and department comparison, including the training-version sensitivity check.
 For independent review, the [one-command reproduction route](docs/reviewer-reproduction.txt) uses a separately authorized private packet and creates its own environment and database. The [clean-checkout receipt](docs/reviewer-clean-reproduction.json) records exact agreement with the main comparison.
+This repository is private: the course's grading account needs authorized source access,
+and the evaluation packet must be provided separately through the approved review channel.
 
 ## Current release
 

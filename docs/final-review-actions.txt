@@ -14,6 +14,12 @@ result, and a clean-source/new-environment reproduction. Professor acceptance,
 decision-time verification and real staff use are user-relayed confirmations.
 
 FINAL REVIEWER ACTIONS
+ACCESS CHECK, VERIFIED 3 DECEMBER: Rudri22/capsis is a PRIVATE repository.
+The review recipient must have authorized repository access and the private
+evaluation packet supplied separately. A PR URL alone does not grant either.
+Verify access in the course's actual grading channel before submitting the URL.
+No repository visibility or sharing permissions were changed by this check.
+
 1. Use PR72 branch codex/fall-walkthrough-website and pin the reviewed commit.
    Start with README.md, docs/current-workflow.txt and docs/final-review.json.
 2. Complete docs/criterion10-working-application.txt using its fresh synthetic

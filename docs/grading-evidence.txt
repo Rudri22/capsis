@@ -2,6 +2,10 @@ CAP-SIS - EECE 490 APPLICATION PROJECT EVIDENCE GUIDE
 Updated 3 December 2026. Final reviewed code: 97dd902, PR #72.
 Start with docs/final-review.json and the refreshed grading-readiness PDF.
 Original releases and receipts retain their own source revisions for provenance.
+Latest final check: docs/final-check-20261203.txt and
+docs/final-check-reproduction.json record a second clean-source reproduction on
+fcbb279, with all three result checks matching. The private-repository access
+requirement is explicit; the grader's own task/rerun is not claimed complete.
 
 THE PROJECT'S CONTRIBUTION
 CAP-SIS connects real departmental requests to explainable, physically constrained

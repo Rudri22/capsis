@@ -1,6 +1,12 @@
 CAP-SIS - CRITERION 13: INDEPENDENT REPRODUCTION
 Verified clean-checkout route | 3 December 2026
 
+LATEST RELEASE CHECK
+The route was repeated from source fcbb279 in another new environment/database.
+Summary, every course/CRN distribution and timetable results matched again.
+Receipt: docs/final-check-reproduction.json. This current-source project check
+supplements the original clean-run receipt; it is not the grader's own rerun.
+
 THE SETUP GAP ADDRESSED
 The original comparison depended on a developer's local database and paired
 files, so a normal clone could not reproduce it. The reviewer now receives a
