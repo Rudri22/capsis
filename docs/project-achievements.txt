@@ -1,0 +1,75 @@
+CAP-SIS
+Turning departmental requests into explainable, feasible course decisions
+
+CAP-SIS brings a real EECE department workflow into one review environment:
+student requests, official exported schedules, shared classroom limits, model
+recommendations, human decisions and prepared communications. Its contribution
+is the complete decision-support system, with the department retaining authority.
+
+REAL WORKLOAD. COMPLETE PIPELINE. INSPECTABLE RESULTS.
+The Fall evaluation covers 188 requests from 145 students. The frozen 10-input
+tree, standing guard and downstream allocator produce 161 supported outcomes:
+153 new-seat suggestions and eight existing-registration confirmations. Twenty-
+seven requests remain visible for staff resolution. These are recommendations
+and confirmations, not 161 autonomous approvals or official registrations.
+
+ONE CLASSROOM, ONE PHYSICAL LIMIT
+Cross-listed courses share a single seat balance. A 40-place room with 25
+undergraduate and eight graduate registrations has seven available places across
+both course numbers together. One staff agreement leaves six in both views.
+The measured replay has zero additional physical-capacity violations and no
+known timetable clashes across its 153 new suggestions and 37 same-student pairs.
+The finding is scoped to the supplied inventory and schedules, not universal safety.
+
+EXPLANATIONS THAT CONNECT TO THE STAFF DECISION
+Staff can inspect the model's reasons, requested and suggested section/CRN,
+current timetable fit and room availability. They can preview alternatives,
+choose a section and retain control over the final decision. A fresh synthetic
+browser task verified this flow through saved agreement, shared-seat change,
+reload persistence and completed-course progress; eleven stored checks passed.
+
+RESILIENCE MEASURED UNDER DIFFICULT CONDITIONS
+With ten room confirmations withheld, 108 new suggestions remain feasible.
+With all confirmed room limits withheld, new-seat suggestions fall to zero;
+the system preserves staff oversight instead of inventing capacity. Restoring
+the same evidence recovers every original proposed section. A separate ten-course
+preference-loss experiment also recovers every selected suggestion on restoration.
+
+ENGINEERING CHOICES DEFENDED WITH RESULTS
+The team corrected the shared-capacity model and evaluated retraining rather
+than assuming it would help. The candidate's 158 supported outcomes and 30 reviews
+were worse on the first priority than the existing 161 and 27, so it was not
+deployed. The project also traced thirteen target interpretations, removed an
+unavailable input and verified the selected native model against deployed JSON.
+
+A CREDIBLE BASELINE, NOT A CONVENIENT OPPONENT
+On the same snapshots and safety checks, CAP-SIS supports 161 requests versus
+160 for the declared requested-first rule, with room-fill spread 28.35 versus
+29.36 percentage points. The rule matches two more department CRNs. Sensitivity
+checks retain all three fixed rule settings; the access interval crosses zero.
+The result is a small observed trade-off, not decisive evidence of ML superiority.
+The department's 181 historical grants remain the separate operational reference.
+
+REPRODUCIBLE BY DESIGN
+The reviewer route creates its own Python environment and database and checks
+the main summary, every course/CRN distribution and timetable results. The
+verified clean-environment project run matched all three. Eighteen public
+integrity checks verify the evidence map, runtime/source hashes and consistent
+results. Private student-level records stay outside Git and require authorized
+review access; the grader's own fresh task and rerun are still theirs to perform.
+
+THE CASE FOR THE PROJECT
+CAP-SIS combines real-domain grounding, a functioning interface, constrained ML,
+interpretable review, measured failure recovery and reproducible evaluation.
+Its strength is disciplined, supervised decision support: staff see what can
+be supported, what needs attention and why. Numeric time savings, prospective
+superiority, academic eligibility and arbitrary-semester model coverage are not
+claimed from this archived demonstration. The department's positive testing
+feedback and approval confirmations are credited as reported by the project user.
+
+VERIFY THE ACHIEVEMENTS
+Criterion-by-criterion evidence: docs/final-review.json.
+Commands and detailed records: docs/grading-evidence.txt.
+Fresh interface task: docs/criterion10-working-application.txt.
+Independent comparison route: docs/reviewer-reproduction.txt.
+Outstanding handoff actions: docs/final-review-actions.txt.

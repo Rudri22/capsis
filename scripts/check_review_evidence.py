@@ -19,7 +19,9 @@ def fingerprint(path):
 def check():
     index = read("docs/final-review.json")
     checks = {"all_thirteen_criteria": [row["id"] for row in index["criteria"]]
-              == list(range(1, 14))}
+              == list(range(1, 14)) and all(
+                  row.get("achievement") and row.get("why_it_matters")
+                  for row in index["criteria"])}
     evidence = {path for row in index["criteria"] for path in row["evidence"]}
     checks["all_evidence_paths_exist"] = all(
         (ROOT / path).resolve().is_relative_to(ROOT) and (ROOT / path).is_file()

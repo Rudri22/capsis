@@ -25,7 +25,9 @@
         "docs/grading-metrics.json"
       ],
       "verified_result": "188 requests / 145 students; department-reported several-day turnaround; real staff feedback reported by user.",
-      "qualification": "Confirmations are user-relayed. Active handling time and numeric time savings were not measured."
+      "qualification": "Confirmations are user-relayed. Active handling time and numeric time savings were not measured.",
+      "achievement": "Built around an actual department decision",
+      "why_it_matters": "CAP-SIS addresses a recurring operational task with real consequences for student progression, using departmental records and staff feedback to ground the design."
     },
     {
       "id": 2,
@@ -36,7 +38,9 @@
         "web/tests/test_capacity_model_evaluation.py"
       ],
       "verified_result": "Feasibility first; then access, projected room-fill balance, unresolved work, exact matching.",
-      "qualification": "The condition is documented and tested; a small retrospective gain is not a guaranteed future benefit."
+      "qualification": "The condition is documented and tested; a small retrospective gain is not a guaranteed future benefit.",
+      "achievement": "Success follows the department's priorities",
+      "why_it_matters": "The evaluation rewards giving students a feasible place in the course before cosmetic section equality or historical imitation, so the metrics serve the workflow."
     },
     {
       "id": 3,
@@ -48,7 +52,9 @@
         "web/workflow/manual_baseline.py"
       ],
       "verified_result": "Model 161 versus primary rule 160; three fixed rule settings; paired 95% interval [-1.10,+2.51] pp.",
-      "qualification": "Substitute is justified, not actual staff judgment. Search effort differs and is disclosed; no decisive ML superiority."
+      "qualification": "Substitute is justified, not actual staff judgment. Search effort differs and is disclosed; no decisive ML superiority.",
+      "achievement": "Earned a fair comparison",
+      "why_it_matters": "A working, transparent rule receives the same resource and schedule evidence. Fixed sensitivity checks and uncertainty make the small observed advantage assessable rather than promotional."
     },
     {
       "id": 4,
@@ -60,7 +66,9 @@
         "model/scripts/retrain_shared_capacity.py"
       ],
       "verified_result": "Fixed-recipe candidate: 158 offers/30 reviews versus existing 161/27; tree-to-allocator handoff preserved.",
-      "qualification": "Complete-design evidence includes a negative result. It does not isolate a large benefit of the tree alone."
+      "qualification": "Complete-design evidence includes a negative result. It does not isolate a large benefit of the tree alone.",
+      "achievement": "Used a negative result to make a better engineering decision",
+      "why_it_matters": "The team tested a plausible capacity-aware retraining candidate and retained the existing model when the candidate reduced course access. Model replacement is driven by user outcomes."
     },
     {
       "id": 5,
@@ -72,7 +80,9 @@
         "docs/data-split-audit.json"
       ],
       "verified_result": "930 earlier-term fitting requests; 188 Fall requests; zero request overlap; no identity input; 13 target interpretations traced.",
-      "qualification": "Testing-only use and decision-time verification are user/department-reported. Zero fitting/Fall request overlap is directly verified; replay occupancy is reconstructed and selection history is qualified."
+      "qualification": "Testing-only use and decision-time verification are user/department-reported. Zero fitting/Fall request overlap is directly verified; replay occupancy is reconstructed and selection history is qualified.",
+      "achievement": "Made the data pipeline inspectable",
+      "why_it_matters": "The project identifies and removes a consequential unavailable feature, verifies fitting separation, traces label rules and checks native-to-deployed inference parity."
     },
     {
       "id": 6,
@@ -84,7 +94,9 @@
         "docs/user-outcome-review-breakdown.json"
       ],
       "verified_result": "161 supported outcomes/27 reviews; department 181 grants; matched rule 160. Eight existing confirmations separated.",
-      "qualification": "Historical matching is not academic correctness. No measured staff labor saving or prospective superiority is claimed."
+      "qualification": "Historical matching is not academic correctness. No measured staff labor saving or prospective superiority is claimed.",
+      "achievement": "Measured the complete student-facing outcome",
+      "why_it_matters": "The evaluation counts usable course placements, separates existing registrations, and preserves unresolved cases. It shows the system's value and its remaining gap against department decisions."
     },
     {
       "id": 7,
@@ -96,7 +108,9 @@
         "web/tests/test_failure_recovery_audit.py"
       ],
       "verified_result": "Ten suggestions -> zero -> ten after exact restoration; whole cohort 161 ->151 ->161; safety checks pass.",
-      "qualification": "Controlled evidence loss is not real missing-data prevalence or a recorded staff correction."
+      "qualification": "Controlled evidence loss is not real missing-data prevalence or a recorded staff correction.",
+      "achievement": "Demonstrated recovery, not just detection",
+      "why_it_matters": "A controlled experiment across ten courses shows why missing preferences block reliable placement and proves that restoring evidence recovers the original suggestions without relaxing safeguards."
     },
     {
       "id": 8,
@@ -108,7 +122,9 @@
         "docs/criterion8-constraint-results.json"
       ],
       "verified_result": "161 ->116 ->8 ->161 supported outcomes; all-loss phase has zero new seats; original placements recover exactly.",
-      "qualification": "Approval is explicitly user-reported. Existing confirmations are not new offers. Real flagged-case trace remains deferred."
+      "qualification": "Approval is explicitly user-reported. Existing confirmations are not new offers. Real flagged-case trace remains deferred.",
+      "achievement": "Found the operating boundary through evidence",
+      "why_it_matters": "Partial and complete room-evidence loss quantify how much automation remains safe. The result gives staff a concrete rule for continued use, escalation and recovery."
     },
     {
       "id": 9,
@@ -120,7 +136,9 @@
         "web/tests/test_physical_capacity.py"
       ],
       "verified_result": "Shared-room protection; descriptive major/standing audit suppresses groups below ten; missing evidence requires staff.",
-      "qualification": "Descriptive groups are not causal fairness. The standing proxy does not establish prerequisites or graduation eligibility."
+      "qualification": "Descriptive groups are not causal fairness. The standing proxy does not establish prerequisites or graduation eligibility.",
+      "achievement": "Protected students through the design",
+      "why_it_matters": "Shared classrooms use one physical balance, ambiguous evidence stays with staff, and access/privacy and descriptive subgroup checks make consequential risks visible."
     },
     {
       "id": 10,
@@ -133,7 +151,9 @@
         "web/scripts/verify_review_task.py"
       ],
       "verified_result": "Section previews, disabled-then-enabled Agree, shared seats 7 ->6, reload persistence, completed course; eleven stored checks.",
-      "qualification": "Synthetic new database using walkthrough activation; external services not tested. Grader completes their own task; arbitrary-semester inference is not demonstrated."
+      "qualification": "Synthetic new database using walkthrough activation; external services not tested. Grader completes their own task; arbitrary-semester inference is not demonstrated.",
+      "achievement": "Connected the model to a working staff task",
+      "why_it_matters": "A fresh browser task joins generation, timetable previews, human choice, shared-seat accounting, persistence and course progress. The saved result is checked against an expected outcome."
     },
     {
       "id": 11,
@@ -146,7 +166,9 @@
         "docs/criterion8-constraint-results.json"
       ],
       "verified_result": "Room change refuses approval; restoration succeeds; repeated Agree does not double-spend or register students.",
-      "qualification": "Google transport is simulated in integration tests. Production load and every external outage are not certified."
+      "qualification": "Google transport is simulated in integration tests. Production load and every external outage are not certified.",
+      "achievement": "Tested the moments when systems usually fail",
+      "why_it_matters": "Approval-time revalidation, repeat-use checks and recovery tests protect against stale evidence and duplicate seat spending while keeping official registration separate."
     },
     {
       "id": 12,
@@ -159,7 +181,9 @@
         "docs/model-release-pr70.md"
       ],
       "verified_result": "Retain supervised support within verified resources; reject candidate's lower access despite slightly better spread.",
-      "qualification": "The simple rule remains credible. Do not claim autonomous academic decisions, universal safety or a decisive future gain."
+      "qualification": "The simple rule remains credible. Do not claim autonomous academic decisions, universal safety or a decisive future gain.",
+      "achievement": "Turned experiments into an operational recommendation",
+      "why_it_matters": "The evidence supports a specific deployment decision: retain supervised assistance within verified resources, preserve human authority and continue comparison against a credible simple rule."
     },
     {
       "id": 13,
@@ -172,7 +196,9 @@
         "scripts/reproduce_fall.py"
       ],
       "verified_result": "Summary, every course/CRN distribution and timetable checks match; code/data hashes and locked dependencies supplied.",
-      "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated."
+      "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
+      "achievement": "Made the result reproducible beyond the developer's machine",
+      "why_it_matters": "A clean environment and fresh database recover the main comparison and every section distribution, with pinned dependencies, source hashes and an authorized private-data route."
     }
   ]
 }

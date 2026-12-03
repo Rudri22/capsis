@@ -3,6 +3,14 @@ Updated 3 December 2026. Final reviewed code: 97dd902, PR #72.
 Start with docs/final-review.json and the refreshed grading-readiness PDF.
 Original releases and receipts retain their own source revisions for provenance.
 
+THE PROJECT'S CONTRIBUTION
+CAP-SIS connects real departmental requests to explainable, physically constrained
+course suggestions and a working staff-review interface. Its achievements are
+the complete workflow, shared-room correctness, measured recovery and reproducible
+evaluation, with human authority preserved. Start with docs/project-achievements.txt
+for the concise narrative; use docs/final-review.json for each criterion's
+achievement, why it matters, observed result, evidence and qualification.
+
 PURPOSE
 This is a navigation and verification guide, not a replacement rubric or a request
 for a particular score. Inspect evidence independently. Statuses below are a

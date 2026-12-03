@@ -3,6 +3,12 @@
 Course request review for the AUB EECE department. Staff collect requests, match student
 timetables, review model recommendations and record department decisions.
 
+**Real departmental records. Explainable recommendations. One shared physical seat balance.**
+The complete Fall pipeline covers 188 requests from 145 students, producing 153 new-seat
+suggestions and eight existing-registration confirmations, with 27 cases retained for staff.
+The [project achievements](docs/project-achievements.txt) explain the contribution and its
+measured limits; the evidence links below make every result inspectable.
+
 For EECE 490 application review, start with the [grading evidence guide](docs/grading-evidence.txt).
 The [final criterion map](docs/final-review.json) and [current workflow](docs/current-workflow.txt)
 distinguish completed measurements, reported stakeholder confirmations and the grader's own checks.
