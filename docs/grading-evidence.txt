@@ -106,13 +106,13 @@ Department confirmation: Recorded; no longer missing. Strengthen the evidence wi
 Status: Supported
 Evidence: The already agreed priorities are explicit: hard feasibility, then course access, section balance, department work and finally historical matching. An observable ordered comparison condition and error consequences are documented and regression-tested.
 Look at: docs/application-success-criteria.txt; web/workflow/management/commands/evaluate_capacity_model.py; web/tests/test_capacity_model_evaluation.py
-Still needed: Measure the benefit against this condition on fresh matched cases. The professor-approved operating constraint is a separate open criterion, not a reason to ask again for the user priorities already supplied.
+Still needed: Measure the benefit against this condition prospectively. The retrospective matched-input rule comparison now exists under criterion 3; professor acceptance and the operating-limit experiment are recorded under criterion 8.
 
 3. CURRENT ALTERNATIVE
-Status: Supported
-Evidence: The full tree-to-allocator pipeline is compared with recorded department outcomes on the selected 188 cases. A simple always-requested category baseline is compared with the tree on the same prepared targets; both tree variants retain the same allocator.
-Look at: Model Choice/Shared Capacity 10 v1/evaluation.json; Model Choice/Shared Capacity 10 v1/website_comparison.json
-Still needed: Audit differences in available information and constraints when interpreting historical department outcomes. Measure manual staff effort separately. The allocator is a downstream pipeline component, not a competing standalone model or a required baseline.
+Status: Matched-information manual-rule substitute and settings sensitivity verified
+Evidence: The full tree-to-allocator pipeline is compared with a declared requested-first manual-rule substitute on all 188 cases. CAP-SIS produces 161 offers/confirmations versus 160, room-fill spread 28.35 versus 29.36 pp, staff reviews 27 versus 28, and exact department CRNs 111 versus 113. Two fixed ordering/tie-break variants produce 159 and 160 offers. The primary paired access difference is +0.53 pp, 95% student-cluster interval [-1.10,+2.51]; no decisive future gain is claimed. Recorded departmental decisions remain the separate historical reference.
+Look at: docs/criterion3-current-alternative.txt; docs/criterion3-current-alternative-results.json; web/workflow/manual_baseline.py; web/workflow/management/commands/audit_current_alternative.py; web/tests/test_manual_baseline.py
+Fairness checked: same cohort, snapshot, resolved schedules, preferences, shared resources, standing floor, recorded restriction checks and existing-registration treatment. All plans pass independent physical/timetable checks. The rule uses a single pass; CAP-SIS uses joint search, with build times disclosed. This compares complete approaches, not the tree alone. Historical staff academic/context evidence is unavailable; the justified substitute does not claim to reproduce actual staff judgment. Staff labor remains unmeasured. The project's allocator remains downstream of its tree; this rule uses no project allocator.
 
 4. ML DESIGN DECISION
 Status: Strong evidence

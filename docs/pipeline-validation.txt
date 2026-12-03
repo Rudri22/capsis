@@ -1,6 +1,14 @@
 CAP-SIS - COMPLETE PIPELINE VALIDATION AND REPRODUCTION
 Recorded 3 December 2026 | Application criteria 3-7, 9-13
 
+CURRENT-ALTERNATIVE FOLLOW-UP
+The matched-input requested-first manual-rule comparison is now available in
+docs/criterion3-current-alternative.txt and its aggregate results JSON. It compares
+the full deployed approach with a documented substitute for manual placement:
+161 versus 160 supported requests, with settings sensitivity and uncertainty.
+This closes the earlier missing simple full-task baseline; it does not establish
+that historical staff had the same information or that ML is decisively superior.
+
 SCOPE AND DESIGN
 The system under evaluation is the frozen 10-input tree -> standing guard ->
 constrained allocator -> department review. The allocator consumes the tree's

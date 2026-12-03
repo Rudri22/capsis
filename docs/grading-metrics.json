@@ -1,5 +1,22 @@
 {
   "reviewed_runtime_commit": "49d2e7b7b4368a5e1ab281157051823a6c532623",
+  "current_alternative_followup": {
+    "checked_on": "2026-12-03",
+    "guide": "docs/criterion3-current-alternative.txt",
+    "results": "docs/criterion3-current-alternative-results.json",
+    "primary_rule": "priority_requested_first",
+    "matched_snapshot_and_safety_checks": true,
+    "full_model_offers_or_confirmations": 161,
+    "primary_rule_offers_or_confirmations": 160,
+    "rule_variants_offers_or_confirmations": [160, 159, 160],
+    "model_minus_primary_rule_offer_rate_pp": 0.5319148936170213,
+    "student_cluster_interval_95_pp": [-1.098901098901099, 2.512562814070352],
+    "model_room_fill_spread_pp": 28.350570641445593,
+    "primary_rule_room_fill_spread_pp": 29.3639681634638,
+    "actual_staff_judgment_reproduced": false,
+    "standalone_project_allocator_used": false,
+    "deployed_model_changed": false
+  },
   "staff_use_feedback": {
     "reported_on": "2026-12-03",
     "source": "Project user confirmation of real department staff testing",
@@ -181,7 +198,7 @@
     },
     "latest_local_full_web_suite": {
       "recorded_on": "2026-12-03",
-      "passed": 552,
+      "passed": 561,
       "skipped": 1
     },
     "fresh_http_recovery_test": "web/tests/test_application_recovery.py"
