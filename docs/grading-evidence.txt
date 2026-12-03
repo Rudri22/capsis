@@ -145,10 +145,10 @@ Look at: web/tests/test_physical_capacity.py; web/tests/test_pr70.py; Model Choi
 Verified diagnostic: Concentration is broken down by requested preference and reconstructed headroom. EECE 330 section 2 has 26 initial places versus mostly 2 elsewhere; EECE 435L section 2 has 62 versus 2 in sections 1/4. This is not a causal balance-optimum proof. Missing-preference cause/recovery is now directly tested; a separate controlled balance mitigation remains open.
 
 8. APPROVED CONSTRAINT
-Status: Provisionally supported; explicit rubric approval and real-case trace remain to verify
-Evidence: On 3 December the user confirmed department agreement with the official-data export/import boundary and professor awareness. The user also reported real missing-schedule and question-mark room-limit cases that were flagged for staff instead of guessed. Complete-pipeline aggregate outcomes and synthetic refusal/recovery checks already exist.
-Look at: docs/operating-constraint-evidence.txt; docs/pipeline-audit.json; web/tests/test_application_recovery.py; DEMO_FALL 2026-2027_Walkthrough/README.md
-Still needed: Trace the actual difficult cases, staff resolutions and rerun outcomes; quantify affected requests and remaining failures. Professor awareness is recorded without inventing explicit approval. The real archive uses reconstructed replay enrollment; the intended live workflow uses current official exports.
+Status: Explicit approval reported; difficult-condition trade-off and recovery measured
+Evidence: On 3 December the user explicitly confirmed professor acceptance of the department-exported-snapshot / missing-critical-evidence staff-handoff constraint. The frozen full pipeline was tested on the same 188 requests: baseline 161 offers/confirmations, ten withheld room confirmations 116, all 52 withheld zero new seats plus eight existing confirmations, exact restoration 161 with every baseline proposed section recovered. No new proposal used an affected blocked section; physical and known-timetable checks passed.
+Look at: docs/criterion8-constraint-experiment.txt; docs/criterion8-constraint-results.json; docs/operating-constraint-evidence.txt; web/workflow/management/commands/audit_operating_constraint.py; web/tests/test_operating_constraint_audit.py
+Usefulness boundary: continue within verified resources and send unsupported requests to staff; with all room limits unverified, suspend new-seat suggestions. Approval is reported through the user, not a supplied written artifact. Injected evidence loss is not natural error prevalence. The supplementary actual-case/staff-resolution trace stays deferred at the user's request. Historical occupancy remains the disclosed replay reconstruction.
 
 9. RESPONSIBLE ML
 Status: Supported

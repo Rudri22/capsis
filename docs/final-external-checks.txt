@@ -6,12 +6,19 @@ docs/pipeline-validation.txt. The following items are deliberately left until
 last because they need approval, access, new observations or a separate study.
 They are not marked complete by the agent.
 
-1. OPERATING CONSTRAINT - PROPOSAL FOR APPROVAL, NOT APPROVED
+1. OPERATING CONSTRAINT - APPROVAL REPORTED AND EXPERIMENT COMPLETED
 FOLLOW-UP FLAG: real flagged-case traces are deferred at the user's request.
 The user will supply/show them later; revisit before final evidence submission.
-Update 3 December: department agreement and professor awareness are now reported,
-along with real missing-data handoffs. Read docs/operating-constraint-evidence.txt
-for the revised provisional assessment and the precise remaining evidence.
+Latest update 3 December: the project user explicitly confirmed professor acceptance
+of the exported-snapshot / missing-critical-evidence staff-handoff constraint.
+The difficult room-evidence condition, complete loss and exact recovery have now
+been measured through the frozen full pipeline. Read
+docs/criterion8-constraint-experiment.txt and docs/criterion8-constraint-results.json.
+Provisional criterion 8 self-assessment is now 5/5. Approval is user-reported;
+no approver identity, original approval date or written artifact was supplied.
+
+The following proposal text records the earlier state and is superseded as to
+pending approval and unperformed measurements:
 Ready-to-send proposal and verification protocol:
 docs/operating-constraint-proposal.txt. Its 12 referenced synthetic checks passed
 on 3 December 2026. Approval and a full-pipeline condition comparison remain open.
@@ -29,7 +36,7 @@ The professor may require a different constraint. Record the approver, date,
 exact agreed scope and required measurements before calling criterion 8 complete.
 The 180-second subprocess timeout is an implementation limit, not a measured
 service guarantee or evidence of professor approval.
-Approval record: NOT RECORDED.
+Approval record: now recorded as explicit user-reported professor acceptance.
 
 2. UNTOUCHED / PROSPECTIVE REQUEST-TIME EVIDENCE
 The Fall archive has been repeatedly inspected and uses reconstructed starting

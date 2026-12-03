@@ -1,5 +1,12 @@
 CAP-SIS - OPERATING CONSTRAINT PROPOSAL
-Criterion 8 | Prepared 3 December 2026 | Approval pending
+Criterion 8 | Original proposal, retained for provenance
+
+SUPERSEDING UPDATE, 3 DECEMBER 2026
+The project user subsequently confirmed explicit professor acceptance of the
+snapshot-and-staff-handoff constraint. The full frozen-pipeline room-evidence
+experiment has now been run. Read docs/operating-constraint-evidence.txt and
+docs/criterion8-constraint-experiment.txt for the current record. The pending
+wording below is the earlier proposal, not the current approval status.
 
 UPDATE: Read docs/operating-constraint-evidence.txt first. The department's
 agreement and professor awareness have now been reported by the project user,

@@ -27,6 +27,26 @@
     "email_sent": false,
     "independent_reviewer_or_staff_session_claimed": false
   },
+  "approved_constraint_followup": {
+    "recorded_on": "2026-12-03",
+    "professor_explicit_acceptance_reported_by_project_user": true,
+    "original_approval_date": null,
+    "written_approval_artifact_supplied": false,
+    "guide": "docs/criterion8-constraint-experiment.txt",
+    "results": "docs/criterion8-constraint-results.json",
+    "requests": 188,
+    "partial_room_confirmations_withheld": 10,
+    "all_confirmed_room_records_withheld": 52,
+    "offers_or_confirmations": [161, 116, 8, 161],
+    "new_seat_suggestions": [153, 108, 0, 153],
+    "staff_reviews": [27, 72, 180, 27],
+    "phase_order": ["baseline", "partial_loss", "all_loss", "restored"],
+    "partial_affected_proposals_rerouted": 27,
+    "partial_affected_proposals_now_review": 42,
+    "unsafe_proposals_in_blocked_sections": 0,
+    "exact_baseline_placements_recovered": true,
+    "real_staff_correction_claimed": false
+  },
   "reviewer_reproduction": {
     "guide": "docs/criterion13-reproduction-evidence.txt",
     "receipt": "docs/reviewer-clean-reproduction.json",
@@ -161,7 +181,7 @@
     },
     "latest_local_full_web_suite": {
       "recorded_on": "2026-12-03",
-      "passed": 550,
+      "passed": 552,
       "skipped": 1
     },
     "fresh_http_recovery_test": "web/tests/test_application_recovery.py"
@@ -197,7 +217,8 @@
     ],
     "acceptance_condition": "First differing verified quality measure must improve in that order; no automatic deployment",
     "reference": "docs/application-success-criteria.txt",
-    "professor_operating_constraint_approved": false
+    "professor_operating_constraint_approved": true,
+    "approval_evidence": "Explicit acceptance reported by project user on 2026-12-03; no written artifact supplied"
   },
   "responsible_ml_assessment": {
     "written_topics": [
