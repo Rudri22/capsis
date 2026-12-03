@@ -90,7 +90,7 @@ def test_pr70_pinned_optimizer_executes_in_isolation():
 
 @pytest.mark.parametrize("term,season", [("202710", "fall"), ("202720", "spring")])
 @pytest.mark.parametrize("prediction", ["requested section", "another section"])
-def test_selected_policy_balances_all_eligible_routes_before_preference(term, season, prediction):
+def test_selected_policy_preserves_tree_route_despite_better_balance(term, season, prediction):
     request = {"request_id": "r1", "term_code": term, "prediction": prediction,
                "requested_crn": "12345", "requested_crns": ["12345"], "any_section": False,
                "semester_type": season, "class_level": "E4", "technical_elective": None,
@@ -110,7 +110,9 @@ def test_selected_policy_balances_all_eligible_routes_before_preference(term, se
                              text=True, capture_output=True, check=True, timeout=30)
     result = json.loads(process.stdout)
     assert result["allocation_policy"] == pr70.ALLOCATION_POLICY
-    assert [o["crn"] for o in result["proposals"]] == ["12346"]
+    expected = "12345" if prediction == "requested section" else "12346"
+    assert [o["crn"] for o in result["proposals"]] == [expected]
+    assert result["tree_category_departures"] == []
     objectives = result["optimizer_diagnostics"]["completed_objectives"]
     assert objectives.index("balance_spread") < objectives.index("score")
 
@@ -139,7 +141,7 @@ options=[dict(request_id=str(i),term_code='202720',crn='12345',
 result=stage.propose('202720',requests,options,
                      {'section':stage.Resource(1),'room':stage.Resource(1)},
                      resource_term_code='202720',
-                     allocation_policy='course-balance-preference-v1')
+                     allocation_policy='tree-classification-preserved-v1')
 print(json.dumps(result))
 '''
     process = subprocess.run([sys.executable, "-c", code, str(vendor)], text=True,
@@ -148,6 +150,31 @@ print(json.dumps(result))
     assert result["staff_review"]
     assert all("time limit" in reason for reason in result["staff_review"].values())
     assert all("missing" not in reason for reason in result["staff_review"].values())
+
+
+@pytest.mark.parametrize("prediction,available_crns", [
+    ("requested section", ["12346"]),
+    ("another section", ["12345"]),
+])
+def test_selected_policy_never_falls_back_across_tree_classes(prediction, available_crns):
+    request = dict(request_id="r", term_code="202710", prediction=prediction,
+                   requested_crn="12345", requested_crns=["12345"], any_section=False,
+                   semester_type="fall", class_level="E4", technical_elective=None,
+                   submitted_at="2026-01-01T10:00:00Z")
+    options = [dict(request_id="r", term_code="202710", crn=crn,
+                    section_resource="section:" + crn, room_resources=["room:" + crn],
+                    hard_failure=False, clash=False) for crn in available_crns]
+    resources = {key: {"remaining": 1} for crn in available_crns
+                 for key in ("section:" + crn, "room:" + crn)}
+    runner = Path(pr70.__file__).with_name("pr70_runner.py")
+    result = subprocess.run([sys.executable, str(runner)], input=json.dumps({
+        "term": "202710", "requests": [request], "options": options,
+        "resources": resources,
+    }), text=True, capture_output=True, check=True, timeout=30)
+    output = json.loads(result.stdout)
+    assert output["proposals"] == []
+    assert output["staff_review"]["r"]
+    assert output["tree_category_departures"] == []
 
 
 @pytest.mark.django_db
@@ -190,12 +217,12 @@ def test_pr70_standing_guard_and_expansion_never_register_students(a_request, mo
              "features": {"class_level": a_request.student.class_level}}
     result = pr70.build(a_request.term, {"source1": a_request},
                         {"input_columns": ["class_level"]}, {"requests": {"source1": entry}})
-    assert captured["requests"][0]["prediction"] == "rejected"
+    assert not captured  # A standing hold does not rewrite the tree or enter allocation.
     assert result["capacity_plan"][section.crn]["suggested_extra_seats"] == 1
     # The historical ceiling of two no longer hides two of the four physical places.
-    assert captured["resources"]["section:" + section.crn]["remaining"] == 4
     assert result["capacity_policy"] == pr70.CAPACITY_POLICY
-    assert result["allocations"][str(a_request.pk)]["review"] == "Standing needs review"
+    assert "standing needs department review" in result["allocations"][str(a_request.pk)]["review"]
+    assert result["recommendations"][str(a_request.pk)] == "requested section"
     assert result["tree_predictions"][str(a_request.pk)] == "requested section"
     a_request.refresh_from_db()
     assert a_request.granted_section_id is None

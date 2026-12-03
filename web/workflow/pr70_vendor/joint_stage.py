@@ -88,26 +88,23 @@ if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve(
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
 
 
-def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, proposal_conflicts=(), use_tree_decisions=True, review_holds=None, section_course_groups=None,fixed_proposals=(), allocation_policy="legacy-requested-first"):
+def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, proposal_conflicts=(), use_tree_decisions=True, review_holds=None, section_course_groups=None,fixed_proposals=(), allocation_policy="tree-classification-preserved-v1"):
     """Propose under the selected tree policy by default.
 
-    ``use_tree_decisions=False`` is an explicit research ablation: every checked
-    feasible option enters the main pool, with known requested sections preferred
-    after access, academic/clash priority and submission order. Independent checks
-    remain active. ``review_holds`` makes externally supplied review holds explicit;
-    experiments can retain tree-origin holds to isolate section routing alone.
-    Neither option changes the selected system's default policy.
-
-    The website explicitly selects ``course-balance-preference-v1``: all checked
-    sections participate for requested/another-section tree routes, occupancy
-    balance precedes requested-section preference, and timestamps break remaining
-    preference ties. Recorded academic priority and safety checks remain active.
+    The website selects ``tree-classification-preserved-v1``. Requested-section
+    decisions can use only requested sections; another-section decisions can use
+    only alternatives. Explicit any-section permission allows all checked options.
+    Balancing never opens a route excluded by the tree.
     """
-    if type(use_tree_decisions) is not bool:
-        raise ValueError('Tree decision policy must be explicit')
-    if allocation_policy not in {"legacy-requested-first", "course-balance-preference-v1"}:
+    if use_tree_decisions is not True:
+        raise ValueError('The allocator requires upstream tree decisions')
+    if allocation_policy != "tree-classification-preserved-v1":
         raise ValueError('Unknown allocation priority policy')
-    balance_first = allocation_policy == "course-balance-preference-v1"
+    strict_tree = allocation_policy == "tree-classification-preserved-v1"
+    if strict_tree and not use_tree_decisions:
+        raise ValueError('The deployed policy requires upstream tree decisions')
+    balance_first = allocation_policy in {"course-balance-preference-v1",
+                                         "tree-classification-preserved-v1"}
     if term_code is None or not str(term_code).strip():
         raise ValueError("A semester code is required")
     if resource_term_code is None or str(resource_term_code) != str(term_code):
@@ -207,6 +204,9 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         if not requested_set and r.get('requested_crn'):
             requested_set={str(r['requested_crn'])}
         requested = bool(r.get('any_section')) or str(o['crn']) in requested_set
+        if (strict_tree and rid not in manual_choices and not r.get('any_section')
+                and requested != (r['prediction'] == 'requested section')):
+            continue
         primary = True
         if rid in manual_choices:
             choice = manual_choices[rid]

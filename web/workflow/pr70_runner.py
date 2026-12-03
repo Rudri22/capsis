@@ -23,7 +23,7 @@ def main():
     result = propose(
         payload["term"], payload["requests"], payload["options"], resources,
         resource_term_code=payload["term"], use_tree_decisions=True,
-        allocation_policy="course-balance-preference-v1",
+        allocation_policy="tree-classification-preserved-v1",
     )
     json.dump(result, sys.stdout)
 

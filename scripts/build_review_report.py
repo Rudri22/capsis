@@ -20,6 +20,8 @@ from reportlab.platypus import (
 
 ROOT = Path(__file__).resolve().parents[1]
 index = json.loads((ROOT / "docs/final-review.json").read_bytes())
+current = json.loads((ROOT / "docs/allocation-policy-evidence.json").read_bytes())
+summary = current["summary"]["tree_allocator"]
 styles = getSampleStyleSheet()
 styles.add(ParagraphStyle(name="ReviewBody", fontName="Helvetica", fontSize=9,
                           leading=13, spaceAfter=7, alignment=TA_LEFT))
@@ -48,8 +50,9 @@ add("From departmental requests to explainable, feasible course decisions.", "De
 add("A working staff-review application grounded in real departmental records, "
     "combining a frozen decision tree, shared-room constraints and human judgment "
     "in one inspectable workflow.")
-metrics = [("188", "real requests evaluated"), ("145", "students represented"),
-           ("161", "supported outcomes")]
+metrics = [(str(summary["requests"]), "real requests evaluated"),
+           (str(summary["students"]), "students represented"),
+           (str(summary["offers_or_confirmations"]), "supported outcomes")]
 cards = Table([[ [Paragraph(value, styles["Metric"]),
                   Paragraph(label, styles["ReviewSmall"])] for value, label in metrics]],
               colWidths=[170] * 3)
@@ -59,8 +62,10 @@ cards.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F6
                           ("TOPPADDING", (0, 0), (-1, -1), 12),
                           ("BOTTOMPADDING", (0, 0), (-1, -1), 10)]))
 story.append(cards)
-add("153 new suggestions + 8 existing confirmations; 27 cases remain for staff. "
-    "These are supervised outcomes, not automatic university registrations.", "ReviewSmall")
+add(f"{summary['new_seat_suggestions']} new suggestions + "
+    f"{summary['existing_confirmations']} existing confirmations; "
+    f"{summary['unresolved_reviews']} cases remain for staff. "
+    f"Policy: {current['allocation_policy']}. No official registrations are created.", "ReviewSmall")
 add("One classroom. One physical limit.", "ReviewHeading")
 add("Cross-listed courses draw from a shared balance: 40 physical places minus "
     "25 undergraduate and 8 graduate registrations leaves 7 places together. "
@@ -68,14 +73,15 @@ add("Cross-listed courses draw from a shared balance: 40 physical places minus "
     "and preserves the original model recommendation.")
 add("Resilience demonstrated, not assumed", "ReviewHeading")
 add("The replay audit finds zero additional physical violations and no known "
-    "clashes across 153 new suggestions and 37 same-student pairs. With all "
-    "confirmed room limits withheld, the system proposes zero new seats. Restoring "
-    "the evidence recovers every original proposed section.")
+    f"clashes across {summary['new_seat_suggestions']} new suggestions. Earlier "
+    "room-evidence loss and recovery experiments remain historical checks of "
+    "their recorded policy; a changed policy needs fresh recovery verification.")
 add("Engineering decisions backed by experiments", "ReviewHeading")
 add("A plausible retraining candidate delivered fewer supported outcomes, so it "
-    "was not deployed. A requested-first baseline uses the same snapshots and "
-    "safety checks. Source hashes, fixed settings and a clean-environment "
-    "reproduction make both favorable and unfavorable findings inspectable.")
+    "was not deployed. The allocator remains downstream of the frozen tree and "
+    "preserves its classification. There is no standalone allocator comparison "
+    "or manual-rule substitute. Earlier clean-environment receipts retain "
+    "their recorded runtime; they do not certify changed source files.")
 add("Read the achievements. Verify the evidence.", "ReviewHeading")
 add("Narrative: docs/project-achievements.txt. Criterion map: docs/final-review.json. "
     "Public integrity check: python scripts/check_review_evidence.py. Fresh UI task: "
@@ -109,11 +115,12 @@ add("The project joins a real departmental task, a measurable success definition
     "and a repeatable evaluation. Each component connects to a concrete staff "
     "action and a preserved record.")
 add("The comparison, with its trade-offs", "ReviewHeading")
-add("CAP-SIS supports 161 requests versus 160 for the primary manual-rule substitute; "
-    "room-fill spread is 24.55 versus 29.36 pp and unresolved reviews are 27 versus 28. "
-    "The rule has 113 exact department CRNs versus 91. The +0.53 pp access difference "
-    "has a student-cluster 95% interval [-1.10,+2.51]. The small observed gain is "
-    "uncertain. The department's 181 historical grants remain a separate reference.")
+add(f"The complete system supports {summary['offers_or_confirmations']} requests; "
+    f"{summary['unresolved_reviews']} remain for staff. Exact historical CRNs match "
+    f"on {summary['exact_department_crn_matches']}/188 requests. Projected room-fill "
+    f"spread is {summary['projected_room_fill_spread_pp']:.2f} percentage points. "
+    "The department's 181 historical grants are the operational reference. "
+    "Different evidence and supervised unresolved cases limit this comparison.")
 add("Tree-category agreement is 127/188 against interpreted targets versus 128/188 "
     "for always-requested. The project does not claim category superiority; its "
     "evaluation follows feasible course access before exact historical matching.")

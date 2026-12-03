@@ -88,10 +88,7 @@ on the first priority, so retain the current tree. Higher grouped validation
 accuracy does not override fewer course offers.
 The recorded department granted 181 courses versus the model's 161. That raw
 historical comparison does not establish equal or superior access by our model;
-a matched-feasibility rule now supports 160 versus CAP-SIS 161, with uncertainty
-crossing zero; a prospective outcome comparison remains needed. See
-docs/criterion3-current-alternative.txt. The rule is a justified manual-placement
-substitute, not proof of actual staff behavior under the replay snapshot.
+a prospective outcome comparison remains needed. The removed manual-rule substitute is not current evidence. See docs/criterion3-department-reference.txt.
 The accepted-request distribution gap of 6.52 pp is not projected classroom fill
 and is not the balance score used by this comparison rule.
 

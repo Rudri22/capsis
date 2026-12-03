@@ -7,69 +7,72 @@
       "summary": {
         "requests": 188,
         "students": 145,
-        "offers_or_confirmations": 161,
-        "new_seat_suggestions": 153,
+        "offers_or_confirmations": 158,
+        "new_seat_suggestions": 150,
         "existing_confirmations": 8,
-        "preferred_section_offers": 93,
-        "other_section_offers": 68,
-        "unresolved_reviews": 27,
-        "exact_department_crn_matches": 91,
-        "offered_by_both": 156,
+        "preferred_section_offers": 114,
+        "other_section_offers": 44,
+        "unresolved_reviews": 30,
+        "exact_department_crn_matches": 101,
+        "offered_by_both": 153,
         "offer_despite_department_rejection": 5,
         "standing_guard_cases": 1,
-        "projected_room_fill_spread_pp": 24.550314756943447,
+        "projected_room_fill_spread_pp": 28.68103041156053,
         "additional_physical_violations": 0
       },
       "timetable_checks": {
-        "new_suggestions_checked": 153,
+        "new_suggestions_checked": 150,
         "unknown_time_new_suggestions": 0,
         "overlaps_with_supplied_existing_schedule": 0,
-        "new_suggestion_pairs_checked": 37,
+        "new_suggestion_pairs_checked": 35,
         "new_suggestion_pair_overlaps": 0,
         "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
       },
       "review_reasons": {
-        "No preferred CRN or explicit permission for any section is recorded.": 8,
-        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 15,
-        "New section recommended; staff must confirm details.": 4
+        "No preferred CRN or explicit permission for any section is recorded.": 7,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 18,
+        "New section recommended; staff must confirm details.": 4,
+        "Class standing needs department review. The tree classification is unchanged.": 1
       }
     },
     "partial_room_evidence_loss": {
       "summary": {
         "requests": 188,
         "students": 145,
-        "offers_or_confirmations": 116,
-        "new_seat_suggestions": 108,
+        "offers_or_confirmations": 103,
+        "new_seat_suggestions": 95,
         "existing_confirmations": 8,
         "preferred_section_offers": 64,
-        "other_section_offers": 52,
-        "unresolved_reviews": 72,
-        "exact_department_crn_matches": 64,
-        "offered_by_both": 115,
-        "offer_despite_department_rejection": 1,
+        "other_section_offers": 39,
+        "unresolved_reviews": 85,
+        "exact_department_crn_matches": 62,
+        "offered_by_both": 100,
+        "offer_despite_department_rejection": 3,
         "standing_guard_cases": 1,
-        "projected_room_fill_spread_pp": 24.048604082637357,
+        "projected_room_fill_spread_pp": 27.973059391540342,
         "additional_physical_violations": 0
       },
       "timetable_checks": {
-        "new_suggestions_checked": 108,
+        "new_suggestions_checked": 95,
         "unknown_time_new_suggestions": 0,
         "overlaps_with_supplied_existing_schedule": 0,
-        "new_suggestion_pairs_checked": 13,
+        "new_suggestion_pairs_checked": 10,
         "new_suggestion_pair_overlaps": 0,
         "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
       },
       "review_reasons": {
-        "No preferred CRN or explicit permission for any section is recorded.": 8,
-        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 60,
-        "New section recommended; staff must confirm details.": 4
+        "Same-priority competition with missing or identical submission times: staff must decide.": 5,
+        "No preferred CRN or explicit permission for any section is recorded.": 7,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 68,
+        "New section recommended; staff must confirm details.": 4,
+        "Class standing needs department review. The tree classification is unchanged.": 1
       },
       "room_records_withheld": 10,
       "previously_available_sections_now_blocked": 73,
-      "baseline_proposals_in_now_blocked_sections": 78,
+      "baseline_proposals_in_now_blocked_sections": 68,
       "new_proposals_in_now_blocked_sections": 0,
-      "affected_baseline_proposals_rerouted": 35,
-      "affected_baseline_proposals_now_review": 43,
+      "affected_baseline_proposals_rerouted": 14,
+      "affected_baseline_proposals_now_review": 54,
       "excluded_from_balance": "Unverified/zero-capacity resources are not comparable; a smaller spread under missing evidence is not a balance improvement."
     },
     "all_confirmed_room_evidence_loss": {
@@ -99,46 +102,48 @@
       },
       "review_reasons": {
         "No proposed section under the supplied constraints; review seat capacity and alternatives.": 168,
-        "No preferred CRN or explicit permission for any section is recorded.": 8,
-        "New section recommended; staff must confirm details.": 4
+        "No preferred CRN or explicit permission for any section is recorded.": 7,
+        "New section recommended; staff must confirm details.": 4,
+        "Class standing needs department review. The tree classification is unchanged.": 1
       },
       "room_records_withheld": 52,
       "previously_available_sections_now_blocked": 178,
-      "baseline_proposals_in_now_blocked_sections": 153,
+      "baseline_proposals_in_now_blocked_sections": 150,
       "new_proposals_in_now_blocked_sections": 0,
       "affected_baseline_proposals_rerouted": 0,
-      "affected_baseline_proposals_now_review": 153,
+      "affected_baseline_proposals_now_review": 150,
       "excluded_from_balance": "Unverified/zero-capacity resources are not comparable; a smaller spread under missing evidence is not a balance improvement."
     },
     "restored_original_evidence": {
       "summary": {
         "requests": 188,
         "students": 145,
-        "offers_or_confirmations": 161,
-        "new_seat_suggestions": 153,
+        "offers_or_confirmations": 158,
+        "new_seat_suggestions": 150,
         "existing_confirmations": 8,
-        "preferred_section_offers": 93,
-        "other_section_offers": 68,
-        "unresolved_reviews": 27,
-        "exact_department_crn_matches": 91,
-        "offered_by_both": 156,
+        "preferred_section_offers": 114,
+        "other_section_offers": 44,
+        "unresolved_reviews": 30,
+        "exact_department_crn_matches": 101,
+        "offered_by_both": 153,
         "offer_despite_department_rejection": 5,
         "standing_guard_cases": 1,
-        "projected_room_fill_spread_pp": 24.550314756943447,
+        "projected_room_fill_spread_pp": 28.68103041156053,
         "additional_physical_violations": 0
       },
       "timetable_checks": {
-        "new_suggestions_checked": 153,
+        "new_suggestions_checked": 150,
         "unknown_time_new_suggestions": 0,
         "overlaps_with_supplied_existing_schedule": 0,
-        "new_suggestion_pairs_checked": 37,
+        "new_suggestion_pairs_checked": 35,
         "new_suggestion_pair_overlaps": 0,
         "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
       },
       "review_reasons": {
-        "No preferred CRN or explicit permission for any section is recorded.": 8,
-        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 15,
-        "New section recommended; staff must confirm details.": 4
+        "No preferred CRN or explicit permission for any section is recorded.": 7,
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 18,
+        "New section recommended; staff must confirm details.": 4,
+        "Class standing needs department review. The tree classification is unchanged.": 1
       }
     }
   },

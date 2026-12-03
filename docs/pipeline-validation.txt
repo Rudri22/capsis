@@ -1,3 +1,5 @@
+CURRENT POLICY: tree-classification-preserved-v1. See docs/allocation-policy-evidence.json for the fresh results (158 supported / 30 reviews). Earlier policy-specific figures below remain historical.
+
 HISTORICAL POLICY REPORT. The current allocation-policy rerun is in
 docs/allocation-policy-evidence.json; earlier measurements below remain dated evidence.
 
@@ -7,13 +9,8 @@ docs/allocation-policy-evidence.json; earlier measurements below remain dated ev
 CAP-SIS - COMPLETE PIPELINE VALIDATION AND REPRODUCTION
 Recorded 3 December 2026 | Application criteria 3-7, 9-13
 
-CURRENT-ALTERNATIVE FOLLOW-UP
-The matched-input requested-first manual-rule comparison is now available in
-docs/criterion3-current-alternative.txt and its aggregate results JSON. It compares
-the full deployed approach with a documented substitute for manual placement:
-161 versus 160 supported requests, with settings sensitivity and uncertainty.
-This closes the earlier missing simple full-task baseline; it does not establish
-that historical staff had the same information or that ML is decisively superior.
+CURRENT OPERATIONAL REFERENCE
+The recorded department workflow and decisions are the reference. The manual-rule substitute has been removed; an allocator alone is not a competing model. See docs/criterion3-department-reference.txt.
 
 SCOPE AND DESIGN
 The system under evaluation is the frozen 10-input tree -> standing guard ->

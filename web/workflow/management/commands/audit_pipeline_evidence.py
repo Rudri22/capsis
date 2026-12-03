@@ -63,6 +63,8 @@ def audit(term, department_path, output, prepared_path=None):
     started = time.perf_counter()
     result = pr70.build(term, roster, artifact, prepared, existing_reviews={},
                         existing_recommendations={})
+    if result["recommendations"] != result["tree_predictions"]:
+        raise CommandError("Downstream allocation changed a tree classification.")
     elapsed = time.perf_counter() - started
     summary, rows = summarize(term, roster, result, department, facts)
     summary["observed_build_seconds"] = round(elapsed, 4)
@@ -84,6 +86,7 @@ def audit(term, department_path, output, prepared_path=None):
         "allocation_policy": pr70.ALLOCATION_POLICY,
         "controls": {
             "complete_tree_allocator_pipeline": True,
+            "tree_classifications_preserved": True,
             "solver_process_timeout_seconds": 180,
             "department_state_unchanged": True, "model_deployed": False,
         },

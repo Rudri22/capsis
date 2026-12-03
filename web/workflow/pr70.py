@@ -1,8 +1,8 @@
 """Website adapter for PR70's frozen tree, standing guard and joint allocator.
 
 The safe JSON tree is exported from the exact committed fitted artifact. The
-versioned allocation overlay places course access and balance before section
-preference. Department agreements remain fixed pending seats.
+allocation overlay preserves tree classifications. Balancing selects among
+permitted sections; department agreements remain fixed pending seats.
 """
 
 import csv
@@ -17,7 +17,7 @@ from . import services
 REVISION = "6043ccc73be343a4e07f67b7217c367b66167574"
 FITTED_SHA256 = "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462"
 CAPACITY_POLICY = "shared-physical-vacancies-v2"
-ALLOCATION_POLICY = "course-balance-preference-v1"
+ALLOCATION_POLICY = "tree-classification-preserved-v1"
 ARTIFACTS = Path(__file__).with_name("model_artifacts")
 
 
@@ -93,7 +93,6 @@ def build(
         level = row.student.class_level
         guarded = floor is not None and level > 0 and level < floor
         if guarded:
-            choice = "rejected"
             standing = f"E{level}" if level <= 4 else "graduate"
             minimum = f"E{floor}" if floor <= 4 else "graduate"
             checks.append({"label": "Historical class-standing guard", "other": "",
@@ -109,6 +108,11 @@ def build(
             continue
         if records.get(row.pk, {}).get("agreed") is False:
             allocations[key]["review"] = "The department's disagreement is preserved."
+            continue
+        if guarded:
+            allocations[key]["review"] = (
+                "Class standing needs department review. The tree classification is unchanged."
+            )
             continue
         current, _, _, missing = review_schedule(row.student, term)
         pending = demo_tree.pending_allocations(row, old_recommendations, records)
@@ -194,8 +198,7 @@ def build(
         section = next(s for s in sections if s.crn == proposal["crn"]
                        and s.course_id == row.course_id)
         allocations[key] = {"section_id": section.pk, "review": ""}
-        recommendations[key] = ("requested section" if section.pk in
-                                services.preferred_section_ids(row) else "another section")
+        # Allocation adds a section to the tree decision; it cannot reclassify it.
     for key, reason in result.get("staff_review", {}).items():
         allocations[key]["review"] = reason
     for departure in result.get("tree_category_departures", []):

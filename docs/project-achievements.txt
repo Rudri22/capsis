@@ -1,3 +1,5 @@
+CURRENT POLICY: tree-classification-preserved-v1. See docs/allocation-policy-evidence.json for the fresh results (158 supported / 30 reviews). Earlier policy-specific figures below remain historical.
+
 CURRENT POLICY UPDATE: 2606b49 / course-balance-preference-v1.
 See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
 Earlier candidate, CI and browser-task checks retain their explicitly recorded versions.

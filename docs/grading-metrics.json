@@ -1,29 +1,5 @@
 {
   "reviewed_runtime_commit": "2606b49aa7d3a58e19a74916eafc57f835397304",
-  "current_alternative_followup": {
-    "checked_on": "2026-12-03",
-    "guide": "docs/criterion3-current-alternative.txt",
-    "results": "docs/criterion3-current-alternative-results.json",
-    "primary_rule": "priority_requested_first",
-    "matched_snapshot_and_safety_checks": true,
-    "full_model_offers_or_confirmations": 161,
-    "primary_rule_offers_or_confirmations": 160,
-    "rule_variants_offers_or_confirmations": [
-      160,
-      159,
-      160
-    ],
-    "model_minus_primary_rule_offer_rate_pp": 0.5319148936170213,
-    "student_cluster_interval_95_pp": [
-      -1.098901098901099,
-      2.512562814070352
-    ],
-    "model_room_fill_spread_pp": 24.550314756943447,
-    "primary_rule_room_fill_spread_pp": 29.3639681634638,
-    "actual_staff_judgment_reproduced": false,
-    "standalone_project_allocator_used": false,
-    "deployed_model_changed": false
-  },
   "staff_use_feedback": {
     "reported_on": "2026-12-03",
     "source": "Project user confirmation of real department staff testing",
@@ -302,5 +278,12 @@
     "model_better_courses": 4,
     "equal_courses": 3,
     "model_worse_courses": 8
+  },
+  "current_policy": "tree-classification-preserved-v1",
+  "current_alternative": {
+    "guide": "docs/criterion3-department-reference.txt",
+    "reference": "Recorded department decisions",
+    "manual_substitute_removed": true,
+    "standalone_allocator_comparison": false
   }
 }

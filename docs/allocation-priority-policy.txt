@@ -1,48 +1,28 @@
-CAP-SIS ALLOCATION PRIORITY - 3 DECEMBER 2026
+CAP-SIS - TREE CLASSIFICATION PRESERVED | 3 December 2026
+Policy: tree-classification-preserved-v1. Applies to Fall and Spring.
 
-Policy: course-balance-preference-v1. Applies identically to Fall and Spring.
-The frozen PR70 Selected 10 tree and its ten input fields are unchanged.
+The frozen tree determines the classification. Section assignment is downstream.
+Requested section: only the student's requested CRNs can be selected.
+Another section: only non-requested CRNs can be selected.
+New section/rejected: staff review, never automatic creation or rejection.
+Standing guard: separate review flag, never a changed tree classification.
+Explicit any-section permission broadens section choices while preserving the
+original classification. Staff can explicitly override a suggestion.
 
-The department's section-choice policy is course access, then balance, then
-requested section. Previously, the primary candidate pool and preference score
-could preserve a requested-section route before balancing. The updated website
-uses every independently checked section of the same requested course for the
-tree's requested-section and another-section routes. A selected non-preferred
-section is recorded as an explained tree-category departure, never attributed
-to the original tree as if the tree had recommended that section.
+Access, academic priority and occupancy balance optimize only within the tree's
+permitted routes. They cannot reclassify a requested-section result. Requested
+seats are checked/reserved against shared resources, not rerouted for balance.
+If no permitted choice is feasible, keep the label and add a staff-review flag.
 
-Lexicographic solver order:
-1. Maximize the number of requests receiving the requested course.
-2. Preserve recorded academic priority when students compete for limited seats.
-3. Minimize the projected per-course peak occupancy rate.
-4. Minimize convex occupancy concentration so a full fixed section does not
-   mask poor balance among the other sections.
-5. Maximize preferred-section placements, then use recorded submission time
-   to break remaining preference ties.
-Each completed objective is locked before solving the next. Section preference
-cannot outweigh a balance improvement, and balance cannot sacrifice maximum
-access. Equal counts across unequal room sizes are not the target; occupancy
-rates are used with the supplied capacity ledger.
-The selected joint solve has a 90-second bound inside the adapter's 180-second
-process limit. If a later objective remains unfinished, diagnostics retain the
-completed objectives. An unverified submission tie-break is described as a time
-limit, never falsely reported as a missing or duplicated timestamp.
+Hard checks: verified shared physical room and section resources, uploaded and
+pending timetables, mutually compatible new offers, and preserved staff choices.
+Missing evidence and unresolved contests require staff review. No official
+registrations are written. No allocator-only or manual-rule substitute is used.
 
-Hard constraints are unchanged: verified section/shared-room resources, schedule
-compatibility, at most one section per request, and mutually compatible new
-suggestions. Department agreements/disagreements remain fixed. Unknown evidence
-and unresolved priority ties still go to staff. A new-section/rejection tree
-route or standing guard remains a review route; neither creates a registration.
+Fitted tree SHA-256 remains:
+6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462
 
-Existing stored runs retain their actual original policy/results. An explicit
-upgrade can refresh suggestions while preserving department reviews; deploying
-code never silently rewrites staff decisions. Fresh generation uses this policy.
-Both capacity_policy and allocation_policy are stored in the run, and the
-upgrade check distinguishes an old policy from an already-current run.
-
-An unusable zero-total section is omitted from allocator resources/options,
-preventing a zero balancing denominator without inventing a physical seat.
-
-The earlier Fall /55 evidence and comparison reports remain measurements of
-their recorded release. New policy results must be identified separately; old
-accuracy/distribution numbers must not be relabeled as new results.
+Stored runs keep their original policy; upgrading suggestions is explicit and
+preserves department reviews. The superseded course-balance-preference-v1 results
+allowed category departures and cannot be relabeled as current results.
+See docs/allocation-policy-evidence.json for the new complete-system evaluation.

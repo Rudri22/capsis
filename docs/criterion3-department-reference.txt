@@ -1,0 +1,29 @@
+CAP-SIS - OPERATIONAL REFERENCE | 3 December 2026
+
+The current alternative is the department's existing manual review workflow.
+Recorded departmental outcomes are the historical reference for complete-system
+comparisons. They are not predictions from an allocator running independently.
+Historical agreement does not establish academic correctness or equal information.
+Staff handling time has not been measured.
+
+The experimental manual-rule substitute and its active code were removed at the
+project owner's request. No standalone allocator is a deployed model or a claimed
+alternative. Previous comparisons remain accessible only through Git history.
+Removing that substitute also removes its evidence of matched-input comparative
+benefit; it must not be cited as a completed current criterion check.
+
+The deployed pipeline is frozen tree -> classification-preserving section
+assignment -> department review. Requested-section decisions keep their requested
+section choices. Another-section decisions receive feasible alternative CRNs.
+Rejected/new-section classifications and unresolved evidence go to staff. A
+standing guard adds a review flag without rewriting the tree classification.
+Explicit any-section consent broadens eligible section choices without changing
+the displayed tree label. Staff may override a suggestion explicitly.
+
+Access, academic priority and room occupancy balance optimize only within these
+permitted routes. Balance cannot redirect a requested-section classification.
+The allocator never writes an official student registration.
+
+See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
+Receipts from course-balance-preference-v1 remain historical measurements of
+that earlier policy, rather than results of the replacement policy.

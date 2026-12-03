@@ -51,6 +51,8 @@ def test_pipeline_audit_exports_aggregates_without_changing_department_state(
     monkeypatch.setattr(demo_tree, "PREPARED_INPUTS", paired)
     monkeypatch.setattr(demo_tree, "_roster", lambda term: {"reference": a_request})
     monkeypatch.setattr(pr70, "build", lambda *args, **kwargs: {
+        "recommendations": {str(a_request.pk): "requested section"},
+        "tree_predictions": {str(a_request.pk): "requested section"},
         "allocations": {str(a_request.pk): {
             "section_id": a_request.requested_section_id, "review": "",
         }}, "paths": {str(a_request.pk): []},
@@ -62,6 +64,7 @@ def test_pipeline_audit_exports_aggregates_without_changing_department_state(
     shared = (output / "application_evidence.json").read_text(encoding="utf-8")
     report = json.loads(shared)
     assert report["controls"]["complete_tree_allocator_pipeline"] is True
+    assert report["controls"]["tree_classifications_preserved"] is True
     assert report["controls"]["department_state_unchanged"] is True
     assert report["summary"]["tree_allocator"]["offers_or_confirmations"] == 1
     assert report["summary"]["tree_allocator"]["preferred_section_offers"] == 1

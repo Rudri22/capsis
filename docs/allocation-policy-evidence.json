@@ -3,9 +3,10 @@
   "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574",
   "fitted_model_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
   "capacity_policy": "shared-physical-vacancies-v2",
-  "allocation_policy": "course-balance-preference-v1",
+  "allocation_policy": "tree-classification-preserved-v1",
   "controls": {
     "complete_tree_allocator_pipeline": true,
+    "tree_classifications_preserved": true,
     "solver_process_timeout_seconds": 180,
     "department_state_unchanged": true,
     "model_deployed": false
@@ -16,26 +17,26 @@
     "tree_json": "43d2589110adb0fb66582906348af65817aad411826f6265e6585ceeb9f412df"
   },
   "audit_source_sha256": {
-    "audit_pipeline_evidence.py": "b09d08ee2aff60e68f36f4087c2e7d0624d3c479ad6d348c0f4dcbeb786d4a02",
+    "audit_pipeline_evidence.py": "20293dabaa20353f5e177d2f459fa92cfa3d8d5ec99672464911cd220ca14612",
     "application_evidence.py": "02a56c6d6a542b27830027708d852a9a547456a3786767ffec0d7c1b9a309fa0"
   },
   "summary": {
     "tree_allocator": {
       "requests": 188,
       "students": 145,
-      "offers_or_confirmations": 161,
-      "new_seat_suggestions": 153,
+      "offers_or_confirmations": 158,
+      "new_seat_suggestions": 150,
       "existing_confirmations": 8,
-      "preferred_section_offers": 93,
-      "other_section_offers": 68,
-      "unresolved_reviews": 27,
-      "exact_department_crn_matches": 91,
-      "offered_by_both": 156,
+      "preferred_section_offers": 114,
+      "other_section_offers": 44,
+      "unresolved_reviews": 30,
+      "exact_department_crn_matches": 101,
+      "offered_by_both": 153,
       "offer_despite_department_rejection": 5,
       "standing_guard_cases": 1,
-      "projected_room_fill_spread_pp": 24.550314756943447,
+      "projected_room_fill_spread_pp": 28.68103041156053,
       "additional_physical_violations": 0,
-      "observed_build_seconds": 14.6155
+      "observed_build_seconds": 10.6395
     },
     "recorded_department": {
       "requests": 188,
@@ -51,10 +52,10 @@
     "method": "paired student-cluster percentile bootstrap",
     "draws": 2000,
     "seed": 0,
-    "offer_rate_difference_pp": -10.638297872340425,
+    "offer_rate_difference_pp": -12.23404255319149,
     "interval_95_percent_pp": [
-      -16.666666666666668,
-      -4.975124378109452
+      -18.407960199004975,
+      -6.593406593406593
     ],
     "scope": "Variation within this retrospective cohort; not prospective generalization."
   },
@@ -68,23 +69,23 @@
             "requests": 85,
             "offers_or_confirmations": 76,
             "unresolved_reviews": 9,
-            "exact_department_crn_matches": 40,
+            "exact_department_crn_matches": 41,
             "standing_guard_cases": 0
           },
           {
             "group": "CSE",
             "requests": 51,
-            "offers_or_confirmations": 43,
-            "unresolved_reviews": 8,
-            "exact_department_crn_matches": 25,
+            "offers_or_confirmations": 42,
+            "unresolved_reviews": 9,
+            "exact_department_crn_matches": 27,
             "standing_guard_cases": 0
           },
           {
             "group": "ECE",
             "requests": 46,
-            "offers_or_confirmations": 40,
-            "unresolved_reviews": 6,
-            "exact_department_crn_matches": 24,
+            "offers_or_confirmations": 38,
+            "unresolved_reviews": 8,
+            "exact_department_crn_matches": 31,
             "standing_guard_cases": 1
           }
         ],
@@ -97,23 +98,23 @@
             "requests": 32,
             "offers_or_confirmations": 31,
             "unresolved_reviews": 1,
-            "exact_department_crn_matches": 15,
+            "exact_department_crn_matches": 13,
             "standing_guard_cases": 1
           },
           {
             "group": "E3",
             "requests": 73,
-            "offers_or_confirmations": 60,
-            "unresolved_reviews": 13,
-            "exact_department_crn_matches": 38,
+            "offers_or_confirmations": 58,
+            "unresolved_reviews": 15,
+            "exact_department_crn_matches": 40,
             "standing_guard_cases": 0
           },
           {
             "group": "E4",
             "requests": 75,
-            "offers_or_confirmations": 66,
-            "unresolved_reviews": 9,
-            "exact_department_crn_matches": 35,
+            "offers_or_confirmations": 65,
+            "unresolved_reviews": 10,
+            "exact_department_crn_matches": 44,
             "standing_guard_cases": 0
           }
         ],
@@ -130,8 +131,8 @@
         "11363": 1
       },
       "tree_allocator": {
-        "11361": 3,
-        "11362": 1,
+        "11360": 1,
+        "11362": 2,
         "11363": 1
       }
     },
@@ -146,12 +147,11 @@
       },
       "tree_allocator": {
         "11364": 1,
-        "11365": 3,
+        "11365": 2,
         "11366": 1,
         "11367": 2,
-        "11369": 2,
-        "11370": 1,
-        "11371": 2,
+        "11369": 3,
+        "11371": 3,
         "11372": 1
       }
     },
@@ -162,8 +162,8 @@
         "11389": 1
       },
       "tree_allocator": {
-        "11386": 2,
-        "11388": 2
+        "11386": 1,
+        "11388": 3
       }
     },
     "EECE 330": {
@@ -222,7 +222,8 @@
       },
       "tree_allocator": {
         "11412": 2,
-        "11413": 2
+        "11413": 1,
+        "11414": 1
       }
     },
     "EECE 432": {
@@ -243,8 +244,9 @@
       },
       "tree_allocator": {
         "11419": 2,
-        "11420": 27,
-        "11421": 8
+        "11420": 24,
+        "11421": 8,
+        "11422": 2
       }
     },
     "EECE 439": {
@@ -252,8 +254,7 @@
         "11424": 3
       },
       "tree_allocator": {
-        "11423": 1,
-        "11424": 2
+        "11424": 3
       }
     },
     "EECE 442": {
@@ -274,9 +275,8 @@
       },
       "tree_allocator": {
         "11430": 2,
-        "11431": 1,
-        "11432": 2,
-        "11433": 2,
+        "11431": 2,
+        "11432": 3,
         "11434": 1
       }
     },
@@ -287,8 +287,10 @@
         "11439": 3
       },
       "tree_allocator": {
-        "11436": 5,
-        "11438": 6
+        "11436": 2,
+        "11437": 3,
+        "11438": 3,
+        "11439": 3
       }
     },
     "EECE 460": {
@@ -306,8 +308,7 @@
       },
       "tree_allocator": {
         "11441": 1,
-        "11442": 1,
-        "11443": 1
+        "11442": 1
       }
     },
     "EECE 470L": {
@@ -350,8 +351,8 @@
         "11450": 3
       },
       "tree_allocator": {
-        "11449": 3,
-        "11450": 3
+        "11449": 2,
+        "11450": 4
       }
     },
     "EECE 486": {
@@ -369,10 +370,10 @@
         "13382": 6
       },
       "tree_allocator": {
-        "11452": 3,
-        "11453": 7,
+        "11452": 10,
+        "11453": 6,
         "11454": 1,
-        "13382": 7
+        "13382": 1
       }
     },
     "EECE 503G": {
@@ -402,7 +403,7 @@
         "11474": 1
       },
       "tree_allocator": {
-        "11475": 1
+        "11474": 1
       }
     },
     "EECE 655L": {
@@ -417,8 +418,7 @@
         "11484": 4
       },
       "tree_allocator": {
-        "11483": 3,
-        "11484": 1
+        "11484": 4
       }
     },
     "EECE 675": {
@@ -426,7 +426,7 @@
         "11492": 1
       },
       "tree_allocator": {
-        "11491": 1
+        "11492": 1
       }
     },
     "EECE 798S": {
@@ -438,15 +438,16 @@
     }
   },
   "unresolved_review_reasons": {
-    "No preferred CRN or explicit permission for any section is recorded.": 8,
-    "No proposed section under the supplied constraints; review seat capacity and alternatives.": 15,
-    "New section recommended; staff must confirm details.": 4
+    "No preferred CRN or explicit permission for any section is recorded.": 7,
+    "No proposed section under the supplied constraints; review seat capacity and alternatives.": 18,
+    "New section recommended; staff must confirm details.": 4,
+    "Class standing needs department review. The tree classification is unchanged.": 1
   },
   "optimizer_diagnostics": {
     "status": "Optimal",
     "optimal": true,
-    "placements": 153,
-    "placement_upper_bound": 153,
+    "placements": 150,
+    "placement_upper_bound": 150,
     "completed_objectives": [
       "placements",
       "priority",
@@ -455,20 +456,20 @@
       "score"
     ],
     "stopped_at": null,
-    "elapsed_seconds": 2.25,
+    "elapsed_seconds": 0.266,
     "objective_values": {
-      "placements": 153.0,
-      "priority": 11225.0,
-      "balance": -35.8915118738981,
-      "balance_spread": -6.1816026146140315,
-      "score": 14952.612121212122
+      "placements": 150.0,
+      "priority": 11049.0,
+      "balance": -36.27562972370261,
+      "balance_spread": -6.398593607336711,
+      "score": 18583.86666666667
     }
   },
   "fresh_timetable_audit": {
-    "new_suggestions_checked": 153,
+    "new_suggestions_checked": 150,
     "unknown_time_new_suggestions": 0,
     "overlaps_with_supplied_existing_schedule": 0,
-    "new_suggestion_pairs_checked": 37,
+    "new_suggestion_pairs_checked": 35,
     "new_suggestion_pair_overlaps": 0,
     "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
   },

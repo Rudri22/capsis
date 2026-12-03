@@ -1,3 +1,5 @@
+CURRENT POLICY CHANGE: tree-classification-preserved-v1 supersedes the reviewed runtime. Earlier receipts are historical. No manual-rule substitute is current evidence; fresh policy verification is required.
+
 CAP-SIS - FINAL REVIEW ACTIONS | 3 December 2026
 
 COMPLETED AND CHECKABLE
@@ -7,8 +9,7 @@ Run: python scripts/check_review_evidence.py
 This checks evidence paths, runtime fingerprints, source hashes and consistency
 of the main result across saved experiments. It does not award a grade.
 
-Completed project checks: full-pipeline/department comparison, matched-input
-manual-rule/settings comparison, ten-case missing-preference recovery,
+Completed project checks: full-pipeline/department comparison, ten-case missing-preference recovery,
 partial/all-room evidence-loss and exact recovery, fresh browser task and stored
 result, and a clean-source/new-environment reproduction. Professor acceptance,
 decision-time verification and real staff use are user-relayed confirmations.

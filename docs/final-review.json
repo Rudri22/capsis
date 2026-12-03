@@ -46,17 +46,15 @@
     {
       "id": 3,
       "title": "Current alternative",
-      "claim": "Implemented requested-first manual substitute using the same snapshot and safety constraints.",
+      "claim": "Recorded department workflow and outcomes are the operational reference.",
       "evidence": [
-        "docs/criterion3-current-alternative.txt",
-        "docs/criterion3-current-alternative-results.json",
-        "web/workflow/manual_baseline.py",
+        "docs/criterion3-department-reference.txt",
         "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "Model 161 versus primary rule 160; three fixed rule settings; paired 95% interval [-1.10,+2.51] pp.",
-      "qualification": "Substitute is justified, not actual staff judgment. Search effort differs and is disclosed; no decisive ML superiority.",
-      "achievement": "Earned a fair comparison",
-      "why_it_matters": "A working, transparent rule receives the same resource and schedule evidence. Fixed sensitivity checks and uncertainty make the small observed advantage assessable rather than promotional."
+      "verified_result": "Manual-rule substitute removed; no allocator-only model is compared.",
+      "qualification": "Matched-input heuristic benefit is no longer current evidence. Historical department decisions may reflect additional information.",
+      "achievement": "Compared the complete system with the real workflow",
+      "why_it_matters": "Staff decisions provide an operational reference without misrepresenting a downstream allocator as a standalone model."
     },
     {
       "id": 4,
@@ -89,14 +87,14 @@
     {
       "id": 6,
       "title": "Measured user outcome",
-      "claim": "Course access, disagreement and uncertainty are reported against both reference and matched rule.",
+      "claim": "Complete-pipeline outcomes are compared with recorded department decisions.",
       "evidence": [
         "docs/criterion6-user-outcome.txt",
-        "docs/criterion3-current-alternative-results.json",
+        "docs/criterion3-department-reference.txt",
         "docs/user-outcome-review-breakdown.json",
         "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "161 supported outcomes/27 reviews; 91 exact department CRNs; 24.55 pp projected room-fill spread. Department 181 grants; matched rule 160. Eight existing confirmations separated.",
+      "verified_result": "158 supported outcomes (150 new + 8 existing), 30 reviews, 101/188 exact department CRNs; 28.68 pp room-fill spread.",
       "qualification": "Historical matching is not academic correctness. No measured staff labor saving or prospective superiority is claimed.",
       "achievement": "Measured the complete student-facing outcome",
       "why_it_matters": "The evaluation counts usable course placements, separates existing registrations, and preserves unresolved cases. It shows the system's value and its remaining gap against department decisions."
@@ -111,7 +109,7 @@
         "web/tests/test_failure_recovery_audit.py",
         "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "Ten suggestions -> zero -> ten after exact restoration; whole cohort 161 ->151 ->161; safety checks pass.",
+      "verified_result": "Ten suggestions -> zero -> ten after restoring preferences. Whole-cohort totals are in the fresh failure-recovery receipt.",
       "qualification": "Controlled evidence loss is not real missing-data prevalence or a recorded staff correction.",
       "achievement": "Demonstrated recovery, not just detection",
       "why_it_matters": "A controlled experiment across ten courses shows why missing preferences block reliable placement and proves that restoring evidence recovers the original suggestions without relaxing safeguards."
@@ -126,7 +124,7 @@
         "docs/criterion8-constraint-results.json",
         "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "161 ->116 ->8 ->161 supported outcomes; all-loss phase has zero new seats; original placements recover exactly.",
+      "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms.",
       "qualification": "Approval is explicitly user-reported. Existing confirmations are not new offers. Real flagged-case trace remains deferred.",
       "achievement": "Found the operating boundary through evidence",
       "why_it_matters": "Partial and complete room-evidence loss quantify how much automation remains safe. The result gives staff a concrete rule for continued use, escalation and recovery."
@@ -182,14 +180,14 @@
       "evidence": [
         "docs/shared-capacity-retraining.md",
         "docs/criterion8-constraint-experiment.txt",
-        "docs/criterion3-current-alternative.txt",
+        "docs/criterion3-department-reference.txt",
         "docs/model-release-pr70.md",
         "docs/allocation-policy-evidence.json"
       ],
       "verified_result": "Retain supervised support within verified resources; reject candidate's lower access despite slightly better spread.",
-      "qualification": "The simple rule remains credible. Do not claim autonomous academic decisions, universal safety or a decisive future gain. The retraining-candidate comparison used the earlier allocation policy; the current policy update keeps the same frozen tree and separately reruns the downstream system.",
+      "qualification": "No allocator-only or manual-rule comparison is claimed. Earlier candidate comparisons used their recorded policy.",
       "achievement": "Turned experiments into an operational recommendation",
-      "why_it_matters": "The evidence supports a specific deployment decision: retain supervised assistance within verified resources, preserve human authority and continue comparison against a credible simple rule."
+      "why_it_matters": "Preserve human authority and tree classifications; evaluate the complete system against department outcomes."
     },
     {
       "id": 13,
@@ -209,5 +207,7 @@
     }
   ],
   "allocation_policy": "course-balance-preference-v1",
-  "current_policy_evidence": "docs/allocation-policy-evidence.json"
+  "current_policy_evidence": "docs/allocation-policy-evidence.json",
+  "current_policy": "tree-classification-preserved-v1",
+  "verification_status": "Fresh Fall classification-preserving pipeline and recovery audits passed; clean reproduction follows."
 }
