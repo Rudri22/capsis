@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static tz %}
 {% block title %}Dashboard · CAP-SIS{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/collection.css' %}?v=5">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/collection.css' %}?v=6">{% endblock %}
 {% block content %}
 <div class="dashboard-layout" data-collection-token="{{ collection.token }}">
 <div class="product-heading dashboard-heading">
@@ -17,7 +17,10 @@
 <section class="product-surface collection-current dashboard-task" aria-labelledby="current-task">
 {% if plan or walkthrough_ready %}
 <h2 id="current-task">Review capacity requests</h2>
+<div class="dashboard-review-actions">
 <a class="btn btn-primary" href="{% url 'workflow:requests' %}?term={{ term.pk }}">Review requests <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+{% if collection.can_reopen and perms.core.upload_data %}<a class="btn btn-outline-primary" href="{% url 'workflow:collection_reopen' term.pk %}">Reopen student form</a>{% endif %}
+</div>
 {% elif collection.stage == 'dates' %}
 <h2 id="current-task">When should requests open?</h2><p>Set opening and closing times for the student form.</p>{% if perms.core.upload_data %}<a class="btn btn-primary" href="{% url 'workflow:collection_dates' term.pk %}">Set request period</a>{% endif %}
 {% elif collection.stage == 'prepare' %}
@@ -72,7 +75,9 @@
 {% endif %}
 {% endif %}
 {% if collection.can_reopen and perms.core.upload_data %}
+{% if not plan and not walkthrough_ready %}
 <div class="mt-3"><a class="btn btn-outline-primary" href="{% url 'workflow:collection_reopen' term.pk %}">Reopen student form</a></div>
+{% endif %}
 {% endif %}
 </section>
 {% if collection.responses or review %}
