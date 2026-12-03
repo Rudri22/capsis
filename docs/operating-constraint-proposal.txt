@@ -1,6 +1,11 @@
 CAP-SIS - OPERATING CONSTRAINT PROPOSAL
 Criterion 8 | Prepared 3 December 2026 | Approval pending
 
+UPDATE: Read docs/operating-constraint-evidence.txt first. The department's
+agreement and professor awareness have now been reported by the project user,
+along with real missing-data handoff cases. This proposal is retained as a
+measurement protocol, not a claim that those stakeholders are unaware.
+
 TEXT TO SEND TO THE PROFESSOR
 Our proposed operating constraint is limited access to official university data:
 CAP-SIS has no direct transcript or prerequisite-system integration. It must use

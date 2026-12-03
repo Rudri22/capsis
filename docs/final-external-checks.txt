@@ -7,6 +7,9 @@ last because they need approval, access, new observations or a separate study.
 They are not marked complete by the agent.
 
 1. OPERATING CONSTRAINT - PROPOSAL FOR APPROVAL, NOT APPROVED
+Update 3 December: department agreement and professor awareness are now reported,
+along with real missing-data handoffs. Read docs/operating-constraint-evidence.txt
+for the revised provisional assessment and the precise remaining evidence.
 Ready-to-send proposal and verification protocol:
 docs/operating-constraint-proposal.txt. Its 12 referenced synthetic checks passed
 on 3 December 2026. Approval and a full-pipeline condition comparison remain open.

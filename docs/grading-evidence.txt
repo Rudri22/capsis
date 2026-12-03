@@ -132,10 +132,10 @@ Look at: web/tests/test_physical_capacity.py; web/tests/test_pr70.py; Model Choi
 Verified diagnostic: Concentration is broken down by requested preference and reconstructed headroom. EECE 330 section 2 has 26 initial places versus mostly 2 elsewhere; EECE 435L section 2 has 62 versus 2 in sections 1/4. This is not a causal optimum proof. A controlled mitigation remains a later development check; do not tune on a future final test.
 
 8. APPROVED CONSTRAINT
-Status: Open
-Evidence: The team confirms that no operating constraint has yet been agreed with the professor.
-Look at: Team clarification, 2 December 2026; docs/optimizer-audit.md (historical benchmark only)
-Still needed: Obtain approval for a concrete operating constraint, then measure its effect on quality/usability and test its operating limit. Ten model inputs and physical seat limits are facts, not proof of professor approval. Do not invent approval or a latency target.
+Status: Provisionally supported; explicit rubric approval and real-case trace remain to verify
+Evidence: On 3 December the user confirmed department agreement with the official-data export/import boundary and professor awareness. The user also reported real missing-schedule and question-mark room-limit cases that were flagged for staff instead of guessed. Complete-pipeline aggregate outcomes and synthetic refusal/recovery checks already exist.
+Look at: docs/operating-constraint-evidence.txt; docs/pipeline-audit.json; web/tests/test_application_recovery.py; DEMO_FALL 2026-2027_Walkthrough/README.md
+Still needed: Trace the actual difficult cases, staff resolutions and rerun outcomes; quantify affected requests and remaining failures. Professor awareness is recorded without inventing explicit approval. The real archive uses reconstructed replay enrollment; the intended live workflow uses current official exports.
 
 9. RESPONSIBLE ML
 Status: Supported
