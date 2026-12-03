@@ -1,0 +1,894 @@
+{
+  "term": "202710",
+  "requests": 188,
+  "allocation_policy": "tree-classification-preserved-v1",
+  "capacity_policy": "shared-physical-vacancies-v2",
+  "fitted_tree_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
+  "controls": {
+    "same_downstream_allocator_and_safety_checks": true,
+    "same_roster_snapshot_preferences_timetables": true,
+    "predictor_classifications_preserved": true,
+    "deployed_tree_not_refitted_or_replaced": true,
+    "ours_reproduces_current_saved_report": true,
+    "department_state_unchanged": true
+  },
+  "predictors": {
+    "Decision tree + allocator (ours)": {
+      "category_correct": 127,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 158,
+        "new_seat_suggestions": 150,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 114,
+        "other_section_offers": 44,
+        "unresolved_reviews": 30,
+        "exact_department_crn_matches": 101,
+        "offered_by_both": 153,
+        "offer_despite_department_rejection": 5,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.68103041156053,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 150,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 35,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Random forest + allocator": {
+      "category_correct": 122,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 137,
+        "new_seat_suggestions": 129,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 118,
+        "other_section_offers": 19,
+        "unresolved_reviews": 51,
+        "exact_department_crn_matches": 97,
+        "offered_by_both": 134,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.761490181675477,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 129,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 31,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Gradient boosting + allocator": {
+      "category_correct": 123,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 135,
+        "new_seat_suggestions": 127,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 112,
+        "other_section_offers": 23,
+        "unresolved_reviews": 53,
+        "exact_department_crn_matches": 92,
+        "offered_by_both": 132,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.722827694737127,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 127,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 27,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Previous base-input tree + allocator": {
+      "category_correct": 97,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 142,
+        "new_seat_suggestions": 134,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 84,
+        "other_section_offers": 58,
+        "unresolved_reviews": 46,
+        "exact_department_crn_matches": 73,
+        "offered_by_both": 138,
+        "offer_despite_department_rejection": 4,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.048846503514557,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 134,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 28,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Per-course majority + allocator": {
+      "category_correct": 101,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 120,
+        "new_seat_suggestions": 112,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 96,
+        "other_section_offers": 24,
+        "unresolved_reviews": 68,
+        "exact_department_crn_matches": 78,
+        "offered_by_both": 117,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.897570446627743,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 112,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 23,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Always requested + allocator": {
+      "category_correct": 128,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 133,
+        "new_seat_suggestions": 125,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 132,
+        "other_section_offers": 1,
+        "unresolved_reviews": 55,
+        "exact_department_crn_matches": 105,
+        "offered_by_both": 130,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 29.07661184162472,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 125,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 29,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 0": {
+      "category_correct": 89,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 112,
+        "new_seat_suggestions": 104,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 87,
+        "other_section_offers": 25,
+        "unresolved_reviews": 76,
+        "exact_department_crn_matches": 71,
+        "offered_by_both": 110,
+        "offer_despite_department_rejection": 2,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.738580874001375,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 104,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 17,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 1": {
+      "category_correct": 86,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 101,
+        "new_seat_suggestions": 93,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 76,
+        "other_section_offers": 25,
+        "unresolved_reviews": 87,
+        "exact_department_crn_matches": 65,
+        "offered_by_both": 97,
+        "offer_despite_department_rejection": 4,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.02605674315463,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 93,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 16,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 2": {
+      "category_correct": 90,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 112,
+        "new_seat_suggestions": 104,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 83,
+        "other_section_offers": 29,
+        "unresolved_reviews": 76,
+        "exact_department_crn_matches": 72,
+        "offered_by_both": 110,
+        "offer_despite_department_rejection": 2,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.864166908851,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 104,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 15,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 3": {
+      "category_correct": 82,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 101,
+        "new_seat_suggestions": 93,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 79,
+        "other_section_offers": 22,
+        "unresolved_reviews": 87,
+        "exact_department_crn_matches": 63,
+        "offered_by_both": 98,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.97336231114985,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 93,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 12,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 4": {
+      "category_correct": 88,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 110,
+        "new_seat_suggestions": 102,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 93,
+        "other_section_offers": 17,
+        "unresolved_reviews": 78,
+        "exact_department_crn_matches": 72,
+        "offered_by_both": 107,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 29.005339847218558,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 102,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 13,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 5": {
+      "category_correct": 87,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 109,
+        "new_seat_suggestions": 101,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 84,
+        "other_section_offers": 25,
+        "unresolved_reviews": 79,
+        "exact_department_crn_matches": 72,
+        "offered_by_both": 108,
+        "offer_despite_department_rejection": 1,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.881171355887524,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 101,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 19,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 6": {
+      "category_correct": 93,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 109,
+        "new_seat_suggestions": 101,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 85,
+        "other_section_offers": 24,
+        "unresolved_reviews": 79,
+        "exact_department_crn_matches": 69,
+        "offered_by_both": 105,
+        "offer_despite_department_rejection": 4,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.800326534665796,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 101,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 17,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 7": {
+      "category_correct": 84,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 107,
+        "new_seat_suggestions": 99,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 82,
+        "other_section_offers": 25,
+        "unresolved_reviews": 81,
+        "exact_department_crn_matches": 63,
+        "offered_by_both": 105,
+        "offer_despite_department_rejection": 2,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.146974872411413,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 99,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 22,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 8": {
+      "category_correct": 80,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 109,
+        "new_seat_suggestions": 101,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 83,
+        "other_section_offers": 26,
+        "unresolved_reviews": 79,
+        "exact_department_crn_matches": 68,
+        "offered_by_both": 108,
+        "offer_despite_department_rejection": 1,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.079042136876435,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 101,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 9,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 9": {
+      "category_correct": 81,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 105,
+        "new_seat_suggestions": 97,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 82,
+        "other_section_offers": 23,
+        "unresolved_reviews": 83,
+        "exact_department_crn_matches": 67,
+        "offered_by_both": 101,
+        "offer_despite_department_rejection": 4,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.615659379669854,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 97,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 14,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 10": {
+      "category_correct": 83,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 107,
+        "new_seat_suggestions": 99,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 83,
+        "other_section_offers": 24,
+        "unresolved_reviews": 81,
+        "exact_department_crn_matches": 68,
+        "offered_by_both": 104,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.385138026090452,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 99,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 16,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 11": {
+      "category_correct": 77,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 109,
+        "new_seat_suggestions": 101,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 74,
+        "other_section_offers": 35,
+        "unresolved_reviews": 79,
+        "exact_department_crn_matches": 61,
+        "offered_by_both": 104,
+        "offer_despite_department_rejection": 5,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.533980522128928,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 101,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 13,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 12": {
+      "category_correct": 84,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 114,
+        "new_seat_suggestions": 106,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 78,
+        "other_section_offers": 36,
+        "unresolved_reviews": 74,
+        "exact_department_crn_matches": 69,
+        "offered_by_both": 112,
+        "offer_despite_department_rejection": 2,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 26.70367458809268,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 106,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 11,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 13": {
+      "category_correct": 82,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 98,
+        "new_seat_suggestions": 90,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 78,
+        "other_section_offers": 20,
+        "unresolved_reviews": 90,
+        "exact_department_crn_matches": 61,
+        "offered_by_both": 95,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.580380771616586,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 90,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 10,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 14": {
+      "category_correct": 90,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 109,
+        "new_seat_suggestions": 101,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 79,
+        "other_section_offers": 30,
+        "unresolved_reviews": 79,
+        "exact_department_crn_matches": 71,
+        "offered_by_both": 106,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.5274618470056,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 101,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 17,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 15": {
+      "category_correct": 81,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 102,
+        "new_seat_suggestions": 94,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 86,
+        "other_section_offers": 16,
+        "unresolved_reviews": 86,
+        "exact_department_crn_matches": 65,
+        "offered_by_both": 98,
+        "offer_despite_department_rejection": 4,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 29.266735161340417,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 94,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 14,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 16": {
+      "category_correct": 93,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 112,
+        "new_seat_suggestions": 104,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 84,
+        "other_section_offers": 28,
+        "unresolved_reviews": 76,
+        "exact_department_crn_matches": 71,
+        "offered_by_both": 107,
+        "offer_despite_department_rejection": 5,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.608573618492915,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 104,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 18,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 17": {
+      "category_correct": 90,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 106,
+        "new_seat_suggestions": 98,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 84,
+        "other_section_offers": 22,
+        "unresolved_reviews": 82,
+        "exact_department_crn_matches": 75,
+        "offered_by_both": 103,
+        "offer_despite_department_rejection": 3,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 27.509947084302386,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 98,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 17,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 18": {
+      "category_correct": 94,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 108,
+        "new_seat_suggestions": 100,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 75,
+        "other_section_offers": 33,
+        "unresolved_reviews": 80,
+        "exact_department_crn_matches": 65,
+        "offered_by_both": 108,
+        "offer_despite_department_rejection": 0,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.032251408330847,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 100,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 11,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Training-frequency random + allocator / seed 19": {
+      "category_correct": 86,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 117,
+        "new_seat_suggestions": 109,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 86,
+        "other_section_offers": 31,
+        "unresolved_reviews": 71,
+        "exact_department_crn_matches": 70,
+        "offered_by_both": 113,
+        "offer_despite_department_rejection": 4,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.14080479727582,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 109,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 20,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    }
+  },
+  "random_20_seed_summary": {
+    "offers_or_confirmations": {
+      "mean": 107.85,
+      "min": 98,
+      "max": 117
+    },
+    "unresolved_reviews": {
+      "mean": 80.15,
+      "min": 71,
+      "max": 90
+    },
+    "exact_department_crn_matches": {
+      "mean": 67.9,
+      "min": 61,
+      "max": 75
+    },
+    "projected_room_fill_spread_pp": {
+      "mean": 27.970981439428154,
+      "min": 26.70367458809268,
+      "max": 29.266735161340417
+    }
+  },
+  "predictor_recipes": {
+    "Random forest + allocator": {
+      "inputs": [
+        "major",
+        "class_level",
+        "submit_rank",
+        "course_total_requests_per_seat",
+        "asked_fill_rank",
+        "asked_room_seats_left_at_open",
+        "course_unmet_room",
+        "requested_crn_requests",
+        "higher_priority_competitors",
+        "clash_free_alternatives"
+      ],
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 8,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 3,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 0,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "new_section_probability_threshold": null
+    },
+    "Gradient boosting + allocator": {
+      "inputs": [
+        "major",
+        "class_level",
+        "submit_rank",
+        "course_total_requests_per_seat",
+        "asked_fill_rank",
+        "asked_room_seats_left_at_open",
+        "course_unmet_room",
+        "requested_crn_requests",
+        "higher_priority_competitors",
+        "clash_free_alternatives"
+      ],
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 1.0,
+        "learning_rate": 0.03,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 300,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 5,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 0,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "new_section_probability_threshold": null
+    },
+    "Previous base-input tree + allocator": {
+      "inputs": [
+        "major",
+        "class_level",
+        "submit_rank",
+        "course_level",
+        "sections_of_course",
+        "n_clash_free_options",
+        "course_total_requests_per_seat",
+        "asked_fill_rank",
+        "asked_room_seats_left_at_open",
+        "asked_section_registered_requesters",
+        "course_unmet_room"
+      ],
+      "parameters": {
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 5,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 0,
+        "splitter": "best"
+      },
+      "new_section_probability_threshold": 0.7
+    }
+  },
+  "training_environment": "1.9.1",
+  "prediction_file_sha256": "b6602293abd824c90cb752cefbd37669dff868c1f6ef3680e9c6f667df641e36",
+  "preparation_sources_sha256": {
+    "training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
+    "fall_updated.pkl": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03",
+    "training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135",
+    "pr70_tree.json": "43d2589110adb0fb66582906348af65817aad411826f6265e6585ceeb9f412df",
+    "fresh-paired-inputs.json": "92d10172ad495e15a0f26b1f94ffe151714f123b1bd9a22c0e3e8841c79581ae",
+    "decision_tree_model.py": "56a464cb282bfcd487a5d06351120768ac68f62b8cf02817c92d188f0882ab21"
+  },
+  "limits": [
+    "Retrospective comparison; Fall previously inspected.",
+    "Alternative recipes reused, not retuned on this Fall comparison.",
+    "RF/boosting use the current ten inputs; older screenshot used a different input menu.",
+    "Previous base-input tree uses eleven base fields, so is not a matched-input ablation.",
+    "Twenty seeded random runs describe variation, not prospective confidence intervals.",
+    "Classification agreement and allocated CRN agreement are different metrics.",
+    "Staff reviews are unresolved, not counted as automatic correct rejections.",
+    "No prospective selection, labor-saving or academic correctness claim."
+  ]
+}

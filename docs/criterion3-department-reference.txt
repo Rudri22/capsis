@@ -27,3 +27,15 @@ The allocator never writes an official student registration.
 See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
 Receipts from course-balance-preference-v1 remain historical measurements of
 that earlier policy, rather than results of the replacement policy.
+
+FRESH PREDICTOR-PLUS-ASSIGNMENT BENCHMARK
+See Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/Comparison.txt and
+results.json. Each tested upstream predictor feeds the same downstream assignment
+and safety policy. This is neither an allocator-only comparison nor a simulation
+of staff judgment. Our frozen tree + allocator supports 158 requests, compared
+with 142 for the previous base-input tree, 137 for random forest, 135 for boosting,
+133 for the always-requested category rule and 120 for per-course majority.
+Our 30 reviews are the fewest among these configurations. All plans pass supplied
+capacity/timetable checks. Balance and historical matching are reported alongside
+access; our system does not lead every metric. The experiment is retrospective,
+and the eleven-base-input reference differs from the current ten-input contract.

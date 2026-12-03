@@ -49,24 +49,28 @@
       "claim": "Recorded department workflow and outcomes are the operational reference.",
       "evidence": [
         "docs/criterion3-department-reference.txt",
-        "docs/allocation-policy-evidence.json"
+        "docs/allocation-policy-evidence.json",
+        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/Comparison.txt",
+        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/results.json"
       ],
-      "verified_result": "Manual-rule substitute removed; no allocator-only model is compared.",
-      "qualification": "Matched-input heuristic benefit is no longer current evidence. Historical department decisions may reflect additional information.",
+      "verified_result": "Recorded department reference plus fresh technical baselines: ours 158 supported / 30 reviews versus always-requested + assignment 133 / 55. No allocator-only model.",
+      "qualification": "Technical category-predictor baselines share downstream safety/assignment. They do not simulate staff academic judgment or establish prospective superiority.",
       "achievement": "Compared the complete system with the real workflow",
       "why_it_matters": "Staff decisions provide an operational reference without misrepresenting a downstream allocator as a standalone model."
     },
     {
       "id": 4,
       "title": "ML design decision",
-      "claim": "Controlled shared-capacity feature rebuild justified retaining the existing tree.",
+      "claim": "Frozen interpretable tree compared with alternative predictors through the same downstream allocator.",
       "evidence": [
         "docs/shared-capacity-retraining.md",
         "Model Choice/Shared Capacity 10 v1/website_comparison.json",
-        "model/scripts/retrain_shared_capacity.py"
+        "model/scripts/retrain_shared_capacity.py",
+        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/Comparison.txt",
+        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/results.json"
       ],
-      "verified_result": "Fixed-recipe candidate: 158 offers/30 reviews versus existing 161/27; tree-to-allocator handoff preserved.",
-      "qualification": "Complete-design evidence includes a negative result. It does not isolate a large benefit of the tree alone. The retraining-candidate comparison used the earlier allocation policy; the current policy update keeps the same frozen tree and separately reruns the downstream system.",
+      "verified_result": "Current ten-input pipelines: tree 158 supported / 30 reviews; forest 137 / 51; boosting 135 / 53. All satisfy supplied capacity/timetable checks.",
+      "qualification": "Fixed alternative recipes; retrospective Fall comparison, not a new blind test. Tree is not best on every metric. The earlier retraining-candidate comparison retains its recorded policy.",
       "achievement": "Used a negative result to make a better engineering decision",
       "why_it_matters": "The team tested a plausible capacity-aware retraining candidate and retained the existing model when the candidate reduced course access. Model replacement is driven by user outcomes."
     },

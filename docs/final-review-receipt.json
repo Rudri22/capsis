@@ -22,6 +22,8 @@
   },
   "all_checks_passed": true,
   "evidence_sha256": {
+    "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/Comparison.txt": "deb1e8f09808ef5b8bea03dbb66ec1cb42889d7cff77b3c01871551ef39c540e",
+    "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/results.json": "c4a8a5cfd7e5d95974fc009014ad2a3b916847ecba46048bba95350c84b3768e",
     "Model Choice/Shared Capacity 10 v1/website_comparison.json": "20aa9e6ca4314a07485bae8ee86608392b267b80a0aff65652979bdb5b364fa1",
     "docs/allocation-policy-evidence.json": "4fb5fb504f55ef65785bf0b5b3ad454c6003181b477e14c0b5d3ebba37e13336",
     "docs/application-problem-evidence.txt": "f5c686adf2a2f52f27103764ae4842f2271355fab50047c33cc120237f482404",
@@ -29,7 +31,7 @@
     "docs/criterion10-ui-receipt.json": "be57352824186fb27e1bebf474e65e1a2266e667c6dcc37a3c3242362695eacf",
     "docs/criterion10-working-application.txt": "e589a41e8859967d36b10404d9a09e8b8a14a4745bb7b97a1cf028a1cb4d41e1",
     "docs/criterion13-reproduction-evidence.txt": "8f0e3ae9ab8dc0576fc711dcfeee6d1a3f9a0e8f086d991a19d5a840ac558045",
-    "docs/criterion3-department-reference.txt": "700641c6cb7c1c7295d671484505229de4fc9d393116858f5769be0f3c58744f",
+    "docs/criterion3-department-reference.txt": "36bb5764c61dccca604ad3e606829b94f9db9ccc6c5d0f28e9182b3404b26487",
     "docs/criterion5-evidence.txt": "0b4ba50f5431a1d09ffa2a8a0ab9e45e249a99e3bd2d33e546bdcf2d62d337fa",
     "docs/criterion6-user-outcome.txt": "48a994380f59cbcafdc21dfd727b0f46b5b69f1388a578afa5b098489c5185d5",
     "docs/criterion7-failure-analysis.txt": "e2a5bb1a458a80dbfd6dbccee03f8469bfc1c9f2c91ea1980806388471b90a8d",
