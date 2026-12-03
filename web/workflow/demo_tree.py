@@ -462,7 +462,7 @@ def section_options(row, current, balances, pending=()):
 
 
 @transaction.atomic
-def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
+def review(term, actor, request_id, agreed, section_id=None, drop_crn="", reason=None):
     term = Term.objects.select_for_update().get(pk=term.pk)
     recommendations = results(term)
     choice = recommendations.get(str(request_id))
@@ -471,9 +471,13 @@ def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
     row = term.requests.get(pk=request_id)
     records = review_records(term)
     current = records.get(row.pk, {})
+    reason = str(reason).strip() if reason is not None else current.get("reason", "")
+    if len(reason) > 1000:
+        raise services.WorkflowError("Keep the department reason to 1,000 characters or fewer.")
     if not agreed:
-        if current.get("agreed") is not False:
-            services.record(actor, term, REVIEW_ACTION, request_id=row.pk, agreed=False)
+        if current.get("agreed") is not False or reason != current.get("reason", ""):
+            services.record(actor, term, REVIEW_ACTION, request_id=row.pk, agreed=False,
+                            reason=reason)
         return
 
     if section_id is None and choice == "requested section":
@@ -490,6 +494,8 @@ def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
             and row.requested_section_id == section_id
         )
     ):
+        if reason != current.get("reason", ""):
+            services.record(actor, term, REVIEW_ACTION, **{**current, "reason": reason})
         return
 
     current_sections, _, _, missing = review_schedule(row.student, term)
@@ -499,7 +505,7 @@ def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
         if drop_crn:
             raise services.WorkflowError("No course drop is needed for this existing registration.")
         services.record(actor, term, REVIEW_ACTION, request_id=row.pk, agreed=True,
-                        section_id=section_id, already_registered=True)
+                        section_id=section_id, already_registered=True, reason=reason)
         return
     balances, _ = section_balances(term, recommendations, records, exclude_request=row.pk)
     if not balances[section_id]["available"]:
@@ -525,4 +531,20 @@ def review(term, actor, request_id, agreed, section_id=None, drop_crn=""):
     placement = {"section_id": section_id}
     if drop:
         placement["drop"] = {"course": drop.course.code, "section": drop.number, "crn": drop.crn}
-    services.record(actor, term, REVIEW_ACTION, request_id=row.pk, agreed=True, **placement)
+    services.record(actor, term, REVIEW_ACTION, request_id=row.pk, agreed=True,
+                    reason=reason, **placement)
+
+
+@transaction.atomic
+def update_review_reason(term, actor, request_id, reason):
+    term = Term.objects.select_for_update().get(pk=term.pk)
+    if not actor.has_perm("core.decide_request") or services.latest_plan(term) or not results(term):
+        raise services.WorkflowError("A current department decision is required.")
+    current = review_records(term).get(request_id)
+    if not current:
+        raise services.WorkflowError("Record a department decision before adding its reason.")
+    reason = reason.strip()
+    if len(reason) > 1000:
+        raise services.WorkflowError("Keep the department reason to 1,000 characters or fewer.")
+    if reason != current.get("reason", ""):
+        services.record(actor, term, REVIEW_ACTION, **{**current, "reason": reason})

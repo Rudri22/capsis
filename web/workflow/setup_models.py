@@ -109,3 +109,12 @@ class StudentSubmission(models.Model):
             (answer for answer in self.answers if answer.get("id") == "preferred_sections"),
             {},
         )
+
+    @property
+    def student_notes(self):
+        """Current form notes and older explanation fields, without duplicate text."""
+        values = [self.reason]
+        values.extend(answer.get("value", "") for answer in self.answers
+                      if answer.get("id") in {"note", "reason", "explanation"})
+        return list(dict.fromkeys(value.strip() for value in values
+                                  if isinstance(value, str) and value.strip()))

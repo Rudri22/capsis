@@ -670,6 +670,7 @@ def request_detail(request, pk):
     context = {
         "term": term,
         "row": row,
+        "student_notes": getattr(getattr(row, "submission", None), "student_notes", []),
         "student_request_details": [
             answer for answer in getattr(getattr(row, "submission", None), "answers", [])
             if answer.get("id") == "petition_number" and answer.get("value")
@@ -787,6 +788,8 @@ def request_detail(request, pk):
             assigned_id = demo_tree.assigned_sections(term, recommendations, records).get(row.pk)
             context["demo_review"] = {
                 "agreed": current.get("agreed"),
+                "reason": current.get("reason", ""),
+                "recorded": bool(current),
                 "already_registered": current.get("already_registered", False),
                 "drop": current.get("drop") if assigned_id else None,
                 "section": term.sections.filter(pk=assigned_id).first() if assigned_id else None,
@@ -1177,21 +1180,30 @@ def demo_decision(request, pk):
         raise Http404
     row = get_object_or_404(term.requests.select_related("course"), pk=pk)
     action = request.POST.get("decision")
-    if action not in {"agree", "disagree"}:
+    if action not in {"agree", "disagree", "save_reason"}:
         return HttpResponseBadRequest("Unknown decision")
     saved = False
+    if action == "save_reason":
+        try:
+            demo_tree.update_review_reason(term, request.user, row.pk,
+                                           request.POST.get("reason", ""))
+            saved = True
+        except services.WorkflowError as exc:
+            messages.error(request, str(exc))
     try:
         section_id = request.POST.get("section")
         if action == "agree" and section_id and (
             not section_id.isdecimal() or len(section_id) > 18
         ):
             raise services.WorkflowError("Choose a valid section.")
-        demo_tree.review(
-            term, request.user, row.pk, agreed=action == "agree",
-            section_id=int(section_id) if action == "agree" and section_id else None,
-            drop_crn=request.POST.get("drop_crn", "") if action == "agree" else "",
-        )
-        saved = True
+        if action != "save_reason":
+            demo_tree.review(
+                term, request.user, row.pk, agreed=action == "agree",
+                section_id=int(section_id) if action == "agree" and section_id else None,
+                drop_crn=request.POST.get("drop_crn", "") if action == "agree" else "",
+                reason=request.POST.get("reason", ""),
+            )
+            saved = True
     except services.WorkflowError as exc:
         messages.error(request, str(exc))
     params = request.GET.copy()

@@ -1,3 +1,4 @@
+{% load static %}<link href="{% static 'css/product.css' %}?v=38" rel="stylesheet">
 <div class="request-review-sheet">
 {% include "workflow/request_capacity_reference.html" %}
 {% for message in messages %}<p class="alert alert-{{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
@@ -9,10 +10,16 @@
   {% endfor %}
 </nav>
 {% endif %}
-<div class="request-review-main{% if demo_recommendation or row.submission.reason or student_request_details %} request-review-main-with-reason{% endif %}">
+<div class="request-review-main{% if demo_recommendation or student_notes or student_request_details %} request-review-main-with-reason{% endif %}">
 <div>{% include "workflow/request_weekly_timetable.html" %}</div>
-{% if demo_recommendation or row.submission.reason or student_request_details %}
+{% if demo_recommendation or student_notes or student_request_details %}
 <section class="product-detail-section request-review-reason">
+  {% if student_notes %}
+  <section class="request-student-note" aria-labelledby="request-student-note-heading">
+    <h3 id="request-student-note-heading">Student note</h3>
+    {% for note in student_notes %}<p>{{ note|linebreaksbr }}</p>{% endfor %}
+  </section>
+  {% endif %}
   {% if demo_recommendation %}
   <h3>Model decision</h3>
   <p><strong>{{ demo_tree_recommendation|default:demo_recommendation }}</strong></p>
@@ -83,7 +90,14 @@
       <div class="request-drop-confirmation" data-drop-confirmation></div>
     {% endif %}
     {% endif %}
+    <label class="request-decision-reason d-block w-100" for="department-decision-reason">Decision reason <span>(optional)</span>
+      <textarea class="form-control w-100" id="department-decision-reason" name="reason" rows="3" maxlength="1000" placeholder="Add a short explanation…" aria-describedby="department-reason-help">{{ demo_review.reason }}</textarea>
+    </label>
+    <small id="department-reason-help" class="request-reason-help">Internal only · up to 1,000 characters.</small>
     <div class="request-decision-buttons">
+    {% if demo_review.recorded %}
+      <button class="btn btn-outline-primary btn-sm" name="decision" value="save_reason" formnovalidate>Save reason</button>
+    {% endif %}
     {% if not demo_review.section %}
     {% if demo_review.sections or demo_review.conditional_sections or demo_review.unavailable_requested %}
       <button class="btn btn-primary btn-sm" name="decision" value="agree" disabled>Agree</button>
@@ -98,10 +112,6 @@
   </div>
   {% endif %}
   {% endif %}
-  {% if row.submission.reason %}
-  <h3>Student note</h3>
-  <p style="overflow-wrap:anywhere">{{ row.submission.reason|linebreaksbr }}</p>
-  {% endif %}
   {% for answer in student_request_details %}
   <p><strong>{{ answer.label }}</strong><br>{{ answer.display }}</p>
   {% endfor %}
@@ -114,7 +124,7 @@
   <p class="product-muted">Record the department’s decision to prepare the student email.</p>
 {% endif %}
 {% if request.GET.drawer != "1" %}{% for answer in row.submission.answers %}
-{% if answer.id != "petition_number" and answer.id != "preferred_sections" %}
+{% if answer.id != "petition_number" and answer.id != "preferred_sections" and answer.id != "note" and answer.id != "reason" and answer.id != "explanation" %}
 {% if request.GET.drawer != "1" or answer.id != "replay_source" and answer.id != "replay_reference" %}
 <p><strong>{{ answer.label }}</strong><br>{% if answer.value %}{{ answer.display }}{% else %}No answer{% endif %}</p>
 {% endif %}
