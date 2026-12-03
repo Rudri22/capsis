@@ -1,0 +1,116 @@
+CAP-SIS - CRITERION 8: MEASURED OPERATING CONSTRAINT
+Complete frozen pipeline | 3 December 2026
+
+OPERATING BOUNDARY
+The department supplies official exports after request intake closes. CAP-SIS
+works from those snapshots rather than a direct transcript/prerequisite API.
+Current room and schedule facts must support a proposed seat; unresolved facts
+need authorized staff action. Academic eligibility remains a department duty.
+On 3 December the project user explicitly confirmed that the professor accepted
+this operating constraint, in addition to the previously reported department
+agreement. This is stakeholder approval relayed by the project user; an approver
+name, original approval date and written approval artifact were not supplied.
+The experiment establishes measured behavior, separately from that confirmation.
+
+WHY THIS EXPERIMENT MATTERS
+Unknown physical limits are a realistic problem reported in departmental data.
+Guessing their values could overfill a room shared by multiple course numbers.
+The relevant question is whether CAP-SIS can keep useful placements elsewhere,
+withhold unsupported placements, and recover after evidence is confirmed.
+This directly measures the safety-versus-automation trade-off. It does not count
+all staff reviews as missing-room incidents or estimate their natural prevalence.
+
+CONTROLLED DESIGN
+Use the 188-request / 145-student Fall replay in a new disposable database copy.
+Keep the frozen PR70 Selected 10 tree, ten feature inputs, standing guard,
+allocator objectives, request preferences, official outcomes and schedules fixed.
+Every condition executes the real tree then its downstream allocator. This is
+not an allocator-only comparison. No model is retrained, tuned or deployed.
+
+Baseline: use the original recorded room-confirmation statuses.
+Partial condition: select the first ten sorted confirmed room names supporting
+baseline new proposals, and mark only those room limits as needing confirmation.
+Operating limit: withhold all 52 confirmed room limits simultaneously.
+Recovery: restore exactly the original statuses, rerun, and compare each actual
+placement with baseline. All changes are inside an always-rolled-back transaction.
+The original development snapshot and running website are not modified.
+
+EXPECTED BEHAVIOR SET BEFORE INSPECTING RESULTS
+- No new suggestion may consume a section blocked by withheld room evidence.
+- Remaining proposals must pass shared physical limits and known timetable checks.
+- The system may offer supported alternatives elsewhere; it must not guess limits.
+- Restoring the same evidence must recover baseline placements without changing
+  department decisions, student registrations, request labels or model parameters.
+
+OBSERVED WHOLE-COHORT RESULTS
+Condition                         New seats  Existing  Total supported  Staff review
+Original room evidence                 153         8              161            27
+Ten confirmed room limits withheld     108         8              116            72
+All 52 confirmed limits withheld         0         8                8           180
+Exact original evidence restored       153         8              161            27
+
+Partial-condition offer/confirmation rate: 61.70%, versus baseline 85.64%.
+That is 45 fewer supported outcomes, a 23.94 percentage-point decrease over 188
+requests; staff-review rate rises from 14.36% to 38.30% by the same amount.
+The ten selected rooms affect 73 previously available sections and 69 baseline
+new proposals. The report separately counts affected requests rerouted to verified
+sections and those left for review, rather than conflating them with all 72.
+Of those 69 proposals, 27 are rerouted to verified sections and 42 become reviews.
+The net whole-cohort change also includes indirect joint-allocation effects;
+it must not be presented as only the direct effect on these 69 proposals.
+
+All-room condition: 178 previously available sections become blocked. All 153
+baseline new-seat proposals are withheld; the remaining eight are confirmations
+of existing registrations, not newly approved seats in unverified rooms.
+All conditions have zero additional physical-capacity violations and zero known
+timetable overlaps among their new proposals. The all-room condition's zero
+overlaps are vacuous because it makes no new proposals.
+Recovery matches every original proposed section, not merely the aggregate count.
+
+WHERE THE SYSTEM REMAINS USEFUL
+Confirmed subset available: continue supervised recommendations only within the
+verified subset. In this experiment 108 new placements remain feasible; 72 requests
+need staff attention. Do not present the increased handoff load as time saved.
+All room limits unavailable: retain request organization, existing-registration
+checks and staff-review support, but suspend new-seat suggestions until the
+department confirms physical limits. Do not substitute nominal public limits or
+historical averages for unknown room capacity.
+Evidence restored: rerun the full pipeline and recheck the proposed section at
+approval time. Existing HTTP recovery tests verify that a room becoming uncertain
+after a review opens causes refusal, then recovery without duplicate seat spend.
+Missing academic eligibility: retain department verification in every condition;
+no amount of known room space establishes prerequisite or graduation eligibility.
+
+BALANCE INTERPRETATION
+The reported room-fill spread is 28.35 percentage points at baseline and 27.17
+under partial evidence loss; it is undefined with all confirmed limits withheld.
+The resource universe changes, so 27.17 is not evidence of improved balance.
+Course access and safe refusal are the relevant operating-limit findings here.
+
+VERIFICATION AND REPRODUCTION
+Results: docs/criterion8-constraint-results.json (aggregates; no student IDs).
+Code: web/workflow/management/commands/audit_operating_constraint.py.
+Run only against a disposable DEBUG database copy paired with the frozen inputs:
+
+python manage.py audit_operating_constraint --term 202710 --prepared-inputs PRIVATE/inputs.json --department-decisions PRIVATE/department.csv --rooms 10 --output NEW/report.json
+
+The verified private reviewer packet and its new-database runner are described
+in docs/reviewer-reproduction.txt. After creating that disposable database, use
+its Python environment and database settings for this command. The paired input
+hash, fitted artifact hash, source revision and experiment-code hash are recorded.
+The command refuses duplicate output paths, unpaired release inputs, bad cohorts
+and non-DEBUG execution. It asserts capacity/timetable safety and exact recovery.
+Two regression cases check that normal completion and an injected mid-experiment
+exception both leave the original room confirmation and registrations unchanged.
+Those rollback tests stub prediction; the cohort experiment above does not.
+
+LIMITATIONS AND ITEMS LEFT OPEN
+This is deliberately injected evidence loss on a retrospective replay. It is not
+52 observed room-data errors, a measured defect frequency, a live outage, a new
+untouched accuracy test, or a recorded staff correction. Original replay occupancy
+is reconstructed as disclosed in the demo; live imports use current exported counts.
+The source-missing real case -> staff correction -> rerun demonstration remains
+flagged for later at the user's request. It is supplementary evidence, not claimed
+complete by this controlled test. The confirmed constraint, realistic partial loss,
+complete loss, exact recovery and measured usefulness boundary now support a
+provisional 5/5 self-assessment for criterion 8. The reviewer awards the grade.

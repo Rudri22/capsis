@@ -1,85 +1,14 @@
-CAP-SIS - CRITERION 7: FAILURE ANALYSIS
-Controlled cause and recovery check | 3 December 2026
+FINAL FAILURE CAUSE AND RECOVERY CHECK
+Read docs/failure-recovery-audit.json for the actual final-policy experiment.
 
-OBSERVED PATTERN AND CONSEQUENCE
-The complete 188-request current website run leaves 27 placements unresolved:
-8 have no preferred CRN or explicit any-section permission, 15 have no proposed
-section under supplied constraints and 4 require a new-section decision.
-Of those 27, the department historically granted 25 and rejected 2. Handoff is
-not rejection; the consequence is additional staff resolution and lower immediate
-course-offer coverage. These rates describe this selected cohort, not all intakes.
-Evidence: docs/user-outcome-review-breakdown.json and the full pipeline report.
+Ten requests across ten courses were selected from baseline suggestions. Removing
+recorded CRN preferences and any-section consent causes those ten suggestions to
+become staff reviews, with the explicit missing-preference reason. Restoring the
+exact original evidence restores all ten. Whole-cohort supported totals are
+158 -> 148 -> 158. This is controlled evidence loss, not an estimate of prevalence
+or a recorded real staff correction.
 
-PLAUSIBLE CAUSE TESTED
-If recorded section preferences disappear from the application, the frozen
-system should withhold affected offers rather than assume student permission.
-To test that causal boundary, use a disposable copy of the real Fall snapshot.
-Choose one baseline new offer with known preferences from each of ten courses,
-in deterministic course/request order. Exclude explicit any-section requests.
-The remaining cohort stays in the full joint run so capacity competition and
-other requests are still represented.
-
-CONTROLLED INTERVENTION AND MITIGATION
-A. Run the unchanged complete tree -> guard -> constrained allocator pipeline.
-B. Remove only the selected requests' stored preferred-section links, leaving
-   tree weights, features, eligibility evidence, schedules and capacity policy
-   unchanged. Run the whole pipeline again.
-C. Restore those exact recorded values, then rerun. This simulates correction
-   from verified source records, not invented CRNs, inferred consent or automated
-   guessing from the department's historical choices.
-No live semester, actual registration, saved decision or selected model changes.
-The command runs inside a rollback-only transaction on a disposable DEBUG copy.
-
-RESULTS
-Measure                         Original       Missing data       Restored
-Affected cases with suggestion   10/10           0/10              10/10
-Affected cases needing handoff    0/10          10/10               0/10
-Whole-cohort offers/confirms     161            151                161
-Whole-cohort unresolved cases     27             37                 27
-Additional physical violations    0              0                  0
-Known timetable overlaps          0              0                  0
-
-The ten injected cases all receive the exact missing-preference handoff reason.
-Recovery leaves zero residual missing-preference handoffs among these ten tested
-cases and restores the original aggregate outcomes, including 111 exact CRN
-matches. Existing-registration confirmations stay eight in every phase.
-The tested courses are EECE 310, 310L, 320, 330, 332, 380, 425, 430, 432 and 435L.
-
-WHAT THE RESULT SUPPORTS
-Lost preference links directly explain withheld suggestions in the controlled
-cases. Supplying the original verified preference data recovers the suggestions
-without changing the learned model or allocator policy. When original preferences
-or explicit student consent are unavailable, human clarification is the correct
-boundary. The remaining real unresolved cases are not silently repaired.
-
-WHAT IT DOES NOT CLAIM
-The intervention is synthetic missingness on real requests, not ten observed
-import incidents. The ten selected baseline-positive cases are a diagnostic
-sample, not a random prevalence sample or an untouched accuracy benchmark.
-Recovery is simulated data restoration, not evidence that staff performed those
-corrections. It does not establish that all 27 real handoffs can be resolved,
-prove optimal section balance, or supply missing academic eligibility evidence.
-The user's separate real flagged-case demonstration stays deferred as requested.
-
-REPRODUCE
-Use a disposable isolated database containing the paired Fall cohort; never the
-live demo database. In the app's Python environment, with DEBUG enabled:
-  python web/manage.py audit_failure_recovery --term 202710 --department-decisions PATH/decisions.csv --prepared-inputs PATH/fresh-paired-inputs.json --output PATH/new-failure-audit.json --cases 10
-The command refuses existing output, verifies model/term pairing, preserves the
-whole cohort and checks restored request/submission values and department state.
-Both success and an injected midway exception are regression-tested for rollback:
-  cd web
-  python -m pytest tests/test_failure_recovery_audit.py -q
-
-MACHINE-READABLE EVIDENCE
-docs/failure-recovery-audit.json contains counts, scope, input/model/code hashes,
-whole-cohort outcomes and timetable checks for every phase. It contains no student
-identifiers, per-request outcomes or free-text student notes. Student-level data
-remain in private local storage.
-
-RUBRIC CONNECTION
-Concrete failures and consequences are counted; a plausible cause is directly
-tested on additional cases from ten courses; recovery and residual severity
-are measured; the boundary requiring staff action is explicit. This strengthens
-the full-credit case for the tested failure mode. The final mark remains the
-reviewer's judgment; the scope and remaining failures are not concealed.
+Final ordinary unresolved reviews: 18 no feasible permitted assignment, 7 missing
+CRN/permission, 4 new-section predictions, 1 standing hold. They are not all
+missing-schedule cases. The real flag -> department correction -> rerun trace
+remains deferred. No fabricated correction or automatic rejection is claimed.

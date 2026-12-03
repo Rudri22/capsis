@@ -141,10 +141,11 @@ add("The replay has reconstructed starting occupancy and prior inspection noted 
     "and unattended academic decisions are outside the demonstrated evidence.")
 add("Latest verified local web suite: 571 passed, 1 skipped. Historical PostgreSQL CI: "
     "560 passed, 2 skipped; pipeline: 75 passed; model: 145 passed. Four CI jobs "
-    "passed on reviewed code 97dd902. Eighteen public evidence checks pass. "
+    "passed on reviewed code 97dd902. Seventeen public evidence checks pass. "
     "Receipts retain their own source hashes; the report is presentation, not a new experiment.",
     "ReviewSmall")
-add("Review source: PR72 / codex/fall-walkthrough-website; code " + index["reviewed_code"],
+add("Review source: " + index["pull_request"] + " / " + index["branch"]
+    + "; verified runtime " + index["reviewed_code"],
     "ReviewSmall")
 add("Scoring: thirteen 0/1/3/5 criteria scaled by 55/65. No mark is awarded by this "
     "report; instructor team review (35) and individual defense (10) are separate.", "ReviewSmall")

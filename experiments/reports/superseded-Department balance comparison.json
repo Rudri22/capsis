@@ -1,0 +1,22 @@
+{
+  "term": "202710",
+  "policy": "course-balance-preference-v1",
+  "metric": "Mean per-course maximum-minus-minimum limiting shared physical-room occupancy, same reconstructed starting ledger for both plans; lower is more even.",
+  "model_fill_gap_pp": 24.550314756943447,
+  "department_fill_gap_pp": 27.292014100034564,
+  "model_minus_department_pp": -2.741699343091117,
+  "model_new_placements": 153,
+  "department_added_placements": 171,
+  "model_existing_confirmations": 8,
+  "department_already_in_supplied_schedule": 10,
+  "request_count_distribution": {
+    "scope": "Multi-section requested courses with nonzero accepted counts in both plans; all listed CRNs retained. Not physical utilization.",
+    "courses": 20,
+    "model_better": 6,
+    "equal": 8,
+    "model_worse": 6,
+    "department_mean_gap_pp": 59.460532931121165,
+    "model_mean_gap_pp": 57.745676620676626
+  },
+  "qualification": "Unequal grant counts (model 161 versus department 181), archived reconstructed occupancy and differing information/constraints prevent a causal superiority claim."
+}

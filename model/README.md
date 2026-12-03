@@ -1,215 +1,29 @@
-# CAP-SIS placement model
+# Model and evaluation tools
 
-For the current Google student form, department inputs and preserved 53-column
-schedule Excel format, see the [student form and ML handoff](../docs/ml-inputs.md).
+The final selected model is the **frozen 10-input decision tree plus downstream
+allocator** in the website. The [final release guide](../final/README.md) identifies
+the authoritative artifact, policy, Fall results and baseline comparison.
 
-The website's ten-input shared-capacity retraining comparison and pinned
-reproduction commands are in [shared-capacity retraining](../docs/shared-capacity-retraining.md).
-That candidate is saved for review; it has not replaced the selected website tree.
+- Inference artifact: `web/workflow/model_artifacts/pr70_tree.json`.
+- Fitted model SHA-256: `6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462`.
+- Active adapter: `web/workflow/pr70.py`.
+- Model verification environment: `requirements-selected-release.txt`.
+- Current baseline preparation: `scripts/prepare_predictor_baselines.py`.
+- Current baseline results: `final/results/baselines/` from the repository root.
 
-Predicts which candidate section (or a new section) a section request ends in.
+The selected tree has not been refitted or replaced. The allocator assigns a
+section within the prediction category; it is not a standalone predictor.
+New-section/rejection predictions and unresolved evidence go to department staff.
 
-- **Main model:** a heterogeneous graph neural network (GraphSAGE, PyTorch Geometric).
-- **Baseline:** gradient-boosted trees (CatBoost, in `capsis_model/`) on the same rows, to show the graph adds value.
+## Earlier experiments
 
-## Set up
+GNN/GraphSAGE, CatBoost, original/updated 11/34-input studies and the shared-capacity
+retraining candidate are historical experiments, not deployed final models.
+Their source remains where needed for imports, provenance and regression tests.
+The [experiment archive](../experiments/README.md) preserves earlier reports; the
+[old GNN README](../experiments/documentation/model-readme-gnn.md) is historical.
+Its setup instructions do not describe the final website model.
 
-Needs [Anaconda or Miniconda](https://docs.anaconda.com/miniconda/). From this folder:
-
-```bash
-conda env create -f environment.yml
-conda activate capsis-gnn
-python scripts/check_env.py
-```
-
-The environment installs the CUDA 12.4 build of PyTorch. Without an NVIDIA GPU, change the
-`--extra-index-url` in `environment.yml` to `https://download.pytorch.org/whl/cpu` before creating it.
-
-For a shared Windows environment with the web app, pipeline, CatBoost baseline and CPU GNN,
-run from the repository root (Python 3.11 or 3.12):
-
-```powershell
-.\setup_test_env.ps1 -Gnn -Python "C:\path\to\python.exe" -CleanDir "C:\path\to\clean"
-.\scripts\dev.ps1 gnn-check
-```
-
-The default environment is `$env:USERPROFILE\capsis-env`, outside OneDrive. Pass
-`-TorchBuild cu124` for CUDA instead of CPU. The toy GNN and solver checks work on CPU;
-CUDA is optional. Notebooks remain optional and are included in the Conda environment.
-The check script returns a nonzero exit code on failure.
-
-For Linux/macOS, from the repository root:
-
-```bash
-CAPSIS_GNN=1 CAPSIS_CLEAN_DIR="/path/to/clean" bash setup_test_env.sh
-```
-
-The Conda and pip dependency lists pin the same scientific/GNN versions. CI runs a
-tool-only smoke check with `python model/scripts/check_env.py --skip-data`; local setup
-checks the data filenames too, without reading their contents or evaluating the final term.
-
-## Data
-
-Put the CAP-SIS clean tables (output of `pipeline/`) in `data/clean/`:
-`requests.csv`, `decisions.csv`, `options.csv`, `sections.csv`, `meetings.csv`
-(plus the post-decision `enrollments.csv`, `enrollment_meetings.csv` and `overrides.csv`).
-
-Alternatively set `CAPSIS_CLEAN_DIR` to the existing clean folder, or pass `-CleanDir`
-to the Windows setup script. This avoids copying confidential data into the checkout.
-Use the pipeline's `S-` pseudonyms unchanged; do not re-hash them or use a placeholder salt.
-
-`data/` and every CSV are git-ignored. Never commit student data.
-
-- `options.csv` is the training table: one row per request x candidate section, with features and `label`.
-- `train_default == True` is the pipeline's default label set; `src/data.py` extends it (below).
-- Enrollments and overrides are post-decision. Use them for labels and clash checks only, never as model features.
-- `202620` is the locked final test term. Never use it for setup evaluation, fitting or tuning.
-
-## Labelled data (`src/data.py`)
-
-One loader for the GNN (and any scorer that wants the same rows):
-
-```python
-from src import config, data
-lab = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
-dev = lab.subset(config.DEV_TERMS)           # 202520 + 202610; leave 202620 locked
-X, y = dev.options[data.FEATURES], dev.options.label
-```
-
-`python -m src.data` prints every split. `lab.options` has one row per request x option
-(each section of the course, `NEW` = open a new section, `OTHER` = send to another course),
-34 request-time features and `label`. `lab.requests` has one row per request with its
-`outcome`, `target_crn`, `label_source` and `label_confidence`.
-
-Beyond `train_default`, five rules in `src/config.py` decide the labels. Each can be switched off:
-
-| Switch | Rule | Requests (all terms) |
-|---|---|---|
-| `DROP_NO_EVIDENCE` | Remove requests with no staff decision, no final schedule and no override | 36 removed |
-| `NOT_PLACED_AS_REJECTED` | No staff decision and the final schedule lacks the course: not placed (all options 0) | 117 |
-| `ALREADY_REGISTERED_FROM_SCHEDULE` | Staff wrote "already registered": the one section the schedule shows | 84 |
-| `OTHER_COURSE_OPTION` | Student sent to a different course (EECE 641 -> 798K): `OTHER` option = 1 | 9 |
-| `MERGE_CROSS_LISTED` | Twin codes of one class (EECE 493 sec 2 = EECE 693 sec 1) count as one CRN | 12 |
-
-Filled-in labels carry `label_source` `schedule_not_placed` or `schedule_already_registered`
-and confidence `low`, so results can be reported with and without them. With every rule on:
-1,340 labelled requests; dev 771 (64 rejected), locked test 356 (62 rejected).
-The splits follow SCRUM-10: leave-one-term-out over the dev terms (`data.term_folds()`),
-stratified student-grouped inner folds (`data.student_folds()`) and outcome weights capped at 10x
-(`data.class_weights()`).
-
-## Synthetic training augmentation
-
-A deterministic synthetic generator lives in `src/synthetic.py` with documentation in
-`data/synthetic/`. It contains no real student records and every generated row is tagged
-with `data_source=synthetic`. The generator deliberately reuses students, courses and
-section nodes so the GNN gets meaningful graph connectivity for message passing.
-
-- 3,200 requests are generated as `synthetic_split=train` for optional GNN augmentation.
-- 300 separate requests are generated as `synthetic_split=validation` for synthetic-only stress checks.
-
-For the additional 13-term schedule-aware suite (10 training + 3 evaluation terms, 600 requests
-each), run `python -m src.synthetic_terms --out data/synthetic/terms`. It includes full synthetic
-weekly schedules, dated registration events, seat snapshots and all 43 transfer/catalogue
-features. See [GNN data readiness](GNN_DATA_READINESS.md) for usage and the remaining AUB inputs.
-- Synthetic augmentation is off by default.
-- Synthetic data is forbidden from the locked real test term `202620`.
-
-Example:
-
-```python
-from src import config, data
-
-real = data.load_labelled([*config.DEV_TERMS, config.TEST_TERM])
-
-# Main development training set: real only
-train_real = data.training_data(real, config.DEV_TERMS, include_synthetic=False)
-
-# Optional augmentation experiment: real + 3,200 graph-connected synthetic requests
-train_augmented = data.training_data(real, config.DEV_TERMS, include_synthetic=True)
-
-# Synthetic-only stress validation; never report this as real model performance
-synthetic_validation = data.load_synthetic_training("validation")
-
-# Locked real test remains real-only
-test = real.subset([config.TEST_TERM])
-```
-
-For every experiment, report whether training was `real-only` or `real+synthetic`.
-Compare both configurations on the same real validation/test data so any gain from synthetic
-augmentation is measurable rather than hidden.
-
-## Existing baseline and pipeline
-
-Website and research now call the [same allocation engine](../docs/shared-optimizer.md).
-The research optimizer modules adapt tables and generate options; they no longer
-implement independent solvers. Historical baseline metrics predate this change.
-
-`capsis_model/` contains the existing rule/CatBoost scoring, evaluation and SciPy optimizer.
-It sits alongside the GNN scaffold in `src/`; a trained GNN is not implemented yet.
-See [BASELINE.md](BASELINE.md) for the baseline's design and historical results.
-The pipeline is in `../pipeline/`. Tests use synthetic examples and do not read student data.
-
-```powershell
-.\scripts\dev.ps1 pipeline-tests  # from the repository root
-.\scripts\dev.ps1 model-tests
-.\scripts\dev.ps1 web-tests
-```
-
-For development evaluation only, from `model/`:
-
-```powershell
-python -m capsis_model evaluate --clean "$env:CAPSIS_CLEAN_DIR" --out outputs/development
-```
-
-Do not add `--final` until all modelling choices are frozen and the team authorizes the final run.
-
-## Layout
-
-| Path | What |
-|---|---|
-| `src/config.py` | Paths, train/test terms, label rules, hyperparameters. Every module imports from here. |
-| `src/data.py` | Labelled requests and options, features, term and student folds, class weights. |
-| `scripts/check_env.py` | Checks libraries, GPU, a toy hetero GNN, PuLP and the data files. |
-| `data/clean/` | Input CSVs (not in git). |
-| `data/processed/`, `outputs/` | Built graphs, models and results (not in git). |
-
-## Feasibility rules engine (SCRUM-50)
-
-`capsis_model/feasibility/` implements the twelve rules of `feasibility_rules.md` (SCRUM-13):
-one function per rule, run in the spec's order (R1, R2, R11, R4, R3, R12, R5, R6, R7, R8, R9, R10).
-It is plain Python over small dataclasses (no pandas, no Django), so the option generator, the
-evaluation and later the web app can all call the same code.
-
-```python
-from capsis_model.feasibility import check, Request, Student, Section, Meeting
-results = check(request, section, term)   # list[RuleResult]: rule, status, mode, detail, missing
-[r for r in results if r.status == "FAIL"] # every failure names its rule
-
-from capsis_model.feasibility.tables import Checker
-checker = Checker.from_clean("../clean")   # builds inputs from the pipeline's clean tables
-checker.check("<request_id>", "21215")     # an option id: a CRN or "NEW"
-metrics.violations(chosen, free, max_added, rules=checker)["V_acad"]
-```
-
-| Status | Meaning |
-|---|---|
-| `PASS` | the rule holds |
-| `FAIL` | a **hard** rule is broken: the option is discarded |
-| `WARN` | a **warn** rule is broken (`violated=True`), or the rule could not decide and `missing` names the data it needs |
-| `SKIP` | the rule is `off`, or does not apply to the option type |
-
-- **Config:** `capsis_model/feasibility/feasibility.yaml` sets each rule to `hard`, `warn` or `off`,
-  plus limits (extra seats, swaps per student), override codes, aliases and placeholder instructors.
-  Pass another file to `load_config(path)`.
-- **Missing data:** R3, R4, R6, R7, R10 and R12 run in `warn` until the department supplies the
-  tables (SCRUM-13 Q1–Q10). A rule never passes silently for lack of data. It reports `WARN`
-  and names what is missing.
-- **V_acad** counts chosen options that break R1, R2, R3, R4 or R12, whatever the mode, and reports
-  how many could not be fully checked (`V_acad_unchecked`), so a zero is never overstated.
-- **Leakage guards** (`tables.Checker`): `enrollment_post_decision` is never read (seats at
-  request time must be passed as `request_time_seats`); final schedules are used for clash checks
-  only, with the requested course removed, and R2 is reported as unchecked; an override counts
-  only if granted before the request.
-- Tests: `python -m pytest tests/test_feasibility.py` (the SCRUM-13 pass and fail example for
-  every rule, plus cross-listed, lab and recitation cases).
+Use the [root setup guide](../README.md#run-it-locally) for the application and
+[private reproduction route](../docs/reviewer-reproduction.txt) for Fall verification.
+Never commit student-level inputs, predictions, identity mappings or secrets.

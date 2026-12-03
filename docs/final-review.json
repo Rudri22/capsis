@@ -1,8 +1,8 @@
 {
   "reviewed_on": "2026-12-03",
   "reviewed_code": "11a7816",
-  "branch": "codex/fall-walkthrough-website",
-  "pull_request": "https://github.com/Rudri22/capsis/pull/72",
+  "branch": "codex/final-release",
+  "pull_request": "https://github.com/Rudri22/capsis/pull/73",
   "purpose": "Evidence and verification map; not a grade or instruction to award points",
   "rubric": {
     "criteria": 13,
@@ -50,8 +50,9 @@
       "evidence": [
         "docs/criterion3-department-reference.txt",
         "docs/allocation-policy-evidence.json",
-        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/Comparison.txt",
-        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/results.json"
+        "final/results/baselines/Comparison.txt",
+        "final/results/baselines/results.json",
+        "final/results/baselines/sensitivity.json"
       ],
       "verified_result": "Recorded department reference plus fresh technical baselines: ours 158 supported / 30 reviews versus always-requested + assignment 133 / 55. No allocator-only model.",
       "qualification": "Technical category-predictor baselines share downstream safety/assignment. They do not simulate staff academic judgment or establish prospective superiority.",
@@ -64,10 +65,11 @@
       "claim": "Frozen interpretable tree compared with alternative predictors through the same downstream allocator.",
       "evidence": [
         "docs/shared-capacity-retraining.md",
-        "Model Choice/Shared Capacity 10 v1/website_comparison.json",
+        "experiments/model-studies/Shared Capacity 10 v1/website_comparison.json",
         "model/scripts/retrain_shared_capacity.py",
-        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/Comparison.txt",
-        "Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/results.json"
+        "final/results/baselines/Comparison.txt",
+        "final/results/baselines/results.json",
+        "final/results/baselines/sensitivity.json"
       ],
       "verified_result": "Current ten-input pipelines: tree 158 supported / 30 reviews; forest 137 / 51; boosting 135 / 53. All satisfy supplied capacity/timetable checks.",
       "qualification": "Fixed alternative recipes; retrospective Fall comparison, not a new blind test. Tree is not best on every metric. The earlier retraining-candidate comparison retains its recorded policy.",
@@ -96,10 +98,11 @@
         "docs/criterion6-user-outcome.txt",
         "docs/criterion3-department-reference.txt",
         "docs/user-outcome-review-breakdown.json",
-        "docs/allocation-policy-evidence.json"
+        "docs/allocation-policy-evidence.json",
+        "final/results/baselines/sensitivity.json"
       ],
       "verified_result": "158 supported outcomes (150 new + 8 existing), 30 reviews, 101/188 exact department CRNs; 28.68 pp room-fill spread.",
-      "qualification": "Historical matching is not academic correctness. No measured staff labor saving or prospective superiority is claimed.",
+      "qualification": "Retrospective inspected cohort. Student-cluster uncertainty and four settings checks are recorded; no prospective or measured labor-saving claim.",
       "achievement": "Measured the complete student-facing outcome",
       "why_it_matters": "The evaluation counts usable course placements, separates existing registrations, and preserves unresolved cases. It shows the system's value and its remaining gap against department decisions."
     },
@@ -157,7 +160,7 @@
         "web/scripts/prepare_review_task.py",
         "web/scripts/verify_review_task.py"
       ],
-      "verified_result": "Section previews, disabled-then-enabled Agree, shared seats 7 ->6, reload persistence, completed course; eleven stored checks.",
+      "verified_result": "Fresh synthetic browser task under final policy: actual tree/allocator, disabled/selected Agree, staff override, persisted reload; all 12 stored-state checks pass.",
       "qualification": "Synthetic new database using walkthrough activation; external services not tested. Grader completes their own task; arbitrary-semester inference is not demonstrated.",
       "achievement": "Connected the model to a working staff task",
       "why_it_matters": "A fresh browser task joins generation, timetable previews, human choice, shared-seat accounting, persistence and course progress. The saved result is checked against an expected outcome."
@@ -213,5 +216,9 @@
   "allocation_policy": "tree-classification-preserved-v1",
   "current_policy_evidence": "docs/allocation-policy-evidence.json",
   "current_policy": "tree-classification-preserved-v1",
-  "verification_status": "Fresh Fall run, recovery audits, clean-source reproduction and 571 passing website tests; one PostgreSQL-only concurrency test skipped locally."
+  "verification_status": "Final consolidation: unchanged verified runtime, 571 website tests, final source/data fingerprints, fresh UI checks and baseline settings/student-bootstrap follow-up.",
+  "release_entry": "final/README.md",
+  "grader_entry": "final/GRADER_GUIDE.md",
+  "provisional_self_assessment": "final/GRADING_REVIEW.md",
+  "release_manifest": "final/manifest.json"
 }

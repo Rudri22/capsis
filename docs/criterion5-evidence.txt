@@ -58,7 +58,7 @@ The identical frozen tree predictions score 123/188 against raw targets and
 from a genuine improvement in the model. Department CRN matching is reported
 separately from tree category agreement.
 Evidence: docs/pipeline-validation.txt; model/scripts/trace_target_labels.py;
-Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json.
+experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/results.json.
 
 5. THE COMPLETE CURRENT SYSTEM WAS REPRODUCED, NOT JUST THE TREE
 On 3 December source preparation, preliminary checks, the selected tree and

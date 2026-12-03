@@ -1,89 +1,22 @@
-CAP-SIS - CRITERION 6: MEASURED USER OUTCOME
-Recorded 3 December 2026 | Complete current website pipeline
+FINAL MEASURED USER OUTCOME
+188 Fall requests / 145 students, final tree-classification-preserved-v1 policy.
 
-USER OUTCOME AND ACCEPTANCE CONDITION
-The agreed primary outcome is a concrete feasible place in the needed course,
-not imitation of the department's exact section. After hard physical/timetable
-checks, the priority order is course access, projected room-fill balance, unresolved
-placement work, and finally preference/historical matching. See
-docs/application-success-criteria.txt. Do not add an arbitrary accuracy target.
+Department: 181 grants (122 requested, 59 alternative), 7 rejections.
+CAP-SIS: 158 supported (114 preferred, 44 other), 30 unresolved staff reviews.
+158 comprises 150 new suggestions and 8 existing confirmations.
+Both supported the course in 153 cases; CAP-SIS offered five department rejections.
+Among the 30 unresolved reviews, department history accepted 28 and rejected 2.
+No unresolved review is counted as an automatic correct rejection.
+Exact department CRN matches: 101/188 (53.7%), or 101/158 supported (63.9%).
+Physical occupancy gap: CAP-SIS 28.68 pp versus department 27.29 pp, lower is more even.
+Unequal grant counts and historical information differences limit comparison.
 
-MEASURED RESULT, NOT AN EXAMPLE-ONLY CLAIM
-The comparison covers the same selected 188 Fall requests from 145 students.
-Department: 181 recorded course grants (96.28%) and 7 recorded rejections.
-CAP-SIS: 161 offers/confirmations (85.64%) and 27 unresolved placements (14.36%).
-The 161 comprises 153 new suggestions and 8 existing-registration confirmations;
-the confirmations spend no new seat. Every suggestion requires department review.
+Controlled complete-pipeline technical baselines share the same assignment/safety
+stage. Our tree supports 158 versus previous base tree 142, forest 137, boosting
+135, always-requested 133 and per-course majority 120. Our 30 reviews are the
+fewest in these configurations; exact matching and balance are not best on every
+metric. See final/results/baselines/Comparison.txt and results.json.
 
-On 156 requests both plans grant/offer the course. CAP-SIS leaves 25 department
-grants unresolved and offers five courses that the department historically
-rejected. The other two department rejections remain unresolved, not automatically
-rejected. Academic correctness of the five disagreements needs staff assessment;
-physical feasibility alone does not establish prerequisite or graduation eligibility.
-
-The model offers a recorded preferred section in 125 cases and another section
-in 36. Department raw categories are 122 requested and 59 alternative. These
-definitions are preserved; multi-preference satisfaction and raw label categories
-are not silently treated as identical. Exact final department CRNs match in
-111/188 requests (59.04%), or 111/156 (71.15%) among common grants/offers.
-
-VARIATION AND PRACTICAL SIZE
-The recorded course-offer-rate difference is -20/188 = -10.64 percentage points
-versus department grants. A paired student-cluster bootstrap (2,000 draws, seed 0)
-keeps all requests from one student together and gives a 95% percentile interval
-of [-16.67, -4.98] pp within this cohort. This describes sampling variation under
-the supplied observations, not a causal staff-productivity effect or a guarantee
-for a future term. The selected comparison cohort is not all historical submissions.
-Reported department input verification is credited; differences in permitted
-actions, information or historical policies must still be visible when interpreting
-disagreement. A raw comparison does not prove either plan academically superior.
-
-DOES IT MEET THE AGREED CONDITION?
-The current evidence supports supervised decision assistance with concrete
-proposals and handoff of unresolved cases. It does not establish superior course
-access or justify replacing department judgment: 161 is less than 181. The
-comparison must retain that negative result. The separate retraining candidate
-also loses to the selected tree on course access, so it was not deployed.
-Showing whether a condition is met is valuable evidence even when the answer
-is negative; do not hide the difference to make the project sound successful.
-
-WHAT REMAINS FOR STAFF
-The 27 unresolved placements are:
-  8: no preferred CRN or explicit any-section permission (7 department grants,
-     1 department rejection).
- 15: no proposal under the supplied constraints (14 grants, 1 rejection).
-  4: tree recommends a new section (4 department grants).
-See docs/user-outcome-review-breakdown.json. These are actual aggregate joins of
-the saved current website outputs and recorded outcomes, not guessed reasons.
-Do not equate all 27 with missing schedules or question-mark capacities.
-
-MEASURED SAFETY AND BALANCE
-No additional physical-capacity violation was found against the supplied ledger.
-All 153 new suggestions have known supplied meeting times, no known conflict
-with existing supplied schedules, and no conflict across the 37 checked pairs of
-new suggestions for the same student. The mean projected room-fill spread is
-28.35 pp under the stated baseline. These checks do not certify every academic
-rule or prove better balance than the department; new-request count equality is
-not final classroom utilization.
-
-STAKEHOLDER REVIEW AND UNMEASURED BENEFITS
-The project user reports that the department checked the final outputs and
-responded positively. Record that as qualitative stakeholder feedback, not an
-invented per-request correctness score or timed productivity study.
-The department's several-day turnaround is a reported estimate, not measured
-active work. The 27 unresolved cases are a workload proxy; every proposal still
-needs approval. Do not claim 85.64% less work or any unobserved time saving.
-An actual timed comparison is necessary only if presenting quantified staff-time
-benefit; course access is already an observable user-outcome measure here.
-
-EVIDENCE AND VERIFICATION ROUTE
-Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json
-Model Choice/Selected 10 Full Pipeline 2026-12-03/Comparison.txt
-docs/fall-pipeline-rerun-20261203.txt
-docs/user-outcome-review-breakdown.json
-web/workflow/management/commands/audit_pipeline_evidence.py
-
-The saved results pin the source/input hashes, seed, metric denominators and
-pipeline/environment checks. The grader can inspect the complete comparison
-instead of selecting illustrative successful cases. Private per-request records
-remain outside Git; no actual registrations or decisions were modified.
+No measured staff labor saving or prospective benefit is claimed. Student/course
+placements remain department-approved suggestions, not executed registrations.
+Final aggregates, distributions and limits are in final/results/fall/.

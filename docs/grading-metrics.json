@@ -89,7 +89,7 @@
   },
   "latest_complete_rerun": {
     "executed_on": "2026-12-03",
-    "results": "Model Choice/Selected 10 Course Balance Preference 2026-12-03/results.json",
+    "results": "experiments/model-studies/Selected 10 Course Balance Preference 2026-12-03/results.json",
     "guide": "docs/allocation-priority-policy.txt",
     "native_sklearn_1_9_1_frozen_prediction_matches": 188,
     "upstream_sklearn_1_6_1_frozen_prediction_matches": 185,

@@ -44,6 +44,10 @@ jobs:
       - run: pip install ruff==0.8.4
       - name: Lint (errors appear inline on the pull request)
         run: ruff check --output-format=github .
+      - name: Verify final release and grading evidence
+        run: |
+          python ../scripts/check_final_release.py
+          python ../scripts/check_review_evidence.py
 
   test:
     runs-on: ubuntu-latest

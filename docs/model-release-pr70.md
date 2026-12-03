@@ -1,14 +1,17 @@
-# Website model release: PR #70
+# Final website model release
 
-Current downstream policy update: `course-balance-preference-v1` applies to Fall
-and Spring. The frozen tree is unchanged. See [allocation priority policy](allocation-priority-policy.txt)
-for the objective order, permitted tree-category departures and new validation.
-Earlier 161/27/111 reports below describe the previous allocation policy and are
-historical results, not measurements of the new policy.
+Authoritative entry: [final work](../final/README.md). Current policy is
+**tree-classification-preserved-v1** with **shared-physical-vacancies-v2**.
+The frozen tree is unchanged. Current Fall result is **158 supported / 30 reviews**,
+including 150 new suggestions and eight existing confirmations; exact CRN matching
+is 101/188. See [final Fall results](../final/results/fall/results.json) and
+[current baselines](../final/results/baselines/Comparison.txt).
+
+Earlier 161/27 or category-departure measurements are superseded experiments.
 
 The [3 December full rerun](fall-pipeline-rerun-20261203.txt) rebuilds sources,
-verifies 188/188 native-to-JSON prediction parity and reproduces the current
-website's department comparison. Use `model/requirements-selected-release.txt`
+verifies 188/188 native-to-JSON prediction parity and records the earlier
+website department comparison. Use `model/requirements-selected-release.txt`
 for the matching refit environment; upstream's older scikit-learn 1.6.1 pin
 changes three predictions. The deployed JSON tree remains unchanged.
 
@@ -36,8 +39,8 @@ the selected tree; the student form and deployment ZIP keep the same contract.
   limits, recorded preferences and timetables. Known timetable conflicts, including
   conflicts between a student's pending allocations, are hard constraints in the
   website. Missing evidence is sent for department review.
-- This release can allocate requested-section routes as well as alternative
-  routes. Tree category departures are saved with their optimizer explanations.
+- This release checks/reserves requested sections and assigns feasible alternatives
+  without changing the tree classification. A standing concern is a separate review hold.
   Model suggestions never register students or open sections.
 
 Private Fall inputs are rebuilt from this release's `prepare_inputs.py`,

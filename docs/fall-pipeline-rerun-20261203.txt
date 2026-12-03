@@ -7,9 +7,9 @@ docs/allocation-policy-evidence.json; earlier measurements below remain dated ev
 CAP-SIS - COMPLETE FALL REPRODUCTION, 3 DECEMBER 2026
 
 RESULT ENTRY POINT
-Model Choice/Selected 10 Full Pipeline 2026-12-03/Comparison.txt
-Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json
-Model Choice/Selected 10 Full Pipeline 2026-12-03/Section distribution.txt
+experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/Comparison.txt
+experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/results.json
+experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/Section distribution.txt
 
 WHAT WAS RERUN
 1. Checked live GitHub PR #70 and remote last-and-final head: both point to

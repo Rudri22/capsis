@@ -7,7 +7,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from core.models import Request, Term
-from workflow import demo_tree
+from workflow import demo_tree, pr70
 from workflow.models import Audit
 
 directory = Path(settings.DATABASES["default"]["NAME"]).parent
@@ -22,6 +22,7 @@ graduate = expected["graduate_section_pk"]
 alternative = term.sections.get(crn="99002").pk
 key = str(row.pk)
 checks = {
+    "current_allocation_policy": run.get("allocation_policy") == pr70.ALLOCATION_POLICY,
     "tree_output_preserved": run["tree_predictions"][key] == "another section",
     "allocator_suggestion_preserved": run["allocations"][key]["section_id"] == alternative,
     "one_generation_record": Audit.objects.filter(term=term, action=demo_tree.ACTION).count() == 1,
@@ -45,6 +46,7 @@ receipt = {
     "artifact_sha256": run["artifact_sha256"],
     "allocator_revision": run["allocator_revision"],
     "capacity_policy": run["capacity_policy"],
+    "allocation_policy": run.get("allocation_policy"),
     "checks": checks,
     "all_checks_passed": all(checks.values()),
     "scope": "Stored state after the documented browser task; not a live service or staff test",

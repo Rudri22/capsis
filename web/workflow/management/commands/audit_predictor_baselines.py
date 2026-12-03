@@ -11,7 +11,7 @@ from django.db import transaction
 
 from core.models import Term
 from workflow import demo_tree, pr70
-from workflow.application_evidence import audit_timetables, summarize
+from workflow.application_evidence import audit_timetables, paired_student_interval, summarize
 from workflow.management.commands.audit_pipeline_evidence import department_state
 from workflow.physical_capacity import ledger
 
@@ -26,6 +26,7 @@ class Command(BaseCommand):
         parser.add_argument("--department-decisions", required=True, type=Path)
         parser.add_argument("--expected-system-report", required=True, type=Path)
         parser.add_argument("--output", required=True, type=Path)
+        parser.add_argument("--deterministic-only", action="store_true")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -51,8 +52,10 @@ class Command(BaseCommand):
         before = department_state(term, roster)
         facts = ledger(term, replay=True)
         balances, pools = demo_tree.section_balances(term, {}, {})
-        results = {}
+        results, paired_access, ours = {}, {}, None
         for name, values in predictions["predictions"].items():
+            if options["deterministic_only"] and name.startswith("Training-frequency random"):
+                continue
             if len(values) != len(roster) or set(values) - {
                     "requested section", "another section", "new section", "rejected"}:
                 raise CommandError("Unknown or incomplete predictor categories")
@@ -71,15 +74,18 @@ class Command(BaseCommand):
                                     existing_reviews={}, existing_recommendations={})
             if result["recommendations"] != result["tree_predictions"]:
                 raise CommandError("Assignment changed a predictor classification")
-            summary, _ = summarize(term, roster, result, department, facts)
+            summary, rows = summarize(term, roster, result, department, facts)
             timetable = audit_timetables(term, roster, result)
             if (timetable["overlaps_with_supplied_existing_schedule"]
                     or timetable["new_suggestion_pair_overlaps"]):
                 raise CommandError("An assignment contains a known timetable conflict")
             if name == "Decision tree + allocator (ours)":
+                ours = rows
                 for field, value in expected["summary"]["tree_allocator"].items():
                     if field != "observed_build_seconds" and summary[field] != value:
                         raise CommandError("Our complete-system result did not reproduce: " + field)
+            elif ours is not None:
+                paired_access[name] = paired_student_interval(ours, rows)
             results[name] = {"category_correct": predictions["category_correct"][name],
                              "summary": summary, "timetable_audit": timetable,
                              "optimizer_optimal": result["optimizer_diagnostics"].get("optimal")}
@@ -88,12 +94,13 @@ class Command(BaseCommand):
         if department_state(term, roster) != before:
             raise CommandError("The comparison modified department state")
         random = [v for name, v in results.items() if name.startswith("Training-frequency random")]
+        fields = ("offers_or_confirmations", "unresolved_reviews",
+                  "exact_department_crn_matches", "projected_room_fill_spread_pp")
         random_summary = {field: {
             "mean": statistics.mean(v["summary"][field] for v in random),
             "min": min(v["summary"][field] for v in random),
             "max": max(v["summary"][field] for v in random),
-        } for field in ("offers_or_confirmations", "unresolved_reviews",
-                        "exact_department_crn_matches", "projected_room_fill_spread_pp")}
+        } for field in fields} if random else {}
         report = {"term": term.code, "requests": len(roster),
                   "allocation_policy": pr70.ALLOCATION_POLICY,
                   "capacity_policy": pr70.CAPACITY_POLICY,
@@ -105,6 +112,7 @@ class Command(BaseCommand):
                                "ours_reproduces_current_saved_report": True,
                                "department_state_unchanged": True},
                   "predictors": results, "random_20_seed_summary": random_summary,
+                  "paired_course_access_ours_minus_comparator": paired_access,
                   "predictor_recipes": predictions["recipes"],
                   "training_environment": predictions["sklearn_version"],
                   "prediction_file_sha256": hashlib.sha256(

@@ -20,12 +20,12 @@ must not be made public without data review. Confirm authorized grading access.
 Who can be affected: lower-standing students and students whose recorded major,
 class or priorities do not adequately represent a legitimate academic exception.
 Evidence: web/workflow/pr70.py uses a course's historical minimum class standing
-as a rejection proxy. Its explanation explicitly requires department review and
+as a staff-review hold. Its explanation explicitly requires department review and
 states that it does not verify prerequisites. Check
 web/tests/test_pr70.py::test_pr70_standing_guard_and_expansion_never_register_students.
 Historical agreement is not a fairness or correctness certificate. The saved
 Fall comparison includes five model offers for department-rejected cases and
-27 unresolved placement cases; these require interpretation, not relabelling.
+30 unresolved placement cases; these require interpretation, not relabelling.
 Residual risk: historical practices can encode inequity, and an exceptional but
 eligible junior can be blocked by the proxy. No empirical fairness parity is
 claimed. Compare error, offer and handoff rates by standing/major with appropriate

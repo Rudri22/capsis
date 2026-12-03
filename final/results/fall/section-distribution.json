@@ -1,0 +1,594 @@
+{
+  "EECE 310": [
+    {
+      "section": "1",
+      "crn": "11360",
+      "department": 0,
+      "model": 1
+    },
+    {
+      "section": "2",
+      "crn": "11361",
+      "department": 1,
+      "model": 0
+    },
+    {
+      "section": "3",
+      "crn": "11362",
+      "department": 3,
+      "model": 2
+    },
+    {
+      "section": "4",
+      "crn": "11363",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 310L": [
+    {
+      "section": "1",
+      "crn": "11364",
+      "department": 1,
+      "model": 1
+    },
+    {
+      "section": "2",
+      "crn": "11365",
+      "department": 4,
+      "model": 2
+    },
+    {
+      "section": "3",
+      "crn": "11366",
+      "department": 1,
+      "model": 1
+    },
+    {
+      "section": "4",
+      "crn": "11367",
+      "department": 3,
+      "model": 2
+    },
+    {
+      "section": "5",
+      "crn": "11368",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "6",
+      "crn": "11369",
+      "department": 2,
+      "model": 3
+    },
+    {
+      "section": "7",
+      "crn": "11370",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "8",
+      "crn": "11371",
+      "department": 2,
+      "model": 3
+    },
+    {
+      "section": "9",
+      "crn": "11372",
+      "department": 0,
+      "model": 1
+    }
+  ],
+  "EECE 320": [
+    {
+      "section": "1",
+      "crn": "11386",
+      "department": 0,
+      "model": 1
+    },
+    {
+      "section": "2",
+      "crn": "11387",
+      "department": 1,
+      "model": 0
+    },
+    {
+      "section": "3",
+      "crn": "11388",
+      "department": 2,
+      "model": 3
+    },
+    {
+      "section": "4",
+      "crn": "11389",
+      "department": 1,
+      "model": 0
+    }
+  ],
+  "EECE 330": [
+    {
+      "section": "1",
+      "crn": "11390",
+      "department": 1,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11391",
+      "department": 2,
+      "model": 9
+    },
+    {
+      "section": "3",
+      "crn": "11392",
+      "department": 2,
+      "model": 0
+    },
+    {
+      "section": "4",
+      "crn": "11393",
+      "department": 3,
+      "model": 0
+    },
+    {
+      "section": "5",
+      "crn": "11394",
+      "department": 1,
+      "model": 0
+    },
+    {
+      "section": "6",
+      "crn": "11395",
+      "department": 1,
+      "model": 0
+    },
+    {
+      "section": "7",
+      "crn": "11396",
+      "department": 0,
+      "model": 2
+    },
+    {
+      "section": "8",
+      "crn": "11397",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "9",
+      "crn": "11398",
+      "department": 2,
+      "model": 0
+    }
+  ],
+  "EECE 331": [
+    {
+      "section": "1",
+      "crn": "11399",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11400",
+      "department": 2,
+      "model": 2
+    }
+  ],
+  "EECE 332": [
+    {
+      "section": "1",
+      "crn": "11401",
+      "department": 4,
+      "model": 2
+    },
+    {
+      "section": "2",
+      "crn": "11402",
+      "department": 1,
+      "model": 0
+    }
+  ],
+  "EECE 380": [
+    {
+      "section": "1",
+      "crn": "11407",
+      "department": 0,
+      "model": 1
+    },
+    {
+      "section": "2",
+      "crn": "11408",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "3",
+      "crn": "11409",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "4",
+      "crn": "13462",
+      "department": 1,
+      "model": 0
+    }
+  ],
+  "EECE 425": [
+    {
+      "section": "1",
+      "crn": "11411",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 430": [
+    {
+      "section": "1",
+      "crn": "11412",
+      "department": 2,
+      "model": 2
+    },
+    {
+      "section": "2",
+      "crn": "11413",
+      "department": 2,
+      "model": 1
+    },
+    {
+      "section": "3",
+      "crn": "11414",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 432": [
+    {
+      "section": "1",
+      "crn": "11415",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 435L": [
+    {
+      "section": "1",
+      "crn": "11419",
+      "department": 3,
+      "model": 2
+    },
+    {
+      "section": "2",
+      "crn": "11420",
+      "department": 6,
+      "model": 24
+    },
+    {
+      "section": "3",
+      "crn": "11421",
+      "department": 16,
+      "model": 8
+    },
+    {
+      "section": "4",
+      "crn": "11422",
+      "department": 2,
+      "model": 2
+    },
+    {
+      "section": "5",
+      "crn": "13506",
+      "department": 7,
+      "model": 0
+    }
+  ],
+  "EECE 439": [
+    {
+      "section": "1",
+      "crn": "11423",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11424",
+      "department": 3,
+      "model": 3
+    }
+  ],
+  "EECE 442": [
+    {
+      "section": "1",
+      "crn": "11426",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11427",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "3",
+      "crn": "11428",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 451L": [
+    {
+      "section": "1",
+      "crn": "11430",
+      "department": 1,
+      "model": 2
+    },
+    {
+      "section": "2",
+      "crn": "11431",
+      "department": 2,
+      "model": 2
+    },
+    {
+      "section": "3",
+      "crn": "11432",
+      "department": 3,
+      "model": 3
+    },
+    {
+      "section": "4",
+      "crn": "11433",
+      "department": 1,
+      "model": 0
+    },
+    {
+      "section": "5",
+      "crn": "11434",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 455": [
+    {
+      "section": "1",
+      "crn": "11436",
+      "department": 6,
+      "model": 2
+    },
+    {
+      "section": "2",
+      "crn": "11437",
+      "department": 0,
+      "model": 3
+    },
+    {
+      "section": "3",
+      "crn": "11438",
+      "department": 4,
+      "model": 3
+    },
+    {
+      "section": "4",
+      "crn": "11439",
+      "department": 3,
+      "model": 3
+    }
+  ],
+  "EECE 460": [
+    {
+      "section": "1",
+      "crn": "11440",
+      "department": 4,
+      "model": 2
+    }
+  ],
+  "EECE 460L": [
+    {
+      "section": "1",
+      "crn": "11441",
+      "department": 2,
+      "model": 1
+    },
+    {
+      "section": "2",
+      "crn": "11442",
+      "department": 0,
+      "model": 1
+    },
+    {
+      "section": "3",
+      "crn": "11443",
+      "department": 1,
+      "model": 0
+    }
+  ],
+  "EECE 470L": [
+    {
+      "section": "1",
+      "crn": "11444",
+      "department": 2,
+      "model": 1
+    },
+    {
+      "section": "2",
+      "crn": "11445",
+      "department": 3,
+      "model": 2
+    }
+  ],
+  "EECE 471": [
+    {
+      "section": "1",
+      "crn": "11446",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 475": [
+    {
+      "section": "1",
+      "crn": "11447",
+      "department": 2,
+      "model": 2
+    }
+  ],
+  "EECE 480": [
+    {
+      "section": "1",
+      "crn": "11448",
+      "department": 3,
+      "model": 3
+    }
+  ],
+  "EECE 480L": [
+    {
+      "section": "1",
+      "crn": "11449",
+      "department": 3,
+      "model": 2
+    },
+    {
+      "section": "2",
+      "crn": "11450",
+      "department": 3,
+      "model": 4
+    }
+  ],
+  "EECE 486": [
+    {
+      "section": "1",
+      "crn": "11451",
+      "department": 2,
+      "model": 1
+    }
+  ],
+  "EECE 490": [
+    {
+      "section": "1",
+      "crn": "11452",
+      "department": 8,
+      "model": 10
+    },
+    {
+      "section": "2",
+      "crn": "11453",
+      "department": 4,
+      "model": 6
+    },
+    {
+      "section": "3",
+      "crn": "11454",
+      "department": 0,
+      "model": 1
+    },
+    {
+      "section": "4",
+      "crn": "13382",
+      "department": 6,
+      "model": 1
+    }
+  ],
+  "EECE 503G": [
+    {
+      "section": "1",
+      "crn": "11457",
+      "department": 7,
+      "model": 6
+    }
+  ],
+  "EECE 503M": [
+    {
+      "section": "1",
+      "crn": "11459",
+      "department": 6,
+      "model": 6
+    }
+  ],
+  "EECE 503P": [
+    {
+      "section": "1",
+      "crn": "11461",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11462",
+      "department": 2,
+      "model": 0
+    }
+  ],
+  "EECE 648": [
+    {
+      "section": "1",
+      "crn": "11474",
+      "department": 1,
+      "model": 1
+    },
+    {
+      "section": "2",
+      "crn": "11475",
+      "department": 0,
+      "model": 0
+    }
+  ],
+  "EECE 655L": [
+    {
+      "section": "1",
+      "crn": "11481",
+      "department": 4,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11482",
+      "department": 2,
+      "model": 0
+    }
+  ],
+  "EECE 660": [
+    {
+      "section": "1",
+      "crn": "11483",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11484",
+      "department": 4,
+      "model": 4
+    }
+  ],
+  "EECE 675": [
+    {
+      "section": "1",
+      "crn": "11491",
+      "department": 0,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11492",
+      "department": 1,
+      "model": 1
+    }
+  ],
+  "EECE 798S": [
+    {
+      "section": "1",
+      "crn": "11506",
+      "department": 1,
+      "model": 0
+    },
+    {
+      "section": "2",
+      "crn": "11507",
+      "department": 1,
+      "model": 0
+    }
+  ]
+}

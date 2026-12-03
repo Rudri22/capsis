@@ -9,7 +9,7 @@ WHAT THE REVIEWER NEEDS
 - Rudri22/capsis is private (checked 3 December 2026). Confirm the actual course
   grading account/channel can read the source before handoff. Sending a PR link
   does not grant repository or private-packet access. Keep sharing authorized.
-- Access to the reviewed source revision on codex/fall-walkthrough-website / PR72.
+- Access to the reviewed source revision on codex/final-release / PR73, then main.
 - Python 3.12 and an internet connection for pinned package installation.
 - The authorized private reviewer packet supplied separately by the project team.
   It contains pseudonymized individual course/schedule facts and must still be

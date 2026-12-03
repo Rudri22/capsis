@@ -29,7 +29,7 @@ Receipts from course-balance-preference-v1 remain historical measurements of
 that earlier policy, rather than results of the replacement policy.
 
 FRESH PREDICTOR-PLUS-ASSIGNMENT BENCHMARK
-See Model Choice/Fall 2026-2027 - Predictor Pipeline Baselines/Comparison.txt and
+See final/results/baselines/Comparison.txt and
 results.json. Each tested upstream predictor feeds the same downstream assignment
 and safety policy. This is neither an allocator-only comparison nor a simulation
 of staff judgment. Our frozen tree + allocator supports 158 requests, compared

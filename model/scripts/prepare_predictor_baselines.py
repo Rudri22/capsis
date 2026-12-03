@@ -26,17 +26,25 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, type=Path)
-    parser.add_argument("--encoder-source", required=True, type=Path)
+    parser.add_argument("--encoder-source", type=Path,
+                        help="Optional upstream encoder directory; defaults to the bundled encoder")
     parser.add_argument("--paired-inputs", required=True, type=Path)
     parser.add_argument("--artifact", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--include-sensitivity", action="store_true")
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("Choose a new private output path")
     if sklearn.__version__ != "1.9.1":
         raise ValueError("Use the selected-release scikit-learn 1.9.1 environment")
-    sys.path.insert(0, str(args.encoder_source.resolve()))
-    from decision_tree_model import Encoder, recommend
+    if args.encoder_source:
+        sys.path.insert(0, str(args.encoder_source.resolve()))
+        from decision_tree_model import Encoder, recommend
+        encoder_path = args.encoder_source / "decision_tree_model.py"
+    else:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from capsis_model.predictor_encoder import Encoder, recommend
+        encoder_path = Path(__file__).resolve().parents[1] / "capsis_model/predictor_encoder.py"
 
     train_path = args.run / "updated/training_updated.pkl"
     fall_path = args.run / "updated/fall_updated.pkl"
@@ -95,6 +103,17 @@ def main():
     predictions["Per-course majority + allocator"] = list(
         fall.loc[references, "course"].map(modal).fillna("requested section"))
     predictions["Always requested + allocator"] = ["requested section"] * len(references)
+    if args.include_sensitivity:
+        for depth, leaf in ((4, 3), (None, 1)):
+            name = f"Forest sensitivity depth={depth} leaf={leaf} + allocator"
+            predictions[name] = fit_predict(name, fields, RandomForestClassifier(
+                n_estimators=400, max_depth=depth, min_samples_leaf=leaf,
+                random_state=0, n_jobs=1))
+        for leaves, rate in ((15, .03), (7, .1)):
+            name = f"Boosting sensitivity leaves={leaves} rate={rate} + allocator"
+            predictions[name] = fit_predict(name, fields, HistGradientBoostingClassifier(
+                random_state=0, early_stopping=False, l2_regularization=1.,
+                learning_rate=rate, max_iter=300, max_leaf_nodes=leaves, min_samples_leaf=5))
     classes = sorted(train.decision.unique())
     frequencies = train.decision.value_counts(normalize=True)
     for seed in range(20):
@@ -110,7 +129,7 @@ def main():
                                    for name, pred in predictions.items()},
               "source_sha256": {str(p): digest(p) for p in (
                   train_path, fall_path, comp_path, args.artifact, args.paired_inputs,
-                  args.encoder_source / "decision_tree_model.py")},
+                  encoder_path)},
               "limits": ["Retrospective comparison; Fall previously inspected.",
                   "Alternative recipes reused, not retuned on this Fall comparison.",
                   "RF/boosting use the current ten inputs; older screenshot used a different input menu.",

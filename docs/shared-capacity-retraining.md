@@ -1,6 +1,6 @@
 # Shared-capacity retraining
 
-The evaluated candidate is [Shared Capacity 10 v1](../Model%20Choice/Shared%20Capacity%2010%20v1/README.md).
+The evaluated candidate is [Shared Capacity 10 v1](../experiments/model-studies/Shared%20Capacity%2010%20v1/README.md).
 It is **not deployed**. The current website tree remains selected, with the new
 shared physical-capacity allocator and approval validation already active.
 

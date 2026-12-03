@@ -71,3 +71,19 @@ Classification agreement and allocated CRN agreement are different metrics.
 Staff reviews are unresolved, not counted as automatic correct rejections.
 No prospective selection, labor-saving or academic correctness claim.
 These alternate test pipelines are not deployed or selected automatically.
+
+FINAL SETTINGS AND UNCERTAINTY FOLLOW-UP
+See sensitivity.json. Four prespecified neighboring forest/boosting settings
+support 135, 140, 137 and 139 requests; our selected system remains at 158.
+All ten deterministic pipelines passed supplied safety checks and completed
+optimization. Two thousand paired student-cluster bootstrap draws give access
+differences (ours minus comparator, percentage points):
+- Previous base tree: +8.51, 95% interval [4.40,12.83].
+- Default forest: +11.17, interval [6.50,16.49].
+- Default boosting: +12.23, interval [7.57,17.28].
+- Always requested: +13.30, interval [8.33,18.97].
+All four sensitivity comparisons also have positive intervals in this cohort.
+These are retrospective conditional intervals, not future-semester guarantees;
+models are not refitted in each bootstrap draw. Settings were not selected to
+replace the deployed model. The bundled model/capsis_model/predictor_encoder.py
+removes the need for an external encoder source; --encoder-source is optional.

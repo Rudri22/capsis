@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "contains_pseudonymized_student_records": true,
+  "files_sha256": {
+    "expected-baselines.json": "024eb6d86dc9709fd77cf36d4422b9a1c398a14c990b2bf1b1d49f34d0aa4415",
+    "expected-sensitivity.json": "0fe301f3fda7dd257c02a85b0ddfb19e082839f8487c7c9cb823d5710550d335",
+    "README.txt": "445fe0d1f09d8590788f0fcff97b82ea87623bb8183a1fc1eccf05001ad61431",
+    "core/department.csv": "10e684451287cd1e9628e3aaeb83c3386bbb782c555578477d1b9149b533be21",
+    "core/expected.json": "a476b3bbad9f14a1bbd82c68cec5e80c35247b81cdae51ba06311878641c9a31",
+    "core/fixture.json": "6c0989755bd544907fb4f92c5bf4e9f823202a2a20678ad16242f7623ac5ba1e",
+    "core/inputs.json": "b8463ea3bf03634eead230f23cd11d8767ae0512d76bbace79ee5e124d3689a2",
+    "core/manifest.json": "774a4306634c6b1ed1621350ad167a022ec425728e4d30397144afb56bbf2a25",
+    "baseline/competition/training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135",
+    "baseline/updated/fall_updated.pkl": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03",
+    "baseline/updated/training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c"
+  }
+}

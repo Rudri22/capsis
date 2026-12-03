@@ -1,68 +1,51 @@
-# CAP-SIS
+# CAP-SIS - final application release
 
-Course request review for the AUB EECE department. Staff collect requests, match student
-timetables, review model recommendations and record department decisions.
+Course request review for the AUB EECE department: request collection, verified
+timetables, explainable recommendations, department decisions and Excel exports.
 
-**Real departmental records. Explainable recommendations. One shared physical seat balance.**
-The complete Fall pipeline covers 188 requests from 145 students, producing 153 new-seat
-suggestions and eight existing-registration confirmations, with 27 cases retained for staff.
-The [project achievements](docs/project-achievements.txt) explain the contribution and its
-measured limits; the evidence links below make every result inspectable.
+**Start with [Final work](final/README.md).** The authoritative branch is
+`codex/final-release`, with `main` as the release integration target.
+Earlier models, allocation policies and result sets are [experiments](experiments/README.md).
 
-For EECE 490 application review, start with the [grading evidence guide](docs/grading-evidence.txt).
-The [final criterion map](docs/final-review.json) and [current workflow](docs/current-workflow.txt)
-distinguish completed measurements, reported stakeholder confirmations and the grader's own checks.
-The [user and problem evidence](docs/application-problem-evidence.txt) records the confirmed manual workflow, historical workload and remaining observation needs.
-The [success criteria](docs/application-success-criteria.txt) define the course-first priorities; the [responsible-ML evidence](docs/responsible-ml-evidence.txt) maps risks to protections and remaining checks.
-The [pipeline validation guide](docs/pipeline-validation.txt) gives the comparison, target-label audit, fresh failure/recovery check and reproduction commands; [aggregate results](docs/pipeline-audit.json) are machine-readable.
-The [3 December complete rerun](docs/fall-pipeline-rerun-20261203.txt) rebuilds the source inputs and verifies the native tree, current website allocation and department comparison, including the training-version sensitivity check.
-For independent review, the [one-command reproduction route](docs/reviewer-reproduction.txt) uses a separately authorized private packet and creates its own environment and database. The [clean-checkout receipt](docs/reviewer-clean-reproduction.json) records exact agreement with the main comparison.
-This repository is private: the course's grading account needs authorized source access,
-and the evaluation packet must be provided separately through the approved review channel.
+For assessment, use the [grader's first-ten-minutes guide](final/GRADER_GUIDE.md).
+The [strict provisional self-audit](final/GRADING_REVIEW.md) separates verified
+evidence from the remaining point-of-use and independent-access checks.
 
-## Current release
+## Final selected system
 
-The website uses Karen’s selected **10-input decision tree** from
-[PR #70](https://github.com/Rudri22/capsis/pull/70), with the standing guard and
-joint allocator. The website adds the current shared physical seat policy:
-cross-listed courses draw from one room balance, including pending department approvals.
+**Frozen 10-input decision tree + downstream allocator**, using
+`tree-classification-preserved-v1` and `shared-physical-vacancies-v2`.
+The allocator preserves the predictor's classification and enforces verified
+shared-room capacity and timetable constraints. Department staff retain control;
+the system never writes official registrations automatically.
 
-- [Selected model, source revision and allocation policy](docs/model-release-pr70.md)
-- [Shared-capacity retraining evaluation](docs/shared-capacity-retraining.md) — evaluated separately; not deployed
-- [Fall walkthrough](DEMO_FALL%202026-2027_Walkthrough/README.md)
+Final Fall result: **188 requests / 145 students; 150 new suggestions + 8 existing
+confirmations = 158 supported requests; 30 unresolved staff reviews**. Exact
+department CRN matching is 101/188 (53.7%). Category agreement is separately
+127/188 (67.55%). The retrospective cohort and reconstructed occupancy limit claims.
+
+- [Release manifest and model fingerprints](final/manifest.json)
+- [Final Fall results and section distribution](final/results/fall/README.md)
+- [Final predictor + allocator baseline comparison](final/results/baselines/Comparison.txt)
+- [Current website workflow](docs/current-workflow.txt)
+- [Student form, deployment ZIP and ML input contract](docs/ml-inputs.md)
+- [Demo walkthrough](DEMO_FALL%202026-2027_Walkthrough/README.md)
 - [RESIS Chrome extension](integrations/resis-connector/README.md)
+- [Application evidence map](docs/final-review.json) and [guide](docs/grading-evidence.txt)
+- [Clean-environment reproduction](docs/reviewer-reproduction.txt)
 
-Historical experiments and old PRs are reference material, not alternative website releases.
+Raw student records, identity mappings, databases, credentials and private reviewer
+packets stay outside Git. Repository access and private evaluation inputs require
+authorized sharing. Spring investigations are not the final Fall result.
 
-For the current semester setup, course review and decision-email preview, use the
-[current workflow](docs/current-workflow.txt). The
-[older coordinated workflow](docs/product-workflow.md) is retained as legacy documentation.
+## Source layout
 
-For the external student Google Form, department setup and ML input contract, start with
-the [student form and ML handoff](docs/ml-inputs.md). The
-[semester setup guide](docs/semester-setup.md) covers RESIS sync, editable templates,
-student schedule matching and room limits.
-
-## Find a task or file
-
-- [Sprint 2 tasks by category, owner, status, and branch](docs/tasks/sprint-2/README.md)
-- [Complete file map: what every file does](docs/file-map.md)
-- [Project category guide](docs/README.md)
-
-Sprint task pages are historical records. The release notes above describe the current
-website and selected model.
-
-## Stack
-Django · HTMX + Bootstrap · PostgreSQL · Celery + Redis · Docker Compose.
-Django serves the department workflow. The selected model runs through
-`web/workflow/pr70.py`; background jobs use Celery. The older scoring interface
-in `web/engine/scoring.py` remains for the legacy workflow.
-
-```
-web (Django)  ──jobs──▶  redis  ──▶  worker (Celery: scorer + optimizer)
-     │                                   │
-     └──────────────▶  db (PostgreSQL) ◀─┘
-```
+The active website remains in `web/`; data preparation in `pipeline/`; selected
+model verification and comparison tools in `model/`. Deployment paths and imports
+are preserved. Historical source modules may remain for regression compatibility;
+their presence does not select an old model. See [final/](final/README.md) for the
+authoritative artifact, policy and results, and [experiments/](experiments/README.md)
+for earlier work. Sprint pages and old PRs are history, not competing releases.
 
 ## Run it locally
 
