@@ -1,5 +1,15 @@
 {
   "reviewed_runtime_commit": "49d2e7b7b4368a5e1ab281157051823a6c532623",
+  "failure_analysis_followup": {
+    "guide": "docs/criterion7-failure-analysis.txt",
+    "results": "docs/failure-recovery-audit.json",
+    "cases_in_distinct_courses": 10,
+    "original_suggestions": 10,
+    "suggestions_after_injected_preference_loss": 0,
+    "suggestions_after_restoration": 10,
+    "tree_or_policy_changed": false,
+    "actual_staff_correction_claimed": false
+  },
   "latest_complete_rerun": {
     "executed_on": "2026-12-03",
     "results": "Model Choice/Selected 10 Full Pipeline 2026-12-03/results.json",
@@ -114,7 +124,7 @@
     },
     "latest_local_full_web_suite": {
       "recorded_on": "2026-12-03",
-      "passed": 546,
+      "passed": 548,
       "skipped": 1
     },
     "fresh_http_recovery_test": "web/tests/test_application_recovery.py"

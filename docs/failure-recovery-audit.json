@@ -1,0 +1,128 @@
+{
+  "experiment": "Remove known preferences, then restore exact recorded values",
+  "cases": 10,
+  "distinct_courses": [
+    "EECE 310",
+    "EECE 310L",
+    "EECE 320",
+    "EECE 330",
+    "EECE 332",
+    "EECE 380",
+    "EECE 425",
+    "EECE 430",
+    "EECE 432",
+    "EECE 435L"
+  ],
+  "selection": "First baseline new offer with known preferences per course, in sorted order",
+  "controls": {
+    "tree_weights_changed": false,
+    "policy_changed": false,
+    "department_state_unchanged": true,
+    "transaction_rolled_back": true,
+    "student_consent_inferred": false
+  },
+  "selected_case_outcomes": {
+    "baseline": {
+      "new_suggestions": 10,
+      "review_reasons": {}
+    },
+    "missing_preferences": {
+      "new_suggestions": 0,
+      "review_reasons": {
+        "No preferred CRN or explicit permission for any section is recorded.": 10
+      }
+    },
+    "restored_original_preferences": {
+      "new_suggestions": 10,
+      "review_reasons": {}
+    }
+  },
+  "whole_cohort": {
+    "baseline": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 161,
+      "new_seat_suggestions": 153,
+      "existing_confirmations": 8,
+      "preferred_section_offers": 125,
+      "other_section_offers": 36,
+      "unresolved_reviews": 27,
+      "exact_department_crn_matches": 111,
+      "offered_by_both": 156,
+      "offer_despite_department_rejection": 5,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 28.350570641445593,
+      "additional_physical_violations": 0
+    },
+    "missing_preferences": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 151,
+      "new_seat_suggestions": 143,
+      "existing_confirmations": 8,
+      "preferred_section_offers": 116,
+      "other_section_offers": 35,
+      "unresolved_reviews": 37,
+      "exact_department_crn_matches": 103,
+      "offered_by_both": 146,
+      "offer_despite_department_rejection": 5,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 28.45114535408927,
+      "additional_physical_violations": 0
+    },
+    "restored_original_preferences": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 161,
+      "new_seat_suggestions": 153,
+      "existing_confirmations": 8,
+      "preferred_section_offers": 125,
+      "other_section_offers": 36,
+      "unresolved_reviews": 27,
+      "exact_department_crn_matches": 111,
+      "offered_by_both": 156,
+      "offer_despite_department_rejection": 5,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 28.350570641445593,
+      "additional_physical_violations": 0
+    }
+  },
+  "timetable_checks": {
+    "baseline": {
+      "new_suggestions_checked": 153,
+      "unknown_time_new_suggestions": 0,
+      "overlaps_with_supplied_existing_schedule": 0,
+      "new_suggestion_pairs_checked": 37,
+      "new_suggestion_pair_overlaps": 0,
+      "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+    },
+    "missing_preferences": {
+      "new_suggestions_checked": 143,
+      "unknown_time_new_suggestions": 0,
+      "overlaps_with_supplied_existing_schedule": 0,
+      "new_suggestion_pairs_checked": 29,
+      "new_suggestion_pair_overlaps": 0,
+      "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+    },
+    "restored_original_preferences": {
+      "new_suggestions_checked": 153,
+      "unknown_time_new_suggestions": 0,
+      "overlaps_with_supplied_existing_schedule": 0,
+      "new_suggestion_pairs_checked": 37,
+      "new_suggestion_pair_overlaps": 0,
+      "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+    }
+  },
+  "source_revision": "6043ccc73be343a4e07f67b7217c367b66167574",
+  "fitted_model_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
+  "capacity_policy": "shared-physical-vacancies-v2",
+  "limits": [
+    "Synthetic data-loss intervention in real cases; not observed missing-data prevalence.",
+    "Restoring recorded values is simulated staff correction, not a recorded staff action.",
+    "All phases use the full frozen tree-to-allocator system; no retraining or tuning.",
+    "Existing source-missing cases still require actual staff/student evidence.",
+    "This development diagnostic does not claim a new untouched accuracy test."
+  ],
+  "input_sha256": "92d10172ad495e15a0f26b1f94ffe151714f123b1bd9a22c0e3e8841c79581ae",
+  "experiment_source_sha256": "317fb1d0679ef8fb84870b88f0e688b5be115f8168d5da35fc8bbb0f035eec27"
+}

@@ -29,7 +29,7 @@ use model/requirements-selected-release.txt for matching refit predictions.
      python -m pip install -r web/requirements-dev.txt
      cd web
      python -m pytest tests/test_physical_capacity.py tests/test_pr70.py tests/test_intake_lifecycle.py tests/test_department_workflow_e2e.py -q
-   Original focused audit: 38 passed. Latest full web audit: 546 passed, 1 skipped.
+   Original focused audit: 38 passed. Latest full web audit: 548 passed, 1 skipped.
    Tests create a separate test database; they do not
    modify the live Fall semester. Complete CI at the pinned runtime revision:
    https://github.com/Rudri22/capsis/actions/runs/46872891667
@@ -137,10 +137,11 @@ Look at: docs/pipeline-audit.json; docs/pipeline-validation.txt; Model Choice/Sh
 Still needed: Measure end-to-end staff time and independent decision quality on a fresh task. Student-grouped retrospective variation is now reported; it does not create an untouched final test or establish live benefit.
 
 7. FAILURE ANALYSIS
-Status: Supported
+Status: Strong evidence for the tested missing-preference failure and recovery
+Controlled follow-up: docs/criterion7-failure-analysis.txt and docs/failure-recovery-audit.json test ten baseline-positive cases across ten courses. Removing only their stored preferences sends 10/10 to review; restoring the exact original values recovers 10/10 suggestions. Whole-cohort offers are 161 -> 151 -> 161; no added physical violations or known timetable clashes occur. The frozen tree and allocator policy stay unchanged. These are deliberately injected faults, not ten claimed real import incidents. The actual flagged-case/staff-resolution demonstration stays deferred.
 Evidence: Concentrated section allocations, staff-review cases and a rejected retraining candidate are quantified. Shared-capacity and unknown-room failures have regression tests.
 Look at: web/tests/test_physical_capacity.py; web/tests/test_pr70.py; Model Choice/Shared Capacity 10 v1/Section distribution.md
-Verified diagnostic: Concentration is broken down by requested preference and reconstructed headroom. EECE 330 section 2 has 26 initial places versus mostly 2 elsewhere; EECE 435L section 2 has 62 versus 2 in sections 1/4. This is not a causal optimum proof. A controlled mitigation remains a later development check; do not tune on a future final test.
+Verified diagnostic: Concentration is broken down by requested preference and reconstructed headroom. EECE 330 section 2 has 26 initial places versus mostly 2 elsewhere; EECE 435L section 2 has 62 versus 2 in sections 1/4. This is not a causal balance-optimum proof. Missing-preference cause/recovery is now directly tested; a separate controlled balance mitigation remains open.
 
 8. APPROVED CONSTRAINT
 Status: Provisionally supported; explicit rubric approval and real-case trace remain to verify
