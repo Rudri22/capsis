@@ -1,0 +1,77 @@
+CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
+Checked 3 December 2026
+
+REAL SOURCE DATA
+The project user confirms that the department supplies authentic official records.
+The intended workflow is to close intake and export the current state for CAP-SIS.
+Manual transfer is not a data-quality defect and requires no direct API connection.
+
+CHECKED COHORT SEPARATION
+The trusted prepared tables contain 930 training requests from 470 students in
+terms 202520, 202610 and 202620. Fall 202710 contains 188 requests/145 students.
+Request identities are unique, with zero overlap between training and Fall and
+zero missing student identities. These checks verify supplied prepared tables;
+they do not independently recover the deployed fitted model's entire history.
+
+There are 81 recurring students across earlier terms and Fall. Recurrence is
+expected in longitudinal university data and is not itself proof of leakage.
+The selected tree's ten inputs do not include student or request identity.
+Do not claim that all Fall students were unseen during training.
+
+The separate shared-capacity retraining candidate's five student-grouped folds
+each contain 744 fitting requests and 186 validation requests, with zero student
+overlap within every fold. This reproduces the candidate recipe's split; it is
+not a new cross-validation score for the deployed tree.
+
+LABEL PREPARATION
+All 13 Fall target-category interpretations have already been traced to source
+rules. The same frozen predictions agree with 123/188 raw targets and 127/188
+interpreted targets. Preserve both definitions and the original department
+records. See docs/pipeline-validation.txt; do not silently relabel outcomes.
+
+WHAT THIS DOES NOT YET PROVE
+Fall has been repeatedly inspected while comparing models and policies. Even
+without placing Fall rows in fitting, choosing a deployment after observing its
+results makes it unsuitable as a fresh untouched final evaluation today.
+The walkthrough's starting enrollment is explicitly reconstructed from historical
+counts, and preparation notes include partial reconstructed schedules. Authentic
+source records do not remove those historical timing limitations. This does not
+invalidate the intended current-state production workflow.
+
+FROZEN FINAL-EVALUATION PROTOCOL
+1. Before seeing outcomes, pin the deployed tree, allocator, standing guard,
+   feature preparation, capacity policy, configuration and exact source revision.
+   Keep the tree -> allocator pipeline intact; no standalone allocator comparison.
+2. Choose a genuinely uninspected authorized cohort, ideally a future intake.
+   Do not take a fresh random split of repeatedly inspected Fall and call it an
+   untouched test. Do not retrain or tune against final evaluation outcomes.
+3. Record form-close and export timestamps and extract the official current
+   requests, registrations, section enrollment and verified physical room facts.
+   Include every relevant cross-listed room user. Preserve source hashes and
+   unknown values rather than replacing them with invented facts.
+4. Before revealing department outcomes, save all per-request model inputs and
+   complete-pipeline proposals in a private immutable run. Include unresolved
+   cases and missing-data handoffs. Record exclusions and reasons before scoring.
+5. Have authorized staff record independent outcomes and permitted schedule
+   changes using the same information cutoff/resources. Log any later facts or
+   overrides separately so unequal information is visible in the comparison.
+6. Score course access first, projected room-fill spread next, unresolved review
+   workload next and historical/preference agreement last, after feasibility.
+   Report existing confirmations separately; staff review is not rejection.
+7. Keep a student's requests together for uncertainty estimates. Report counts,
+   variation, missingness, exclusions and both target definitions where relevant.
+   Preserve the final result even if it is unfavorable. Tune only on development
+   data and reserve a new final cohort for any subsequently changed system.
+
+REPRODUCIBLE PUBLIC SPLIT AUDIT
+Use the trusted local preparation environment. From the repository root:
+  python model/scripts/audit_data_split.py --prepared PATH/website-updated --output PATH/new-split-audit.json
+Pickle inputs must be approved local preparation outputs, not uploaded files.
+The script refuses an existing output and publishes aggregate counts/hashes only.
+Recorded output: docs/data-split-audit.json.
+
+STATUS / FOLLOW-UP FLAG
+Split and label evidence is documented. Untouched evaluation and decision-time
+provenance remain pending until an actual qualifying cohort is supplied.
+No new model has been trained or deployed by this audit. Criterion 5 is not
+promoted to verified depth merely by documenting this protocol.
