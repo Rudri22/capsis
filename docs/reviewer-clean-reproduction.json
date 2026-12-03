@@ -5,9 +5,9 @@
     "section_distributions": true,
     "fresh_timetable_audit": true
   },
-  "bundle_manifest_sha256": "5f04be5ac19e038d39cf0a0022ca7680e7c4670645858c4a0d1e39f5a29ab591",
+  "bundle_manifest_sha256": "9e97910509572f90af60fe477ba441fbb125ae549f1141b0b66c484261771873",
   "runtime_sha256": {
-    "web/workflow/demo_tree.py": "efa2b0af8d7167f28c2dae76d49359ae808226fd5c88a2687bb922edf49bdbb3",
+    "web/workflow/demo_tree.py": "d45476d5ad91bbc7eff700f96d639774b7c5e6f756bd6640810bb21aa2895857",
     "web/workflow/pr70.py": "8d8de20bb0e85e7953f3bc5765a19fa9625d42c454522310e4706e33107024f7",
     "web/workflow/pr70_runner.py": "228581b6677cfbac9ced22ed696bd45d43d05b8a3ebeab9e36a849f1be60b548",
     "web/workflow/physical_capacity.py": "556420fcfbc5853366f6e188d4bc0a096474c21bafefc26933aefdc0ef34c049",
@@ -53,14 +53,6 @@
   "execution": "New venv and database; no original .env or host application credentials",
   "independent_human_reviewer_recorded": false,
   "reviewer_note": "A clean-environment self-check is not a fabricated human sign-off.",
-  "verification_type": "Clean-checkout automated project self-check; not human reviewer sign-off",
-  "clean_source_commit": "938ed096eb2362c96d8abfa67eaf4c7c3b7b0a7f",
-  "clean_source_archive_sha256": "a0562013a72299f79ddd98260b3bec1172c172bc9ab3bc0fec80e6e32b5537ab",
-  "verified_environment": {
-    "python": "3.12.14",
-    "platform": "Windows",
-    "django": "5.1.4",
-    "numpy": "2.2.6",
-    "scipy": "1.15.2"
-  }
+  "checked_source_commit": "40575d1",
+  "checked_on": "2026-12-03"
 }

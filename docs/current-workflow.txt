@@ -25,10 +25,15 @@ Reviewed source 97dd902 | 3 December 2026
 7. Inspect Model decision, suggested section/CRN, optional explanation and the
    current section check. Sections & rooms is accessible during review. Requested
    and other available CRNs are grouped in Section to approve.
+   When supplied, the student's note appears in a separate card above the model
+   decision. Notes are supporting context, not model-generated explanations.
 8. Choose a section before Agree becomes active. Agree records a pending choice
    and consumes one shared physical place. Enrollment baselines remain visible
    with +n / -n deltas. Disagree releases a pending agreement. No action here
    creates an official university registration; capacity is rechecked at approval.
+   Both Agree and Disagree accept an optional internal reason (up to 1,000
+   characters). Save reason edits that record without changing the choice or
+   spending another seat. The reason stays out of the student email.
 9. Preview/copy the formatted decision message and open an Outlook compose page
    with its subject. Sending remains the staff member's action. The current
    browser proof checked the preview only; it did not send an email.

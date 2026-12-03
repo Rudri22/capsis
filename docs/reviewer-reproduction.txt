@@ -63,6 +63,11 @@ This route makes the main result independently checkable; the reviewer determine
 whether the criterion earns full credit.
 
 VERIFIED PROJECT SELF-CHECK
+Latest UI-update check: clean source 40575d1 and a new private packet reproduced
+all three checks in another new environment/database. The current receipt is
+docs/reviewer-clean-reproduction.json. The team should supply the packet matching
+this source's runtime hashes; keep earlier packets paired with their old releases.
+
 The locked route was actually executed from clean source commit
 938ed096eb2362c96d8abfa67eaf4c7c3b7b0a7f, in a newly created environment and DB.
 All summary, per-course distribution and timetable checks matched. The public
