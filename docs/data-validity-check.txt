@@ -30,6 +30,29 @@ interpreted targets. Preserve both definitions and the original department
 records. See docs/pipeline-validation.txt; do not silently relabel outcomes.
 
 WHAT THIS DOES NOT YET PROVE
+HISTORY CHECK: THE FROZEN FALL TEST DID HAPPEN
+Commit 5f3270c199193f1a3bfa46858ef9b8ec98f3a284, 22 November 2026,
+"Score the frozen decision tree on Fall 2026-2027", records the saved 34-input
+artifact scored without changing its weights or recommendation settings. The
+same commit's model/reports/selected_tree/semester_test.md explicitly says Fall
+had been inspected in previous experiments and calls the run retrospective.
+That older run scored 189 requests; do not substitute its counts for the current
+188-request corrected-cohort results.
+
+Commit 188f31e8f2c8e7219bdef1fd107d895f6f1fab92, 30 November, integrated the
+competition-input selected system after the earlier Fall analyses. Commit
+7e44769a612fd332992cbc7aa419da0396b94cf2, 1 December, removed the post-decision
+estimated_openings input and refitted on earlier-term training data. Its
+last-and-final-system/SELECTED_MODEL.md explicitly describes the selected
+10-input Fall results as retrospective development evidence, not an untouched
+future-semester test. These are substantive improvements, not direct fitting
+on Fall labels. They do not erase prior access to Fall evaluation outcomes.
+
+Thus "we froze and tested on Fall" is true. The missing evidence is narrower:
+a genuinely untouched final assessment of the current complete system. Merely
+viewing a valid test after completion would not invalidate its original result;
+here the original report itself already documents prior inspection.
+
 Fall has been repeatedly inspected while comparing models and policies. Even
 without placing Fall rows in fitting, choosing a deployment after observing its
 results makes it unsuitable as a fresh untouched final evaluation today.
