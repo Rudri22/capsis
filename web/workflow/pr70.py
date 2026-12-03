@@ -1,8 +1,8 @@
 """Website adapter for PR70's frozen tree, standing guard and joint allocator.
 
 The safe JSON tree is exported from the exact committed fitted artifact. The
-vendor optimizer is unmodified; this adapter supplies current timetable and
-confirmed room facts and keeps department agreements as fixed pending seats.
+versioned allocation overlay places course access and balance before section
+preference. Department agreements remain fixed pending seats.
 """
 
 import csv
@@ -17,6 +17,7 @@ from . import services
 REVISION = "6043ccc73be343a4e07f67b7217c367b66167574"
 FITTED_SHA256 = "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462"
 CAPACITY_POLICY = "shared-physical-vacancies-v2"
+ALLOCATION_POLICY = "course-balance-preference-v1"
 ARTIFACTS = Path(__file__).with_name("model_artifacts")
 
 
@@ -59,6 +60,8 @@ def build(
             continue
         remaining = baseline["starting_available"]
         capacity = occupied + remaining
+        if capacity <= 0:
+            continue
         reserved = sum(s.pk == section.pk and not records[pk].get("already_registered")
                        for pk, s in fixed_sections.items())
         capacity_plan[section.crn] = {
@@ -209,6 +212,7 @@ def build(
                      "missing_timestamps": len(times) - len(present),
                      "repeated_timestamps": len(present) - len(set(present))})
     return {"recommendations": recommendations, "paths": paths,
+            "allocation_policy": ALLOCATION_POLICY,
             "capacity_policy": CAPACITY_POLICY,
             "decision_reasons": reasons,
             "input_features": {str(row.pk): prepared["requests"][reference]["features"]

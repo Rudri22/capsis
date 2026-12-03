@@ -88,6 +88,33 @@ def test_pr70_pinned_optimizer_executes_in_isolation():
     assert result["optimizer_diagnostics"]["placements"] == 1
 
 
+@pytest.mark.parametrize("term,season", [("202710", "fall"), ("202720", "spring")])
+@pytest.mark.parametrize("prediction", ["requested section", "another section"])
+def test_selected_policy_balances_all_eligible_routes_before_preference(term, season, prediction):
+    request = {"request_id": "r1", "term_code": term, "prediction": prediction,
+               "requested_crn": "12345", "requested_crns": ["12345"], "any_section": False,
+               "semester_type": season, "class_level": "E4", "technical_elective": None,
+               "submitted_at": "2026-01-01T10:00:00Z"}
+    options = [{"request_id": "r1", "term_code": term, "crn": crn,
+                "section_resource": "section:" + crn, "room_resources": ["room:" + crn],
+                "hard_failure": False, "clash": False} for crn in ("12345", "12346")]
+    resources = {"section:12345": {"remaining": 2, "capacity": 10, "occupied": 8,
+                                   "balance_group": "course"},
+                 "section:12346": {"remaining": 8, "capacity": 10, "occupied": 2,
+                                   "balance_group": "course"},
+                 "room:12345": {"remaining": 2}, "room:12346": {"remaining": 8}}
+    runner = Path(pr70.__file__).with_name("pr70_runner.py")
+    process = subprocess.run([sys.executable, str(runner)],
+                             input=json.dumps({"term": term, "requests": [request],
+                                               "options": options, "resources": resources}),
+                             text=True, capture_output=True, check=True, timeout=30)
+    result = json.loads(process.stdout)
+    assert result["allocation_policy"] == pr70.ALLOCATION_POLICY
+    assert [o["crn"] for o in result["proposals"]] == ["12346"]
+    objectives = result["optimizer_diagnostics"]["completed_objectives"]
+    assert objectives.index("balance_spread") < objectives.index("score")
+
+
 @pytest.mark.django_db
 def test_pr70_standing_guard_and_expansion_never_register_students(a_request, monkeypatch):
     from workflow import department_schedules

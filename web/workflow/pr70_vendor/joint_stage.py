@@ -25,12 +25,16 @@ def _submission_time(value):
     return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt
 
 
-def _allocate_first_come(candidates, resources, timestamps, expansion_limits=None):
+def _allocate_first_come(candidates, resources, timestamps, expansion_limits=None, *, balance_first=False):
     """Apply first-come lexicographically after PR #53's access and priority objectives.
 
     Each lock is accepted only if an optimal solution still attains the original
     placement and priority totals. Missing/equal times are not ordered here.
     """
+    if balance_first:
+        result=allocate(candidates,resources,expansion_limits=expansion_limits,
+                        stable_order=False,balance_before_score=True)
+        return result, bool(result.optimal)
     result=allocate(candidates,resources,expansion_limits=expansion_limits,stable_order=False)
     if not candidates:
         return result, bool(result.optimal)
@@ -84,7 +88,7 @@ if Path(capsis_allocation.__file__).resolve().parent != (Path(__file__).resolve(
     raise ImportError("The joint stage requires the pinned PR #53 allocation engine")
 
 
-def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, proposal_conflicts=(), use_tree_decisions=True, review_holds=None, section_course_groups=None,fixed_proposals=()):
+def propose(term_code, requests, options, resources, *, resource_term_code, historical_course_limits=None, approved_section_expansions=None, manual_choices=None, proposal_conflicts=(), use_tree_decisions=True, review_holds=None, section_course_groups=None,fixed_proposals=(), allocation_policy="legacy-requested-first"):
     """Propose under the selected tree policy by default.
 
     ``use_tree_decisions=False`` is an explicit research ablation: every checked
@@ -93,9 +97,17 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     remain active. ``review_holds`` makes externally supplied review holds explicit;
     experiments can retain tree-origin holds to isolate section routing alone.
     Neither option changes the selected system's default policy.
+
+    The website explicitly selects ``course-balance-preference-v1``: all checked
+    sections participate for requested/another-section tree routes, occupancy
+    balance precedes requested-section preference, and timestamps break remaining
+    preference ties. Recorded academic priority and safety checks remain active.
     """
     if type(use_tree_decisions) is not bool:
         raise ValueError('Tree decision policy must be explicit')
+    if allocation_policy not in {"legacy-requested-first", "course-balance-preference-v1"}:
+        raise ValueError('Unknown allocation priority policy')
+    balance_first = allocation_policy == "course-balance-preference-v1"
     if term_code is None or not str(term_code).strip():
         raise ValueError("A semester code is required")
     if resource_term_code is None or str(resource_term_code) != str(term_code):
@@ -220,9 +232,11 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
         # Once maximum placements and priority are fixed, avoid departures from
         # the tree/preferred lab path unless they are needed for that outcome.
         # One primary choice outweighs the sum of all submission score terms.
-        preferred = primary if use_tree_decisions else requested
+        if balance_first:
+            primary = True
+        preferred = requested if balance_first else primary if use_tree_decisions else requested
         score=first_score.get(timestamps[rid],0.0)+(len(requests)+1 if preferred else 0)
-        if rid in lab_requested_ties and requested:score+=0.001
+        if not balance_first and rid in lab_requested_ties and requested:score+=0.001
         candidates.append(Candidate(request=rid, resources={k: 1 for k in resource_keys},
                                     priority=priority, value=score))
         source_options.append(dict(o, tree_category_departure=(use_tree_decisions and not r.get('any_section') and requested != (r['prediction']=='requested section'))))
@@ -243,16 +257,17 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
     primary_options=[source_options[i] for i in primary_indices]
     pc,pr,pl,primary_advisory=prepare_advisory(primary_candidates,primary_options,resources,proposal_conflicts,fixed_proposals=fixed_proposals)
     fc,fr,fl,fallback_advisory=prepare_advisory(candidates,source_options,resources,proposal_conflicts,fixed_proposals=fixed_proposals)
-    primary_result = allocate(pc, pr, expansion_limits=pl, stable_order=False)
-    fallback_probe = allocate(fc, fr, expansion_limits=fl, stable_order=False)
+    primary_result = allocate(pc, pr, expansion_limits=pl, stable_order=False,
+                              balance_before_score=balance_first)
+    fallback_probe = primary_result if balance_first else allocate(fc, fr, expansion_limits=fl, stable_order=False)
     fallback_diagnostics = fallback_probe.diagnostics
     using_fallback = bool(_priority_proven(fallback_probe) and _priority_proven(primary_result) and
                           len(fallback_probe.chosen)>len(primary_result.chosen))
     if using_fallback:
-        result, first_come_verified = _allocate_first_come(fc, fr, timestamps, expansion_limits=fl)
+        result, first_come_verified = _allocate_first_come(fc, fr, timestamps, expansion_limits=fl, balance_first=balance_first)
         main_advisory=fallback_advisory
     else:
-        result, first_come_verified = _allocate_first_come(pc, pr, timestamps, expansion_limits=pl)
+        result, first_come_verified = _allocate_first_come(pc, pr, timestamps, expansion_limits=pl, balance_first=balance_first)
         result=replace(result,chosen=tuple(primary_indices[i] for i in result.chosen))
         main_advisory=primary_advisory
     result=public_result(result)
@@ -306,7 +321,7 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             else:
                 scenario_resources[key] = resource
         sc,sr,sl,scenario_advisory=prepare_advisory(candidates,source_options,scenario_resources,proposal_conflicts,limits,fixed_proposals=fixed_proposals)
-        planned, scenario_first_come_verified = _allocate_first_come(sc, sr, timestamps, expansion_limits=sl)
+        planned, scenario_first_come_verified = _allocate_first_come(sc, sr, timestamps, expansion_limits=sl, balance_first=balance_first)
         planned=public_result(planned)
         expansion_scenario = {
             'staff_approval_required': True,
@@ -317,7 +332,8 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             'optimizer_diagnostics': planned.diagnostics,
             'advisory_clash_priority': scenario_advisory,
         }
-    return {"proposals": chosen, "pending_tie_proposals": pending_tie_proposals,
+    return {"proposals": chosen, "allocation_policy": allocation_policy,
+            "pending_tie_proposals": pending_tie_proposals,
             "staff_review": review, "priority_ties": tie_reviews,
             "primary_optimizer_diagnostics": primary_result.diagnostics,
             "fallback_optimizer_diagnostics": fallback_diagnostics,
@@ -325,6 +341,7 @@ def propose(term_code, requests, options, resources, *, resource_term_code, hist
             "advisory_clash_priority": main_advisory,
             "tree_category_departures": [{"request_id":o['request_id'],"crn":o['crn'],
                  "reason":"Explicit user choice" if o['request_id'] in manual_choices else
+                          "Feasible section selected after maximizing course access and balancing occupancy" if balance_first else
                           "Requested section is the only listed section" if o['request_id'] in only_listed_requested_option else
                           "Requested section is the only feasible section" if o['request_id'] in only_requested_option else
                           "Requested lab preferred at equal or lower occupancy" if o['request_id'] in lab_requested_ties and not using_fallback

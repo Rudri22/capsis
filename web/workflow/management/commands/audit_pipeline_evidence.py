@@ -81,6 +81,7 @@ def audit(term, department_path, output, prepared_path=None):
     report = {
         "term": term.code, "source_revision": pr70.REVISION,
         "fitted_model_sha256": pr70.FITTED_SHA256, "capacity_policy": pr70.CAPACITY_POLICY,
+        "allocation_policy": pr70.ALLOCATION_POLICY,
         "controls": {
             "complete_tree_allocator_pipeline": True,
             "solver_process_timeout_seconds": 180,

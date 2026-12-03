@@ -1,5 +1,11 @@
 # Website model release: PR #70
 
+Current downstream policy update: `course-balance-preference-v1` applies to Fall
+and Spring. The frozen tree is unchanged. See [allocation priority policy](allocation-priority-policy.txt)
+for the objective order, permitted tree-category departures and new validation.
+Earlier 161/27/111 reports below describe the previous allocation policy and are
+historical results, not measurements of the new policy.
+
 The [3 December full rerun](fall-pipeline-rerun-20261203.txt) rebuilds sources,
 verifies 188/188 native-to-JSON prediction parity and reproduces the current
 website's department comparison. Use `model/requirements-selected-release.txt`
@@ -22,7 +28,9 @@ the selected tree; the student form and deployment ZIP keep the same contract.
 - Standing floors are copied from the same commit. Historical expansion
   ceilings are retained as release artifacts but do not limit physical vacancies. Standing is a historical proxy, not verified prerequisite evidence.
   The UI retains human review and department control.
-- `pr70_vendor/` contains the unchanged joint optimizer and pinned PR #53 engine.
+- `pr70_vendor/` contains the pinned PR #53 engine plus the versioned allocation
+  priority overlay. The manifest distinguishes the upstream revision from the
+  policy revision; this is not an unchanged upstream optimizer.
   `manifest.json` checks normalized source hashes before each isolated execution.
 - The adapter supplies current semester sections, verified physical/shared-room
   limits, recorded preferences and timetables. Known timetable conflicts, including

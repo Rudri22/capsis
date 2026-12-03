@@ -16,6 +16,12 @@ Reviewed source 97dd902 | 3 December 2026
 5. Generate decisions once for the linked Fall walkthrough cohort. The current
    selected model is PR70 Selected 10, followed by its standing guard and joint
    downstream allocator, with shared-physical-vacancies-v2 capacity enforcement.
+   The current allocation policy is course-balance-preference-v1 in both Fall
+   and Spring: maximize course access, balance occupancy, then prefer requested
+   sections. Academic priority still resolves competition between students;
+   submission order breaks remaining preference ties. Requested/another-section
+   tree routes may use any checked section of the requested course. New-section
+   and rejection/standing-guard routes still require department review.
    Do not infer support for arbitrary new-semester model inference from this
    archived prepared-input walkthrough. Live intake/setup capabilities and model
    cohort coverage are distinct; see docs/model-release-pr70.md and demo_tree.py.

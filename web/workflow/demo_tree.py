@@ -291,11 +291,12 @@ def generate(term, actor, *, upgrade=False):
         )
     if has_generated(term) and not upgrade:
         raise services.WorkflowError("Decisions have already been generated for this semester.")
-    from .pr70 import CAPACITY_POLICY
+    from .pr70 import ALLOCATION_POLICY, CAPACITY_POLICY
 
     previous = saved_run(term)
     if (upgrade and previous.get("allocator_revision") == ALLOCATOR_REVISION
-            and previous.get("capacity_policy") == CAPACITY_POLICY):
+            and previous.get("capacity_policy") == CAPACITY_POLICY
+            and previous.get("allocation_policy") == ALLOCATION_POLICY):
         raise services.WorkflowError("This semester already uses the current model release.")
 
     try:

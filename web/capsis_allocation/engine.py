@@ -87,12 +87,15 @@ def _finite(value, label, minimum=None):
 
 
 def allocate(
-    candidates, resources, *, conflicts=(), expansion_limits=None, time_limit=15, stable_order=True
+    candidates, resources, *, conflicts=(), expansion_limits=None, time_limit=15, stable_order=True,
+    balance_before_score=False,
 ):
     started = monotonic()
     candidates = list(candidates)
     resources = dict(resources)
     expansion_limits = dict(expansion_limits or {})
+    if type(balance_before_score) is not bool:
+        raise AllocationError("The balance-before-preference policy must be a boolean.")
     _finite(time_limit, "time limit", 0.001)
     nx = len(candidates)
     if not nx:
@@ -238,6 +241,11 @@ def allocate(
     for index in spread.values():
         spread_objective[index] = -1
     objectives.append(("balance_spread", spread_objective))
+    if balance_before_score:
+        order = {name: index for index, name in enumerate(
+            ("placements", "priority", "balance", "balance_spread", "score")
+        )}
+        objectives.sort(key=lambda item: order[item[0]])
     stable = np.zeros(n)
     stable[:nx] = np.arange(nx, 0, -1) / nx
     if stable_order:
