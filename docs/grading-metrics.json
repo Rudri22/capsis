@@ -1,5 +1,5 @@
 {
-  "reviewed_runtime_commit": "2606b49aa7d3a58e19a74916eafc57f835397304",
+  "reviewed_runtime_commit": "11a7816",
   "staff_use_feedback": {
     "reported_on": "2026-12-03",
     "source": "Project user confirmation of real department staff testing",
@@ -285,5 +285,33 @@
     "reference": "Recorded department decisions",
     "manual_substitute_removed": true,
     "standalone_allocator_comparison": false
+  },
+  "current_policy_summary": {
+    "tree_allocator": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 158,
+      "new_seat_suggestions": 150,
+      "existing_confirmations": 8,
+      "preferred_section_offers": 114,
+      "other_section_offers": 44,
+      "unresolved_reviews": 30,
+      "exact_department_crn_matches": 101,
+      "offered_by_both": 153,
+      "offer_despite_department_rejection": 5,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 28.68103041156053,
+      "additional_physical_violations": 0,
+      "observed_build_seconds": 10.6395
+    },
+    "recorded_department": {
+      "requests": 188,
+      "accepted_in_course": 181,
+      "outcomes": {
+        "placed_alternative": 59,
+        "placed_requested": 122,
+        "rejected": 7
+      }
+    }
   }
 }

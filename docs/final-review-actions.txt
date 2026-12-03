@@ -1,4 +1,4 @@
-CURRENT POLICY CHANGE: tree-classification-preserved-v1 supersedes the reviewed runtime. Earlier receipts are historical. No manual-rule substitute is current evidence; fresh policy verification is required.
+CURRENT POLICY: tree-classification-preserved-v1. Fresh Fall pipeline/recovery audits, clean-source reproduction (11a7816) and 571 tests passed; one local PostgreSQL-only skip. Historical receipts keep their original versions.
 
 CAP-SIS - FINAL REVIEW ACTIONS | 3 December 2026
 

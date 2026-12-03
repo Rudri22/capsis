@@ -1,6 +1,6 @@
 {
   "reviewed_on": "2026-12-03",
-  "reviewed_code": "2606b49aa7d3a58e19a74916eafc57f835397304",
+  "reviewed_code": "11a7816",
   "branch": "codex/fall-walkthrough-website",
   "pull_request": "https://github.com/Rudri22/capsis/pull/72",
   "purpose": "Evidence and verification map; not a grade or instruction to award points",
@@ -200,14 +200,14 @@
         "scripts/reproduce_fall.py",
         "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "Updated policy reproduced from clean source 2606b49: summary, every reported course/CRN distribution and timetable checks match in a new environment/database.",
+      "verified_result": "Policy reproduced from clean source 11a7816: summary, all course/CRN distributions and timetable checks match in a new environment/database.",
       "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
       "achievement": "Made the result reproducible beyond the developer's machine",
       "why_it_matters": "A clean environment and fresh database recover the main comparison and every section distribution, with pinned dependencies, source hashes and an authorized private-data route."
     }
   ],
-  "allocation_policy": "course-balance-preference-v1",
+  "allocation_policy": "tree-classification-preserved-v1",
   "current_policy_evidence": "docs/allocation-policy-evidence.json",
   "current_policy": "tree-classification-preserved-v1",
-  "verification_status": "Fresh Fall classification-preserving pipeline and recovery audits passed; clean reproduction follows."
+  "verification_status": "Fresh Fall run, recovery audits, clean-source reproduction and 571 passing website tests; one PostgreSQL-only concurrency test skipped locally."
 }

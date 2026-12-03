@@ -23,13 +23,13 @@ index = json.loads((ROOT / "docs/final-review.json").read_bytes())
 current = json.loads((ROOT / "docs/allocation-policy-evidence.json").read_bytes())
 summary = current["summary"]["tree_allocator"]
 styles = getSampleStyleSheet()
-styles.add(ParagraphStyle(name="ReviewBody", fontName="Helvetica", fontSize=9,
-                          leading=13, spaceAfter=7, alignment=TA_LEFT))
+styles.add(ParagraphStyle(name="ReviewBody", fontName="Helvetica", fontSize=8.5,
+                          leading=12, spaceAfter=5, alignment=TA_LEFT))
 styles.add(ParagraphStyle(name="ReviewHeading", fontName="Helvetica-Bold", fontSize=12,
-                          leading=16, spaceBefore=12, spaceAfter=6, keepWithNext=True,
+                          leading=15, spaceBefore=9, spaceAfter=5, keepWithNext=True,
                           textColor=colors.HexColor("#820037")))
 styles.add(ParagraphStyle(name="ReviewSmall", parent=styles["ReviewBody"], fontSize=8,
-                          leading=11, textColor=colors.HexColor("#595459")))
+                          leading=10, textColor=colors.HexColor("#595459")))
 styles.add(ParagraphStyle(name="Hero", fontName="Helvetica-Bold", fontSize=36,
                           leading=39, spaceAfter=14, textColor=colors.HexColor("#820037")))
 styles.add(ParagraphStyle(name="Deck", parent=styles["ReviewBody"], fontSize=16,
@@ -139,7 +139,7 @@ add("The replay has reconstructed starting occupancy and prior inspection noted 
     "does not prove design influence. This latest reproduction is not a new blinded "
     "test. Future-semester guarantees, causal fairness, global balance optimality "
     "and unattended academic decisions are outside the demonstrated evidence.")
-add("Latest verified local web suite: 578 passed, 1 skipped. Historical PostgreSQL CI: "
+add("Latest verified local web suite: 571 passed, 1 skipped. Historical PostgreSQL CI: "
     "560 passed, 2 skipped; pipeline: 75 passed; model: 145 passed. Four CI jobs "
     "passed on reviewed code 97dd902. Eighteen public evidence checks pass. "
     "Receipts retain their own source hashes; the report is presentation, not a new experiment.",
