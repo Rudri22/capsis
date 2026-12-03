@@ -29,7 +29,7 @@ use model/requirements-selected-release.txt for matching refit predictions.
      python -m pip install -r web/requirements-dev.txt
      cd web
      python -m pytest tests/test_physical_capacity.py tests/test_pr70.py tests/test_intake_lifecycle.py tests/test_department_workflow_e2e.py -q
-   Original focused audit: 38 passed. Latest full web audit: 548 passed, 1 skipped.
+   Original focused audit: 38 passed. Latest full web audit: 550 passed, 1 skipped.
    Tests create a separate test database; they do not
    modify the live Fall semester. Complete CI at the pinned runtime revision:
    https://github.com/Rudri22/capsis/actions/runs/46872891667
@@ -174,10 +174,11 @@ Look at: docs/shared-capacity-retraining.md; Model Choice/Shared Capacity 10 v1/
 Still needed: Trace requirement -> capacity correction -> controlled retraining -> measured trade-off -> keep-current decision. Recommend supervised decision support only; define when missing evidence requires manual processing.
 
 13. INDEPENDENT REPRODUCTION
-Status: Supported verification route; historical-data access remains open
+Status: Clean-checkout reproduction verified; authorized reviewer handoff remains
+New evidence: docs/criterion13-reproduction-evidence.txt and docs/reviewer-clean-reproduction.json record an actual new-environment/new-database run from reviewed source 938ed09. Summary, every course/CRN distribution and timetable checks match exactly. scripts/reproduce_fall.py creates the environment and DB from an authorized private minimal packet, with locked dependency versions and data/code checksum refusal checks.
 Evidence: Pinned hashes, synthetic fresh-view checks, source-rule tracing, a read-only full-pipeline audit command, aggregate outputs, bootstrap seed/settings and a two-level reproduction guide are available.
 Look at: docs/pipeline-validation.txt; docs/pipeline-audit.json; web/workflow/management/commands/audit_pipeline_evidence.py; model/scripts/trace_target_labels.py; web/tests/test_application_recovery.py
-Still needed: The full Fall comparison depends on private source inputs, prepared features and the semester database; a normal clone cannot recover it alone. Supply approved de-identified evaluation inputs and a documented database/command, or provide controlled reviewer access. An independent rerun must recover the main result.
+Still needed: Give the professor or grading agent the prepared private packet through an approved channel and retain their actual rerun receipt. The original developer database and service credentials are no longer required. The raw archive/training route remains separately access-controlled. The project self-check is not labelled as a reviewer action that has not happened.
 
 VERIFICATION ORDER - UNCLEAR / EXTERNAL ITEMS LAST
 A. Start with the complete-pipeline comparison, target sensitivity and source

@@ -1,0 +1,66 @@
+{
+  "matched_expected_results": true,
+  "checks": {
+    "summary": true,
+    "section_distributions": true,
+    "fresh_timetable_audit": true
+  },
+  "bundle_manifest_sha256": "5f04be5ac19e038d39cf0a0022ca7680e7c4670645858c4a0d1e39f5a29ab591",
+  "runtime_sha256": {
+    "web/workflow/demo_tree.py": "efa2b0af8d7167f28c2dae76d49359ae808226fd5c88a2687bb922edf49bdbb3",
+    "web/workflow/pr70.py": "8d8de20bb0e85e7953f3bc5765a19fa9625d42c454522310e4706e33107024f7",
+    "web/workflow/pr70_runner.py": "228581b6677cfbac9ced22ed696bd45d43d05b8a3ebeab9e36a849f1be60b548",
+    "web/workflow/physical_capacity.py": "556420fcfbc5853366f6e188d4bc0a096474c21bafefc26933aefdc0ef34c049",
+    "web/workflow/services.py": "bfbb0522ae9d921ce3243dc3555302359e76f80ed54189fec30f3ecabdd3e25d",
+    "web/workflow/application_evidence.py": "02a56c6d6a542b27830027708d852a9a547456a3786767ffec0d7c1b9a309fa0",
+    "web/workflow/department_schedules.py": "b0c89cb988ce0c8dd63a044f350a60907e351a33958efc5c153892cf52852935",
+    "web/workflow/management/commands/audit_pipeline_evidence.py": "e89439a7e545da5cad9c2c54e518441db353cdbda4cace584f6f410ae68d0e5e",
+    "web/workflow/pr70_vendor/manifest.json": "1484f9730fb23b283ad7421e52ba9197e9d4f7afbfe075fb31f8fe21c3bc48b6",
+    "web/workflow/model_artifacts/pr70_tree.json": "cdf4c16f05b5780a469cd073150d8e518b90c0ecaaf1f67393c28be7353b8b9f",
+    "web/requirements.txt": "6f88721bb4272fdcdb9eab4b650adf83b8c373b66c4ac619359dc76113a99565",
+    "web/requirements-reproduction.txt": "eba0109656daae8bdb4e18b9b5bf6dc89e081183950f2f8fcdeb084b321ac424",
+    "web/requirements-reviewer-constraints.txt": "b863e560981f9ee44910a225cc6863a5181a7ef6d7312499c11941c1b5e2d542",
+    "scripts/reproduce_fall.py": "3a95882fa5d28435c7d14f495fa39ee8b82381b53af90b8f0668537c51753bb9"
+  },
+  "summary": {
+    "tree_allocator": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 161,
+      "new_seat_suggestions": 153,
+      "existing_confirmations": 8,
+      "preferred_section_offers": 125,
+      "other_section_offers": 36,
+      "unresolved_reviews": 27,
+      "exact_department_crn_matches": 111,
+      "offered_by_both": 156,
+      "offer_despite_department_rejection": 5,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 28.350570641445593,
+      "additional_physical_violations": 0
+    },
+    "recorded_department": {
+      "requests": 188,
+      "accepted_in_course": 181,
+      "outcomes": {
+        "placed_alternative": 59,
+        "placed_requested": 122,
+        "rejected": 7
+      }
+    }
+  },
+  "tolerance": "Integers exact; floats absolute 1e-8",
+  "execution": "New venv and database; no original .env or host application credentials",
+  "independent_human_reviewer_recorded": false,
+  "reviewer_note": "A clean-environment self-check is not a fabricated human sign-off.",
+  "verification_type": "Clean-checkout automated project self-check; not human reviewer sign-off",
+  "clean_source_commit": "938ed096eb2362c96d8abfa67eaf4c7c3b7b0a7f",
+  "clean_source_archive_sha256": "a0562013a72299f79ddd98260b3bec1172c172bc9ab3bc0fec80e6e32b5537ab",
+  "verified_environment": {
+    "python": "3.12.14",
+    "platform": "Windows",
+    "django": "5.1.4",
+    "numpy": "2.2.6",
+    "scipy": "1.15.2"
+  }
+}

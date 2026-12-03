@@ -1,5 +1,15 @@
 {
   "reviewed_runtime_commit": "49d2e7b7b4368a5e1ab281157051823a6c532623",
+  "reviewer_reproduction": {
+    "guide": "docs/criterion13-reproduction-evidence.txt",
+    "receipt": "docs/reviewer-clean-reproduction.json",
+    "clean_source_commit": "938ed096eb2362c96d8abfa67eaf4c7c3b7b0a7f",
+    "new_environment_and_database": true,
+    "summary_and_all_course_distributions_match": true,
+    "private_packet_prepared": true,
+    "private_packet_published_to_git": false,
+    "independent_reviewer_run_claimed": false
+  },
   "failure_analysis_followup": {
     "guide": "docs/criterion7-failure-analysis.txt",
     "results": "docs/failure-recovery-audit.json",
@@ -124,7 +134,7 @@
     },
     "latest_local_full_web_suite": {
       "recorded_on": "2026-12-03",
-      "passed": 548,
+      "passed": 550,
       "skipped": 1
     },
     "fresh_http_recovery_test": "web/tests/test_application_recovery.py"

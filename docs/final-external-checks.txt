@@ -50,6 +50,12 @@ historical agreement alone cannot establish which proposal is better.
 Status: FORMAL OBSERVATION NOT RECORDED.
 
 4. REVIEWER ACCESS / FRESH LIVE TASK
+Update 3 December: the CLI comparison now has a minimal private packet and a
+verified new-environment/new-database reproduction from clean source. Summary,
+all course distributions and timetable audits match. See
+docs/criterion13-reproduction-evidence.txt. Provide that packet to the authorized
+professor/grading agent and retain their own receipt; do not claim it is sent.
+The separate live interface task is not replaced by this CLI reproduction.
 The source branch is codex/fall-walkthrough-website; PR #72 is not merged into
 main. Give the grader the correct branch/commit and ensure repository access.
 Public synthetic checks and exact commands are ready. The full historical rerun

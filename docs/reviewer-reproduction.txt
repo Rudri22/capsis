@@ -49,13 +49,22 @@ Transport-only accounts and schedule-import metadata are synthetic; they do not
 claim a new university snapshot. The raw training/archive preparation is a
 separate, private-source route in docs/fall-pipeline-rerun-20261203.txt.
 
-THE HUMAN REVIEW STEP
+THE INDEPENDENT REVIEW STEP
 An automated clean-environment self-check is recorded separately from an
-independent reviewer. After the reviewer runs the command, retain their actual
+independent reviewer, who may be the professor or the course grading agent.
+No separate human signature is required by this route. After the reviewer runs
+the command, retain their actual
 receipt, reviewed code/bundle hashes, date, role, and any discrepancies or required
 help. Do not prefill their identity or mark a human rerun complete in advance.
 This route makes the main result independently checkable; the reviewer determines
 whether the criterion earns full credit.
+
+VERIFIED PROJECT SELF-CHECK
+The locked route was actually executed from clean source commit
+938ed096eb2362c96d8abfa67eaf4c7c3b7b0a7f, in a newly created environment and DB.
+All summary, per-course distribution and timetable checks matched. The public
+aggregate receipt is docs/reviewer-clean-reproduction.json. Detailed criterion
+evidence is in docs/criterion13-reproduction-evidence.txt.
 
 TEAM EXPORT COMMAND - ISOLATED SNAPSHOT ONLY
 Use the app environment against a frozen, isolated copy of the approved snapshot:
