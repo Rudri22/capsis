@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "checked_on": "2026-12-03",
+  "model_name": "PR70 Selected 10",
+  "artifact_sha256": "cdf4c16f05b5780a469cd073150d8e518b90c0ecaaf1f67393c28be7353b8b9f",
+  "allocator_revision": "6043ccc73be343a4e07f67b7217c367b66167574",
+  "capacity_policy": "shared-physical-vacancies-v2",
+  "checks": {
+    "tree_output_preserved": true,
+    "allocator_suggestion_preserved": true,
+    "one_generation_record": true,
+    "one_review_record": true,
+    "requested_section_agreed": true,
+    "shared_undergraduate_available_six": true,
+    "shared_graduate_available_six": true,
+    "alternative_available_two": true,
+    "undergraduate_baseline_unchanged": true,
+    "graduate_baseline_unchanged": true,
+    "registration_unchanged": true
+  },
+  "all_checks_passed": true,
+  "scope": "Stored state after the documented browser task; not a live service or staff test"
+}

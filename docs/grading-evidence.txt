@@ -157,11 +157,12 @@ Look at: docs/responsible-ml-evidence.txt; web/tests/test_department_schedules.p
 Verified descriptive audit: Offer, review and match counts by recorded major/standing are exported with groups smaller than ten suppressed. One standing-guard flag is counted. This is not causal fairness verification; course mix and eligibility may differ. Authorized data access and independent operational validation remain needed.
 
 10. WORKING APPLICATION
-Status: Supported
+Status: Fresh representative browser task and stored result verified
 Additional stakeholder evidence: a real department staff member used/tested the application and reported a clear, smooth workflow and expected time benefit, according to the project user's 3 December confirmation. This is actual-user feedback; a specific fresh case with expected/observed output remains a separate record.
 Evidence: The setup-to-intake-to-schedule path is exercised in tests; model execution and request review are tested separately and checked in the UI.
-Look at: web/tests/test_department_workflow_e2e.py; web/tests/test_pr70.py; docs/model-release-pr70.md
-Still needed: Provide one fresh representative UI case with expected output and observed result. Test fixtures mock Google transport; do not describe them as proof of the live external service. The reviewer must be able to complete a task independently.
+Look at: docs/criterion10-working-application.txt; docs/criterion10-ui-receipt.json; output/ui-verification/; web/scripts/prepare_review_task.py; web/scripts/verify_review_task.py; web/tests/test_department_workflow_e2e.py
+Verified on 3 December: a newly created fully synthetic browser case used the real frozen tree and allocator, previewed both sections, approved the requested section, preserved the original model recommendation, spent exactly one shared place (7 to 6), retained pending-registration status, and persisted after reload. Eleven stored-state checks pass. The public builder and instructions let a reviewer repeat the task without university credentials or private student data.
+Boundary: This browser run is a project self-check, separate from reported staff feedback. It does not prove live Google availability or measured time savings. An independent reviewer's own task remains theirs to perform; it is not claimed in advance.
 
 11. END-TO-END RELIABILITY
 Status: Strong evidence

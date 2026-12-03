@@ -11,6 +11,22 @@
     "actual_test_date": null,
     "tested_version": null
   },
+  "working_application_browser_task": {
+    "checked_on": "2026-12-03",
+    "guide": "docs/criterion10-working-application.txt",
+    "receipt": "docs/criterion10-ui-receipt.json",
+    "fresh_synthetic_database": true,
+    "actual_browser_actions": true,
+    "real_frozen_tree_and_allocator": true,
+    "model_output_preserved_after_human_choice": true,
+    "shared_places_before_agreement": 7,
+    "shared_places_after_agreement": 6,
+    "stored_checks_passed": 11,
+    "agreement_persisted_after_reload": true,
+    "actual_registration_created": false,
+    "email_sent": false,
+    "independent_reviewer_or_staff_session_claimed": false
+  },
   "reviewer_reproduction": {
     "guide": "docs/criterion13-reproduction-evidence.txt",
     "receipt": "docs/reviewer-clean-reproduction.json",
