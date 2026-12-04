@@ -118,6 +118,17 @@ The recorded historical decision remains unchanged; replay does not register a
 student. Do not imply that a new model run caused the archived decision.
 
 WHAT THE CURRENT EVIDENCE SUPPORTS
+A new original-source audit is recorded in final/results/problem-source-audit.json.
+It inspects all eight course/lab registration workbooks in the authorized local
+department archive, across terms 202520, 202610, 202620 and 202710. It deduplicates
+worksheet copies by form ID within each workbook and records 339, 583, 325 and
+232 source responses respectively. These raw-form counts are not the cleaned
+930/188 modeling cohorts; one form can mention more than one course. A redacted
+EECE 490 source request has requested-CRN, completion-time, error and academic-
+profile fields. No actual staff handling, correctness or elapsed decision time
+is inferred from those fields. The source hashes and reproduction script allow
+authorized reviewers to repeat this check without publishing student records.
+
 A named user role, a concrete decision and its consequences, a department-
 confirmed manual workflow and turnaround estimate, counted multi-request workload,
 and an inspectable historical case. The department confirmation is recorded; it

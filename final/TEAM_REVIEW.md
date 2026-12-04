@@ -1,5 +1,7 @@
 # CAP-SIS | Team review (35 points)
 
+For the single submission entry point and verification commands, use [Start here](START_HERE.md).
+
 CAP-SIS helps EECE staff review course capacity requests. It puts each request,
 the student's timetable, shared room limits and a model recommendation on one
 screen. Staff make and record every decision. Nothing is registered automatically.
@@ -25,6 +27,13 @@ registration period. Completing all 188 Fall requests took staff about three
 full days, and cases needing coordination can take longer. These figures are
 department statements relayed by the team, not a timed measurement.
 [Stakeholder evidence and status](STAKEHOLDER_EVIDENCE.md)
+
+An independent inspection of the locally available original department archive
+found source registration-form responses in four terms. The
+[aggregate source audit](results/problem-source-audit.json) records workbook
+hashes, deduplicates worksheet copies and checks one redacted EECE 490 source
+request. These are raw form-response counts, distinct from the cleaned 188-request
+evaluation cohort. It establishes recurring recorded workload, not staff time saved.
 
 **What we measured** on the 188-request Fall archive from 145 students:
 
@@ -147,3 +156,10 @@ records. Earlier models and allocation policies are kept under
 [experiments](../experiments/README.md), including a retrained shared-capacity
 candidate that improved validation but was not adopted after its Fall comparison.
 The repository does not record measured team-hours.
+
+## Additional executable checks
+
+`python scripts/run_review_checks.py --output .local/my-review-checks` runs eight
+fresh synthetic operational cases plus the stale-room/export recovery task.
+The real frozen scorer and allocator are used; missing information does not
+become a verified seat. [Verification status and scope](VERIFICATION_STATUS.md)

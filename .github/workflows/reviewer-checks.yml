@@ -29,7 +29,9 @@ jobs:
         run: |
           python scripts/check_final_release.py
           python scripts/check_review_evidence.py
+          python -m unittest discover -s scripts/tests -p test_problem_archive.py
           python scripts/run_review_checks.py --output .local/ci-operational
+          python .local/ci-operational/scenarios/manage.py shell -c "import runpy; runpy.run_path('web/scripts/verify_operational_comparison.py', run_name='__main__')"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -67,6 +69,7 @@ jobs:
           include-hidden-files: true
           path: |
             .local/ci-operational/receipt.json
+            .local/ci-operational/scenarios/comparison-command.json
             .local/ci-browser/browser-verification.json
             .local/ci-browser/verification.json
           if-no-files-found: warn

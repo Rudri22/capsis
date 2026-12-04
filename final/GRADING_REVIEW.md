@@ -1,48 +1,38 @@
-# Strict provisional application assessment
+# Application evidence audit
 
-This is a project self-audit against the supplied application rubric, **not an
-awarded grade or an instruction to the grader**. Criteria use 0/1/3/5 points;
-the raw total is multiplied by 55/65. Checks blocked by access remain open.
+This is a verification index, not an awarded grade. Use the actual 0/1/3/5
+application rubric. The reviewer decides whether each threshold is met;
+access-blocked checks stay open. Start at [the submission entry point](START_HERE.md).
 
-**Conservative provisional estimate: 55/65 raw = 46.5/55.** If the reviewer
-completes both the synthetic interface task and the independent historical
-rerun, this estimate rises to 59/65 raw = 49.9/55.
+| Criterion | Evidence and remaining check |
+|---|---|
+| 1. User and problem | Department workflow/testimony, real archived workload, and a new source audit across four registration periods. The audit records original workbook hashes and one redacted source request. Staff handling time is unmeasured. |
+| 2. Definition of success | Observable feasibility conditions and access-first comparison order, with error consequences tied to the staff workflow. |
+| 3. Current alternative | Requested-only and stronger standalone rules are shown alongside CAP-SIS. Equal-input and common-allocator controls explain material architecture differences. |
+| 4. ML design decision | Matched earlier-term comparisons and paired Fall outcomes quantify three versus ten inputs. The next-release decision chooses three inputs and reports the preference cost; the current walkthrough remains ten inputs. |
+| 5. Data and test validity | Fitting separation, grouped folds, leakage-feature removal, label audit and version parity are checked. The complete final system still lacks an untouched final cohort and a fully verified historical decision-time occupancy snapshot. |
+| 6. Measured user outcome | 158 versus 133 supported outcomes, uncertainty and full counts are recorded. The stronger standalone policy supports 160. None is claimed universally best or prospectively validated. |
+| 7. Failure analysis | The 18 unresolved no-section cases have cause and residual-resource probes. Permission-dependent recovery is separated from actual student consent; controlled preference loss/restoration is measured. |
+| 8. Approved constraint | Quoted professor approval, partial/all room-evidence loss, exact restoration and archived schedule-correction follow-ups define the operating boundary. |
+| 9. Responsible ML | Privacy/access, fairness and safety/oversight use system-specific tests and descriptive subgroup evidence, with residual risks named. |
+| 10. Working application | A fresh synthetic browser task and stored-state verifier are executable in the Reviewer task CI job and locally. Inspect the actual run for the submitted commit; the professor can independently repeat it. |
+| 11. End-to-end reliability | Eight new real-scorer/allocator operational cases plus HTTP refusal, recovery, idempotence and export checks are executable with one command. The local compatibility receipt names the exact environment. |
+| 12. Recommendation and depth | Initial findings, follow-up experiments, preference trade-offs, operating limits and switch-back conditions determine the recommendation. |
+| 13. Independent reproduction | The headline wrapper recreates the selected system and both rules on the authorized core packet. The unchanged core reproducer preserves its prior source pin. An independent historical rerun remains open until the required private inputs are available and a successful receipt is retained. |
 
-| Criterion | Provisional /5 | Evidence or remaining full-credit check |
-|---|---:|---|
-| 1. User and problem | **3** | Real workload and a traced case establish the decision and consequences. The baseline work cost and time-saving endorsement are team-reported. A direct staff handling observation is open. |
-| 2. Definition of success | 5 | Observable workflow condition: feasible course access, protected classifications, shared capacity, then balance and matching. |
-| 3. Current alternative | 5 | The headline table shows requested-only handling (133), CAP-SIS (158), and the standalone capacity policy (160). The common-allocator and equal-input checks explain which parts are comparable. |
-| 4. ML design decision | **3** | The earlier-term grouped comparison favors the three-input tree slightly on category agreement. The standalone policy leads on observed Fall access and balance. A prospective comparison must check course access, feasibility and preference before replacing the current deployment. |
-| 5. Data and test validity | **3** | Fitting separation, target audit, source hashes, leakage-feature removal and native/JSON parity are checked. Fall was used for retrospective evaluation and development diagnostics. Starting occupancy is reconstructed. |
-| 6. Measured user outcome | 5 | Selected beats naive requested-only handling by 25 supported requests, but not every stronger alternative. Full counts, balance, matches and student-cluster uncertainty are reported with scope. |
-| 7. Failure analysis | 5 | All 18 no-section cases were diagnosed. The residual-capacity probe found three jointly feasible options conditional on permission, with 15 still unresolved. Preference loss and restoration are separately checked. |
-| 8. Approved constraint | **5** | The professor’s quoted approval defines the boundary. Room-evidence loss and restoration measure the effect, and the archived corrections show which requests still need staff after schedule evidence is supplied. |
-| 9. Responsible ML | 5 | Critical shared-capacity failure is tested; department-paired subgroup rates and student-cluster intervals identify handoff risk without causal bias/equality claims. |
-| 10. Working application | **3, open** | The one-command Docker task gives the reviewer a fresh synthetic case. Its verifier checks the saved browser decision and 11 other outcomes. Full credit depends on the reviewer completing the task. |
-| 11. End-to-end reliability | 5 | Ordinary/difficult-input tests, refusal/recovery, repeat approval/idempotence, no duplicate spending/registration. |
-| 12. Recommendation and depth | 5 | Feature/capacity follow-ups, rejected retraining candidate and classification-preserving policy trade-off trace the decision to retain supervised use. |
-| 13. Independent reproduction | **3, open** | Clean-source/new-environment reproduction matches; the grading agent still needs authorized private inputs to independently trace/rerun the historical comparison. |
+## What a fresh check does and does not establish
 
-## What can improve the remaining points
+The synthetic browser task checks real inference, section preview, an explicit
+staff override, persistence and shared-seat accounting. It does not establish
+general new-semester input preparation, live-service availability or historical
+accuracy. Automated CI is evidence of reproducibility, not a fabricated staff
+endorsement or human review sign-off.
 
-**Criterion 4:** test the standalone policy first as a simpler replacement
-candidate under the agreed priority order. Report preference and exact-section
-trade-offs alongside access and balance.
+The new original-source audit directly supports recurring recorded workload.
+Source-form counts differ from cleaned model-request counts and are labeled as
+such. Three-day turnaround remains department testimony. Recommendation runtime
+does not equal staff labor saved.
 
-**Criterion 5:** provide a cutoff-stamped evaluation cohort with evidence showing
-which schedules, room/enrollment facts and inputs were available before decisions.
-Keep that final evaluation separate from model/policy selection. Rewording the
-inspected Fall archive cannot create this evidence retroactively. Department
-verification is valuable and documented, but is not relabelled as a new blind test.
-
-**Criterion 13:** give the authorized grader repository access plus the separately
-prepared private reviewer packet, then retain their successful rerun receipt.
-The public guide, code, settings, aggregate results and hashes are on the final
-branch/main; student-level schedules and inputs are deliberately outside Git.
-A clean project self-check does not invent an external reviewer's sign-off.
-
-The real flag -> staff correction -> rerun demonstration remains deferred and
-should be shown in the presentation if available. Existing controlled recovery
-tests are useful evidence but do not pretend to be that departmental interaction.
-Neither a 55/55 guarantee nor a numeric staff labor saving is supported.
+The inspected Fall archive remains retrospective. No wording change or rerun
+creates an untouched test. Keep the recorded result and use the
+[prospective protocol](PROSPECTIVE_COMPARISON.md) for the next authorized cohort.
