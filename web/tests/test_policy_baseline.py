@@ -112,6 +112,9 @@ def test_standalone_assignment_never_executes_allocator_or_tree(monkeypatch):
 
     def prepare_inventory(*args, **kwargs):
         assert demo_tree.explain({}) == ("new section", [])
+        _, checks = demo_tree.explain({})
+        checks.append({"label": "guard on only this request"})
+        assert demo_tree.explain({}) == ("new section", [])
         response = pr70.subprocess.run(["must-be-intercepted"], input=json.dumps(payload))
         assert json.loads(response.stdout)["proposals"] == []
         return {"recommendations": {"7": "new section"},

@@ -27,7 +27,7 @@ def policy_baseline(term, roster, artifact, prepared, balances, pools):
         captured.update(json.loads(kwargs["input"]))
         return SimpleNamespace(returncode=0, stdout='{"proposals":[],"staff_review":{}}')
 
-    with patch.object(demo_tree, "explain", return_value=("new section", [])), \
+    with patch.object(demo_tree, "explain", side_effect=lambda *_: ("new section", [])), \
             patch.object(demo_tree, "explanation_bullets", return_value=[]), \
             patch.object(demo_tree, "section_balances", return_value=(balances, pools)), \
             patch.object(pr70.subprocess, "run", side_effect=capture):
