@@ -11,8 +11,8 @@ Earlier models, allocation policies and result sets are [experiments](experiment
 For the 35-point team review, start with [Team review](final/TEAM_REVIEW.md).
 For the agent assessment, use the [grader's first-ten-minutes guide](final/GRADER_GUIDE.md).
 See the [team contribution record](final/TEAM_CONTRIBUTIONS.md) for member-by-member attribution.
-The [strict provisional self-audit](final/GRADING_REVIEW.md) separates verified
-evidence from the remaining point-of-use and independent-access checks.
+The [verified-versus-open evidence list](final/GRADING_REVIEW.md) separates checks
+backed by committed receipts from checks that still need a reviewer or private access.
 
 ## Final selected system
 
@@ -21,6 +21,13 @@ evidence from the remaining point-of-use and independent-access checks.
 The allocator preserves the predictor's classification and enforces verified
 shared-room capacity and timetable constraints. Department staff retain control;
 the system never writes official registrations automatically.
+
+**Website model vs. recommendation.** The website runs the frozen 10-input tree so
+the Fall results stay reproducible; the recommendation for the next release is the
+3-input tree (PR #90, [input-set decision](final/INPUT_SET_DECISION.md)). The
+standalone capacity policy runs in the same prospective trial and is considered
+before either tree if it leads on access and balance and passes the safety checks
+([prospective protocol](final/PROSPECTIVE_COMPARISON.md)).
 
 Final Fall result: **188 requests / 145 students; 150 new suggestions + 8 existing
 confirmations = 158 supported requests; 30 unresolved staff reviews**. Exact

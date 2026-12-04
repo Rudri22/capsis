@@ -36,3 +36,10 @@ does not equal staff labor saved.
 The inspected Fall archive remains retrospective. No wording change or rerun
 creates an untouched test. Keep the recorded result and use the
 [prospective protocol](PROSPECTIVE_COMPARISON.md) for the next authorized cohort.
+
+The acceptance order was recorded after Fall results had been inspected.
+Archive decision timestamps cannot establish turnaround. A real staff
+flag/correction/rerun interaction remains separate from the controlled recovery
+checks, and the subgroup handoff concentration is identified rather than mitigated.
+The [dependency-free tree check](../scripts/check_tree_offline.py) additionally
+reruns committed synthetic examples without Django or private data.

@@ -263,7 +263,7 @@
   "verification_status": "Source consistency, original workload-source audit, fresh synthetic failure/recovery and browser CI are separately documented. Independent historical replay and untouched final evaluation remain separate checks.",
   "release_entry": "final/README.md",
   "grader_entry": "final/GRADER_GUIDE.md",
-  "provisional_self_assessment": "final/GRADING_REVIEW.md",
+  "verified_and_open_checks": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
   "grade_status": "No awarded grade. See final/GRADING_REVIEW.md for evidence and open verification checks.",
   "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",

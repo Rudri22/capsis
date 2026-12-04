@@ -14,6 +14,8 @@ ten-input tree; the three-input default is a next-release decision.
 1. **Inspect integrity.** From the repository root, run
    `python scripts/check_final_release.py` and `python scripts/check_review_evidence.py`.
    These check source/results consistency; they do not independently rerun Fall.
+   `python scripts/check_tree_offline.py` additionally executes the frozen tree
+   and capacity rule on committed synthetic cases using only the standard library.
 2. **Complete one fresh task.** Run
    `docker compose -f compose.grader.yml run --rm --build --service-ports review`.
    Use the generated local login. Generate decisions, open EECE 490, then Review.
