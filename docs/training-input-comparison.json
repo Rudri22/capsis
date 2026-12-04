@@ -1,0 +1,65 @@
+{
+  "scope": "Matched training-only development comparison; no Fall rows or outcomes read.",
+  "requests": 930,
+  "students": 470,
+  "fold_sizes": [
+    186,
+    186,
+    186,
+    186,
+    186
+  ],
+  "recipe": "Five grouped stratified folds; fold-local encoder; depth 5, leaf 5, seed 0.",
+  "sklearn_version": "1.9.1",
+  "source_sha256": {
+    "training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
+    "training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135"
+  },
+  "results": {
+    "three": {
+      "inputs": [
+        "asked_room_seats_left_at_open",
+        "clash_free_alternatives",
+        "course_unmet_room"
+      ],
+      "matches": 631,
+      "balanced_accuracy": 0.5493865753805445,
+      "fold_matches": [
+        137,
+        124,
+        116,
+        127,
+        127
+      ]
+    },
+    "ten": {
+      "inputs": [
+        "major",
+        "class_level",
+        "submit_rank",
+        "course_total_requests_per_seat",
+        "asked_fill_rank",
+        "asked_room_seats_left_at_open",
+        "course_unmet_room",
+        "requested_crn_requests",
+        "higher_priority_competitors",
+        "clash_free_alternatives"
+      ],
+      "matches": 628,
+      "balanced_accuracy": 0.5419966458800303,
+      "fold_matches": [
+        132,
+        122,
+        131,
+        124,
+        119
+      ]
+    }
+  },
+  "three_minus_ten_agreement_pp": 0.3225806451612903,
+  "paired_student_bootstrap_95_percent_pp": [
+    -2.2951447429780822,
+    2.883848550101709
+  ],
+  "limit": "Category agreement only; does not select a deployed allocator or prove access."
+}

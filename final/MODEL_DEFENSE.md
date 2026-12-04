@@ -37,6 +37,28 @@ python .local/team-review-case/manage.py shell -c "exec(open('web/scripts/verify
 
 ## What we say if asked whether rules can do the job
 
+### Three inputs versus ten on earlier terms
+
+In a matched five-fold test across 930 earlier-term requests, the three-input
+tree matched 631 labels (67.8%, balanced accuracy 54.9%). The ten-input tree
+matched 628 (67.5%, balanced accuracy 54.2%). Both used the same student-grouped
+folds, fold-local encoding and tree settings. The script reads no Fall cases.
+The paired difference was +0.32 percentage points (three minus ten), with a
+student-bootstrap 95% interval from -2.30 to +2.88 points.
+The three-input tree is the simpler learned candidate to test prospectively.
+Category agreement alone cannot decide which complete system best supports
+course access, balance and preferences. The frozen deployment remains the
+reference for that comparison.
+
+[Aggregate training result](../docs/training-input-comparison.json) · [Reproduction script](../model/scripts/compare_training_input_sets.py)
+
+Run with the pinned selected-release model environment and trusted private baseline
+inputs:
+
+```text
+python model/scripts/compare_training_input_sets.py --baseline PRIVATE_PACKET/baseline --output NEW_RESULT.json
+```
+
 > A simple rule that assigns the first fitting seat can concentrate students in one section. That risk motivates joint allocation. A capacity policy can also allocate jointly, and our historical standalone policy supported 160 requests with a smaller occupancy gap than CAP-SIS. That makes it a credible alternative. The tree earns its place in the current supervised release by providing an inspectable recommendation and preserving more preferences in this replay. The equal-input comparison also shows a gain over a specific three-input rule. Under our access-first priorities, the standalone policy is the first replacement candidate to test on a fresh cohort.
 
 In the same retrospective Fall cohort, the **three-input learned control tied CAP-SIS at 158 supported requests**, with a smaller occupancy gap (**28.01 vs. 28.68 pp**) and fewer exact department section matches (**91 vs. 101**). The **standalone capacity policy** supported **160**, with **24.73 pp** imbalance and **90** exact matches. The results support testing simpler approaches and do not settle whether all ten inputs are needed or whether ML is required to allocate seats safely. [All controls side by side](TEAM_REVIEW.md#would-a-simpler-method-be-enough)

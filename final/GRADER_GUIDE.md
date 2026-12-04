@@ -21,9 +21,23 @@ python scripts/check_review_evidence.py
 Both should pass. These check integrity and consistency, not an awarded grade.
 [manifest.json](manifest.json) pins the model, policy and release artifacts.
 
+[Open review checks](OPEN_REVIEW_CHECKS.md) records what still needs direct evidence and how to collect it.
+
 ## One representative interface task
 
-Use Python 3.12 and `web/requirements-reproduction.txt`. From the repository root:
+With Docker and the Compose plugin, run this from the repository root:
+
+```text
+docker compose -f compose.grader.yml run --rm --build --service-ports review
+```
+
+Open the printed local URL and sign in with the generated synthetic login. Follow
+the browser steps below, then press Enter in the terminal to verify the saved
+decision. Keep the printed verification output for your review. Each run starts
+with an empty temporary database and uses no departmental records.
+
+Without Docker, use Python 3.12 and install `web/requirements-reproduction.txt`.
+From the repository root:
 
 ```text
 python web/scripts/prepare_review_task.py --output .local/my-new-grader-task
@@ -40,7 +54,8 @@ until a section is selected. Preview section 2, then deliberately approve sectio
 Expected: the original tree/allocator suggestion stays unchanged, the staff
 agreement persists, and the shared physical balance decreases **7 -> 6** across
 both EECE 490 and 690. Initial enrollment stays 25 + 8; no registration is created.
-Verify stored state:
+The Docker command verifies stored state when you press Enter. For the Python
+setup, use a second terminal:
 
 ```text
 python .local/my-new-grader-task/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"

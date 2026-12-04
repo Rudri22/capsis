@@ -23,7 +23,8 @@
       "evidence": [
         "docs/application-problem-evidence.txt",
         "docs/grading-metrics.json",
-        "final/STAKEHOLDER_EVIDENCE.md"
+        "final/STAKEHOLDER_EVIDENCE.md",
+        "final/OPEN_REVIEW_CHECKS.md"
       ],
       "verified_result": "188 requests / 145 students; department-reported several-day turnaround; real staff feedback reported by user.",
       "qualification": "The team relays staff testimony and the qualitative time-saving endorsement. The synthetic workflow and measured recommendation runtime are separately reproducible. A written sign-off and a measured change in active handling time are unavailable.",
@@ -80,10 +81,11 @@
         "experiments/model-studies/Retrospective capacity diagnostics/input-control.json",
         "experiments/model-studies/Retrospective capacity diagnostics/complete-rerun.json",
         "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json",
-        "final/MODEL_DEFENSE.md"
+        "final/MODEL_DEFENSE.md",
+        "docs/training-input-comparison.json"
       ],
       "verified_result": "The selected pipeline beats requested-only handling, but the historical three-input tree ties its access and a stronger standalone rule supports 160. Extra fields/ML are not proven necessary.",
-      "qualification": "The equal-input diagnostic isolates learning against one specific rule. The stronger standalone policy merits the first prospective replacement evaluation under the access-first priority.",
+      "qualification": "Earlier-term grouped validation: 631/930 matches for three inputs, 628/930 for ten. The paired interval includes zero. The simpler tree is a candidate for prospective evaluation of the complete system.",
       "achievement": "Separated the value of learning from the available inputs",
       "why_it_matters": "The control changes the recommendation: retain the frozen study release, report its trade-offs and investigate the simpler candidate before changing the deployment."
     },
@@ -94,7 +96,8 @@
       "evidence": [
         "docs/criterion5-evidence.txt",
         "docs/data-validity-check.txt",
-        "docs/data-split-audit.json"
+        "docs/data-split-audit.json",
+        "final/OPEN_REVIEW_CHECKS.md"
       ],
       "verified_result": "930 earlier-term fitting requests; 188 Fall requests; zero request overlap; no identity input; 13 target interpretations traced.",
       "qualification": "Fall fitting separation is verified. The dated record establishes retrospective use and prior inspection while the system evolved. Testing-only intent is team-reported, and archived starting occupancy is reconstructed.",
@@ -147,7 +150,8 @@
         "docs/criterion8-constraint-experiment.txt",
         "docs/criterion8-constraint-results.json",
         "docs/allocation-policy-evidence.json",
-        "final/STAKEHOLDER_EVIDENCE.md"
+        "final/STAKEHOLDER_EVIDENCE.md",
+        "final/OPEN_REVIEW_CHECKS.md"
       ],
       "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms.",
       "qualification": "The team relayed professor acceptance. Written confirmation and a real staff correction remain open.",
@@ -178,7 +182,8 @@
         "docs/criterion10-ui-receipt.json",
         "web/scripts/prepare_review_task.py",
         "web/scripts/verify_review_task.py",
-        "final/STAKEHOLDER_EVIDENCE.md"
+        "final/STAKEHOLDER_EVIDENCE.md",
+        "compose.grader.yml"
       ],
       "verified_result": "Fresh synthetic browser task under final policy: actual tree/allocator, disabled/selected Agree, staff override, persisted reload; all 12 stored-state checks pass.",
       "qualification": "Synthetic new database using walkthrough activation; external services not tested. Grader completes their own task; arbitrary-semester inference is not demonstrated.",
@@ -227,7 +232,8 @@
         "docs/reviewer-reproduction.txt",
         "scripts/reproduce_fall.py",
         "docs/allocation-policy-evidence.json",
-        "final/TEAM_CONTRIBUTIONS.md"
+        "final/TEAM_CONTRIBUTIONS.md",
+        "final/OPEN_REVIEW_CHECKS.md"
       ],
       "verified_result": "Current analysis/runtime reproduced from clean source 828e43c: summary, all course/CRN distributions and known-timetable checks match in a new environment/database.",
       "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
