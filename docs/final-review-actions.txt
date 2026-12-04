@@ -29,8 +29,8 @@ No repository visibility or sharing permissions were changed by this check.
 3. Obtain the authorized private pseudonymized packet from the team and run
    docs/reviewer-reproduction.txt from a clean checkout. Keep the grader/agent's
    actual receipt. The existing receipt is a project clean-environment check.
-4. Review the stakeholder evidence register. Direct written approval and paired
-   staff timings remain open.
+4. Review the professor’s approval quoted in the stakeholder evidence register.
+   Paired staff timings remain open.
 5. Each member supplies their contribution and defends a measured design choice.
    Instructor team review (35) and individual defense (10) remain separate.
 

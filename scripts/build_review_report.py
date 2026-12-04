@@ -127,9 +127,9 @@ add("Tree-category agreement is 127/188 against interpreted targets versus 128/1
 add("Verification and handoff", "ReviewHeading")
 add("The grader still completes their fresh UI task and independent rerun using "
     "authorized access. See docs/final-review-actions.txt and final/TEAM_CONTRIBUTIONS.md.")
-add("The team relayed professor acceptance of the snapshot and staff-handoff "
-    "constraint, department verification of decision-time inputs, feedback on "
-    "the output, and staff use. Written approval and paired staff timings remain open.")
+add("The professor's quoted approval covers department-exported snapshots and "
+    "staff handoff when evidence is missing, inconsistent or uncertain. The team "
+    "also relayed department feedback and staff use. Paired staff timings remain open.")
 add("The split audit verifies zero Fall requests in tree fitting. The team also used "
     "Fall for retrospective evaluation and allocation-policy diagnostics. The replay "
     "reconstructs starting occupancy. A prospective evaluation remains open.")

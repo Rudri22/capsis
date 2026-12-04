@@ -144,7 +144,7 @@
     {
       "id": 8,
       "title": "Approved constraint",
-      "claim": "Reported professor approval plus measured partial/all-room evidence-loss trade-off.",
+      "claim": "The professor approved official department-exported snapshots and required handoff for missing, inconsistent or uncertain critical evidence.",
       "evidence": [
         "docs/operating-constraint-evidence.txt",
         "docs/criterion8-constraint-experiment.txt",
@@ -155,7 +155,7 @@
         "docs/archived-schedule-correction-audit.json"
       ],
       "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms. Three archived corrections exposed two timing holds and one missing preference; no added placements.",
-      "qualification": "The team relayed professor acceptance. Written confirmation and a real staff correction remain open.",
+      "qualification": "Approval wording was supplied by the team on 4 December. The original message is outside the repository. The schedule-correction audit is an archived-source replay.",
       "achievement": "Found the operating boundary through evidence",
       "why_it_matters": "Partial and complete room-evidence loss quantify how much automation remains safe. The result gives staff a concrete rule for continued use, escalation and recovery."
     },
@@ -250,7 +250,7 @@
   "grader_entry": "final/GRADER_GUIDE.md",
   "provisional_self_assessment": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
-  "grade_status": "Conservative estimate 44.8/55; 48.2/55 if the reviewer completes both independent checks.",
+  "grade_status": "Conservative estimate 46.5/55; 49.9/55 if the reviewer completes both independent checks.",
   "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",
   "baseline_revision": "Headline comparison includes the requested-only reference and the separate stronger standalone capacity policy; original run receipts retained.",
   "verified_main_ci": {
