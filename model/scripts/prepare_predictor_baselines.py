@@ -68,6 +68,9 @@ def main():
         inputs = inputs[fields]
     frozen = [score(artifact, inputs.loc[ref]) for ref in references]
     recipes = {}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from capsis_model.capacity_rule import INPUTS as CAPACITY_INPUTS
+    from capsis_model.capacity_rule import capacity_rule
 
     def fit_predict(name, columns, model, threshold=False):
         encoder = Encoder().fit(train, columns)
@@ -103,6 +106,16 @@ def main():
     predictions["Per-course majority + allocator"] = list(
         fall.loc[references, "course"].map(modal).fillna("requested section"))
     predictions["Always requested + allocator"] = ["requested section"] * len(references)
+    predictions["Capacity rule + allocator"] = [capacity_rule(inputs.loc[ref]) for ref in references]
+    recipes["Capacity rule + allocator"] = {
+        "inputs": list(CAPACITY_INPUTS), "fitted_parameters": False,
+        "rule": "Requested if opening room is positive or unknown; otherwise another "
+                "if a clash-free alternative exists; otherwise new-section review "
+                "if unmet room demand is positive/unknown, else rejection review.",
+        "boundaries": "Natural zero and positive-count tests; not tuned on Fall",
+        "unknown_occupancy": "Retain requested preference; downstream evidence checks still apply",
+        "provenance": "Independent implementation; unavailable commit ea7482e was not applied",
+    }
     if args.include_sensitivity:
         for depth, leaf in ((4, 3), (None, 1)):
             name = f"Forest sensitivity depth={depth} leaf={leaf} + allocator"
@@ -129,7 +142,8 @@ def main():
                                    for name, pred in predictions.items()},
               "source_sha256": {str(p): digest(p) for p in (
                   train_path, fall_path, comp_path, args.artifact, args.paired_inputs,
-                  encoder_path)},
+                  encoder_path, Path(__file__).resolve().parents[1] /
+                  "capsis_model/capacity_rule.py")},
               "limits": ["Retrospective comparison; Fall previously inspected.",
                   "Alternative recipes reused, not retuned on this Fall comparison.",
                   "RF/boosting use the current ten inputs; older screenshot used a different input menu.",

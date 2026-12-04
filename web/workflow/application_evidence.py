@@ -132,9 +132,49 @@ def paired_student_interval(first, second, *, draws=2000, seed=0):
     }
 
 
-def grouped_outcomes(rows, *, minimum=10):
+def _group_counts(rows):
+    return {
+        "offers_or_confirmations": sum(row["offered"] for row in rows),
+        "unresolved_reviews": sum(not row["offered"] for row in rows),
+        "exact_department_crn_matches": sum(row["exact_crn"] for row in rows),
+        "standing_guard_cases": sum(row["standing_guard"] for row in rows),
+        "department_accepted": sum(row["department_accepted"] for row in rows),
+        "department_rejected": sum(not row["department_accepted"] for row in rows),
+        "offered_by_both": sum(row["offered"] and row["department_accepted"] for row in rows),
+        "offered_despite_department_rejection": sum(
+            row["offered"] and not row["department_accepted"] for row in rows),
+        "department_accepted_but_unresolved": sum(
+            not row["offered"] and row["department_accepted"] for row in rows),
+        "department_rejected_and_unresolved": sum(
+            not row["offered"] and not row["department_accepted"] for row in rows),
+    }
+
+
+def _group_rate_intervals(members, fields, *, draws, seed):
+    students = defaultdict(list)
+    for row in members:
+        students[row["student"]].append(row)
+    if len(students) < 2:
+        return {field: None for field in fields}
+    blocks = [(len(rows), _group_counts(rows)) for rows in students.values()]
+    samples = {field: [] for field in fields}
+    rng = random.Random(seed)
+    for _ in range(draws):
+        picked = rng.choices(blocks, k=len(blocks))
+        denominator = sum(size for size, _ in picked)
+        for field in fields:
+            samples[field].append(100 * sum(count[field] for _, count in picked) / denominator)
+    for values in samples.values():
+        values.sort()
+    return {field: [values[int(.025 * (draws - 1))], values[int(.975 * (draws - 1))]]
+            for field, values in samples.items()}
+
+
+def grouped_outcomes(rows, *, minimum=10, draws=2000, seed=0):
     if minimum < 10:
         raise ValueError("Shared subgroup reports require at least ten requests per group.")
+    if draws < 1:
+        raise ValueError("Subgroup uncertainty needs positive bootstrap draws.")
     output = {}
     for attribute in ("major", "standing"):
         groups = defaultdict(list)
@@ -146,13 +186,22 @@ def grouped_outcomes(rows, *, minimum=10):
             if len(members) < minimum:
                 suppressed += 1
                 continue
+            counts = _group_counts(members)
             public.append({
                 "group": name, "requests": len(members),
-                "offers_or_confirmations": sum(row["offered"] for row in members),
-                "unresolved_reviews": sum(not row["offered"] for row in members),
-                "exact_department_crn_matches": sum(row["exact_crn"] for row in members),
-                "standing_guard_cases": sum(row["standing_guard"] for row in members),
+                "students": len({row["student"] for row in members}),
+                **counts,
+                "rates_percent": {key: 100 * value / len(members) for key, value in counts.items()},
+                "rate_intervals_95_percent": _group_rate_intervals(
+                    members, counts, draws=draws, seed=seed),
             })
         output[attribute] = {"groups": public, "suppressed_small_groups": suppressed}
     return {"minimum_requests_per_group": minimum, "by": output,
-            "interpretation": "Descriptive rates; not proof of equal eligibility or causal bias."}
+            "uncertainty": {"method": "within-group student-cluster percentile bootstrap",
+                            "draws": draws, "seed": seed,
+                            "estimand": "request-weighted rates on the same group requests",
+                            "single_student_group_interval": None},
+            "interpretation": "Department-paired descriptive rates show disagreements, not "
+                              "their cause. Intervals describe conditional cohort variation; "
+                              "overlap does not establish equality or a significance test. "
+                              "Small student-cluster counts limit uncertainty estimates."}
