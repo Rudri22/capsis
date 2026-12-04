@@ -2,10 +2,9 @@ CAP-SIS - OPERATING CONSTRAINT EVIDENCE ADDENDUM
 Recorded 3 December 2026; supersedes the claim that the boundary is unknown.
 
 LATEST APPROVAL AND MEASUREMENT UPDATE
-On 3 December the project user explicitly confirmed the professor accepted this
-as the operating constraint: CAP-SIS works from department-exported snapshots,
-with missing critical evidence sent to staff. This is approval relayed by the
-project user, not an independently obtained written approval. No approver name
+On 3 December the team relayed the professor's explicit acceptance of the
+operating constraint: CAP-SIS works from department-exported snapshots,
+with missing critical evidence sent to staff. Written approval is unavailable. No approver name
 or original approval date was provided. It supersedes the earlier awareness-only
 and pending-approval statements below and in the retained proposal.
 
@@ -32,7 +31,7 @@ without room evidence. See docs/unresolved-fall-audit.json. A real staff
 correction or written approval is still open.
 
 EARLIER STAKEHOLDER CONFIRMATION (SUPERSEDED AS TO APPROVAL STATUS)
-The project user reports that the department knows and agrees with the data
+The team reports that the department knows and agrees with the data
 boundary and that the professor is aware of it. The intended operating workflow
 is to close intake, export current official departmental records, and evaluate
 requests against that decision-time snapshot. Direct university API integration
@@ -41,7 +40,7 @@ invented; awareness is recorded separately from explicit rubric approval.
 
 REAL DIFFICULT CASES REPORTED BY THE PROJECT USER
 The departmental records contain missing schedules and room capacities written
-as question marks. The user reports that CAP-SIS identified and flagged these
+as question marks. The team reports that CAP-SIS identified and flagged these
 cases, handing insufficient-evidence requests to authorized staff rather than
 assuming missing facts, automatically rejecting students, or offering unverified
 seats. These are reported observations of actual departmental data, not invented
@@ -70,12 +69,10 @@ because the underlying records came from the department. The intended live
 workflow is valid; the historical evaluation retains its documented caveat.
 
 EARLIER CRITERION 8 SELF-ASSESSMENT
-FOLLOW-UP FLAG - DEFERRED AT USER REQUEST, 3 DECEMBER 2026
-The user will show the real flagged cases later. Keep this item pending in the
-project checklist; do not block the next criterion or treat this as completed.
+REAL STAFF CORRECTION FOLLOW-UP
+A real flagged case with a recorded staff correction remains an open check.
 When supplied, record: input defect -> system flag/refusal -> authorized staff
 correction -> rerun outcome, plus affected and unresolved request counts.
-No scheduled notification was requested.
 
 Provisional supported evidence: 3/5, conditional on the professor accepting the
 documented boundary as the rubric's approved operating constraint. This revises

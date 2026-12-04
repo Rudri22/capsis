@@ -17,8 +17,9 @@ MODEL CHOICE AND BASELINES
 Learned predictors share assignment/safety; the naive requested-only reference has no allocator. Our tree supports
 158 courses / 30 reviews, compared with previous base tree 142/46, forest 137/51,
 boosting 135/53, always-requested 133/55, per-course majority 120/68, and random
-20-seed mean 107.85/80.15. The selected system leads those original configurations; stronger archived controls remain competitive. Neither is best on every metric. The original 26 solves completed and passed supplied
-physical/timetable checks. The frozen deployed tree was not refitted or replaced.
+20-seed mean 107.85/80.15. The separate standalone capacity policy led on
+course access and balance at 160/28 and 24.73 percentage points. CAP-SIS honored
+more section preferences and matched more exact department CRNs. The frozen deployed tree was not refitted or replaced.
 See final/results/baselines/Comparison.txt and results.json for recipes and limits.
 
 WHERE TO VERIFY THE THIRTEEN APPLICATION CRITERIA
@@ -30,7 +31,7 @@ states the achievement, result, qualification and exact source/evidence paths.
 4. Model design: final/results/baselines/ and the archived retraining-candidate study.
 5. Data/test validity: docs/data-validity-check.txt; docs/data-split-audit.json.
 6. Student-facing outcomes: final/results/fall/results.json.
-7. Failure and recovery: docs/failure-recovery-audit.json (158 -> 148 -> 158).
+7. Failure and recovery: docs/criterion7-failure-analysis.txt and docs/unresolved-fall-audit.json.
 8. Operating constraint: docs/criterion8-constraint-results.json (158 -> 103 -> 8 -> 158).
 9. Responsible ML: docs/responsible-ml-evidence.txt and capacity/approval tests.
 10. Working application: docs/criterion10-working-application.txt and stored UI receipt.

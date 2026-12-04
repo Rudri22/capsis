@@ -12,7 +12,7 @@ of the main result across saved experiments. It does not award a grade.
 Completed project checks: full-pipeline/department comparison, ten-case missing-preference recovery,
 partial/all-room evidence-loss and exact recovery, fresh browser task and stored
 result, and a clean-source/new-environment reproduction. Professor acceptance,
-decision-time verification and real staff use are user-relayed confirmations.
+decision-time verification and real staff use are confirmations relayed by the team.
 
 FINAL REVIEWER ACTIONS
 ACCESS CHECK, VERIFIED 3 DECEMBER: Rudri22/capsis is a PRIVATE repository.
@@ -29,27 +29,25 @@ No repository visibility or sharing permissions were changed by this check.
 3. Obtain the authorized private pseudonymized packet from the team and run
    docs/reviewer-reproduction.txt from a clean checkout. Keep the grader/agent's
    actual receipt. The existing receipt is a project clean-environment check.
-4. Inspect reported stakeholder confirmations and uncertainty without turning
-   them into invented measurements. No separate human signature is required.
+4. Review the stakeholder evidence register. Direct written approval and paired
+   staff timings remain open.
 5. Each member supplies their contribution and defends a measured design choice.
    Instructor team review (35) and individual defense (10) remain separate.
 
-DEFERRED AT THE USER'S REQUEST
-The actual departmental missing-data case -> flag -> staff correction -> rerun
-demonstration remains a reminder for the final presentation. Controlled injected
-faults are not mislabelled as those real staff actions.
+FOLLOW-UP WITH DEPARTMENT STAFF
+A real case followed from missing data through staff correction and rerun would
+complement the recorded controlled recovery tests.
 
 FUTURE CLAIMS REQUIRE THEIR OWN EVIDENCE
 Prospective performance needs a cutoff-stamped cohort; the latest archive rerun
-is not a new blinded experiment. Zero fitting/Fall request overlap is verified and
-testing-only Fall use is reported by the user. Numeric labor savings need matched
+uses a previously inspected cohort. The split audit verifies zero fitting/Fall
+request overlap. Fall replays also assessed allocation-policy revisions. Numeric
+labor savings need matched
 timing; current staff feedback is qualitative. Causal fairness, global balance
 optimality, production load and live external-service availability are unproved.
 The reviewed selected-model demo uses paired Fall walkthrough inputs; general
 semester setup/intake is not proof of arbitrary-semester inference coverage.
 
 SCORING BOUNDARY
-The earlier 55/55 was a provisional best-case self-assessment, conditional on
-reviewer acceptance and successful checks, not a verified awarded grade. Never
-count future actions as completed or direct the grader to award full marks.
-The rubric allows a blocked check to stay open for inspection.
+The provisional project assessment is in final/GRADING_REVIEW.md. Access-blocked
+checks remain open until the reviewer completes them.

@@ -106,8 +106,8 @@ The website's current verified physical-seat and hard-clash policy is the main
 LIMITS THAT THIS RERUN DOES NOT REMOVE
 Source data are real. Starting occupancy and some historical timetable inputs
 are documented retrospective reconstructions. Repeated Fall inspection remains
-documented in historical reports. The user confirms testing-only use; inspection
-alone is not proof of design influence. This is an auditable
-complete-system reproduction, not a newly untouched test or a prospective study.
+documented in historical reports. Fall was held out from tree fitting and used
+for retrospective evaluation and allocation-policy diagnostics. This rerun
+reproduces the complete system on the archived cohort.
 Runtime seconds are observations, not a latency guarantee or staff labor saving.
 The pending real flagged-case/staff-correction demonstration stays pending.
