@@ -124,17 +124,19 @@
     {
       "id": 7,
       "title": "Failure analysis",
-      "claim": "Tested missing-preference cause and recovery on ten cases across ten courses.",
+      "claim": "Diagnosed all 18 no-section cases and tested a targeted residual-capacity intervention.",
       "evidence": [
         "docs/criterion7-failure-analysis.txt",
         "docs/failure-recovery-audit.json",
         "web/tests/test_failure_recovery_audit.py",
-        "docs/allocation-policy-evidence.json"
+        "docs/allocation-policy-evidence.json",
+        "docs/unresolved-fall-audit.json",
+        "web/scripts/audit_unresolved_fall.py"
       ],
-      "verified_result": "Ten suggestions -> zero -> ten after restoring preferences. Whole-cohort totals are in the fresh failure-recovery receipt.",
-      "qualification": "Controlled evidence loss is not real missing-data prevalence or a recorded staff correction.",
-      "achievement": "Demonstrated recovery, not just detection",
-      "why_it_matters": "A controlled experiment across ten courses shows why missing preferences block reliable placement and proves that restoring evidence recovers the original suggestions without relaxing safeguards."
+      "verified_result": "Three of 18 could be placed together if authorized outside the predicted category, preserving all 150 baseline proposals; 15 remain unresolved. Preference restoration separately recovers ten of ten.",
+      "qualification": "Residual-capacity counterfactual using real archived cases. Additional offers require evidence or permission. No private case identifiers or real approvals are published.",
+      "achievement": "Measured the cause and limits of recovery",
+      "why_it_matters": "Staff can distinguish compatibility, exhausted resources, and category restrictions, then prioritize requests with a potentially feasible alternative."
     },
     {
       "id": 8,

@@ -19,10 +19,17 @@ controlled intervention in a disposable replay, not claimed live missing-data
 prevalence or a recorded staff correction.
 
 CURRENT SELF-ASSESSMENT
-Provisional 5/5: reported explicit approval plus measured difficult conditions,
-exact recovery and a concrete usefulness boundary. Retain the supplementary real
-flagged-case demonstration below as deferred. The following 3/5 assessment is the
-historical state before this approval confirmation and full-pipeline experiment.
+Conservative 3/5 pending direct approval evidence and a stronger operating
+trade-off test. The team reports explicit acceptance. The room-loss experiment
+measures the effect of missing data and verifies exact recovery.
+
+A complementary probe on 18 unresolved Fall requests kept the uploaded evidence
+and all 150 original proposals fixed. Three had jointly workable alternatives if
+staff and the student authorized a section outside the recommended category.
+Fifteen remained unresolved. This bounds the value of staff follow-up under the
+same snapshot and hard checks, beyond the automatic refusal to place students
+without room evidence. See docs/unresolved-fall-audit.json. A real staff
+correction or written approval is still open.
 
 EARLIER STAKEHOLDER CONFIRMATION (SUPERSEDED AS TO APPROVAL STATUS)
 The project user reports that the department knows and agrees with the data

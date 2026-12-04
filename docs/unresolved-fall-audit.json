@@ -1,0 +1,15 @@
+{
+  "unresolved_reason": "No proposed section under the supplied constraints; review seat capacity and alternatives.",
+  "cases": 18,
+  "baseline_new_proposals_preserved": 150,
+  "first_blocking_stages": {
+    "no_option_after_website_preflight": 9,
+    "permitted_options_had_no_starting_place": 3,
+    "compatible_resources_consumed_by_joint_plan": 4,
+    "no_option_in_tree_category": 2
+  },
+  "possible_only_outside_tree_category_after_baseline": 3,
+  "jointly_feasible_with_hypothetical_staff_and_student_permission": 3,
+  "remaining_cases": 15,
+  "scope": "Diagnostic on residual resources. Model predictions, actual permissions and registrations stayed unchanged."
+}

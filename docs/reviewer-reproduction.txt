@@ -51,9 +51,18 @@ The selected system stays 158 / 30 / 101. Compare to requested-only.json and the
 base/settings tables. No global-optimality or isolated ML-benefit claim is made.
 The stronger rule, old capacity rule and three-input learned control remain under
 experiments/model-studies/Retrospective capacity diagnostics/. To replay the
-stronger rule use --include-policy-rule separately; it is not the main reference.
+stronger rule shown in the headline table use --include-policy-rule separately.
 audit_pipeline_evidence regenerates department-paired groups and whole-student
 intervals. Keep private records/predictions outside Git. Fall remains retrospective.
+
+UNRESOLVED ASSIGNMENT FOLLOW-UP
+Using the reproduction environment's Python, set DJANGO_SETTINGS_MODULE to
+config.settings, DATABASE_URL to the isolated replay SQLite database and
+SECRET_KEY to a local value. From the repository root run:
+  python web/scripts/audit_unresolved_fall.py --prepared-inputs ABS_PRIVATE_CORE/inputs.json --output ABS_NEW_AGGREGATE_JSON
+Compare with docs/unresolved-fall-audit.json. The probe keeps all 150 original
+proposals unreassigned and measures what another category might allow on the
+remaining verified resources. The output contains aggregate counts only.
 
 WHAT THE PACKET REPRODUCES
 It recreates the selected website comparison from normalized archived facts,
