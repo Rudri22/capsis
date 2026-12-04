@@ -6,7 +6,7 @@ Use this page to **see the application, run a fresh case, and trace one design d
 
 EECE staff described comparing records, prerequisites, seat availability, and timetable conflicts before replying to capacity requests. They estimated that the process can take several days. CAP-SIS brings the requests into a course list. For each request, staff can see the recommendation alongside the student's timetable, preview a section, decide, record a reason, and export completed decisions. An EECE staff member tried the workflow and expected it to save time. Handling time was not measured. [Department workflow and feedback](../docs/application-problem-evidence.txt)
 
-On the 188-request Fall replay, CAP-SIS supported **158 requests** (150 new proposals and eight existing-registration confirmations) and left **30 unresolved**. The requested-only reference supported **133** and left **55 unresolved**. The department granted **181**. CAP-SIS added zero room-capacity violations and zero known timetable clashes in the supplied data. The stronger historical capacity rule supported **160**, so the result shows a benefit over requested-only handling and leaves a credible simpler alternative for future testing. [Final Fall results](results/fall/README.md) · [Baselines and stronger control](results/baselines/Comparison.txt)
+On the 188-request Fall replay, CAP-SIS supported **158 requests** (150 new proposals and eight existing-registration confirmations) and left **30 unresolved**. The requested-only reference supported **133** and left **55 unresolved**. That is 25 fewer requests for staff to resolve without a proposal. Staff still review every final decision. The gain in course access was 13.3 percentage points, with a paired student-bootstrap interval of 8.3 to 18.9 points. The department granted **181**. CAP-SIS added zero room-capacity violations and zero known timetable clashes in the supplied data. The stronger historical capacity rule supported **160**, so the result shows a benefit over requested-only handling and leaves a credible simpler alternative for future testing. [Final Fall results](results/fall/README.md) · [Baselines and stronger control](results/baselines/Comparison.txt)
 
 ## Depth: keep the tree, enforce shared capacity downstream
 
@@ -36,9 +36,18 @@ From a second terminal using the same virtual environment, check the saved resul
 python .local/team-review-case/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"
 ```
 
-**Challenge it.** When room evidence is withheld, the controlled Fall check drops from 158 supported requests to 103 with ten room confirmations withheld. With all confirmed room limits withheld, the system keeps eight existing confirmations and makes zero new suggestions. Restoring the evidence restores the original 158 outcomes and section choices. The [recovery report](../docs/criterion8-constraint-results.json) provides the inputs and expected results.
+**Challenge it.** What if room confirmation changes between recommendation and approval? Run this on a second fresh synthetic database:
 
-**Inspect limits and reproduce Fall.** The department supplied and helped verify the evaluation records, as reported by the team. The archive replay reconstructs starting occupancy. Academic eligibility still requires staff judgment. The independent historical rerun needs the separately authorized pseudonymized packet. The public evidence and fresh synthetic task can be inspected without that packet. [Data validity](../docs/data-validity-check.txt) · [Reproduction guide](GRADER_GUIDE.md#trace-every-criterion-and-reproduce-the-result)
+```text
+python web/scripts/prepare_review_task.py --output .local/team-review-challenge
+python .local/team-review-challenge/manage.py shell -c "exec(open('web/scripts/challenge_team_review.py').read())"
+```
+
+This calls the real Django endpoints using the frozen model and allocator. It marks the requested room uncertain after generation, attempts the approval, then restores confirmation and submits the approval twice. Expected: approval is refused while room evidence is missing, an unfinished export returns 409, and two submissions after restoration reserve one seat. The completed Excel file contains the requested CRN, granted CRN, and note. Official registration and the original recommendation remain unchanged. [Runnable challenge](../web/scripts/challenge_team_review.py) · [Verified result](results/team-review-challenge.json)
+
+The separate controlled Fall check falls from **158 to 103** with ten room confirmations withheld. With all room limits withheld, it retains eight existing confirmations and proposes no new seats. Restoring the room evidence brings back the original 158 outcomes and section choices. [Fall recovery report](../docs/criterion8-constraint-results.json)
+
+**Inspect limits and reproduce Fall.** The department supplied and helped verify the evaluation records, as reported by the team. The archive replay reconstructs starting occupancy. Academic eligibility still requires staff judgment. The independent historical rerun needs the separately authorized pseudonymized packet. The aggregate evidence and fresh synthetic task can be inspected without that packet. [Data validity](../docs/data-validity-check.txt) · [Reproduction guide](GRADER_GUIDE.md#trace-every-criterion-and-reproduce-the-result)
 
 ## Work completed
 

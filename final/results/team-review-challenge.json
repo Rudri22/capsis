@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "all_checks_passed": true,
+  "original_recommendation": "another section",
+  "unconfirmed_room_blocked_approval": true,
+  "incomplete_export_status": 409,
+  "capacity_after_one_agreement": 6,
+  "duplicate_approval_added_reservations": 0,
+  "completed_export_status": 200,
+  "requested_crn": "99001",
+  "given_crn": "99001",
+  "department_note_verified": true,
+  "official_registration_unchanged": true
+}
