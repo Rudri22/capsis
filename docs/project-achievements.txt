@@ -10,8 +10,7 @@ staff review. The frozen tree is unchanged. Final Fall replay supports 158 of 18
 requests (150 new + 8 existing confirmations), with 30 reviews and no added supplied
 capacity or known timetable violations. It matches 101 exact department CRNs.
 
-The controlled predictor-plus-assignment comparison favors our tree on course
-access and unresolved workload among the tested configurations. Balance and
+The measured capacity rule supports 148 versus 158 for the selected pipeline; a learned three-input control also supports 158. Balance and
 historical matching are reported honestly; our system is not best on every metric.
 Recovery checks restore the original result after missing preferences/room facts.
 A clean environment and new database reproduce all current summary/distribution
@@ -24,3 +23,14 @@ constraint acceptance are user-reported as documented in the criterion map.
 
 Final artifacts: final/manifest.json, final/results/fall/, final/results/baselines/.
 Earlier work: experiments/README.md. Full evidence map: docs/final-review.json.
+
+CAPACITY-RULE / INFORMATION-CONTROL FOLLOW-UP
+The stronger unfitted rule is measured at 148 supported / 40 reviews, versus
+selected 158 / 30. Paired access gap +5.32 pp, interval [1.64,9.19]. A learned
+three-input control also supports 158: the extra seven fields do not add observed
+course access, and a simpler candidate should be evaluated prospectively.
+The ten-input release remains frozen; exact matching and balance trade-offs are
+reported. Department-paired group counts/rates and student-cluster intervals are
+now regenerated, not merely implemented. See final/results/baselines/ and
+final/results/fall/subgroup-analysis.md. Updated tests: 572 web passed, one skip;
+nine capacity-rule tests passed. No unmeasured staff-hours number is invented.

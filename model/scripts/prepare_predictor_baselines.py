@@ -32,6 +32,8 @@ def main():
     parser.add_argument("--artifact", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--include-sensitivity", action="store_true")
+    parser.add_argument("--include-capacity-control", action="store_true",
+                        help="Fit a diagnostic tree on the rule's same three inputs")
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("Choose a new private output path")
@@ -116,6 +118,10 @@ def main():
         "unknown_occupancy": "Retain requested preference; downstream evidence checks still apply",
         "provenance": "Independent implementation; unavailable commit ea7482e was not applied",
     }
+    if args.include_capacity_control:
+        name = "Three-input learned tree control + allocator"
+        predictions[name] = fit_predict(name, list(CAPACITY_INPUTS),
+            DecisionTreeClassifier(max_depth=5, min_samples_leaf=5, random_state=0), True)
     if args.include_sensitivity:
         for depth, leaf in ((4, 3), (None, 1)):
             name = f"Forest sensitivity depth={depth} leaf={leaf} + allocator"

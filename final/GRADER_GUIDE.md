@@ -63,13 +63,30 @@ These are controlled tests, not fabricated real staff correction traces.
 Read [baseline comparison](results/baselines/Comparison.txt),
 [aggregate results](results/baselines/results.json) and
 [settings/uncertainty follow-up](results/baselines/sensitivity.json).
-Every predictor shares the same assignment/safety stage and resource evidence.
-Our tree supports 158 requests; default forest 137, boosting 135, always-requested
-133, per-course majority 120 and the previous base tree 142. Four neighboring
-forest/boosting settings support 135, 140, 137 and 139. No selected weights changed.
-Student-cluster intervals quantify within-cohort access variation, not future
-performance. Exact department matching and balance are reported separately;
-the selected system does not win every metric.
+Every predictor shares the same fixed-category assignment/safety stage and verified
+resource evidence. The stronger capacity rule supports 148 requests / 40 reviews,
+versus the selected pipeline's 158 / 30. The access difference is +5.32 pp with a
+student-cluster 95% interval [1.64,9.19]. Capacity-rule category agreement is 130/188;
+this is not a placement count, and it does not verify the unavailable patch's 133.
+
+The [three-input learned control](results/baselines/input-control.json) uses exactly
+the rule's three fields and also supports 158. Its same-input gain over the rule
+has interval [1.66,9.18] pp. It has better observed balance and worse exact matching
+than the selected ten-input release. Do not claim all ten fields are necessary,
+that learning is globally superior, or that this inspected cohort is a new final
+test. Four neighboring forest/boosting settings and 20 seeded random runs are also
+reported. The rule is a fixed snapshot-routing comparator; broader capacity-only
+scheduling policies are not ruled out. Training effort is not identical: the rule
+has no fitting, while learned comparators fit the same 930 training cases. All
+allocation stages share the same bounds and completed their objectives.
+
+## Responsible-ML group follow-up
+
+[Department-paired subgroup analysis](results/fall/subgroup-analysis.md) reports
+counts, within-group rates, paired staff decisions and student-cluster intervals.
+For example, 14 of 15 unresolved E3 requests and all ten unresolved E4 requests
+were department acceptances. These identify handoff risk, not its cause. Interval
+overlap is not a test of equality; course mix/eligibility are not controlled.
 
 ## Trace every criterion and reproduce the result
 

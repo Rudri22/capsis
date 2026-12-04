@@ -14,9 +14,11 @@ Unequal grant counts and historical information differences limit comparison.
 Controlled complete-pipeline technical baselines share the same assignment/safety
 stage. Our tree supports 158 versus previous base tree 142, forest 137, boosting
 135, always-requested 133 and per-course majority 120. Our 30 reviews are the
-fewest in these configurations; exact matching and balance are not best on every
+tied fewest after the three-input control follow-up; exact matching and balance are not best on every
 metric. See final/results/baselines/Comparison.txt and results.json.
 
 No measured staff labor saving or prospective benefit is claimed. Student/course
 placements remain department-approved suggestions, not executed registrations.
 Final aggregates, distributions and limits are in final/results/fall/.
+
+The stronger capacity rule is now measured at 148 supported/40 reviews, with selected system access difference +5.32 pp [1.64,9.19]. The learned three-input control also supports 158, so the ten-input release is not claimed uniquely best for access. See final/results/baselines/input-control.json.

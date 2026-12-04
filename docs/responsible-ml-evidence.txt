@@ -69,3 +69,17 @@ are not causal fairness or equal-eligibility guarantees. The synthetic current-
 HTTP recovery check in tests/test_application_recovery.py verifies that a room
 becoming unconfirmed causes refusal, restored evidence allows recovery, and
 repeating approval does not spend another seat or register the student.
+
+MEASURED DEPARTMENT-PAIRED SUBGROUP FOLLOW-UP
+docs/pipeline-audit.json was regenerated with department acceptance/rejection,
+paired disagreement counts, within-group percentages and whole-student bootstrap
+intervals. See final/results/fall/subgroup-analysis.md for the readable table.
+E3 has 15/73 unresolved requests; 14 were historical department acceptances.
+E4 has 10/75 unresolved requests and all ten were department acceptances. These
+show where unresolved handoffs can delay eligible applicants; they are not
+automatic rejections and do not establish the cause of the difference.
+Department history is a paired reference, not proof of equal eligibility or a
+fairness ground truth. Intervals preserve repeated requests per student; overlap
+does not establish equality or a significance result. Course mix, demand, missing
+preferences and academic evidence remain possible explanations to investigate.
+Groups below ten requests are suppressed. No student identities are published.

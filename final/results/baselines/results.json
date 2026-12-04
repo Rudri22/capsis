@@ -181,6 +181,34 @@
       },
       "optimizer_optimal": true
     },
+    "Capacity rule + allocator": {
+      "category_correct": 130,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 148,
+        "new_seat_suggestions": 140,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 123,
+        "other_section_offers": 25,
+        "unresolved_reviews": 40,
+        "exact_department_crn_matches": 105,
+        "offered_by_both": 144,
+        "offer_despite_department_rejection": 4,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 29.07661184162472,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 140,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 29,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
     "Training-frequency random + allocator / seed 0": {
       "category_correct": 89,
       "summary": {
@@ -740,6 +768,34 @@
         "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
       },
       "optimizer_optimal": true
+    },
+    "Three-input learned tree control + allocator": {
+      "category_correct": 116,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 158,
+        "new_seat_suggestions": 150,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 101,
+        "other_section_offers": 57,
+        "unresolved_reviews": 30,
+        "exact_department_crn_matches": 91,
+        "offered_by_both": 153,
+        "offer_despite_department_rejection": 5,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.010532327269342,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 150,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 34,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
     }
   },
   "random_20_seed_summary": {
@@ -762,6 +818,305 @@
       "mean": 27.970981439428154,
       "min": 26.70367458809268,
       "max": 29.266735161340417
+    }
+  },
+  "paired_course_access_ours_minus_comparator": {
+    "Random forest + allocator": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 11.170212765957446,
+      "interval_95_percent_pp": [
+        6.5,
+        16.48936170212766
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Gradient boosting + allocator": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 12.23404255319149,
+      "interval_95_percent_pp": [
+        7.5675675675675675,
+        17.277486910994764
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Previous base-input tree + allocator": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 8.51063829787234,
+      "interval_95_percent_pp": [
+        4.395604395604396,
+        12.834224598930481
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Per-course majority + allocator": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 20.21276595744681,
+      "interval_95_percent_pp": [
+        14.285714285714286,
+        26.285714285714285
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Always requested + allocator": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 13.297872340425531,
+      "interval_95_percent_pp": [
+        8.333333333333334,
+        18.974358974358974
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Capacity rule + allocator": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 5.319148936170213,
+      "interval_95_percent_pp": [
+        1.639344262295082,
+        9.18918918918919
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 0": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 24.46808510638298,
+      "interval_95_percent_pp": [
+        18.333333333333332,
+        30.601092896174862
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 1": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 30.319148936170212,
+      "interval_95_percent_pp": [
+        23.91304347826087,
+        36.8421052631579
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 2": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 24.46808510638298,
+      "interval_95_percent_pp": [
+        18.13186813186813,
+        31.65829145728643
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 3": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 30.319148936170212,
+      "interval_95_percent_pp": [
+        23.655913978494624,
+        37.36842105263158
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 4": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 25.53191489361702,
+      "interval_95_percent_pp": [
+        18.817204301075268,
+        32.240437158469945
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 5": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 26.06382978723404,
+      "interval_95_percent_pp": [
+        19.662921348314608,
+        32.402234636871505
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 6": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 26.06382978723404,
+      "interval_95_percent_pp": [
+        19.387755102040817,
+        32.76836158192091
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 7": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 27.127659574468087,
+      "interval_95_percent_pp": [
+        19.791666666666668,
+        34.806629834254146
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 8": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 26.06382978723404,
+      "interval_95_percent_pp": [
+        19.25133689839572,
+        32.82828282828283
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 9": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 28.19148936170213,
+      "interval_95_percent_pp": [
+        21.287128712871286,
+        35.22727272727273
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 10": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 27.127659574468087,
+      "interval_95_percent_pp": [
+        20.555555555555557,
+        33.333333333333336
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 11": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 26.06382978723404,
+      "interval_95_percent_pp": [
+        20.0,
+        32.402234636871505
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 12": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 23.404255319148938,
+      "interval_95_percent_pp": [
+        16.75392670157068,
+        30.150753768844222
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 13": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 31.914893617021278,
+      "interval_95_percent_pp": [
+        24.861878453038674,
+        39.010989010989015
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 14": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 26.06382978723404,
+      "interval_95_percent_pp": [
+        19.553072625698324,
+        32.795698924731184
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 15": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 29.78723404255319,
+      "interval_95_percent_pp": [
+        23.626373626373628,
+        36.111111111111114
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 16": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 24.46808510638298,
+      "interval_95_percent_pp": [
+        18.42105263157895,
+        30.81081081081081
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 17": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 27.659574468085108,
+      "interval_95_percent_pp": [
+        21.08108108108108,
+        34.224598930481285
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 18": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 26.595744680851062,
+      "interval_95_percent_pp": [
+        20.108695652173914,
+        32.8125
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Training-frequency random + allocator / seed 19": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 21.80851063829787,
+      "interval_95_percent_pp": [
+        15.789473684210526,
+        27.956989247311828
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    },
+    "Three-input learned tree control + allocator": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 0.0,
+      "interval_95_percent_pp": [
+        -1.5625,
+        1.5463917525773196
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
     }
   },
   "predictor_recipes": {
@@ -869,17 +1224,53 @@
         "splitter": "best"
       },
       "new_section_probability_threshold": 0.7
+    },
+    "Capacity rule + allocator": {
+      "inputs": [
+        "asked_room_seats_left_at_open",
+        "clash_free_alternatives",
+        "course_unmet_room"
+      ],
+      "fitted_parameters": false,
+      "rule": "Requested if opening room is positive or unknown; otherwise another if a clash-free alternative exists; otherwise new-section review if unmet room demand is positive/unknown, else rejection review.",
+      "boundaries": "Natural zero and positive-count tests; not tuned on Fall",
+      "unknown_occupancy": "Retain requested preference; downstream evidence checks still apply",
+      "provenance": "Independent implementation; unavailable commit ea7482e was not applied"
+    },
+    "Three-input learned tree control + allocator": {
+      "inputs": [
+        "asked_room_seats_left_at_open",
+        "clash_free_alternatives",
+        "course_unmet_room"
+      ],
+      "parameters": {
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 5,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 0,
+        "splitter": "best"
+      },
+      "new_section_probability_threshold": 0.7
     }
   },
   "training_environment": "1.9.1",
-  "prediction_file_sha256": "b6602293abd824c90cb752cefbd37669dff868c1f6ef3680e9c6f667df641e36",
+  "prediction_file_sha256": "4be9550258f0f27910df6c3f5f831adc29d1b75284b019026d99d2f6e7be2a26",
   "preparation_sources_sha256": {
     "training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
     "fall_updated.pkl": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03",
     "training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135",
     "pr70_tree.json": "43d2589110adb0fb66582906348af65817aad411826f6265e6585ceeb9f412df",
     "fresh-paired-inputs.json": "92d10172ad495e15a0f26b1f94ffe151714f123b1bd9a22c0e3e8841c79581ae",
-    "decision_tree_model.py": "56a464cb282bfcd487a5d06351120768ac68f62b8cf02817c92d188f0882ab21"
+    "predictor_encoder.py": "0c8b0a819892ce3c62ddeed76951b28ab9916073d44959fdaedad0789777cc88",
+    "capacity_rule.py": "a0e619b00bd99e51e346831b8d92c709e869b436a1c72ceea6d8894fb63d3479"
   },
   "limits": [
     "Retrospective comparison; Fall previously inspected.",
@@ -890,5 +1281,21 @@
     "Classification agreement and allocated CRN agreement are different metrics.",
     "Staff reviews are unresolved, not counted as automatic correct rejections.",
     "No prospective selection, labor-saving or academic correctness claim."
-  ]
+  ],
+  "measurement_scope": "Completed 31-configuration rerun plus a targeted same-three-input learned control; no selected artifact change.",
+  "matched_information_comparison": {
+    "reference": "Three-input learned tree control + allocator",
+    "comparator": "Capacity rule + allocator",
+    "method": "paired student-cluster percentile bootstrap",
+    "draws": 2000,
+    "seed": 0,
+    "offer_rate_difference_pp": 5.319148936170213,
+    "interval_95_percent_pp": [
+      1.6574585635359116,
+      9.183673469387756
+    ],
+    "scope": "Variation within this retrospective cohort; not prospective generalization."
+  },
+  "followup_prediction_file_sha256": "4b5ca09bebabbb7a8e9c451a306e832833285f9452b50d5ee4affbf55126381c",
+  "followup_recorded_on": "2026-12-04"
 }

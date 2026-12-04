@@ -52,7 +52,7 @@ class Command(BaseCommand):
         before = department_state(term, roster)
         facts = ledger(term, replay=True)
         balances, pools = demo_tree.section_balances(term, {}, {})
-        results, paired_access, ours = {}, {}, None
+        results, paired_access, case_outcomes, ours = {}, {}, {}, None
         for name, values in predictions["predictions"].items():
             if options["deterministic_only"] and name.startswith("Training-frequency random"):
                 continue
@@ -75,6 +75,7 @@ class Command(BaseCommand):
             if result["recommendations"] != result["tree_predictions"]:
                 raise CommandError("Assignment changed a predictor classification")
             summary, rows = summarize(term, roster, result, department, facts)
+            case_outcomes[name] = rows
             timetable = audit_timetables(term, roster, result)
             if (timetable["overlaps_with_supplied_existing_schedule"]
                     or timetable["new_suggestion_pair_overlaps"]):
@@ -113,6 +114,14 @@ class Command(BaseCommand):
                                "department_state_unchanged": True},
                   "predictors": results, "random_20_seed_summary": random_summary,
                   "paired_course_access_ours_minus_comparator": paired_access,
+                  "matched_information_comparison": (
+                      {"reference": "Three-input learned tree control + allocator",
+                       "comparator": "Capacity rule + allocator",
+                       **paired_student_interval(
+                           case_outcomes["Three-input learned tree control + allocator"],
+                           case_outcomes["Capacity rule + allocator"])}
+                      if {"Three-input learned tree control + allocator",
+                          "Capacity rule + allocator"} <= case_outcomes.keys() else None),
                   "predictor_recipes": predictions["recipes"],
                   "training_environment": predictions["sklearn_version"],
                   "prediction_file_sha256": hashlib.sha256(

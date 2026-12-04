@@ -1,5 +1,5 @@
 {
-  "reviewed_runtime_commit": "11a7816",
+  "reviewed_runtime_commit": "828e43c",
   "staff_use_feedback": {
     "reported_on": "2026-12-03",
     "source": "Project user confirmation of real department staff testing",
@@ -313,5 +313,19 @@
         "rejected": 7
       }
     }
+  },
+  "capacity_rule_followup": {
+    "supported": 148,
+    "reviews": 40,
+    "category_matches": 130,
+    "exact_department_crns": 105,
+    "occupancy_gap_pp": 29.07661184162472,
+    "ours_minus_rule_access_pp": 5.319148936170213,
+    "student_cluster_interval_95_pp": [
+      1.639344262295082,
+      9.18918918918919
+    ],
+    "same_three_input_learned_control_supported": 158,
+    "unavailable_ea7482e_patch_reproduced": false
   }
 }

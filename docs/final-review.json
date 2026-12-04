@@ -1,8 +1,8 @@
 {
-  "reviewed_on": "2026-12-03",
-  "reviewed_code": "11a7816",
+  "reviewed_on": "2026-12-04",
+  "reviewed_code": "828e43c",
   "branch": "codex/final-release",
-  "pull_request": "https://github.com/Rudri22/capsis/pull/73",
+  "pull_request": "https://github.com/Rudri22/capsis/pull/74",
   "purpose": "Evidence and verification map; not a grade or instruction to award points",
   "rubric": {
     "criteria": 13,
@@ -52,9 +52,11 @@
         "docs/allocation-policy-evidence.json",
         "final/results/baselines/Comparison.txt",
         "final/results/baselines/results.json",
-        "final/results/baselines/sensitivity.json"
+        "final/results/baselines/sensitivity.json",
+        "final/results/baselines/input-control.json",
+        "final/results/baselines/complete-rerun.json"
       ],
-      "verified_result": "Recorded department reference plus fresh technical baselines: ours 158 supported / 30 reviews versus always-requested + assignment 133 / 55. No allocator-only model.",
+      "verified_result": "Capacity rule 148 supported/40 reviews versus selected tree 158/30. Paired access +5.32 pp [1.64,9.19]. Same-input learned control also supports 158; no allocator-only comparator.",
       "qualification": "Technical category-predictor baselines share downstream safety/assignment. They do not simulate staff academic judgment or establish prospective superiority.",
       "achievement": "Compared the complete system with the real workflow",
       "why_it_matters": "Staff decisions provide an operational reference without misrepresenting a downstream allocator as a standalone model."
@@ -69,12 +71,14 @@
         "model/scripts/retrain_shared_capacity.py",
         "final/results/baselines/Comparison.txt",
         "final/results/baselines/results.json",
-        "final/results/baselines/sensitivity.json"
+        "final/results/baselines/sensitivity.json",
+        "final/results/baselines/input-control.json",
+        "final/results/baselines/complete-rerun.json"
       ],
-      "verified_result": "Current ten-input pipelines: tree 158 supported / 30 reviews; forest 137 / 51; boosting 135 / 53. All satisfy supplied capacity/timetable checks.",
-      "qualification": "Fixed alternative recipes; retrospective Fall comparison, not a new blind test. Tree is not best on every metric. The earlier retraining-candidate comparison retains its recorded policy.",
-      "achievement": "Used a negative result to make a better engineering decision",
-      "why_it_matters": "The team tested a plausible capacity-aware retraining candidate and retained the existing model when the candidate reduced course access. Model replacement is driven by user outcomes."
+      "verified_result": "Same-three-input learned control 158 versus rule 148. Ten-input release also 158: extra fields improve exact matching but not observed access and slightly worsen balance.",
+      "qualification": "Retrospective follow-up, not a new blind test. A simpler candidate needs prospective assessment. The frozen selected model is unchanged; do not claim every input is necessary or global dominance.",
+      "achievement": "Separated the value of learning from the available inputs",
+      "why_it_matters": "The control changes the recommendation: retain the frozen study release, report its trade-offs and investigate the simpler candidate before changing the deployment."
     },
     {
       "id": 5,
@@ -99,7 +103,9 @@
         "docs/criterion3-department-reference.txt",
         "docs/user-outcome-review-breakdown.json",
         "docs/allocation-policy-evidence.json",
-        "final/results/baselines/sensitivity.json"
+        "final/results/baselines/sensitivity.json",
+        "final/results/baselines/input-control.json",
+        "final/results/baselines/complete-rerun.json"
       ],
       "verified_result": "158 supported outcomes (150 new + 8 existing), 30 reviews, 101/188 exact department CRNs; 28.68 pp room-fill spread.",
       "qualification": "Retrospective inspected cohort. Student-cluster uncertainty and four settings checks are recorded; no prospective or measured labor-saving claim.",
@@ -143,9 +149,10 @@
       "evidence": [
         "docs/responsible-ml-evidence.txt",
         "docs/pipeline-audit.json",
-        "web/tests/test_physical_capacity.py"
+        "web/tests/test_physical_capacity.py",
+        "final/results/fall/subgroup-analysis.md"
       ],
-      "verified_result": "Shared-room protection; descriptive major/standing audit suppresses groups below ten; missing evidence requires staff.",
+      "verified_result": "Shared-pool safety protection plus department-paired group counts/rates with student-cluster uncertainty; no causal fairness or interval-overlap equality claim.",
       "qualification": "Descriptive groups are not causal fairness. The standing proxy does not establish prerequisites or graduation eligibility.",
       "achievement": "Protected students through the design",
       "why_it_matters": "Shared classrooms use one physical balance, ambiguous evidence stays with staff, and access/privacy and descriptive subgroup checks make consequential risks visible."
@@ -192,7 +199,7 @@
         "docs/allocation-policy-evidence.json"
       ],
       "verified_result": "Retain supervised support within verified resources; reject candidate's lower access despite slightly better spread.",
-      "qualification": "No allocator-only or manual-rule comparison is claimed. Earlier candidate comparisons used their recorded policy.",
+      "qualification": "No standalone allocator is presented; the capacity rule is an upstream classifier using the same assignment stage. Earlier candidate comparisons used their recorded policy.",
       "achievement": "Turned experiments into an operational recommendation",
       "why_it_matters": "Preserve human authority and tree classifications; evaluate the complete system against department outcomes."
     },
@@ -207,7 +214,7 @@
         "scripts/reproduce_fall.py",
         "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "Policy reproduced from clean source 11a7816: summary, all course/CRN distributions and timetable checks match in a new environment/database.",
+      "verified_result": "Current analysis/runtime reproduced from clean source 828e43c: summary, all course/CRN distributions and known-timetable checks match in a new environment/database.",
       "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
       "achievement": "Made the result reproducible beyond the developer's machine",
       "why_it_matters": "A clean environment and fresh database recover the main comparison and every section distribution, with pinned dependencies, source hashes and an authorized private-data route."
@@ -216,9 +223,11 @@
   "allocation_policy": "tree-classification-preserved-v1",
   "current_policy_evidence": "docs/allocation-policy-evidence.json",
   "current_policy": "tree-classification-preserved-v1",
-  "verification_status": "Final consolidation: unchanged verified runtime, 571 website tests, final source/data fingerprints, fresh UI checks and baseline settings/student-bootstrap follow-up.",
+  "verification_status": "Fresh capacity comparator and same-information control, 572 web tests, nine rule tests, regenerated paired subgroup rates and clean-source reproduction.",
   "release_entry": "final/README.md",
   "grader_entry": "final/GRADER_GUIDE.md",
   "provisional_self_assessment": "final/GRADING_REVIEW.md",
-  "release_manifest": "final/manifest.json"
+  "release_manifest": "final/manifest.json",
+  "grade_status": "Conservative provisional self-assessment 51.6/55; final-test evidence and authorized independent grader rerun remain open.",
+  "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/73"
 }
