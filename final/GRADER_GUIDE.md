@@ -61,6 +61,11 @@ registration confirmations. Exact restoration recovers the baseline.
 **158 -> 148 -> 158** on ten selected requests across ten courses.
 These are controlled tests, not fabricated real staff correction traces.
 
+The [unresolved assignment audit](../docs/unresolved-fall-audit.json) checks the
+18 real replay cases that produced no proposed section. A residual-capacity
+probe found three additional placements conditional on permission outside the
+tree category, with all 150 existing proposals preserved. [Failure trace and historical label correction](../docs/criterion7-failure-analysis.txt)
+
 ## Measured comparison and method counts
 
 The predictor/reference suite contains **eight method families including ours**: four fitted ML families and
@@ -127,8 +132,9 @@ include the complete department/model section vectors with explicit zeros.
 For criterion 5, the team reports that EECE supplied the real requests,
 registration records, and decisions, worked with the team to verify the
 decision-time inputs, and reviewed and agreed with the evaluation as presented.
-The team confirms that the Fall test was used only for evaluation and did not
-inform fitting, tuning, or model selection. See the [data and test validity
+The team reports that Fall outcomes did not inform tree fitting, tree tuning,
+or tree selection. Fall was also used to replay and assess allocation policy
+revisions. See the [data and test validity
 record](../docs/data-validity-check.txt) for the fitting split, evidence scope,
 and historical replay details.
 

@@ -1,4 +1,26 @@
 FINAL FAILURE CAUSE AND RECOVERY CHECK
+
+HISTORICAL LABEL-COVERAGE FAILURE
+
+The 15 November blind Fall evaluation of the earlier tree reported 67.0%
+agreement versus 70.3% for the most-common-decision guess on 182 requests.
+The option builder had left the positive label on sections opened after the
+form closed. Those sections were excluded from the choice set, so affected
+requests were dropped for having no valid positive option.
+
+Decision 65 moved the label to the explicit new-section option. With the tree
+settings fixed for that correction, 11 earlier-term fitting cases and seven
+Fall EECE 435L cases returned. The corrected historical run reported 67.2%
+agreement versus 67.7% for the majority guess. The correction improved label
+coverage and changed the cohort. The results support treating the missing
+new-section case as an explicit outcome and a staff handoff. These figures
+belong to the earlier model and cohort. The frozen release has its own 188-case
+comparison.
+
+Source: model/DATA_CLEANING.md, decisions 65–68 at commit 8dc9afb.
+
+CURRENT RELEASE
+
 Read docs/failure-recovery-audit.json for the actual final-policy experiment.
 
 Ten requests across ten courses were selected from baseline suggestions. Removing
@@ -8,7 +30,25 @@ exact original evidence restores all ten. Whole-cohort supported totals are
 158 -> 148 -> 158. This is controlled evidence loss, not an estimate of prevalence
 or a recorded real staff correction.
 
-Final ordinary unresolved reviews: 18 no feasible permitted assignment, 7 missing
-CRN/permission, 4 new-section predictions, 1 standing hold. They are not all
-missing-schedule cases. The real flag -> department correction -> rerun trace
-remains deferred. No fabricated correction or automatic rejection is claimed.
+The final release left 30 reviews: 18 with no proposed feasible section,
+7 missing CRN/permission, 4 new-section predictions and one standing hold.
+
+The new audit runs the saved cohort through the frozen website adapter and
+optimizer and checks the 18 actual no-section cases. The first block was:
+  9 with no option after website feasibility screening
+  2 with options only outside the tree's category
+  3 with category-compatible options but no available starting resources
+  4 with category-compatible resources consumed by the joint plan
+
+The follow-up reserved all 150 baseline proposals and ran the genuine optimizer
+on the remaining resources. Three cases had options outside the predicted
+category and could be placed together if staff and the student authorized the
+section. Fifteen remained unresolved under this intervention. The replay keeps
+physical/shared-room and known timetable constraints and does not change the
+tree, infer actual consent, or record approvals. Staff should verify alternate
+sections for those three cases and inspect the missing option or capacity
+evidence for the others. This is a targeted counterfactual on real archived
+cases. A real staff correction and later outcome remain separate evidence.
+
+Aggregate output: docs/unresolved-fall-audit.json.
+Reproduction: docs/reviewer-reproduction.txt.

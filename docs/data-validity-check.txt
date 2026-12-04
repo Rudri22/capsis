@@ -67,11 +67,17 @@ and decisions. The team worked alongside department staff to verify that the
 seat and timetable inputs reflected the evidence available when decisions were
 made. The team reports that the department reviewed and agreed with the
 evaluation as presented. This is the team's account of departmental review.
-The team also confirms that the Fall test was used only for evaluation and did
-not inform fitting, tuning, or model selection. The reproducible checks and
-historical replay details below record the scope of what can be checked in Git.
+The team reports that Fall outcomes did not inform tree fitting, tree tuning,
+or tree selection. Fall replays also evaluated allocation policy revisions.
+The reproducible checks and historical replay details below record what can
+be checked in Git.
 
 DATED EVALUATION HISTORY
+The original November 15 blind tree evaluation recorded 67.0% agreement
+versus 70.3% for the majority guess on 182 cases. Decision 65 explains why
+seven new-section test cases were missing and what changed when they returned.
+See the historical label-coverage trace in docs/criterion7-failure-analysis.txt.
+
 The November 15 branch record 8dc9afb documents a non-blind Fall retest.
 The threshold-change commit 402c57a records selection on the training terms.
 
