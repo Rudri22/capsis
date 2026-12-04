@@ -1,86 +1,74 @@
-CURRENT POLICY UPDATE: 2606b49 / course-balance-preference-v1.
-See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
-Earlier candidate, CI and browser-task checks retain their explicitly recorded versions.
-
-CAP-SIS - REVIEWER REPRODUCTION
+CAP-SIS - CURRENT REVIEWER REPRODUCTION | 4 December 2026
 Criterion 13 | Private data stay outside Git
+Policy: tree-classification-preserved-v1 / shared-physical-vacancies-v2.
 
 WHAT THE REVIEWER NEEDS
-- Rudri22/capsis is private (checked 3 December 2026). Confirm the actual course
-  grading account/channel can read the source before handoff. Sending a PR link
-  does not grant repository or private-packet access. Keep sharing authorized.
-- Access to the reviewed source revision on codex/final-release / PR73, then main.
-- Python 3.12 and an internet connection for pinned package installation.
-- The authorized private reviewer packet supplied separately by the project team.
-  It contains pseudonymized individual course/schedule facts and must still be
-  treated as private. It contains no original student codes, ID map, contacts,
-  student notes, active user credentials or service connections.
+- Authorized access to private Rudri22/capsis and the separately supplied private
+  reviewer packet. A PR URL does not grant either form of access.
+- Current main / codex/final-release, including PR74. Pin the reviewed commit.
+- Python 3.12 and network access for pinned dependency installation.
+- The capacity/subgroup follow-up packet, identified by
+  final/private-reviewer-packet-manifest.json. It contains pseudonymized student
+  course/schedule facts, not anonymous data. It excludes raw university IDs,
+  contact details, note text, actual users and live service credentials.
 
 ONE COMMAND FROM A CLEAN SOURCE CHECKOUT
-Do not create a .env or use the production/demo database. From the repo root:
-  python scripts/reproduce_fall.py --bundle ABS_PRIVATE_PACKET --output ABS_NEW_REVIEW_RUN
+Extract the authorized packet privately. Its core/ directory is the bundle:
+  python scripts/reproduce_fall.py --bundle ABS_PRIVATE_PACKET/core --output ABS_NEW_REVIEW_RUN
 
-The output directory must not exist. The script checks packet and runtime hashes,
-creates its own venv, installs pinned website/solver dependencies, migrates its own
-SQLite database, loads normalized facts, runs the frozen tree and downstream
-allocator and compares the result to the recorded expectations. It needs no
-Google, RESIS, email, Redis, university credentials or existing local database.
-It does not refit the model. Runtime JSON inference needs no sklearn or pickle.
+Do not use a production/demo DB or create an app .env for this command. The output
+must not exist. The script checks source/input hashes, creates a fresh pinned
+venv and SQLite database, migrates, loads normalized facts, runs the frozen tree
+and downstream allocator, and checks recorded expectations. It needs no Google,
+RESIS, email, Redis or university credentials. It does not refit the model;
+JSON runtime inference requires neither sklearn nor pickle.
 
-EXPECTED COMPARISON
+EXPECTED SELECTED-SYSTEM COMPARISON
 188 requests / 145 students; department 181 grants / 7 rejections.
-CAP-SIS 161 offers/confirmations: 153 new + 8 existing.
-93 preferred-section offers; 68 other-section offers; 27 unresolved placements.
-91 exact department CRNs. Zero added physical violations or known timetable
-overlaps, with 37 same-student new-suggestion pairs checked.
-Every reported per-course section count must also match the expected file.
-Counts must match exactly; reported floating-point metrics use absolute 1e-8
-tolerance. Runtime seconds are excluded because machines differ.
+CAP-SIS 158 supported outcomes: 150 new suggestions + 8 existing confirmations.
+114 preferred / 44 other sections; 30 unresolved reviews; 101 exact department
+CRNs. Projected physical occupancy gap: 28.68 pp. Zero added physical violations
+or known timetable overlaps; 35 same-student new-suggestion pairs checked.
+Every course/CRN distribution must match the expected file. Counts match exactly;
+recorded floating-point comparisons use absolute 1e-8 tolerance. Elapsed time is
+not an outcome equality requirement. Earlier 161/27 reports use old policies.
 
 SUCCESS AND FAILURE
-Success: receipt.json reports matched_expected_results=true, with all three
-checks true: summary, section_distributions and fresh_timetable_audit.
-Failure: a nonzero exit and local setup/execution logs are preserved. Do not edit
-expected.json to turn a failure into a pass. The packet hashes and reviewed
-runtime hashes must match. Check the logs and report the actual mismatch.
-Hashes check consistency; they are not a signature or a substitute for receiving
-the packet through an authorized source.
+Success: receipt.json has matched_expected_results=true and summary,
+section_distributions and fresh_timetable_audit all true. Failure: a nonzero exit
+preserves setup/execution logs. Do not edit expectations to make a run pass.
+Runtime/bundle hashes must match. Hashes establish consistency, not signatures or
+permission to share data. Receive the packet through the authorized team route.
 
-WHAT THE PACKET DOES AND DOES NOT REPRODUCE
-It recreates the complete frozen website comparison from normalized evaluation
-facts, not from university identity records. The exporter preserves the runtime
-sections, capacities, restrictions, student grouping, submission order, resolved
-timetables, preferences and model inputs used by the comparison. Original data
-and outcome file hashes are retained for controlled provenance inspection.
-Transport-only accounts and schedule-import metadata are synthetic; they do not
-claim a new university snapshot. The raw training/archive preparation is a
-separate, private-source route in docs/fall-pipeline-rerun-20261203.txt.
+BASELINE AND SUBGROUP REPRODUCTION
+The packet README provides exact model/requirements-selected-release.txt setup,
+prepare_predictor_baselines.py flags, isolated audit_predictor_baselines command
+and audit_pipeline_evidence route. Include --include-sensitivity and
+--include-capacity-control to reproduce all 32 configurations. The frozen tree is
+unchanged; fitted controls use only the earlier 930 cases. Private predictions
+remain outside Git. Compare measured outcomes to final/results/baselines/ and
+subgroup counts/rates to final/results/fall/subgroup-analysis.md. Conditional
+intervals resample students, not independent requests. Check interpretations and
+limitations as well as point estimates; no standalone allocator is evaluated.
 
-THE INDEPENDENT REVIEW STEP
-An automated clean-environment self-check is recorded separately from an
-independent reviewer, who may be the professor or the course grading agent.
-No separate human signature is required by this route. After the reviewer runs
-the command, retain their actual
-receipt, reviewed code/bundle hashes, date, role, and any discrepancies or required
-help. Do not prefill their identity or mark a human rerun complete in advance.
-This route makes the main result independently checkable; the reviewer determines
-whether the criterion earns full credit.
+WHAT THE PACKET REPRODUCES
+It recreates the selected website comparison from normalized archived facts,
+not a new live university export. Runtime sections, room pools, restrictions,
+student grouping, order, resolved schedules, preferences and model inputs are
+preserved. Transport-only accounts/import metadata are synthetic. Source hashes
+are retained. Raw archive preparation is a separate private-source route in
+docs/fall-pipeline-rerun-20261203.txt, whose older policy results remain historical.
 
-VERIFIED PROJECT SELF-CHECK
-Latest UI-update check: clean source 40575d1 and a new private packet reproduced
-all three checks in another new environment/database. The current receipt is
-docs/reviewer-clean-reproduction.json. The team should supply the packet matching
-this source's runtime hashes; keep earlier packets paired with their old releases.
-
-The locked route was actually executed from clean source commit
-938ed096eb2362c96d8abfa67eaf4c7c3b7b0a7f, in a newly created environment and DB.
-All summary, per-course distribution and timetable checks matched. The public
-aggregate receipt is docs/reviewer-clean-reproduction.json. Detailed criterion
-evidence is in docs/criterion13-reproduction-evidence.txt.
+VERIFIED PROJECT SELF-CHECK AND INDEPENDENT REVIEW
+Clean source 828e43c, a new pinned environment and a fresh DB matched all three
+selected-system checks. See docs/reviewer-clean-reproduction.json and
+final/manifest.json. Earlier clean receipts are historical, not current proof.
+This project check does not impersonate the grader's own rerun. The authorized
+reviewer retains their actual receipt, reviewed commit/bundle hashes, date, role
+and discrepancies/help needed. No reviewer identity or successful independent
+verification is prefilled. Access-blocked checks remain open for assessment.
 
 TEAM EXPORT COMMAND - ISOLATED SNAPSHOT ONLY
-Use the app environment against a frozen, isolated copy of the approved snapshot:
-  python web/manage.py export_reviewer_bundle --term 202710 --prepared-inputs PATH/fresh-paired-inputs.json --department-decisions PATH/decisions.csv --expected-results PATH/results.json --output ABS_NEW_PRIVATE_PACKET
-The exporter refuses an existing directory and publishes no data to Git or a
-remote service. Restrict the packet to authorized reviewers. Never package the
-original app .env, authentication DB, Google tokens or raw ID mapping instead.
+  python web/manage.py export_reviewer_bundle --term 202710 --prepared-inputs PATH/fresh-paired-inputs.json --department-decisions PATH/decisions.csv --expected-results PATH/results.json --output ABS_NEW_PRIVATE_CORE
+The exporter refuses an existing directory and sends no data to Git or external
+services. Never package .env files, authentication databases, tokens or ID maps.

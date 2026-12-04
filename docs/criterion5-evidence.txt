@@ -60,13 +60,18 @@ separately from tree category agreement.
 Evidence: docs/pipeline-validation.txt; model/scripts/trace_target_labels.py;
 experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/results.json.
 
-5. THE COMPLETE CURRENT SYSTEM WAS REPRODUCED, NOT JUST THE TREE
+5. HISTORICAL AND CURRENT COMPLETE-SYSTEM REPRODUCTION
 On 3 December source preparation, preliminary checks, the selected tree and
-downstream allocator were rerun. Current website outcomes reproduce 161 offers
+downstream allocator were rerun under the then-current policy: 161 offers
 or confirmations, 27 unresolved placements and 111 exact department CRNs.
 All 153 new suggestions and 37 same-student suggestion pairs were checked for
 known timetable conflicts; none were found. The supplied physical ledger has
 zero additional capacity violations. Unknown academic facts remain staff work.
+
+The final classification-preserving pipeline is now reproduced from clean source
+828e43c: 158 supported, 30 reviews, 101 exact CRNs; 150 new suggestions and 35
+same-student pairs pass known-timetable checks. See final/results/fall/results.json
+and docs/reviewer-clean-reproduction.json. Earlier counts above are historical.
 
 The native training-environment check found that sklearn 1.6.1 reproduces only
 185/188 frozen predictions, while 1.9.1 reproduces 188/188. The matching full

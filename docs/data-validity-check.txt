@@ -21,8 +21,11 @@ website pipeline were rerun on 3 December. See docs/fall-pipeline-rerun-20261203
 and experiments/model-studies/Selected 10 Full Pipeline 2026-12-03/results.json. Fresh 1.9.1
 native inference matches all 188 frozen website predictions; upstream 1.6.1
 differs on three. This checks a concrete reproducibility risk rather than
-assuming equal version behavior. The current website remains 161 offers or
+assuming equal version behavior. That historical policy produced 161 offers or
 confirmations / 27 reviews / 111 exact department CRNs on rebuilt inputs.
+The final classification-preserving release instead reproduces 158 supported /
+30 reviews / 101 exact CRNs; see final/results/fall/results.json and the current
+clean-source receipt. The frozen category predictions are unchanged.
 
 REAL SOURCE DATA
 The project user confirms that the department supplies authentic official records.

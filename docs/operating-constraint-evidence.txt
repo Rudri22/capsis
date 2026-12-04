@@ -11,9 +11,9 @@ and pending-approval statements below and in the retained proposal.
 
 The complete frozen-pipeline experiment is now in
 docs/criterion8-constraint-experiment.txt and docs/criterion8-constraint-results.json.
-It withholds ten room confirmations (161 -> 116 offers/confirmations), then all
+It withholds ten room confirmations (158 -> 103 supported outcomes), then all
 52 (zero new seats, eight existing confirmations), and restores the exact original
-evidence (161 and every original proposed section recovered). No affected section
+evidence (158 and every original proposed section recovered). No affected section
 receives a new suggestion; physical and known-timetable checks pass. This is a
 controlled intervention in a disposable replay, not claimed live missing-data
 prevalence or a recorded staff correction.
@@ -44,9 +44,9 @@ REPOSITORY EVIDENCE ALREADY VERIFIED
 - The walkthrough contains/references real archived departmental requests,
   registrations, room information and private student-level corrections.
 - The complete frozen tree-to-allocator audit covers 188 requests/145 students:
-  161 offers or existing-registration confirmations; 27 unresolved placement
+  158 supported outcomes (including eight existing confirmations); 30 unresolved
   reviews; zero additional physical violations against the supplied inventory.
-- The 27 cases are not all attributed to missing information: their causes must
+- The 30 cases are not all attributed to missing information: their causes must
   be traced individually before reporting a missing-data handoff rate.
 - Twelve synthetic physical-capacity and HTTP recovery checks passed on
   3 December. They include unknown-room refusal, stale room evidence, recovery,
