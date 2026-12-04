@@ -1,0 +1,39 @@
+{
+  "requests": 188,
+  "students": 145,
+  "outcomes": {
+    "offered": {
+      "three_only": 1,
+      "ten_only": 1,
+      "both": 157,
+      "three_minus_ten_pp": 0.0,
+      "interval_95_percent_pp": [
+        -1.587,
+        1.571
+      ]
+    },
+    "preferred_offer": {
+      "three_only": 0,
+      "ten_only": 13,
+      "both": 101,
+      "three_minus_ten_pp": -6.915,
+      "interval_95_percent_pp": [
+        -10.497,
+        -3.465
+      ]
+    },
+    "exact_crn": {
+      "three_only": 1,
+      "ten_only": 11,
+      "both": 90,
+      "three_minus_ten_pp": -5.319,
+      "interval_95_percent_pp": [
+        -8.901,
+        -2.051
+      ]
+    }
+  },
+  "method": "Paired student-cluster bootstrap, 2000 draws, seed 0",
+  "scope": "Previously inspected Fall archive; no prospective equivalence claim",
+  "trace_sha256": "e07019e4a84f2f49353472091c53567f877b1a1a4f6229b689ed82dcce60c950"
+}
