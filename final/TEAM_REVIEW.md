@@ -1,0 +1,45 @@
+# CAP-SIS | Team review (35 points)
+
+Use this page to **see the application, run a fresh case, and trace one design decision**. Start with the synthetic task below for an independent check that needs no university credentials or student records.
+
+## Usefulness
+
+EECE staff described comparing records, prerequisites, seat availability, and timetable conflicts before replying to capacity requests. They estimated that the process can take several days. CAP-SIS brings the requests into a course list. For each request, staff can see the recommendation alongside the student's timetable, preview a section, decide, record a reason, and export completed decisions. An EECE staff member tried the workflow and expected it to save time. Handling time was not measured. [Department workflow and feedback](../docs/application-problem-evidence.txt)
+
+On the 188-request Fall replay, CAP-SIS supported **158 requests** (150 new proposals and eight existing-registration confirmations) and left **30 unresolved**. The requested-only reference supported **133** and left **55 unresolved**. The department granted **181**. CAP-SIS added zero room-capacity violations and zero known timetable clashes in the supplied data. The stronger historical capacity rule supported **160**, so the result shows a benefit over requested-only handling and leaves a credible simpler alternative for future testing. [Final Fall results](results/fall/README.md) · [Baselines and stronger control](results/baselines/Comparison.txt)
+
+## Depth: keep the tree, enforce shared capacity downstream
+
+1. **Initial problem.** Two cross-listed registration codes can refer to the same physical class meeting. Counting each code independently risks spending the same seats twice. With 40 physical places and 25 plus eight enrolled, both listings draw from seven available places. [Shared-capacity design check](../docs/responsible-ml-evidence.txt)
+2. **Follow-up test.** After enforcing shared physical capacity, the team rebuilt three capacity inputs and evaluated a retrained candidate. In that historical comparison, grouped validation improved from **628 to 656 matches out of 930**. On the paired Fall run, supported requests declined from **161 to 158**, unresolved reviews rose from **27 to 30**, and the average room occupancy gap narrowed by **0.31 percentage points**. Both candidates in that study used the same capacity policy. [Retraining experiment and per-section results](../experiments/model-studies/Shared%20Capacity%2010%20v1/README.md)
+3. **Decision.** Keep the frozen tree, enforce the shared seat pool in allocation and approval, and prioritize giving a feasible course place. The historical 161/158 comparison belongs to that experiment. The final release uses the later classification-preserving allocation policy and is evaluated separately in the final Fall results above. [Release model and allocator contract](../docs/model-release-pr70.md)
+
+## Trust: run a fresh case and challenge an assumption
+
+**Show it.** Open the [synthetic review screenshot](../output/ui-verification/final-review-agreed.png) for a quick view. The same screen is available through the local task below.
+
+**Run it.** From the repository root, use Python 3.12 in a fresh virtual environment. Run these commands with that environment's Python. Choose an output directory that does not exist yet.
+
+```text
+python -m pip install -r web/requirements-reproduction.txt
+python scripts/check_final_release.py
+python scripts/check_review_evidence.py
+python web/scripts/prepare_review_task.py --output .local/team-review-case
+python .local/team-review-case/manage.py runserver 127.0.0.1:8132 --noreload
+```
+
+Open [the local course list](http://127.0.0.1:8132/workflow/requests/?term=1), then sign in using the generated synthetic login in `.local/team-review-case/login.json`. Generate decisions, open **EECE 490**, and select **Review**. The tree recommends **Another section**, and the allocator proposes **section 2 / CRN 99002**. Preview it, then deliberately approve **section 1 / CRN 99001** and reload. Expected behavior: the department's choice persists, the original recommendation stays visible, both cross-listed views show **7 → 6** shared places, and official enrollment stays unchanged. [Fixture, expected inputs, and browser receipt](../docs/criterion10-working-application.txt)
+
+From a second terminal using the same virtual environment, check the saved result:
+
+```text
+python .local/team-review-case/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"
+```
+
+**Challenge it.** When room evidence is withheld, the controlled Fall check drops from 158 supported requests to 103 with ten room confirmations withheld. With all confirmed room limits withheld, the system keeps eight existing confirmations and makes zero new suggestions. Restoring the evidence restores the original 158 outcomes and section choices. The [recovery report](../docs/criterion8-constraint-results.json) provides the inputs and expected results.
+
+**Inspect limits and reproduce Fall.** The department supplied and helped verify the evaluation records, as reported by the team. The archive replay reconstructs starting occupancy. Academic eligibility still requires staff judgment. The independent historical rerun needs the separately authorized pseudonymized packet. The public evidence and fresh synthetic task can be inspected without that packet. [Data validity](../docs/data-validity-check.txt) · [Reproduction guide](GRADER_GUIDE.md#trace-every-criterion-and-reproduce-the-result)
+
+## Work completed
+
+The work can be inspected across [the staff workflow](../docs/current-workflow.txt), the [model and policy release](../docs/model-release-pr70.md), the [earlier experiments and follow-up tests](../experiments/README.md), and the [criterion-by-criterion evidence map](../docs/final-review.json). Those records show the scope and progression of the team's work. The 150 team-hours figure in the rubric is the expected workload for three members. The repository does not report a measured team-hours total.

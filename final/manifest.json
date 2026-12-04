@@ -54,7 +54,7 @@
   "provisional_grading_assessment": "final/GRADING_REVIEW.md",
   "awarded_grade": null,
   "files_sha256_normalized": {
-    "README.md": "350842fcd519e885e25c029a5f9bfdc52be89e59d41faf98738fc844cbf10953",
+    "README.md": "4398131e04213f3fd82de367ad00ff7dc7b37593dd94086612a8413bf86907a8",
     "docs/allocation-priority-policy.txt": "cd48d50fa049601121e0264856e7774756cdf2de169c32f6a7bac9daa1f70250",
     "docs/application-success-criteria.txt": "049f4f8b24c61c52860bb07b5f48d45a64ff83f7e8d1f97cb3917688a250f0d1",
     "docs/criterion10-ui-receipt.json": "3046f8546c711c0593fbc02c48ef49444b91218ed11aebf8f65744acbeed3724",
@@ -75,7 +75,8 @@
     "experiments/model-studies/Retrospective capacity diagnostics/complete-rerun.json": "a43981bfe442c785b91819092b3ffc452a49c55753010e54cd4ec42b066dff42",
     "experiments/model-studies/Retrospective capacity diagnostics/input-control.json": "c45cf69d2c5c2db571eb3a45e657a45ca6e759a5fa859fffd8614c5528b3dfec",
     "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json": "a2c2cc4f1a8808becfab351544f2ad603ef7f44b9dad96a786838e6961c76ac1",
-    "final/GRADER_GUIDE.md": "f42baec5fc3887f43fa1600ad1511cf9253346cf0e21e5020ef17862b0092979",
+    "final/TEAM_REVIEW.md": "8de54ab2163bb6a2299a004756a3220c755640a785c9277d04f75debd0f7dafe",
+    "final/GRADER_GUIDE.md": "a3179e7b8bb790d81ee27ab9474e102d2f7d4ecede4dd42e952c423565761fa0",
     "final/GRADING_REVIEW.md": "24af421584ef94cedb254001e344ac89058da39662e8f11013287e9764d49327",
     "final/README.md": "95e313142594c9feec76d92e3aab80592a9bb4ee6f84d5a3b6964f741ddcac40",
     "final/private-reviewer-packet-manifest.json": "3a753610d8abd565b2311d553180ee94f26d15672ae0a4c2e709e47af50d1994",
