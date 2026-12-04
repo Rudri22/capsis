@@ -49,6 +49,12 @@ transcripts, prerequisites and exceptions. Controlled failure tests and a fresh
 UI handoff demonstration are needed before relying on unattended operation.
 
 MOST CONSEQUENTIAL DESIGN CHECK
+Why this risk: CAP-SIS never registers a student, so its most consequential error
+is a proposal that looks approvable but is physically impossible. An overbooked
+approval silently takes a seat another student needs, in a room that cannot hold
+them, and the error is invisible on each listing's own count. The subgroup handoff
+pattern in final/results/fall/subgroup-analysis.md is the second risk: it sends
+work to staff rather than creating an unsafe placement.
 A shared room can be overbooked if each cross-listed CRN is treated as an
 independent pool. The current ledger addresses this with one physical balance.
 The synthetic 40-seat room with 25 + 8 enrolled has seven places; approvals of
