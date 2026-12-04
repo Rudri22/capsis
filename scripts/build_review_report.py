@@ -71,19 +71,17 @@ add("Cross-listed courses draw from a shared balance: 40 physical places minus "
     "25 undergraduate and 8 graduate registrations leaves 7 places together. "
     "The fresh browser task verified one agreement leaves 6, persists after reload "
     "and preserves the original model recommendation.")
-add("Resilience demonstrated, not assumed", "ReviewHeading")
+add("Room capacity and recovery", "ReviewHeading")
 add("The replay audit finds zero additional physical violations and no known "
-    f"clashes across {summary['new_seat_suggestions']} new suggestions. Earlier "
-    "room-evidence loss and recovery experiments remain historical checks of "
-    "their recorded policy; a changed policy needs fresh recovery verification.")
+    f"clashes across {summary['new_seat_suggestions']} new suggestions. With room "
+    "confirmations withheld, the final-policy replay supported 158, then 103, "
+    "then 8 existing confirmations only. Restoration recovered all 158.")
 add("Engineering decisions backed by experiments", "ReviewHeading")
-add("The complete selected pipeline supports 158 requests versus 133 for a naive "
-    "requested-section-only rule, with 30 versus 55 reviews. That rule uses no "
-    "learned model, alternative search or allocator. Stronger archived controls "
-    "remain visible: a standalone policy supports 160 and a three-input learned "
-    "tree supports 158. Beating the naive reference does not prove ML or all ten "
-    "inputs necessary. The frozen deployment is unchanged; future assessment "
-    "must compare adequate simpler candidates honestly.")
+add("CAP-SIS supported 158 requests, leaving 30 reviews. The requested-only "
+    "rule supported 133, leaving 55. The stronger standalone rule supported "
+    "160, leaving 28, and had a smaller occupancy gap (24.73 vs. 28.68 pp). "
+    "CAP-SIS honored 26 more preferences and matched 11 more department CRNs. "
+    "The standalone rule is the first replacement candidate for prospective testing.")
 add("Read the achievements. Verify the evidence.", "ReviewHeading")
 add("Narrative: docs/project-achievements.txt. Criterion map: docs/final-review.json. "
     "Public integrity check: python scripts/check_review_evidence.py. Fresh UI task: "
@@ -128,28 +126,18 @@ add("Tree-category agreement is 127/188 against interpreted targets versus 128/1
     "evaluation follows feasible course access before exact historical matching.")
 add("Verification and handoff", "ReviewHeading")
 add("The grader still completes their fresh UI task and independent rerun using "
-    "authorized access. The real departmental flag -> staff correction -> rerun "
-    "demonstration remains deferred at the user's request. Team members provide "
-    "their own contribution and defense. See docs/final-review-actions.txt.")
-add("Reported confirmations are credited with their source: the user reports "
-    "professor acceptance of the snapshot/staff-handoff constraint, department "
-    "verification of decision-time inputs, testing-only use of Fall, department "
-    "output review and real staff use. No names, original dates, written approval, "
-    "timed savings or independent rerun are invented.")
-add("The replay has reconstructed starting occupancy and prior inspection noted "
-    "in historical reports. Zero fitting/Fall request overlap is verified; inspection alone "
-    "does not prove design influence. This latest reproduction is not a new blinded "
-    "test. Future-semester guarantees, causal fairness, global balance optimality "
-    "and unattended academic decisions are outside the demonstrated evidence.")
-add("Latest verified local web suite: 589 passed, 1 skipped; nine capacity-rule tests passed. "
-    "Historical PostgreSQL CI: "
-    "560 passed, 2 skipped; pipeline: 75 passed; model: 145 passed. Four CI jobs "
-    "passed on reviewed code 97dd902. Seventeen public evidence checks pass. "
-    "Receipts retain their own source hashes; the report is presentation, not a new experiment.",
-    "ReviewSmall")
-add("Review source: " + index["pull_request"] + " / " + index["branch"]
-    + "; verified runtime " + index["reviewed_code"],
-    "ReviewSmall")
+    "authorized access. See docs/final-review-actions.txt and final/TEAM_CONTRIBUTIONS.md.")
+add("The team relayed professor acceptance of the snapshot and staff-handoff "
+    "constraint, department verification of decision-time inputs, feedback on "
+    "the output, and staff use. Written approval and paired staff timings remain open.")
+add("The split audit verifies zero Fall requests in tree fitting. The team also used "
+    "Fall for retrospective evaluation and allocation-policy diagnostics. The replay "
+    "reconstructs starting occupancy. A prospective evaluation remains open.")
+ci = index["verified_main_ci"]
+add(f"Verified GitHub CI on {ci['commit']}. Web: {ci['web_passed']} passed, "
+    f"{ci['web_skipped']} skipped. Pipeline: {ci['pipeline_passed']} passed. "
+    f"Model: {ci['model_passed']} passed. {ci['url']}", "ReviewSmall")
+add("Evidence index: docs/final-review.json. Release: final/README.md.", "ReviewSmall")
 add("Scoring: thirteen 0/1/3/5 criteria scaled by 55/65. No mark is awarded by this "
     "report; instructor team review (35) and individual defense (10) are separate.", "ReviewSmall")
 

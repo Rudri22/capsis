@@ -13,7 +13,7 @@ CENTRAL CLAIM
 CAP-SIS uses real official departmental records, separates earlier-term fitting
 from Fall scoring, traces target construction, and directly checks consequential
 leakage and reproduction risks. Department/team verification of decision-time
-inputs and department review of final outputs are reported by the project user.
+inputs and department review of final outputs are reported by the team.
 The evidence supports an auditable retrospective evaluation, with limitations
 stated explicitly rather than concealed behind a single accuracy percentage.
 
@@ -39,12 +39,11 @@ Removing one leaky input does not automatically prove every other source valid;
 the remaining provenance and timing qualifications below are preserved.
 
 3. POINT-OF-USE INFORMATION WAS CHECKED WITH THE ACTUAL USER
-The project user confirms team and department verification of all decision-time
-inputs. Production intake closes before the department exports the current
+The team reports verifying decision-time inputs with the department. Production intake closes before the department exports the current
 official registrations, schedules, enrollment and room facts. Manual export and
 import is the agreed workflow, not an inherent reliability defect. The department
 also checked the final evaluation outputs and gave positive feedback, as reported
-by the user. No unreported signatory, review date, item-level accuracy score or
+by the team. No unreported signatory, review date, item-level accuracy score or
 independent software rerun is invented.
 Evidence: docs/data-validity-check.txt, stakeholder confirmation recorded 3 December.
 

@@ -133,7 +133,7 @@
         "docs/unresolved-fall-audit.json",
         "web/scripts/audit_unresolved_fall.py"
       ],
-      "verified_result": "Three of 18 could be placed together if authorized outside the predicted category, preserving all 150 baseline proposals; 15 remain unresolved. Preference restoration separately recovers ten of ten.",
+      "verified_result": "All 18 no-section cases traced. The nine without an eligible option included eight timetable clashes and one academic screen. Three of 18 were feasible with hypothetical authorization; 15 remained unresolved.",
       "qualification": "Residual-capacity counterfactual using real archived cases. Additional offers require evidence or permission. No private case identifiers or real approvals are published.",
       "achievement": "Measured the cause and limits of recovery",
       "why_it_matters": "Staff can distinguish compatibility, exhausted resources, and category restrictions, then prioritize requests with a potentially feasible alternative."
@@ -150,7 +150,7 @@
         "final/STAKEHOLDER_EVIDENCE.md"
       ],
       "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms.",
-      "qualification": "Approval is explicitly user-reported. Existing confirmations are not new offers. Real flagged-case trace remains deferred.",
+      "qualification": "The team relayed professor acceptance. Written confirmation and a real staff correction remain open.",
       "achievement": "Found the operating boundary through evidence",
       "why_it_matters": "Partial and complete room-evidence loss quantify how much automation remains safe. The result gives staff a concrete rule for continued use, escalation and recovery."
     },
@@ -238,12 +238,20 @@
   "allocation_policy": "tree-classification-preserved-v1",
   "current_policy_evidence": "docs/allocation-policy-evidence.json",
   "current_policy": "tree-classification-preserved-v1",
-  "verification_status": "Fresh capacity comparator and same-information control, 572 web tests, nine rule tests, regenerated paired subgroup rates and clean-source reproduction.",
+  "verification_status": "Current evidence includes the Fall failure audit, individual preflight counts, comparison controls, and clean-source reproduction.",
   "release_entry": "final/README.md",
   "grader_entry": "final/GRADER_GUIDE.md",
   "provisional_self_assessment": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
-  "grade_status": "Conservative provisional self-assessment 51.6/55; final-test evidence and authorized independent grader rerun remain open.",
+  "grade_status": "Conservative estimate 44.8/55; 48.2/55 if the reviewer completes both independent checks.",
   "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",
-  "baseline_revision": "Headline comparison includes the requested-only reference and the separate stronger standalone capacity policy; original run receipts retained."
+  "baseline_revision": "Headline comparison includes the requested-only reference and the separate stronger standalone capacity policy; original run receipts retained.",
+  "verified_main_ci": {
+    "commit": "6479c2f",
+    "web_passed": 588,
+    "web_skipped": 2,
+    "pipeline_passed": 75,
+    "model_passed": 154,
+    "url": "https://github.com/Rudri22/capsis/actions/runs/47340072648"
+  }
 }

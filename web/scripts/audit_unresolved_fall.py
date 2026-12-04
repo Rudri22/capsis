@@ -17,6 +17,41 @@ def resources_for(option):
     return [option["section_resource"], *option["room_resources"]]
 
 
+def count_preflight_blocks(term, roster, payload, baseline):
+    from workflow import services
+    from workflow.department_schedules import review_schedule
+
+    option_requests = {option["request_id"] for option in payload["options"]}
+    section_lists = defaultdict(list)
+    for section in term.sections.select_related("course").prefetch_related("meetings"):
+        section_lists[section.course_id].append(section)
+    counts = Counter()
+    for request in roster.values():
+        key = str(request.pk)
+        if key in option_requests or baseline["staff_review"].get(key) != NO_SECTION:
+            continue
+        current, _, _, missing = review_schedule(request.student, term)
+        if missing:
+            raise ValueError("Missing timetables should be reported before this stage")
+        reasons = set()
+        for section in section_lists[request.course_id]:
+            if "section:" + section.crn not in payload["resources"]:
+                reasons.add("missing_verified_section_resource")
+            elif not services.known_time(section) or not services.meetings(section):
+                reasons.add("missing_section_meeting")
+            elif services.academic_issue(request, section):
+                reasons.add("academic_eligibility_check")
+            elif any(services.overlaps(section, held) for held in current):
+                reasons.add("timetable_clash")
+            else:
+                raise ValueError("Replayed preflight found an option absent from the adapter")
+        reason = next(iter(reasons)) if len(reasons) == 1 else (
+            "mixed_section_blocks" if reasons else "no_catalog_sections"
+        )
+        counts[reason] += 1
+    return dict(sorted(counts.items()))
+
+
 def audit(payload, baseline, runner):
     requests = {row["request_id"]: row for row in payload["requests"]}
     options = defaultdict(list)
@@ -151,6 +186,11 @@ def main():
         return json.loads(response.stdout)
 
     report = audit(captured, baseline, run_probe)
+    breakdown = count_preflight_blocks(term, roster, captured, baseline)
+    assert sum(breakdown.values()) == report["first_blocking_stages"][
+        "no_option_after_website_preflight"
+    ]
+    report["no_option_preflight_breakdown"] = breakdown
     assert department_state(term, roster) == before
     with args.output.open("x", encoding="utf-8") as stream:
         stream.write(json.dumps(report, indent=2) + "\n")

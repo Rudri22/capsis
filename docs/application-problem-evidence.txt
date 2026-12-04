@@ -8,10 +8,7 @@ CAP-SIS organizes requests, builds schedule views, proposes constrained placemen
 and records the department's decision. It is supervised decision support.
 
 DEPARTMENT-CONFIRMED CURRENT WORKFLOW
-Source: verbal confirmation from the actual EECE department, relayed by the project
-user on 2 December 2026. The user confirms that the department described the
-workflow in the same terms recorded below. This is department testimony, rather
-than an assumption inferred by the project team.
+EECE staff described the workflow below, as relayed by the team on 2 December 2026.
 For a typical capacity request, staff manually:
 1. Review the student's academic record.
 2. Check prerequisites and graduation requirements.
@@ -24,19 +21,19 @@ reported estimate, not a formally timed observation.
 Actual timed observation: NOT YET MEASURED.
 
 ACTUAL STAFF USE AND FEEDBACK
-On 3 December 2026 the project user confirmed that a real department staff member
-used and tested CAP-SIS. The user reports that the staff member found the workflow
+On 3 December 2026 the team reported that a department staff member
+used and tested CAP-SIS. The staff member found the workflow
 clear and smooth, gave positive feedback, and said it would save them time.
 This is reported firsthand-user testing and qualitative expected-benefit feedback,
 not merely a team claim that staff might find the tool useful.
 
-On 4 December 2026 the project user confirmed that the department vouches for
+On 4 December 2026 the team reported that the department vouches for
 substantial time savings from CAP-SIS. This records the department's qualitative
 assessment as relayed by the team. The separate recommendation benchmark measures
 system runtime from ready inputs. Staff handling time still needs a paired measure.
 
 No staff identity, test date, application version, exact case list or timed saving
-was supplied; none is invented here. The date above records the user's report,
+was supplied; none is invented here. The dates above record the team's reports,
 not an assumed testing date. The positive feedback supports the actual user's
 need and the proposed workflow. It does not establish a numeric time reduction.
 Together with the real workload records, traceable case and department-confirmed
@@ -117,7 +114,7 @@ quantification of workload, but is distinct from accepting the department's
 confirmation. The final rubric score remains the reviewer's judgment.
 
 EVIDENCE STRENGTHENING AND LATER USER-OUTCOME MEASUREMENT
-A. Department verbal confirmation is recorded as relayed by the user. Add the
+A. Department verbal confirmation is recorded as relayed by the team. Add the
    confirming staff role and discussion date if available; do not invent them.
    Confirmation of the general workflow does not imply approval of a particular
    model decision or permission to publish individual student records.

@@ -6,9 +6,9 @@ CAP-SIS is useful if staff can give students feasible places in the courses they
 need, then improve section balance and reduce manual placement work, while
 retaining control over academic eligibility and final decisions.
 
-The project user has already specified the priority order. A new approval request
-for those same priorities is unnecessary. This records the user's project goals;
-it does not assert that the professor approved an operating constraint.
+The team recorded this priority order on 2 December, after earlier Fall
+results had been inspected. It is the project evaluation order. The operating
+constraint has a separate approval record.
 
 HARD CONDITIONS BEFORE COMPARING QUALITY
 - No new placement may exceed a verified section or shared physical room limit.

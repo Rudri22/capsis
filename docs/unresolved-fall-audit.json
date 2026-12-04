@@ -11,5 +11,9 @@
   "possible_only_outside_tree_category_after_baseline": 3,
   "jointly_feasible_with_hypothetical_staff_and_student_permission": 3,
   "remaining_cases": 15,
-  "scope": "Diagnostic on residual resources. Model predictions, actual permissions and registrations stayed unchanged."
+  "scope": "Diagnostic on residual resources. Model predictions, actual permissions and registrations stayed unchanged.",
+  "no_option_preflight_breakdown": {
+    "academic_eligibility_check": 1,
+    "timetable_clash": 8
+  }
 }

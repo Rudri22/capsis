@@ -22,16 +22,14 @@ The final classification-preserving release instead reproduces 158 supported /
 clean-source receipt. The frozen category predictions are unchanged.
 
 REAL SOURCE DATA
-The project user confirms that the department supplies authentic official records.
+The team received the official source records from the department.
 The intended workflow is to close intake and export the current state for CAP-SIS.
 Manual transfer is not a data-quality defect and requires no direct API connection.
 
-DEPARTMENT VERIFICATION AND FINAL REVIEW - USER CONFIRMATION, 3 DECEMBER
-The user confirms that all decision-time inputs were verified by the department
-and the team. The user also reports that the final evaluation outputs were passed
-to the department for its own checking and received positive feedback. Credit
-these as reported stakeholder verification and external review; do not continue
-to describe decision-time verification as wholly absent.
+DEPARTMENT VERIFICATION AND FINAL REVIEW - TEAM REPORT, 3 DECEMBER
+The team reports that it verified decision-time inputs with the department and
+shared the final evaluation outputs for departmental review. Staff gave positive
+feedback. These confirmations were relayed by the team.
 No reviewer identity, review date, written sign-off, item-level corrections or
 independent software rerun is inferred from that confirmation. Positive feedback
 does not itself quantify accuracy or staff time savings. Original reconstruction
@@ -140,8 +138,9 @@ Recorded output: docs/data-split-audit.json.
 CURRENT EVIDENCE STATUS
 Fitting separation, grouped-fold checks, removal of the unavailable feature,
 label sensitivity and native/full-pipeline reproduction are directly checked.
-The user reports department/team verification of decision-time inputs and a
-testing-only protocol. Those confirmations are credited with their source named.
+The team reports verification of decision-time inputs with the department.
+Fall was held out from tree fitting and used for retrospective evaluation and
+allocation-policy diagnostics.
 Source records are authentic; the replay's starting occupancy is reconstructed.
 A prospective cutoff-stamped cohort would strengthen generalization evidence;
 it is not mislabelled as already collected. No model was changed by this audit.
