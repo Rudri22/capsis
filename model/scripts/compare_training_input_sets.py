@@ -18,6 +18,33 @@ from capsis_model.capacity_rule import INPUTS  # noqa: E402
 from capsis_model.predictor_encoder import Encoder, recommend  # noqa: E402
 
 
+def fit_and_predict(training, validation, columns):
+    encoder = Encoder().fit(training, columns)
+    encoded = encoder.transform(training[columns])
+    keep = [key for key in encoded if encoded[key].dropna().nunique() >= 2]
+    model = DecisionTreeClassifier(max_depth=5, min_samples_leaf=5, random_state=0)
+    model.fit(encoded[keep].to_numpy(float), training.decision.to_numpy())
+    return recommend(model, encoder.transform(validation[columns])[keep].to_numpy(float))
+
+
+def leave_one_term_out(train, fields):
+    results = {}
+    for term in sorted(train.term_code.unique()):
+        fit = train[train.term_code != term]
+        held = train[train.term_code == term]
+        arms = {}
+        for name, columns in (("three", list(INPUTS)), ("ten", fields)):
+            predictions = fit_and_predict(fit, held, columns)
+            arms[name] = {
+                "matches": int(np.sum(predictions == held.decision.to_numpy())),
+                "balanced_accuracy": float(balanced_accuracy_score(held.decision, predictions)),
+            }
+        results[str(term)] = {
+            "requests": len(held), "training_requests": len(fit), "results": arms,
+        }
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, required=True, help="Trusted local baseline packet")
@@ -43,14 +70,7 @@ def main():
         predictions = np.empty(len(train), dtype=object)
         for fit, held in folds:
             assert set(train.student.iloc[fit]).isdisjoint(train.student.iloc[held])
-            training = train.iloc[fit]
-            encoder = Encoder().fit(training, columns)
-            encoded = encoder.transform(training[columns])
-            keep = [key for key in encoded if encoded[key].dropna().nunique() >= 2]
-            model = DecisionTreeClassifier(max_depth=5, min_samples_leaf=5, random_state=0)
-            model.fit(encoded[keep].to_numpy(float), truth[fit])
-            validation = encoder.transform(train.iloc[held][columns])[keep].to_numpy(float)
-            predictions[held] = recommend(model, validation)
+            predictions[held] = fit_and_predict(train.iloc[fit], train.iloc[held], columns)
         correct[name] = predictions == truth
         results[name] = {
             "inputs": columns,
@@ -79,6 +99,7 @@ def main():
         "results": results,
         "three_minus_ten_agreement_pp": 100 * paired[:, 0].sum().item() / len(train),
         "paired_student_bootstrap_95_percent_pp": interval.tolist(),
+        "leave_one_earlier_term_out": leave_one_term_out(train, fields),
         "limit": "Category agreement only; does not select a deployed allocator or prove access.",
     }
     with args.output.open("x", encoding="utf-8") as stream:
