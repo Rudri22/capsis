@@ -1,0 +1,80 @@
+name: Reviewer task
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            web/requirements-reproduction.txt
+            web/requirements-reviewer-constraints.txt
+      - name: Install the documented reviewer environment
+        run: |
+          python -m pip install -r web/requirements-reproduction.txt
+          python -m pip check
+      - name: Verify release consistency and operational failure recovery
+        run: |
+          python scripts/check_final_release.py
+          python scripts/check_review_evidence.py
+          python -m unittest discover -s scripts/tests -p test_problem_archive.py
+          python scripts/run_review_checks.py --output .local/ci-operational
+          python .local/ci-operational/scenarios/manage.py shell -c "import runpy; runpy.run_path('web/scripts/verify_operational_comparison.py', run_name='__main__')"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/browser/package-lock.json
+      - name: Prepare the fresh browser case
+        run: |
+          npm ci --prefix web/browser
+          if command -v google-chrome > /dev/null; then
+            google-chrome --version
+            echo "CAPSIS_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            web/browser/node_modules/.bin/playwright install --with-deps chromium
+          fi
+          python web/scripts/prepare_review_task.py --output .local/ci-browser
+      - name: Complete the real interface task and verify the saved state
+        run: |
+          python .local/ci-browser/manage.py runserver 127.0.0.1:8132 --noreload > .local/ci-browser/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          python - <<'PY'
+          import time
+          import urllib.request
+          for attempt in range(60):
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:8132/login/', timeout=2):
+                      break
+              except OSError:
+                  time.sleep(0.5)
+          else:
+              raise SystemExit('Reviewer server did not become ready')
+          PY
+          node web/scripts/reviewer_browser.mjs .local/ci-browser
+          python .local/ci-browser/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"
+      - name: Preserve aggregate verification receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reviewer-verification
+          include-hidden-files: true
+          path: |
+            .local/ci-operational/receipt.json
+            .local/ci-operational/scenarios/comparison-command.json
+            .local/ci-browser/browser-verification.json
+            .local/ci-browser/verification.json
+          if-no-files-found: warn

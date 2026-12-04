@@ -5,7 +5,8 @@ Policy: tree-classification-preserved-v1 / shared-physical-vacancies-v2.
 WHAT THE REVIEWER NEEDS
 - Authorized access to private Rudri22/capsis and the separately supplied private
   reviewer packet. A PR URL does not grant either form of access.
-- Current main / codex/final-release, including PR74. Pin the reviewed commit.
+- The exact reviewed main/submission commit. The older codex/final-release
+  snapshot lacks later reviewer commands; do not mix revisions.
 - Python 3.12 and network access for pinned dependency installation.
 - The capacity/subgroup follow-up packet, identified by
   final/private-reviewer-packet-manifest.json. It contains pseudonymized student
@@ -14,14 +15,18 @@ WHAT THE REVIEWER NEEDS
 
 ONE COMMAND FROM A CLEAN SOURCE CHECKOUT
 Extract the authorized packet privately. Its core/ directory is the bundle:
-  python scripts/reproduce_fall.py --bundle ABS_PRIVATE_PACKET/core --output ABS_NEW_REVIEW_RUN
+  python scripts/reproduce_comparison.py --bundle ABS_PRIVATE_PACKET/core --output ABS_NEW_REVIEW_RUN
 
 Do not use a production/demo DB or create an app .env for this command. The output
 must not exist. The script checks source/input hashes, creates a fresh pinned
 venv and SQLite database, migrates, loads normalized facts, runs the frozen tree
 and downstream allocator, and checks recorded expectations. It needs no Google,
 RESIS, email, Redis or university credentials. It does not refit the model;
-JSON runtime inference requires neither sklearn nor pickle.
+JSON runtime inference requires neither sklearn nor pickle. The wrapper then
+recomputes the requested-only and stronger standalone rules on the same facts,
+using the new environment/database. It writes comparison-receipt.json and fails
+if any headline summary or safety check differs. The original source-pinned
+scripts/reproduce_fall.py is preserved unchanged as the selected-only core route.
 
 EXPECTED SELECTED-SYSTEM COMPARISON
 188 requests / 145 students; department 181 grants / 7 rejections.
@@ -40,7 +45,22 @@ preserves setup/execution logs. Do not edit expectations to make a run pass.
 Runtime/bundle hashes must match. Hashes establish consistency, not signatures or
 permission to share data. Receive the packet through the authorized team route.
 
+For the headline wrapper, comparison-receipt.json must also have
+all_checks_passed=true, with all three operational arms checked. This reruns the
+158/133/160 headline comparison; the forest/boosting/seed suite is still the
+separate training-environment route below. Do not claim it was refitted by the
+JSON-only wrapper. The new command is integration-tested on synthetic facts;
+without the private core packet, the new historical replay remains unverified.
+
 BASELINE AND SUBGROUP REPRODUCTION
+Independent predictor-only check (available recovered source tables):
+  python scripts/reproduce_predictors.py --baseline ABS_PRIVATE_BASELINE --model-inputs ABS_MODEL_INPUTS_CSV --output ABS_NEW_PRIVATE_PREDICTOR_RUN
+This validates all three private baseline-table hashes before loading trusted
+pickles, refits the published predictor recipes, and compares the 26 recorded
+category-count results. Its aggregate receipt names the actual environment.
+It does not call the allocator or substitute for the headline placement replay.
+See final/results/independent-predictor-check.json for the retained local result.
+
 Use the authorized packet README and model/requirements-selected-release.txt.
 prepare_predictor_baselines.py --include-sensitivity produces the learned/simple
 reference predictions. Do not enable retrospective-control flags for the main

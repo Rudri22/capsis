@@ -1,0 +1,256 @@
+{
+  "archive_sha256": "501f23aad8bcf5712f817695019dc6baa2f0bd00082989f993c87ef1a9b1ccc8",
+  "method": "All matching registration workbooks; union of nonempty form IDs across worksheets within each workbook. Source IDs and student data stay private.",
+  "terms": {
+    "202520": {
+      "source_form_responses": 339,
+      "responses_with_completion_time": 339,
+      "distinct_recorded_student_ids": 174
+    },
+    "202610": {
+      "source_form_responses": 583,
+      "responses_with_completion_time": 576,
+      "distinct_recorded_student_ids": 326
+    },
+    "202620": {
+      "source_form_responses": 325,
+      "responses_with_completion_time": 325,
+      "distinct_recorded_student_ids": 209
+    },
+    "202710": {
+      "source_form_responses": 232,
+      "responses_with_completion_time": 232,
+      "distinct_recorded_student_ids": 163
+    }
+  },
+  "source_files": [
+    {
+      "archive_member": "202520/Spring 2024-2025 registration _ UG EECE Labs(1-64) 2.12.24(2).xlsx",
+      "sha256": "ebc3d7f146a4544d449f69b0fa8ba52766279ae035a8927ed3f2c3886a9c7ec5",
+      "inspected_form_sheets": [
+        "Sheet1",
+        "321L",
+        "410L",
+        "430L",
+        "442L",
+        "451L",
+        "471L",
+        "480L",
+        "655L"
+      ],
+      "unique_response_ids": 66,
+      "worksheet_row_occurrences": 133,
+      "duplicate_response_occurrences_not_recounted": 67
+    },
+    {
+      "archive_member": "202520/Spring 2024-2025 registration _ UG EECE courses - all Levels(1-273)(2).xlsx",
+      "sha256": "826b26eb05ea64130ba83992504f241d735e9241fe9d09f08f63600c2e070a9b",
+      "inspected_form_sheets": [
+        "Sheet1",
+        "Sheet1 (2)",
+        "430-",
+        "230-290",
+        "311",
+        "321",
+        "330",
+        "334",
+        "338",
+        "340",
+        "350",
+        "380",
+        "412",
+        "421",
+        "430",
+        "433",
+        "435",
+        "451",
+        "455",
+        "461",
+        "481",
+        "490",
+        "491",
+        "503F",
+        "503J",
+        "641",
+        "661",
+        "693",
+        "798K"
+      ],
+      "unique_response_ids": 273,
+      "worksheet_row_occurrences": 939,
+      "duplicate_response_occurrences_not_recounted": 666
+    },
+    {
+      "archive_member": "202610/Fall 2025-2026 registration - EECE Labs_ UG all levels(1-94).xlsx",
+      "sha256": "77c7202e84f20434cf46fc607ad1ea0eb3c8f8f1b6c2e7020d06d1e702ac3fac",
+      "inspected_form_sheets": [
+        "Sheet1"
+      ],
+      "unique_response_ids": 94,
+      "worksheet_row_occurrences": 94,
+      "duplicate_response_occurrences_not_recounted": 0
+    },
+    {
+      "archive_member": "202610/Fall 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels\u00a0(1-465) Capacity 22.5.25.xlsx",
+      "sha256": "69c9a4c6b809085ffd379213dc75d7f79f8f6c47269510df17c14bb490db30d2",
+      "inspected_form_sheets": [
+        "Capacity",
+        "22.5.25",
+        "310",
+        "320",
+        "330",
+        "331",
+        "332",
+        "351",
+        "380",
+        "430",
+        "432",
+        "442",
+        "455",
+        "460",
+        "471",
+        "482",
+        "488",
+        "490",
+        "503G",
+        "503I",
+        "503P",
+        "655",
+        "660",
+        "693",
+        "698",
+        "798s"
+      ],
+      "unique_response_ids": 489,
+      "worksheet_row_occurrences": 1382,
+      "duplicate_response_occurrences_not_recounted": 893
+    },
+    {
+      "archive_member": "202620/Spring 2025-2026 registration - EECE Labs_ UG all levels(1-79).xlsx",
+      "sha256": "98b9693df0816c9a612bc57c755224517d18f61f2edba3c6a301d8a3ee963e77",
+      "inspected_form_sheets": [
+        "Sheet",
+        "321L",
+        "410L",
+        "430L",
+        "451L",
+        "462L",
+        "470L",
+        "471L",
+        "480L",
+        "655L"
+      ],
+      "unique_response_ids": 79,
+      "worksheet_row_occurrences": 157,
+      "duplicate_response_occurrences_not_recounted": 78
+    },
+    {
+      "archive_member": "202620/Spring 2025-2026 registration - EECE courses_ Undergraduate and Graduate all Levels(1-246).xlsx",
+      "sha256": "e386e63a8b60c970ebd57c60db329d59da53661beeb76544f20caec4ade50344",
+      "inspected_form_sheets": [
+        "Sheet1",
+        "230",
+        "290",
+        "311",
+        "321",
+        "330",
+        "334",
+        "340",
+        "350",
+        "380",
+        "412-612",
+        "430",
+        "433",
+        "455",
+        "461",
+        "466-610",
+        "484-684",
+        "490",
+        "503F",
+        "503G-798U",
+        "503J-798X",
+        "503N-798N",
+        "503Q-798T",
+        "644",
+        "661",
+        "693",
+        "698",
+        "798O"
+      ],
+      "unique_response_ids": 246,
+      "worksheet_row_occurrences": 490,
+      "duplicate_response_occurrences_not_recounted": 244
+    },
+    {
+      "archive_member": "202710/Fall 2026-2027 registration - EECE Labs_ UG all levels(1-115).xlsx",
+      "sha256": "73bd5e6c9d65dac68a3f2a75e6b0e57e468d22c54681e6c5ceafa97432c642a5",
+      "inspected_form_sheets": [
+        "Sheet1",
+        "EECE 310L",
+        "EECE 435L",
+        "EECE 451L",
+        "EECE 460L",
+        "EECE 470L",
+        "EECE 480L",
+        "EECE 655L"
+      ],
+      "unique_response_ids": 115,
+      "worksheet_row_occurrences": 230,
+      "duplicate_response_occurrences_not_recounted": 115
+    },
+    {
+      "archive_member": "202710/Fall 2026-2027 registration - EECE courses_ Undergraduate and Graduate all Levels(1-116).xlsx",
+      "sha256": "7cd38365b93ba02ae2b5d9e1b3c03c01ed037128e83341390627c53ca3cfbf1c",
+      "inspected_form_sheets": [
+        "Sheet1",
+        "EECE 310",
+        "EECE 320",
+        "EECE 330",
+        "EECE 331",
+        "EECE 332",
+        "EECE 370",
+        "EECE 380",
+        "EECE 425",
+        "EECE 430",
+        "EECE 432",
+        "EECE 439",
+        "EECE 442",
+        "EECE 455",
+        "EECE 460",
+        "EECE 471",
+        "EECE 475",
+        "EECE 480",
+        "EECE 490",
+        "EECE 486",
+        "EECE 503G",
+        "EECE 503M",
+        "EECE 503P",
+        "EECE 648",
+        "EECE 660",
+        "EECE 675"
+      ],
+      "unique_response_ids": 117,
+      "worksheet_row_occurrences": 231,
+      "duplicate_response_occurrences_not_recounted": 114
+    }
+  ],
+  "representative_request": {
+    "alias": "SOURCE-FALL490-01",
+    "term": "202710",
+    "course": "EECE 490",
+    "selection": "First source file in sorted archive order, then first sorted form ID for EECE 490; no model result used.",
+    "source_file_sha256": "7cd38365b93ba02ae2b5d9e1b3c03c01ed037128e83341390627c53ca3cfbf1c",
+    "requested_crn_recorded": true,
+    "submission_completion_recorded": true,
+    "restriction_error_recorded": true,
+    "academic_profile_recorded": true,
+    "scope": "Source request existence and available input fields. No staff action, decision duration or correct outcome inferred."
+  },
+  "limits": [
+    "Source responses are not the cleaned analytical request cohort.",
+    "One form can mention multiple courses; no model request counts inferred.",
+    "This measures recurring recorded workload, not active labor or time saved.",
+    "Names, IDs, contact details, notes and raw response rows are not exported.",
+    "Department testimony about turnaround remains team-relayed."
+  ]
+}

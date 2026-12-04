@@ -1,0 +1,153 @@
+{
+  "source_hashes": {
+    "updated/training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
+    "updated/fall_updated.pkl": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03",
+    "competition/training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135"
+  },
+  "model_input_csv_sha256": "0aae95699e7b7a3ef14834600ba994aada6fc17fad64f48f453b04f7d98d321b",
+  "fitted_tree_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
+  "requests": 188,
+  "recorded_predictors_checked": 26,
+  "category_matches": {
+    "Decision tree + allocator (ours)": {
+      "expected": 127,
+      "observed": 127,
+      "matches": true
+    },
+    "Random forest + allocator": {
+      "expected": 122,
+      "observed": 122,
+      "matches": true
+    },
+    "Gradient boosting + allocator": {
+      "expected": 123,
+      "observed": 123,
+      "matches": true
+    },
+    "Previous base-input tree + allocator": {
+      "expected": 97,
+      "observed": 97,
+      "matches": true
+    },
+    "Per-course majority + allocator": {
+      "expected": 101,
+      "observed": 101,
+      "matches": true
+    },
+    "Always requested + allocator": {
+      "expected": 128,
+      "observed": 128,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 0": {
+      "expected": 89,
+      "observed": 89,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 1": {
+      "expected": 86,
+      "observed": 86,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 2": {
+      "expected": 90,
+      "observed": 90,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 3": {
+      "expected": 82,
+      "observed": 82,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 4": {
+      "expected": 88,
+      "observed": 88,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 5": {
+      "expected": 87,
+      "observed": 87,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 6": {
+      "expected": 93,
+      "observed": 93,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 7": {
+      "expected": 84,
+      "observed": 84,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 8": {
+      "expected": 80,
+      "observed": 80,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 9": {
+      "expected": 81,
+      "observed": 81,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 10": {
+      "expected": 83,
+      "observed": 83,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 11": {
+      "expected": 77,
+      "observed": 77,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 12": {
+      "expected": 84,
+      "observed": 84,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 13": {
+      "expected": 82,
+      "observed": 82,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 14": {
+      "expected": 90,
+      "observed": 90,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 15": {
+      "expected": 81,
+      "observed": 81,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 16": {
+      "expected": 93,
+      "observed": 93,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 17": {
+      "expected": 90,
+      "observed": 90,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 18": {
+      "expected": 94,
+      "observed": 94,
+      "matches": true
+    },
+    "Training-frequency random + allocator / seed 19": {
+      "expected": 86,
+      "observed": 86,
+      "matches": true
+    }
+  },
+  "all_recorded_category_counts_match": true,
+  "environment": {
+    "python": "3.12.7",
+    "numpy": "2.5.5",
+    "pandas": "3.0.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "runner_sha256_normalized": "1de33edbdca39d307f61b6879a410cae436668710db31eae57f1b5e2147f9cf6",
+  "scope": "Independent predictor-level refits and category-count comparison. Does not reproduce 158/133/160 allocation outcomes, certify the pinned environment, or establish an untouched final-system test."
+}

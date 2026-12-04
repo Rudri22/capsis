@@ -3,8 +3,9 @@
 Course request review for the AUB EECE department: request collection, verified
 timetables, explainable recommendations, department decisions and Excel exports.
 
-**Start with [Final work](final/README.md).** The authoritative branch is
-`codex/final-release`, with `main` as the release integration target.
+**Start with [the reviewer entry point](final/START_HERE.md).** Use `main` or the
+exact reviewed submission commit. `codex/final-release` is an older frozen
+snapshot; subsequent review improvements are integrated through `main`.
 Earlier models, allocation policies and result sets are [experiments](experiments/README.md).
 
 For the 35-point team review, start with [Team review](final/TEAM_REVIEW.md).

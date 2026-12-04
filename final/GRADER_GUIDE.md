@@ -2,6 +2,9 @@
 
 ## Start here
 
+[Single reviewer entry point](START_HERE.md) lists the current source revision
+policy, fresh interface task, automated operational checks and headline replay.
+
 [Team review](TEAM_REVIEW.md) is the short entry point for the 35-point team
 assessment. It connects the demo, design follow-up, and fresh reviewer task.
 

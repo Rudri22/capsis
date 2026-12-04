@@ -1,0 +1,71 @@
+// Exercise the frozen model review through the real interface on synthetic data.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+
+const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(path.join(web, 'browser/package.json'));
+const {chromium} = require('playwright');
+const folder = path.resolve(process.argv[2]);
+const login = JSON.parse(await fs.readFile(path.join(folder, 'login.json'), 'utf8'));
+const expected = JSON.parse(await fs.readFile(path.join(folder, 'expected.json'), 'utf8'));
+assert.equal(expected.synthetic, true);
+const base = process.env.VERIFY_BASE_URL || 'http://127.0.0.1:8132';
+const browser = await chromium.launch({headless: true,
+  channel: process.env.CAPSIS_BROWSER_CHANNEL || undefined});
+const context = await browser.newContext({baseURL: base, viewport: {width: 1440, height: 1000}});
+const page = await context.newPage();
+page.setDefaultTimeout(30000);
+const checks = {};
+try {
+  await page.goto('/login/');
+  await page.getByLabel('Email or username').fill(login.username);
+  await page.getByRole('button', {name: 'Continue', exact: true}).click();
+  await page.getByLabel('Password', {exact: true}).fill(login.password);
+  await Promise.all([
+    page.waitForURL(url => !url.pathname.startsWith('/login')),
+    page.getByRole('button', {name: 'Continue', exact: true}).click(),
+  ]);
+  await page.goto('/workflow/requests/?term=' + expected.term_pk);
+  await page.getByRole('button', {name: 'Generate decisions', exact: true}).click();
+  await page.getByText('Decisions generated', {exact: true}).waitFor();
+  await page.locator('.course-list-item').filter({hasText: 'EECE 490'}).click();
+  await page.locator('a.product-review').click();
+  let panel = page.locator('#request-drawer-content');
+  await panel.getByRole('heading', {name: 'Model decision', exact: true}).waitFor();
+  let text = await panel.innerText();
+  assert.match(text, /Another section/);
+  assert.match(text, /Allocator's suggested section[\s\S]*Section 2[^\n]*99002/);
+  checks.real_model_and_allocator_visible = true;
+  assert.equal(await panel.getByRole('button', {name: 'Agree', exact: true}).isDisabled(), true);
+  checks.agree_disabled_without_selection = true;
+  const selector = panel.locator('select[name="section"]');
+  const other = await selector.locator('option').filter({hasText: '99002'}).getAttribute('value');
+  await selector.selectOption(other);
+  assert.equal(await panel.getByRole('button', {name: 'Agree', exact: true}).isEnabled(), true);
+  checks.alternative_can_be_previewed = true;
+  await selector.selectOption(String(expected.undergraduate_section_pk));
+  await panel.locator('textarea[name="reason"]').fill('Synthetic independent browser override.');
+  await panel.getByRole('button', {name: 'Agree', exact: true}).click();
+  await panel.getByText(/Agreed.*Section 1.*99001/).waitFor();
+  checks.staff_override_recorded = true;
+  await page.reload();
+  await page.locator('a.product-review').click();
+  panel = page.locator('#request-drawer-content');
+  await panel.getByText(/Agreed.*Section 1.*99001/).waitFor();
+  text = await panel.innerText();
+  assert.match(text, /Another section/);
+  assert.match(text, /Allocator's suggested section[\s\S]*Section 2[^\n]*99002/);
+  checks.override_and_original_recommendation_survive_reload = true;
+  const receipt = {synthetic: true, checks, all_checks_passed: Object.values(checks).every(Boolean),
+    browser: await browser.version(),
+    scope: 'Automated fresh browser task on the real frozen scorer and allocator. '
+      + 'The separate stored-state verifier checks seat accounting and registrations. '
+      + 'This is not a staff-use study or a historical-comparison rerun.'};
+  await fs.writeFile(path.join(folder, 'browser-verification.json'), JSON.stringify(receipt, null, 2) + '\n');
+  console.log(JSON.stringify(receipt, null, 2));
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,161 @@
+{
+  "synthetic": true,
+  "scenarios": {
+    "checked_on": "2026-12-04T18:38:34.537195+00:00",
+    "synthetic": true,
+    "cases": [
+      {
+        "case": "ordinary",
+        "expected_crn": "99002",
+        "observed_crn": "99002",
+        "staff_review_reason": "",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      },
+      {
+        "case": "requested_room_unconfirmed",
+        "expected_crn": "99002",
+        "observed_crn": "99002",
+        "staff_review_reason": "",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      },
+      {
+        "case": "all_rooms_unconfirmed",
+        "expected_crn": null,
+        "observed_crn": null,
+        "staff_review_reason": "No proposed section under the supplied constraints; review seat capacity and alternatives.",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      },
+      {
+        "case": "alternative_full",
+        "expected_crn": null,
+        "observed_crn": null,
+        "staff_review_reason": "No proposed section under the supplied constraints; review seat capacity and alternatives.",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      },
+      {
+        "case": "alternative_timetable_clash",
+        "expected_crn": null,
+        "observed_crn": null,
+        "staff_review_reason": "No proposed section under the supplied constraints; review seat capacity and alternatives.",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      },
+      {
+        "case": "preference_and_consent_missing",
+        "expected_crn": null,
+        "observed_crn": null,
+        "staff_review_reason": "No preferred CRN or explicit permission for any section is recorded.",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      },
+      {
+        "case": "academic_hold_unresolved",
+        "expected_crn": null,
+        "observed_crn": null,
+        "staff_review_reason": "No proposed section under the supplied constraints; review seat capacity and alternatives.",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      },
+      {
+        "case": "original_evidence_restored",
+        "expected_crn": "99002",
+        "observed_crn": "99002",
+        "staff_review_reason": "",
+        "checks": {
+          "expected_section_or_handoff": true,
+          "frozen_tree_label_preserved": true,
+          "handoff_has_reason": true,
+          "no_decision_written": true,
+          "registration_unchanged": true
+        },
+        "passed": true
+      }
+    ],
+    "baseline": {
+      "observed_crn": "99001",
+      "checks": {
+        "requested_only_chooses_requested_crn": true,
+        "control_allocator_invocations_zero": true
+      }
+    },
+    "all_checks_passed": true,
+    "environment": {
+      "python": "3.12.7",
+      "Django": "5.1.4",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    },
+    "source_sha256_normalized": {
+      "audit_review_scenarios.py": "0a538841f36fd41f507b9472346f83cb53a8d2c95efff62148a90f025cf64310",
+      "pr70_tree.json": "cdf4c16f05b5780a469cd073150d8e518b90c0ecaaf1f67393c28be7353b8b9f",
+      "pr70.py": "32166960508f26977833da11440a2d0ed44691ae50a3f1eccf5e73b32ad71d2f",
+      "requested_only.py": "db3b3bfbcaa3f1bfd173a771bb70c459fd92e10f7c514be7ebd7e1c620e4d475"
+    },
+    "scope": "Fresh synthetic operational-failure checks; real frozen scorer and allocator. Tree features are fixed. Not a blind historical test or a browser verification."
+  },
+  "recovery": {
+    "synthetic": true,
+    "all_checks_passed": true,
+    "original_recommendation": "another section",
+    "unconfirmed_room_blocked_approval": true,
+    "incomplete_export_status": 409,
+    "capacity_after_one_agreement": 6,
+    "duplicate_approval_added_reservations": 0,
+    "completed_export_status": 200,
+    "requested_crn": "99001",
+    "given_crn": "99001",
+    "department_note_verified": true,
+    "official_registration_unchanged": true
+  },
+  "all_checks_passed": true,
+  "review_runner_sha256": "ca0d8bb2847920a98f956f59055683ebdb1e8d74e04c9ed964a1c77d4416d474",
+  "scope": "Automated application checks; does not claim the reviewer used a browser or independently reproduced the historical Fall comparison.",
+  "reviewed_upstream_commit": "2b5372aa1528c061af19b9a862595771ad75a0c4",
+  "environment_scope": "Local compatibility run with cached packages; not the pinned historical reproduction"
+}

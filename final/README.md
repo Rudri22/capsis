@@ -1,6 +1,7 @@
 # CAP-SIS final work
 
-**Authoritative release: `codex/final-release`, consolidated into `main`.**
+**Submission entry: [Start here](START_HERE.md), from `main` or the exact submitted commit.**
+`codex/final-release` preserves an older snapshot of the same deployed model.
 Current evidence release: `capsis-requested-only-reference-2026-12-04` (original release tag preserved). This directory identifies the final
 selected system and its results. Earlier studies are [experiments](../experiments/README.md).
 

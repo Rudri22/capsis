@@ -1,7 +1,7 @@
 {
   "reviewed_on": "2026-12-04",
   "reviewed_code": "828e43c",
-  "branch": "codex/final-release",
+  "branch": "main",
   "pull_request": "https://github.com/Rudri22/capsis/pull/75",
   "purpose": "Evidence and verification map; not a grade or instruction to award points",
   "rubric": {
@@ -24,10 +24,12 @@
         "docs/application-problem-evidence.txt",
         "docs/grading-metrics.json",
         "final/STAKEHOLDER_EVIDENCE.md",
-        "final/OPEN_REVIEW_CHECKS.md"
+        "final/OPEN_REVIEW_CHECKS.md",
+        "scripts/audit_problem_archive.py",
+        "final/results/problem-source-audit.json"
       ],
-      "verified_result": "188 requests / 145 students; department-reported several-day turnaround; real staff feedback reported by user.",
-      "qualification": "The team relays staff testimony and the qualitative time-saving endorsement. The synthetic workflow and measured recommendation runtime are separately reproducible. A written sign-off and a measured change in active handling time are unavailable.",
+      "verified_result": "188 requests / 145 students; department-reported several-day turnaround; real staff feedback reported by user. Original source audit: eight workbooks across four registration periods, with worksheet copies deduplicated and one redacted EECE 490 request inspected.",
+      "qualification": "Raw source-form responses are distinct from cleaned model requests. Turnaround and staff endorsements remain team-relayed; active handling-time savings are unmeasured.",
       "achievement": "Built around an actual department decision",
       "why_it_matters": "CAP-SIS addresses a recurring operational task with real consequences for student progression, using departmental records and staff feedback to ground the design."
     },
@@ -62,7 +64,7 @@
         "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json",
         "web/tests/test_requested_only.py"
       ],
-      "verified_result": "Requested-only 133 supported / 55 reviews; tree plus allocator 158 / 30; standalone policy 160 / 28. CAP-SIS minus standalone access −1.06 pp [−3.65, +1.49].",
+      "verified_result": "Requested-only 133 supported / 55 reviews; tree plus allocator 158 / 30; standalone policy 160 / 28. CAP-SIS minus standalone access \u22121.06 pp [\u22123.65, +1.49].",
       "qualification": "Both rules appear in the headline table. The standalone policy leads on observed access and balance, while the learned pipeline preserves more explicit preferences and matches more department CRNs. The two systems use different assignment methods.",
       "achievement": "Compared the complete system with the real workflow",
       "why_it_matters": "Staff decisions provide an operational reference without misrepresenting a downstream allocator as a standalone model."
@@ -186,10 +188,13 @@
         "web/scripts/prepare_review_task.py",
         "web/scripts/verify_review_task.py",
         "final/STAKEHOLDER_EVIDENCE.md",
-        "compose.grader.yml"
+        "compose.grader.yml",
+        "web/scripts/reviewer_browser.mjs",
+        ".github/workflows/reviewer-checks.yml",
+        "final/VERIFICATION_STATUS.md"
       ],
       "verified_result": "Fresh synthetic browser task under final policy: actual tree/allocator, disabled/selected Agree, staff override, persisted reload; all 12 stored-state checks pass.",
-      "qualification": "Synthetic new database using walkthrough activation; external services not tested. Grader completes their own task; arbitrary-semester inference is not demonstrated.",
+      "qualification": "Fresh synthetic browser task with real inference, rerunnable in CI. Inspect the actual run for the submitted commit. No general new-semester inference or live-service availability is inferred.",
       "achievement": "Connected the model to a working staff task",
       "why_it_matters": "A fresh browser task joins generation, timetable previews, human choice, shared-seat accounting, persistence and course progress. The saved result is checked against an expected outcome."
     },
@@ -201,7 +206,10 @@
         "web/tests/test_application_recovery.py",
         "web/tests/test_intake_lifecycle.py",
         "web/tests/test_sqlite_concurrency.py",
-        "docs/criterion8-constraint-results.json"
+        "docs/criterion8-constraint-results.json",
+        "scripts/run_review_checks.py",
+        "web/scripts/audit_review_scenarios.py",
+        "final/results/reviewer-operational-checks.json"
       ],
       "verified_result": "Room change refuses approval; restoration succeeds; repeated Agree does not double-spend or register students.",
       "qualification": "Google transport is simulated in integration tests. Production load and every external outage are not certified.",
@@ -236,10 +244,15 @@
         "scripts/reproduce_fall.py",
         "docs/allocation-policy-evidence.json",
         "final/TEAM_CONTRIBUTIONS.md",
-        "final/OPEN_REVIEW_CHECKS.md"
+        "final/OPEN_REVIEW_CHECKS.md",
+        "scripts/reproduce_comparison.py",
+        "web/workflow/management/commands/audit_operational_comparison.py",
+        "web/scripts/verify_operational_comparison.py",
+        "scripts/reproduce_predictors.py",
+        "final/results/independent-predictor-check.json"
       ],
-      "verified_result": "Current analysis/runtime reproduced from clean source 828e43c: summary, all course/CRN distributions and known-timetable checks match in a new environment/database.",
-      "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
+      "verified_result": "Current analysis/runtime reproduced from clean source 828e43c: summary, all course/CRN distributions and known-timetable checks match in a new environment/database. Independent predictor-level refits matched all 26 recorded category counts from checksum-verified training/Fall/competition tables. This does not establish the 158/133/160 placement comparison.",
+      "qualification": "The new wrapper recomputes the selected system and both headline operational rules. It is integration-tested on synthetic facts, including deliberate mismatch refusal. An independent historical rerun still needs the authorized core packet; no success is invented.",
       "achievement": "Made the result reproducible beyond the developer's machine",
       "why_it_matters": "A clean environment and fresh database recover the main comparison and every section distribution, with pinned dependencies, source hashes and an authorized private-data route."
     }
@@ -247,12 +260,12 @@
   "allocation_policy": "tree-classification-preserved-v1",
   "current_policy_evidence": "docs/allocation-policy-evidence.json",
   "current_policy": "tree-classification-preserved-v1",
-  "verification_status": "Current evidence includes the Fall failure audit, individual preflight counts, comparison controls, and clean-source reproduction.",
+  "verification_status": "Source consistency, original workload-source audit, fresh synthetic failure/recovery and browser CI are separately documented. Independent historical replay and untouched final evaluation remain separate checks.",
   "release_entry": "final/README.md",
   "grader_entry": "final/GRADER_GUIDE.md",
   "verified_and_open_checks": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
-  "grade_status": "Pending assessment. See the verified and open evidence checks.",
+  "grade_status": "No awarded grade. See final/GRADING_REVIEW.md for evidence and open verification checks.",
   "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",
   "baseline_revision": "Headline comparison includes the requested-only reference and the separate stronger standalone capacity policy; original run receipts retained.",
   "verified_main_ci": {
@@ -262,5 +275,6 @@
     "pipeline_passed": 75,
     "model_passed": 154,
     "url": "https://github.com/Rudri22/capsis/actions/runs/47340072648"
-  }
+  },
+  "submission_entry": "final/START_HERE.md"
 }
