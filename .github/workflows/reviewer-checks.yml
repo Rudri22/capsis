@@ -64,6 +64,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: reviewer-verification
+          include-hidden-files: true
           path: |
             .local/ci-operational/receipt.json
             .local/ci-browser/browser-verification.json
