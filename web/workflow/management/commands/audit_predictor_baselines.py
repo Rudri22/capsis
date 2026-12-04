@@ -172,7 +172,8 @@ class Command(BaseCommand):
                   "allocation_policy": pr70.ALLOCATION_POLICY,
                   "capacity_policy": pr70.CAPACITY_POLICY,
                   "fitted_tree_sha256": pr70.FITTED_SHA256,
-                  "controls": {"same_downstream_allocator_and_safety_checks": not bool(policy_recipe),
+                  "controls": {"same_downstream_allocator_and_safety_checks":
+                               not bool(policy_recipe),
                                "same_safety_audits": True,
                                "standalone_rule_uses_no_allocator": bool(policy_recipe),
                                "same_roster_snapshot_preferences_timetables": True,
