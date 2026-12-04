@@ -35,6 +35,15 @@ The **Reviewer task** GitHub Actions workflow runs these checks plus a fresh
 browser task in the pinned environment and retains aggregate receipts. Inspect
 the run for the submitted commit; a workflow file alone is not a passed run.
 
+Each run also uploads a **`reviewer-browser-evidence`** artifact: eight
+screenshots (login, requests, decisions generated, the model's *Another section*
+proposal of section 2 / CRN 99002, Agree disabled, section 2 previewed, staff
+override to section 1 / CRN 99001 agreed, and the state after reload) plus
+`reviewer-task.webm`, a video of the whole task at 350 ms per action. Example:
+[run 47412356101](https://github.com/Rudri22/capsis/actions/runs/47412356101) on commit `59ccfb8` passed all checks. Artifacts need
+repository access and are kept for 90 days. This is CI completing the task,
+not the reviewer; it shows what the reviewer's own run should look like.
+
 ## Expected comparison and strongest claim
 
 | Same 188-request Fall replay | Supported / confirmed | Unresolved | Occupancy gap |
@@ -92,9 +101,11 @@ case or matching hashes do not count as reproducing the historical comparison.
 [Packet specification and full route](../docs/reviewer-reproduction.txt)
 
 The training/Fall tables and competition features were recovered locally and
-verified against the published private-input manifest. An independent
-[predictor-level rerun](results/independent-predictor-check.json) matched all
-26 recorded category-agreement counts. It uses the published source CSV of
+verified against the published private-input manifest. A fresh team
+[predictor-level refit](results/independent-predictor-check.json) matched all
+26 recorded category-agreement counts. It was run by the team, not by an
+external reviewer; "independent" in the receipt means a separate refit from
+checksum-verified inputs. It uses the published source CSV of
 ten model inputs and records its actual compatibility environment. It does
 not substitute for the full placement replay. The reproducible command is:
 

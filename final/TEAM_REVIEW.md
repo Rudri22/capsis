@@ -28,7 +28,7 @@ weeks, especially when cases need coordination. Active staff handling time
 remains unmeasured.
 [Stakeholder evidence and status](STAKEHOLDER_EVIDENCE.md)
 
-An independent inspection of the locally available original department archive
+A team inspection of the locally available original department archive
 found source registration-form responses in four terms. The
 [aggregate source audit](results/problem-source-audit.json) records workbook
 hashes, deduplicates worksheet copies and checks one redacted EECE 490 source
