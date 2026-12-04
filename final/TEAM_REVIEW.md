@@ -10,11 +10,25 @@ The team reports that the department's current-semester queue has been **under r
 
 On the 188-request Fall replay, CAP-SIS supported **158 requests** (150 new proposals and eight existing-registration confirmations) and left **30 unresolved**. The requested-only reference supported **133** and left **55 unresolved**. That is 25 fewer requests for staff to resolve without a proposal. Staff still review every final decision. The gain in course access was 13.3 percentage points, with a paired student-bootstrap interval of 8.3 to 18.9 points. The department granted **181**. CAP-SIS added zero room-capacity violations and zero known timetable clashes in the supplied data. The stronger historical capacity rule supported **160**, so the result shows a benefit over requested-only handling and leaves a credible simpler alternative for future testing. [Final Fall results](results/fall/README.md) · [Baselines and stronger control](results/baselines/Comparison.txt)
 
+The remaining usefulness question is active staff handling time. The [staff timing worksheet](STAFF_TIMING_WORKSHEET.md) specifies the comparison, including how to check that faster decisions still respect the same constraints.
+
 ## Depth: keep the tree, enforce shared capacity downstream
 
 1. **Initial problem.** Two cross-listed registration codes can refer to the same physical class meeting. Counting each code independently risks spending the same seats twice. With 40 physical places and 25 plus eight enrolled, both listings draw from seven available places. [Shared-capacity design check](../docs/responsible-ml-evidence.txt)
 2. **Follow-up test.** After enforcing shared physical capacity, the team rebuilt three capacity inputs and evaluated a retrained candidate. In that historical comparison, grouped validation improved from **628 to 656 matches out of 930**. On the paired Fall run, supported requests declined from **161 to 158**, unresolved reviews rose from **27 to 30**, and the average room occupancy gap narrowed by **0.31 percentage points**. Both candidates in that study used the same capacity policy. [Retraining experiment and per-section results](../experiments/model-studies/Shared%20Capacity%2010%20v1/README.md)
 3. **Decision.** Keep the frozen tree, enforce the shared seat pool in allocation and approval, and prioritize giving a feasible course place. The historical 161/158 comparison belongs to that experiment. The final release uses the later classification-preserving allocation policy and is evaluated separately in the final Fall results above. [Release model and allocator contract](../docs/model-release-pr70.md)
+
+### Would a simpler method be enough?
+
+| Fall comparison on 188 requests | Supported | Unresolved | Exact department CRNs | Occupancy gap, pp |
+|---|---:|---:|---:|---:|
+| Final CAP-SIS | 158 | 30 | 101 | 28.68 |
+| Requested-only rule | 133 | 55 | 104 | 29.19 |
+| Three-input capacity rule + common allocator | 148 | 40 | 105 | 29.08 |
+| Three-input tree + common allocator | 158 | 30 | 91 | 28.01 |
+| Standalone capacity policy, retrospective diagnostic | 160 | 28 | 90 | 24.73 |
+
+The three-input tree matched the final system on supported requests and had a smaller occupancy gap. The final system matched ten more department CRNs. The standalone capacity policy supported two more requests with a smaller gap and deserves testing on a fresh cohort. These are separate historical controls, so the requested-only comparison supports the workflow benefit, while the stronger controls limit claims about when the selected model is needed. [Main comparison](results/baselines/Comparison.txt) · [Capacity and information controls](../experiments/model-studies/Retrospective%20capacity%20diagnostics/Comparison.txt)
 
 ## Trust: run a fresh case and challenge an assumption
 
@@ -46,6 +60,8 @@ python .local/team-review-challenge/manage.py shell -c "exec(open('web/scripts/c
 ```
 
 This calls the real Django endpoints using the frozen model and allocator. It marks the requested room uncertain after generation, attempts the approval, then restores confirmation and submits the approval twice. Expected: approval is refused while room evidence is missing, an unfinished export returns 409, and two submissions after restoration reserve one seat. The completed Excel file contains the requested CRN, granted CRN, and note. Official registration and the original recommendation remain unchanged. [Runnable challenge](../web/scripts/challenge_team_review.py) · [Verified result](results/team-review-challenge.json)
+
+The project team also reproduced the challenge from a clean source archive at commit `a0ee4ff`, with a freshly generated synthetic database and the pinned Python dependencies. The two release checks passed in the same checkout.
 
 The separate controlled Fall check falls from **158 to 103** with ten room confirmations withheld. With all room limits withheld, it retains eight existing confirmations and proposes no new seats. Restoring the room evidence brings back the original 158 outcomes and section choices. [Fall recovery report](../docs/criterion8-constraint-results.json)
 
