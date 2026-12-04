@@ -1,0 +1,142 @@
+{
+  "term": "202710",
+  "requests": 188,
+  "allocation_policy": "tree-classification-preserved-v1",
+  "capacity_policy": "shared-physical-vacancies-v2",
+  "fitted_tree_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
+  "controls": {
+    "same_downstream_allocator_and_safety_checks": false,
+    "same_safety_audits": true,
+    "standalone_rule_uses_no_allocator": true,
+    "same_roster_snapshot_preferences_timetables": true,
+    "predictor_classifications_preserved": true,
+    "deployed_tree_not_refitted_or_replaced": true,
+    "ours_reproduces_current_saved_report": true,
+    "department_state_unchanged": true
+  },
+  "predictors": {
+    "Decision tree + allocator (ours)": {
+      "category_correct": 127,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 158,
+        "new_seat_suggestions": 150,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 114,
+        "other_section_offers": 44,
+        "unresolved_reviews": 30,
+        "exact_department_crn_matches": 101,
+        "offered_by_both": 153,
+        "offer_despite_department_rejection": 5,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.68103041156053,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 150,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 35,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Department-policy rules (no allocator)": {
+      "category_correct": 106,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 160,
+        "new_seat_suggestions": 152,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 88,
+        "other_section_offers": 72,
+        "unresolved_reviews": 28,
+        "exact_department_crn_matches": 90,
+        "offered_by_both": 155,
+        "offer_despite_department_rejection": 5,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 24.729968147302532,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 152,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 34,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": null
+    }
+  },
+  "random_20_seed_summary": {},
+  "paired_course_access_ours_minus_comparator": {
+    "Department-policy rules (no allocator)": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": -1.0638297872340425,
+      "interval_95_percent_pp": [
+        -3.6458333333333335,
+        1.4851485148514851
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    }
+  },
+  "matched_information_comparison": null,
+  "predictor_recipes": {
+    "Department-policy rules (no allocator)": {
+      "version": "current-state-greedy-routing-v1",
+      "fitted_parameters": false,
+      "uses_tree_features_or_predictions": false,
+      "uses_department_outcomes": false,
+      "allocator_invocations": 0,
+      "assignment": "Direct greedy witness; no joint optimizer called",
+      "provisional_witness_count": 152,
+      "source_sha256_normalized": "95e055ee5582d1f05911e58c109540e05aa9005c162f9c2071fe3b1adc893c89",
+      "protocol_sha256_normalized": "b0787f125da28d2cffd823df89d65324184f7c1fa67ad2c53b741f143aa0078d",
+      "chronology": "Routing code frozen before first run; Fall already inspected"
+    }
+  },
+  "training_environment": "1.9.1",
+  "prediction_file_sha256": "99136ce85d1299adceb9a5129a03a64d543beaf61ab2051c517098c0bcb84c87",
+  "preparation_sources_sha256": {
+    "training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
+    "fall_updated.pkl": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03",
+    "training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135",
+    "pr70_tree.json": "43d2589110adb0fb66582906348af65817aad411826f6265e6585ceeb9f412df",
+    "fresh-paired-inputs.json": "92d10172ad495e15a0f26b1f94ffe151714f123b1bd9a22c0e3e8841c79581ae",
+    "predictor_encoder.py": "0c8b0a819892ce3c62ddeed76951b28ab9916073d44959fdaedad0789777cc88",
+    "capacity_rule.py": "a0e619b00bd99e51e346831b8d92c709e869b436a1c72ceea6d8894fb63d3479"
+  },
+  "operational_policy_control": {
+    "version": "current-state-greedy-routing-v1",
+    "fitted_parameters": false,
+    "uses_tree_features_or_predictions": false,
+    "uses_department_outcomes": false,
+    "allocator_invocations": 0,
+    "assignment": "Direct greedy witness; no joint optimizer called",
+    "provisional_witness_count": 152,
+    "source_sha256_normalized": "95e055ee5582d1f05911e58c109540e05aa9005c162f9c2071fe3b1adc893c89",
+    "protocol_sha256_normalized": "b0787f125da28d2cffd823df89d65324184f7c1fa67ad2c53b741f143aa0078d",
+    "chronology": "Routing code frozen before first run; Fall already inspected"
+  },
+  "limits": [
+    "Retrospective comparison; Fall previously inspected.",
+    "Alternative recipes reused, not retuned on this Fall comparison.",
+    "RF/boosting use the current ten inputs; older screenshot used a different input menu.",
+    "Previous base-input tree uses eleven base fields, so is not a matched-input ablation.",
+    "Twenty seeded random runs describe variation, not prospective confidence intervals.",
+    "Classification agreement and allocated CRN agreement are different metrics.",
+    "Staff reviews are unresolved, not counted as automatic correct rejections.",
+    "No prospective selection, labor-saving or academic correctness claim."
+  ],
+  "analysis_source_commit": "1136d02",
+  "routing_specification_commit": "ba7d7f81b623fe0ea405f8f178e9761b9a0a5008",
+  "standalone_assignment_specification": "docs/standalone-rule-baseline-protocol.txt",
+  "comparison_scope": "Standalone rules versus tree plus allocator; not isolated ML contribution",
+  "recorded_on": "2026-12-04"
+}

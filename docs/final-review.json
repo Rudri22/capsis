@@ -46,18 +46,22 @@
     {
       "id": 3,
       "title": "Current alternative",
-      "claim": "Recorded department workflow and outcomes are the operational reference.",
+      "claim": "Compare basic requested-only handling with the complete selected pipeline, preserving stronger references.",
       "evidence": [
         "docs/criterion3-department-reference.txt",
         "docs/allocation-policy-evidence.json",
         "final/results/baselines/Comparison.txt",
         "final/results/baselines/results.json",
         "final/results/baselines/sensitivity.json",
-        "final/results/baselines/input-control.json",
-        "final/results/baselines/complete-rerun.json"
+        "experiments/model-studies/Retrospective capacity diagnostics/input-control.json",
+        "experiments/model-studies/Retrospective capacity diagnostics/complete-rerun.json",
+        "docs/requested-only-baseline-protocol.txt",
+        "final/results/baselines/requested-only.json",
+        "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json",
+        "web/tests/test_requested_only.py"
       ],
-      "verified_result": "Capacity rule 148 supported/40 reviews versus selected tree 158/30. Paired access +5.32 pp [1.64,9.19]. Same-input learned control also supports 158; no allocator-only comparator.",
-      "qualification": "Technical category-predictor baselines share downstream safety/assignment. They do not simulate staff academic judgment or establish prospective superiority.",
+      "verified_result": "Naive rule without allocator 133 supported / 55 reviews; tree+allocator 158 / 30. Access difference +13.30 pp [8.29,18.91]. Eight main method families, not 31 separate models.",
+      "qualification": "This naive reference has no unrequested alternatives or optimizer. The stronger archived rule supports 160; neither isolated ML benefit nor necessity is established.",
       "achievement": "Compared the complete system with the real workflow",
       "why_it_matters": "Staff decisions provide an operational reference without misrepresenting a downstream allocator as a standalone model."
     },
@@ -72,11 +76,12 @@
         "final/results/baselines/Comparison.txt",
         "final/results/baselines/results.json",
         "final/results/baselines/sensitivity.json",
-        "final/results/baselines/input-control.json",
-        "final/results/baselines/complete-rerun.json"
+        "experiments/model-studies/Retrospective capacity diagnostics/input-control.json",
+        "experiments/model-studies/Retrospective capacity diagnostics/complete-rerun.json",
+        "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json"
       ],
-      "verified_result": "Same-three-input learned control 158 versus rule 148. Ten-input release also 158: extra fields improve exact matching but not observed access and slightly worsen balance.",
-      "qualification": "Retrospective follow-up, not a new blind test. A simpler candidate needs prospective assessment. The frozen selected model is unchanged; do not claim every input is necessary or global dominance.",
+      "verified_result": "The selected pipeline beats requested-only handling, but the historical three-input tree ties its access and a stronger standalone rule supports 160. Extra fields/ML are not proven necessary.",
+      "qualification": "Retrospective diagnostics, not a new blind test. The simplest adequate candidate requires prospective assessment; no result was removed or tuned to force a selected-model win.",
       "achievement": "Separated the value of learning from the available inputs",
       "why_it_matters": "The control changes the recommendation: retain the frozen study release, report its trade-offs and investigate the simpler candidate before changing the deployment."
     },
@@ -104,11 +109,12 @@
         "docs/user-outcome-review-breakdown.json",
         "docs/allocation-policy-evidence.json",
         "final/results/baselines/sensitivity.json",
-        "final/results/baselines/input-control.json",
-        "final/results/baselines/complete-rerun.json"
+        "experiments/model-studies/Retrospective capacity diagnostics/input-control.json",
+        "experiments/model-studies/Retrospective capacity diagnostics/complete-rerun.json",
+        "final/results/baselines/requested-only.json"
       ],
-      "verified_result": "158 supported outcomes (150 new + 8 existing), 30 reviews, 101/188 exact department CRNs; 28.68 pp room-fill spread.",
-      "qualification": "Retrospective inspected cohort. Student-cluster uncertainty and four settings checks are recorded; no prospective or measured labor-saving claim.",
+      "verified_result": "Selected 158 supported / 30 reviews versus naive 133 / 55. Exact CRNs 101 versus 104; occupancy gap 28.68 versus 29.19 pp. Stronger archived rule supports 160.",
+      "qualification": "Naive and selected architectures differ; course support is not accuracy or registration. The acceptance condition is not met against every stronger alternative. No prospective/labor-saving claim.",
       "achievement": "Measured the complete student-facing outcome",
       "why_it_matters": "The evaluation counts usable course placements, separates existing registrations, and preserves unresolved cases. It shows the system's value and its remaining gap against department decisions."
     },
@@ -198,8 +204,8 @@
         "docs/model-release-pr70.md",
         "docs/allocation-policy-evidence.json"
       ],
-      "verified_result": "Retain supervised support within verified resources; reject candidate's lower access despite slightly better spread.",
-      "qualification": "No standalone allocator is presented; the capacity rule is an upstream classifier using the same assignment stage. Earlier candidate comparisons used their recorded policy.",
+      "verified_result": "Preserve supervised frozen deployment and classification boundaries; compare simpler adequate candidates prospectively. Do not infer ML necessity from a naive baseline.",
+      "qualification": "Naive requested-only reference uses no allocator; learned references retain the shared allocator. Earlier stronger/capacity diagnostics retain their recorded results and architectures.",
       "achievement": "Turned experiments into an operational recommendation",
       "why_it_matters": "Preserve human authority and tree classifications; evaluate the complete system against department outcomes."
     },
@@ -229,5 +235,6 @@
   "provisional_self_assessment": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
   "grade_status": "Conservative provisional self-assessment 51.6/55; final-test evidence and authorized independent grader rerun remain open.",
-  "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/73"
+  "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/73",
+  "baseline_revision": "Naive requested-only reference; zero allocator invocations; stronger diagnostics archived"
 }

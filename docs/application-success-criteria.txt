@@ -81,19 +81,17 @@ These are workflow consequences, not measured monetary costs or newly observed
 student harms. No unmeasured cost is assigned a fabricated numeric weight.
 
 WHAT THE SAVED RESULTS SAY UNDER THIS DEFINITION
-Current classification-preserving release: 158 supported outcomes, 30 reviews,
-28.68 pp projected room-fill spread and 101 exact department CRNs.
-The capacity rule supports 148 / 40 reviews / 29.08 pp. A same-three-input learned
-control supports 158 / 30 reviews / 28.01 pp, but only 91 exact department CRNs.
-Under the declared access-then-balance order that simpler control merits further
-review; exact matching does not override its better observed balance. It is not
-automatically deployed on the basis of repeatedly inspected Fall. The older
-shared-capacity candidate and 161/27 policy studies remain historical experiments.
-The department granted 181 courses versus the model's 158; this is not proof of
-equal/superior course access to staff. No snapshot-routing rule comparison rules
-out every possible alternative scheduling policy. See
-final/results/baselines/Comparison.txt and docs/criterion3-department-reference.txt.
-Request-count distribution spread is not projected classroom occupancy balance.
+Current tree+allocator: 158 supported / 30 reviews / 28.68 pp occupancy gap.
+Naive requested-only rules with no allocator: 133 / 55 / 29.19 pp. The complete
+selected system beats this basic handling condition, while the naive reference
+has three more exact department CRN matches. Different assignment architectures
+mean the gain cannot be attributed solely to learning.
+The stronger archived standalone rule supports 160 / 28 / 24.73 pp and remains
+better on the observed access-then-balance priorities. The selected model is not
+claimed necessary or universally best. Historical three-input/capacity controls
+remain under experiments/model-studies/Retrospective capacity diagnostics/.
+The department granted 181. None of these inspected retrospective comparisons
+establishes a future advantage or equal-information reproduction of staff judgment.
 
 RUBRIC STATUS
 The agreed user outcome, observable comparison condition and error consequences

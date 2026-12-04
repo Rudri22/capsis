@@ -1,0 +1,35 @@
+FINAL FALL - PRIMARY END-TO-END COMPARISON
+188 requests / 145 students
+Standalone department-policy rules use NO allocator. Learned predictors retain the common classification-preserving allocator.
+Predictor/system | Supported | Reviews | Preferred | Other | Exact department CRNs | Occupancy gap pp
+Department-policy rules (no allocator) | 160 | 28 | 88 | 72 | 90 | 24.73
+Decision tree + allocator (ours) | 158 | 30 | 114 | 44 | 101 | 28.68
+Previous base-input tree + allocator | 142 | 46 | 84 | 58 | 73 | 28.05
+Random forest + allocator | 137 | 51 | 118 | 19 | 97 | 27.76
+Gradient boosting + allocator | 135 | 53 | 112 | 23 | 92 | 28.72
+Always requested + allocator | 133 | 55 | 132 | 1 | 105 | 29.08
+Per-course majority + allocator | 120 | 68 | 96 | 24 | 78 | 27.90
+
+WHAT THE RESULT MEANS
+Rules support 160 (152 new + eight existing), versus tree+allocator 158 (150 + eight). Rules have two fewer reviews and a 3.95 pp smaller occupancy gap. The selected pipeline retains 26 more preferred sections and 11 more exact department CRNs.
+Under the declared course-access, then balance, then matching order, the standalone rule is the stronger observed Fall candidate. Do not claim the deployed model is necessary, that it leads this baseline, or that +10 versus the old rule is the primary ML gain.
+Selected minus rules access: -1.06 pp, paired student-cluster 95% interval [-3.65,1.49], 2,000 draws, seed 0. This does not establish a future access difference or equivalence. Balance is a descriptive point comparison.
+
+DESIGN AND FAIRNESS
+Operational inputs only: verified current feasible sections, section/shared-room/pair-conflict capacity, preferences, department priority and submission facts. No tree feature values, splits, predictions, fitted parameters or department outcomes are read by the rule.
+Process: approved priority then oldest known submission; choose resource-feasible minimum projected physical occupancy, then preferred CRN, then stable CRN. Reserve all shared resources together and directly retain that choice. No joint optimizer is executed. Unknown/no-feasible cases remain staff review.
+The common adapter supplies raw safety facts, but the assignment algorithms differ: greedy rules versus frozen tree plus global optimization. This is a fairer operational alternative, not an identical-feature ablation and not an isolated causal test of learning. Greedy choices have no global optimality certificate. Stable equal/missing-time planning is not an independently verified admission order.
+The original routing specification and code were committed at ba7d7f8 before their first run. Direct no-allocator scope is recorded separately; the first integrated protocol was retained without rewriting history. No changes were selected to improve a Fall score.
+
+PROVENANCE AND SAFETY
+standalone-rule.json is the actual paired run. Both systems pass the same physical/timetable audits: zero added physical violations and zero known timetable overlaps. The rule has zero allocator invocations; optimizer_optimal is null, not a claimed optimal solution.
+results.json and sensitivity.json combine 30 unchanged previous predictor configurations with this one new rule: 31 unique configurations, not a fabricated single 31-configuration fresh execution. The prior actual source run is preserved under experiments/model-studies/Retrospective capacity diagnostics/.
+The old three-feature capacity rule (148) and three-input learned tree (158) remain archived retrospective diagnostics, not the primary comparison or deployed alternatives.
+
+REPRODUCTION
+Prepare predictions with model/scripts/prepare_predictor_baselines.py using the native model requirements and --include-sensitivity. Do not enable retrospective-control flags for the primary table.
+Run manage.py audit_predictor_baselines with the documented paired inputs, department decisions, current expected report and --include-policy-rule in an isolated DB. It adds the standalone no-allocator baseline and records its source/protocol hashes. See docs/reviewer-reproduction.txt and the private packet README.
+
+LIMITS
+Fall was inspected before this new baseline was designed. Grounding it in operational policy and excluding Fall outcomes from its code improves procedural fairness, but cannot make it prospectively specified before the original test. A frozen future cohort is needed for that claim.
+Starting occupancy is reconstructed; staff can use additional academic evidence. Thirty selected-system reviews and 28 rule reviews are unresolved, not correct rejections. No official registration is created and no labor saving or awarded grade is invented.

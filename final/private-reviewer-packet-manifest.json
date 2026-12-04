@@ -1,12 +1,13 @@
 {
   "private": true,
   "contains_pseudonymized_student_records": true,
-  "evidence_revision": "capacity-rule-and-paired-subgroups-2026-12-04",
+  "evidence_revision": "requested-only-reference-2026-12-04",
   "files_sha256": {
-    "expected-baselines.json": "586ba6fae751fb5c3df0abd9e9dd68ee24b60686e827dae54a988359d4b665f0",
-    "expected-input-control.json": "6f1a6679bd56508d5bf45e888f7e9fe98f426bd840d51a56bfc13494cb6406c6",
-    "expected-sensitivity.json": "2a4fdb8a4c42ad113ed61ccfea4f7e80829079a78b6ef09e3647c4516130f965",
-    "README.txt": "f527d464c8e9c6ab5814e67ae474fe9960f65b363279b6307869bedaeeb281c4",
+    "expected-baselines.json": "409cb277c4fd85b0d770aa80ede5900d744d77c25033cc6597a8796c6b066432",
+    "expected-requested-only.json": "59fa3bdab13ddb7095d99c981501ea25b93d243f5c3ccb53621dda67b3eba3bc",
+    "expected-sensitivity.json": "fa6da016039923647ea9654a84b10cbc07b110a69084056050a73d01b6612ca6",
+    "historical-stronger-rule.json": "dfcce11ff8c506fce237db320f615758627f345f8a190d8a5d45a9cc8fd486e5",
+    "README.txt": "c09d543928369c904c40de72ac667bd91309eca9d7d4423029f616a897b87eaa",
     "core/department.csv": "10e684451287cd1e9628e3aaeb83c3386bbb782c555578477d1b9149b533be21",
     "core/expected.json": "a476b3bbad9f14a1bbd82c68cec5e80c35247b81cdae51ba06311878641c9a31",
     "core/fixture.json": "6c0989755bd544907fb4f92c5bf4e9f823202a2a20678ad16242f7623ac5ba1e",

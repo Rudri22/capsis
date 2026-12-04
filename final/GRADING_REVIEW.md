@@ -10,10 +10,10 @@ the raw total is multiplied by 55/65. Checks blocked by access remain open.
 |---|---:|---|
 | 1. User and problem | 5 | Real workload, department-confirmed process and consequences; time-saving claims remain qualitative. |
 | 2. Definition of success | 5 | Observable workflow condition: feasible course access, protected classifications, shared capacity, then balance and matching. |
-| 3. Current alternative | 5 | Capacity rule is actually run: 148 versus selected 158; same-information learned control, settings and student-cluster uncertainty are checked. No allocator-only comparator or unverified 133 score. |
-| 4. ML design decision | 5 | Same-three-input control isolates information from the fitted policy: 158 versus rule 148. Extra seven fields do not improve access; simpler candidate merits prospective evaluation, not silent replacement. |
+| 3. Current alternative | 5 | Naive requested-only rule measured without allocator: 133 versus selected 158. Architecture/information limits and stronger 160-result alternative remain explicit; no universal ML-superiority claim. |
+| 4. ML design decision | 5 | Historical three-input control ties access; stronger operational rule also challenges necessity. These diagnose lack of unique benefit; preserve the frozen release and assess simpler adequate candidates prospectively. |
 | 5. Data and test validity | **3** | Fitting separation, target audit, source hashes, leakage-feature removal and native/JSON parity are checked. Inspected Fall and reconstructed occupancy do not establish an untouched point-of-use final test. |
-| 6. Measured user outcome | 5 | Course outcomes, exact matching, balance, staff reviews, student-cluster intervals and settings variation; current acceptance condition is assessed explicitly. |
+| 6. Measured user outcome | 5 | Selected beats naive requested-only handling by 25 supported requests, but not every stronger alternative. Full counts, balance, matches and student-cluster uncertainty are reported with scope. |
 | 7. Failure analysis | 5 | Missing-preference cause/recovery across ten requests/courses; remaining review reasons and need for staff action are measured. |
 | 8. Approved constraint | 5 | Acceptance is user-relayed; partial/all room-evidence loss and restoration measure the limit and supported use conditions. |
 | 9. Responsible ML | 5 | Critical shared-capacity failure is tested; department-paired subgroup rates and student-cluster intervals identify handoff risk without causal bias/equality claims. |
