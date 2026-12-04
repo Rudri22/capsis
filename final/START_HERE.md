@@ -88,6 +88,17 @@ If the packet is unavailable, historical reproduction stays open. A synthetic
 case or matching hashes do not count as reproducing the historical comparison.
 [Packet specification and full route](../docs/reviewer-reproduction.txt)
 
+The training/Fall tables and competition features were recovered locally and
+verified against the published private-input manifest. An independent
+[predictor-level rerun](results/independent-predictor-check.json) matched all
+26 recorded category-agreement counts. It uses the published source CSV of
+ten model inputs and records its actual compatibility environment. It does
+not substitute for the full placement replay. The reproducible command is:
+
+```text
+python scripts/reproduce_predictors.py --baseline PRIVATE_BASELINE_FOLDER --model-inputs PRIVATE_MODEL_INPUTS.csv --output NEW_PRIVATE_PREDICTOR_RUN
+```
+
 ## Limits that affect the recommendation
 
 Fall was inspected during system development. Starting occupancy is reconstructed,

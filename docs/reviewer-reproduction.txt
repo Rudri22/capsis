@@ -53,6 +53,14 @@ JSON-only wrapper. The new command is integration-tested on synthetic facts;
 without the private core packet, the new historical replay remains unverified.
 
 BASELINE AND SUBGROUP REPRODUCTION
+Independent predictor-only check (available recovered source tables):
+  python scripts/reproduce_predictors.py --baseline ABS_PRIVATE_BASELINE --model-inputs ABS_MODEL_INPUTS_CSV --output ABS_NEW_PRIVATE_PREDICTOR_RUN
+This validates all three private baseline-table hashes before loading trusted
+pickles, refits the published predictor recipes, and compares the 26 recorded
+category-count results. Its aggregate receipt names the actual environment.
+It does not call the allocator or substitute for the headline placement replay.
+See final/results/independent-predictor-check.json for the retained local result.
+
 Use the authorized packet README and model/requirements-selected-release.txt.
 prepare_predictor_baselines.py --include-sensitivity produces the learned/simple
 reference predictions. Do not enable retrospective-control flags for the main

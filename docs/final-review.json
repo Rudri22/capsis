@@ -247,9 +247,11 @@
         "final/OPEN_REVIEW_CHECKS.md",
         "scripts/reproduce_comparison.py",
         "web/workflow/management/commands/audit_operational_comparison.py",
-        "web/scripts/verify_operational_comparison.py"
+        "web/scripts/verify_operational_comparison.py",
+        "scripts/reproduce_predictors.py",
+        "final/results/independent-predictor-check.json"
       ],
-      "verified_result": "Current analysis/runtime reproduced from clean source 828e43c: summary, all course/CRN distributions and known-timetable checks match in a new environment/database.",
+      "verified_result": "Current analysis/runtime reproduced from clean source 828e43c: summary, all course/CRN distributions and known-timetable checks match in a new environment/database. Independent predictor-level refits matched all 26 recorded category counts from checksum-verified training/Fall/competition tables. This does not establish the 158/133/160 placement comparison.",
       "qualification": "The new wrapper recomputes the selected system and both headline operational rules. It is integration-tested on synthetic facts, including deliberate mismatch refusal. An independent historical rerun still needs the authorized core packet; no success is invented.",
       "achievement": "Made the result reproducible beyond the developer's machine",
       "why_it_matters": "A clean environment and fresh database recover the main comparison and every section distribution, with pinned dependencies, source hashes and an authorized private-data route."

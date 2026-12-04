@@ -13,7 +13,8 @@ const login = JSON.parse(await fs.readFile(path.join(folder, 'login.json'), 'utf
 const expected = JSON.parse(await fs.readFile(path.join(folder, 'expected.json'), 'utf8'));
 assert.equal(expected.synthetic, true);
 const base = process.env.VERIFY_BASE_URL || 'http://127.0.0.1:8132';
-const browser = await chromium.launch({headless: true});
+const browser = await chromium.launch({headless: true,
+  channel: process.env.CAPSIS_BROWSER_CHANNEL || undefined});
 const context = await browser.newContext({baseURL: base, viewport: {width: 1440, height: 1000}});
 const page = await context.newPage();
 page.setDefaultTimeout(30000);

@@ -40,7 +40,12 @@ jobs:
       - name: Prepare the fresh browser case
         run: |
           npm ci --prefix web/browser
-          web/browser/node_modules/.bin/playwright install --with-deps chromium
+          if command -v google-chrome > /dev/null; then
+            google-chrome --version
+            echo "CAPSIS_BROWSER_CHANNEL=chrome" >> "$GITHUB_ENV"
+          else
+            web/browser/node_modules/.bin/playwright install --with-deps chromium
+          fi
           python web/scripts/prepare_review_task.py --output .local/ci-browser
       - name: Complete the real interface task and verify the saved state
         run: |

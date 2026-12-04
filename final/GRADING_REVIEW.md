@@ -18,7 +18,7 @@ access-blocked checks stay open. Start at [the submission entry point](START_HER
 | 10. Working application | A fresh synthetic browser task and stored-state verifier are executable in the Reviewer task CI job and locally. Inspect the actual run for the submitted commit; the professor can independently repeat it. |
 | 11. End-to-end reliability | Eight new real-scorer/allocator operational cases plus HTTP refusal, recovery, idempotence and export checks are executable with one command. The local compatibility receipt names the exact environment. |
 | 12. Recommendation and depth | Initial findings, follow-up experiments, preference trade-offs, operating limits and switch-back conditions determine the recommendation. |
-| 13. Independent reproduction | The headline wrapper recreates the selected system and both rules on the authorized core packet. The unchanged core reproducer preserves its prior source pin. An independent historical rerun remains open until the required private inputs are available and a successful receipt is retained. |
+| 13. Independent reproduction | The independent predictor-level rerun matched all 26 recorded category counts from checksum-verified inputs. The headline wrapper also provides a route for the selected system and both operational rules, preserving the original core source pin. Full placement reproduction remains open until the private core inputs are available; predictor counts do not establish the 158/133/160 allocation totals. |
 
 ## What a fresh check does and does not establish
 
