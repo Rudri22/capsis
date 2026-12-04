@@ -1,9 +1,10 @@
 FINAL FALL - MAIN BASELINE COMPARISON
 188 requests / 145 students
 Four fitted ML families; four simple/statistical reference families including 20 seeded random repetitions.
-Seven deterministic methods + random family = eight methods including ours; 27 base runs plus four neighboring settings = 31 configurations.
+The predictor/reference suite contains eight families and 31 configurations (27 base plus four neighboring settings). The paired standalone policy is a separate run shown in the same table.
 System | Course supported | Reviews | Preferred | Other | Exact department CRNs | Occupancy gap pp
-Decision tree + allocator (ours) | 158 | 30 | 114 | 44 | 101 | 28.68
+Decision tree + allocator (deployed) | 158 | 30 | 114 | 44 | 101 | 28.68
+Standalone capacity policy (no allocator) | 160 | 28 | 88 | 72 | 90 | 24.73
 Previous base-input tree + allocator | 142 | 46 | 84 | 58 | 73 | 28.05
 Random forest + allocator | 137 | 51 | 118 | 19 | 97 | 27.76
 Gradient boosting + allocator | 135 | 53 | 112 | 23 | 92 | 28.72
@@ -19,13 +20,13 @@ Shared physical seats and conflicts between one student's new requests are check
 Selected pipeline 158/30 versus naive 133/55: +25 supported requests and 25 fewer unresolved reviews. Selected-minus-naive access +13.30 pp, paired student-cluster interval [8.29,18.91], 2,000 draws, seed 0. Selected exact department CRNs 101 versus naive 104; occupancy gap 28.68 versus 29.19 pp. No method leads every metric.
 This is a complete-system comparison with different alternative-section and optimization capabilities, NOT proof that learning alone caused the gain. It measures value beyond requested-only handling, not superiority to every rules-based system.
 
-STRONGER EXPERIMENTS REMAIN VISIBLE
-The elaborate standalone rule is removed from the main simple-reference table at the user's request, not invalidated or deleted for performing well. Its actual result remains 160 supported / 28 reviews / 90 exact CRNs / 24.73 pp gap under experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json.
-Under the stated access-then-balance priorities that stronger rule has better observed point estimates than the selected system. The historical three-input learned tree also supports 158. Do not claim ML is necessary, that all ten inputs are necessary, or that beating the naive baseline rules these alternatives out.
+STANDALONE CAPACITY POLICY
+The standalone policy leads on observed course access and balance, with two more supported requests and a 3.95 pp smaller occupancy gap. CAP-SIS retains 26 more preferred-section outcomes and 11 more exact department CRN matches. CAP-SIS minus policy access is −1.06 pp (paired student-cluster 95% interval [−3.65, +1.49], 2,000 draws, seed 0). Both passed the physical and known-timetable checks. The standalone policy is the first candidate for a prospective replacement review. The deployed tree stays frozen as supervised decision support.
+Paired receipt: experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json. Reproduction scope: docs/standalone-rule-baseline-protocol.txt. The historical three-input tree also supports 158; the equal-input three-input rule supports 148. The equal-input diagnostic tests the effect of learning against that specific rule.
 
 PROVENANCE, COUNTS AND SAFETY
 requested-only.json is the actual new paired run; code and protocol were committed at f9a9912 before its first execution. No result was assumed or threshold tuned to make the rule lose. Fall had already been inspected, so no prospective/pre-Fall origin is claimed.
-The main report curates 30 unchanged prior reference configurations plus this one newly measured naive rule, not a fictitious single 31-configuration fresh run. The source receipt for the older results and all stronger/earlier controls are preserved under experiments.
+The predictor suite combines 30 preserved configurations and one requested-only run. The standalone policy has its own paired receipt, which is linked above.
 Both newly paired systems pass physical/timetable audits. The naive rule checks 125 new suggestions and 29 same-student pairs, with zero known clashes or added physical violations. It has zero allocator invocations and no global-optimality certificate; optimizer_optimal is null.
 
 REPRODUCTION
