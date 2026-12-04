@@ -89,7 +89,7 @@ class Command(BaseCommand):
         parser.add_argument("--deterministic-only", action="store_true")
         rules = parser.add_mutually_exclusive_group()
         rules.add_argument("--include-policy-rule", action="store_true",
-                           help="Replay the stronger historical operational rule without an allocator")
+                           help="Replay the stronger historical rule without an allocator")
         rules.add_argument("--include-requested-only-rule", action="store_true",
                            help="Evaluate the naive requested-only reference, without an allocator")
 
@@ -129,6 +129,9 @@ class Command(BaseCommand):
             predictions["category_correct"][policy_name] = sum(
                 prediction == truth for prediction, truth in zip(
                     predictions["predictions"][policy_name], predictions["truth"], strict=True))
+            if options["include_requested_only_rule"]:
+                # Its unresolved route is a handoff, not a four-class staff prediction.
+                predictions["category_correct"][policy_name] = None
         results, paired_access, case_outcomes, ours = {}, {}, {}, None
         for name, values in predictions["predictions"].items():
             if options["deterministic_only"] and name.startswith("Training-frequency random"):
