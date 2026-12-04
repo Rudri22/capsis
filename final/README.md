@@ -26,7 +26,7 @@ continue to work. Historical models and earlier policies are not final alternati
 
 ## Final Fall evaluation
 
-Same archived cohort: **188 requests / 145 students**.
+The retrospective Fall evaluation covers **188 requests from 145 students**. The fitting audit found zero Fall requests in training. Earlier Fall results were already available while the system evolved, and the replay reconstructs starting occupancy. [Dated evaluation record](../docs/data-validity-check.txt)
 
 | Outcome | Department | Final CAP-SIS |
 |---|---:|---:|
@@ -48,10 +48,11 @@ These different metrics must not be substituted for one another.
 
 ## Main baseline comparison
 
-There are **eight method families including ours**: four fitted ML families and
+The predictor/reference suite contains **eight method families including ours**: four fitted ML families and
 four simple/statistical references. Seven deterministic methods plus 20 random
 seed runs give 27 base configurations; four neighboring settings give 31 in total.
-Random seeds and parameter settings are not additional model families.
+The table also includes the separately run standalone capacity policy. Its paired result
+is outside the 31 suite configurations.
 
 The new naive rule is: **give a requested section if it fits and has verified space;
 otherwise staff review**. No unrequested alternatives, learned model, scoring,
@@ -61,7 +62,8 @@ a verified admission order. Explicit any-section consent is honored.
 
 | Method | Course supported | Reviews | Exact department CRNs | Imbalance â†“ |
 |---|---:|---:|---:|---:|
-| Decision tree + allocator (ours) | 158 | 30 | 101 | 28.68 pp |
+| Decision tree + allocator (deployed) | 158 | 30 | 101 | 28.68 pp |
+| **Standalone capacity policy (no allocator)** | **160** | **28** | 90 | **24.73 pp** |
 | Previous base-input tree + allocator | 142 | 46 | 73 | 28.05 pp |
 | Random forest + allocator | 137 | 51 | 97 | 27.76 pp |
 | Gradient boosting + allocator | 135 | 53 | 92 | 28.72 pp |
@@ -76,13 +78,13 @@ interval [8.29,18.91]. The naive rule matches three more exact department CRNs;
 the selected pipeline has a 0.51 pp smaller occupancy gap. These are complete-
 system outcomes, not evidence that learning alone caused the gain.
 
-The stronger standalone rule (160 supported / 28 reviews / 24.73 pp gap) and the
-learned three-input control remain recorded under
-`experiments/model-studies/Retrospective capacity diagnostics/`. They are excluded
-from this main simple-reference table, not invalidated or hidden for performing
-well. **Beating this naive baseline does not prove ML or all ten inputs necessary.**
-Under the stated access-then-balance goals that stronger rule remains a serious
-prospective candidate. The deployed ten-input model has not been changed.
+The standalone policy leads on the stated priorities in this retrospective replay.
+CAP-SIS retains **26 more preferred-section outcomes** (114 vs. 88) and **11 more
+exact department CRNs** (101 vs. 90). The access difference for CAP-SIS minus the
+standalone policy is **−1.06 pp** (paired student-cluster 95% interval **−3.65 to
++1.49 pp**). The interval leaves the access advantage uncertain beyond these cases.
+Keep the frozen release as supervised decision support and evaluate the standalone
+policy first as the simpler replacement candidate. [Paired standalone run](../experiments/model-studies/Retrospective%20capacity%20diagnostics/stronger-standalone-rule.json)
 
 [Comparison](results/baselines/Comparison.txt),
 [actual requested-only run](results/baselines/requested-only.json),

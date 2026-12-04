@@ -19,9 +19,10 @@ method families including ours; 20 random seed repetitions and four neighboring
 settings yield 31 configurations, not 31 models. The naive rule calls no solver
 and has no global-optimality certificate. Both newly paired plans pass safety audits.
 
-The stronger standalone rule remains a valid retrospective result: 160 supported,
-28 reviews, 90 exact CRNs and 24.73 pp gap. It was moved to experiment history to
-keep the main requested-only reference simple, not declared invalid for winning.
+The headline table also includes the separate standalone policy run: 160 supported,
+28 reviews, 90 exact CRNs and 24.73 pp gap. It leads on observed access and balance.
+The paired access interval spans zero; the rule is the first replacement candidate
+to test prospectively.
 The learned three-input diagnostic also supports 158. These limit necessity claims.
 See experiments/model-studies/Retrospective capacity diagnostics/ and
 final/results/baselines/Comparison.txt for every recorded result and limitation.

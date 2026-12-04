@@ -1,14 +1,13 @@
 CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
 Evidence statement for independent assessment | 3 December 2026
 
-PROCESS CLARIFICATION ADDENDUM
-The user states that Fall was used only for testing and did not influence
-development. No Fall rows entering fitting is directly verified. Prior inspection
-and later reporting do not alone prove design influence; the earlier categorical
-agent inference is withdrawn. Historical documents still describe the runs as
-retrospective and previously inspected. Keep that wording visible and reconcile
-the process record rather than treating influence as proven or silently rewriting
-the original release. Repeated testing by itself does not invalidate a holdout.
+EVALUATION SCOPE
+Fall was held out from fitting and repeatedly used for retrospective evaluation
+and development diagnostics. The team reports that Fall outcomes did not
+inform model fitting, tuning or selection. The November 15 non-blind retest
+and December 3 policy follow-up show that the complete-system evaluation was
+available for inspection while the system evolved. See the dated record in
+docs/data-validity-check.txt.
 
 CENTRAL CLAIM
 CAP-SIS uses real official departmental records, separates earlier-term fitting
@@ -80,22 +79,13 @@ was not silently replaced. The allocator remained downstream of the tree.
 Evidence: docs/fall-pipeline-rerun-20261203.txt;
 model/requirements-selected-release.txt; model/scripts/verify_selected_release.py.
 
-THE IMPORTANT RESIDUAL THREAT - KNOWN AND NOT RETROACTIVELY ERASED
-Fall was held out from fitting. Historical reports describe prior inspection;
-the user confirms that Fall was testing-only and did not guide development.
-Neither repeated inspection alone nor the release chronology independently proves
-test-guided selection, so the earlier categorical inference is withdrawn.
-Conversely, this rerun does not independently establish the entire selection
-history or create a new blinded test. Report the frozen results, the user's
-protocol confirmation and the original retrospective wording together. Archived
-reconstruction methods remain distinct from a current live departmental snapshot.
-Do not use these results alone as an unbiased future-semester guarantee.
-
-This explicit acknowledgement limits the claim; it does not itself eliminate
-selection risk. A new uninspected cohort, or a complete pre-exposure selection
-record, would strengthen independent provenance evidence. The current record
-establishes no fitting overlap and reported testing-only use; it does not prove
-the opposite process or independently establish every original selection step.
+REMAINING VALIDITY CHECK
+The reproducible evidence establishes fitting separation, label lineage and
+deployment parity. The historical replay uses reconstructed starting occupancy
+and parts of the timetable. Independent proof of point-of-use performance needs
+a cutoff-stamped cohort and saved predictions before department outcomes are
+opened. Use the Fall comparison to understand the frozen system on the
+documented archive and to trace development follow-up.
 
 HOW TO ASSESS THIS CRITERION
 Evaluate the actual split, leakage correction, point-of-use verification,

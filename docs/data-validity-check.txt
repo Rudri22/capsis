@@ -1,19 +1,13 @@
 CAP-SIS - CRITERION 5: DATA AND TEST VALIDITY
 Checked 3 December 2026
 
-LATEST PROCESS CLARIFICATION - READ BEFORE THE HISTORICAL ASSESSMENT
-The user's latest clarification is understood as: Fall was used only for testing,
-not to influence development, tune parameters, choose features or select models.
-The independently checked fact is that no Fall requests entered fitting.
-Repeatedly inspecting or reproducing test results alone does not prove that
-they influenced design. The earlier agent conclusion about actual influence
-was too categorical and is not treated as an independently established fact.
-
-Historical release documents describe prior Fall inspection and retrospective
-results. Preserve those records, but distinguish their wording from proof of
-test-guided selection. Reconcile that documentation with the user's stated
-testing-only protocol before asserting either an untouched selection history
-or proven test-driven development. Do not change predictions or source history.
+EVALUATION SCOPE
+Fall 2026–2027 (202710) is a previously inspected retrospective evaluation
+and development diagnostic for the evolving system. The checked fitting
+tables contain zero Fall requests. The team reports that Fall outcomes did not
+inform tree fitting, tuning or selection. The dated records below establish
+prior access to Fall outcomes before subsequent system changes. Exact influence
+on each historical decision cannot be recovered from the available records.
 
 LATEST COMPLETE RERUN
 The source preparation, selected tree refit, upstream pipeline and current
@@ -77,8 +71,10 @@ The team also confirms that the Fall test was used only for evaluation and did
 not inform fitting, tuning, or model selection. The reproducible checks and
 historical replay details below record the scope of what can be checked in Git.
 
-WHAT THIS DOES NOT YET PROVE
-HISTORY CHECK: THE FROZEN FALL TEST DID HAPPEN
+DATED EVALUATION HISTORY
+The November 15 branch record 8dc9afb documents a non-blind Fall retest.
+The threshold-change commit 402c57a records selection on the training terms.
+
 Commit 5f3270c199193f1a3bfa46858ef9b8ec98f3a284, 22 November 2026,
 "Score the frozen decision tree on Fall 2026-2027", records the saved 34-input
 artifact scored without changing its weights or recommendation settings. The
@@ -96,21 +92,12 @@ last-and-final-system/SELECTED_MODEL.md explicitly describes the selected
 future-semester test. These are substantive improvements, not direct fitting
 on Fall labels. They do not erase prior access to Fall evaluation outcomes.
 
-Thus "we froze and tested on Fall" is true. The missing evidence is narrower:
-a genuinely untouched final assessment of the current complete system. Merely
-viewing a valid test after completion would not invalidate its original result;
-here the original report itself already documents prior inspection.
-
-Fall has been repeatedly inspected while reporting model and policy comparisons.
-The user confirms testing-only use; the earlier inference that Fall actually
-guided development is withdrawn as categorical. The checked records verify
-fitting separation, but do not independently establish every selection decision.
-Accordingly, report the frozen Fall results and their provenance without calling
-this latest rerun a newly blinded test or asserting proven test-driven selection.
-The walkthrough's starting enrollment is explicitly reconstructed from historical
-counts, and preparation notes include partial reconstructed schedules. Authentic
-source records do not remove those historical timing limitations. This does not
-invalidate the intended current-state production workflow.
+The December 3 balance-policy report (87890cd) records Fall validation during
+policy iteration. The released tree preserves the fitting separation above.
+The complete-system comparison uses a cohort already available for inspection.
+Its starting enrollment and parts of the timetable are reconstructed from the
+archive. A cutoff-stamped cohort is needed to verify point-of-use performance
+prospectively.
 
 FROZEN FINAL-EVALUATION PROTOCOL
 1. Before seeing outcomes, pin the deployed tree, allocator, standing guard,

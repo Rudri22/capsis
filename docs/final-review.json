@@ -22,10 +22,11 @@
       "claim": "Department-confirmed manual workflow, real workload and reported staff use.",
       "evidence": [
         "docs/application-problem-evidence.txt",
-        "docs/grading-metrics.json"
+        "docs/grading-metrics.json",
+        "final/STAKEHOLDER_EVIDENCE.md"
       ],
       "verified_result": "188 requests / 145 students; department-reported several-day turnaround; real staff feedback reported by user.",
-      "qualification": "Confirmations are user-relayed. Active handling time and numeric time savings were not measured.",
+      "qualification": "The team relays staff testimony and the qualitative time-saving endorsement. The synthetic workflow and measured recommendation runtime are separately reproducible. A written sign-off and a measured change in active handling time are unavailable.",
       "achievement": "Built around an actual department decision",
       "why_it_matters": "CAP-SIS addresses a recurring operational task with real consequences for student progression, using departmental records and staff feedback to ground the design."
     },
@@ -60,8 +61,8 @@
         "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json",
         "web/tests/test_requested_only.py"
       ],
-      "verified_result": "Naive rule without allocator 133 supported / 55 reviews; tree+allocator 158 / 30. Access difference +13.30 pp [8.29,18.91]. Eight main method families, not 31 separate models.",
-      "qualification": "This naive reference has no unrequested alternatives or optimizer. The stronger archived rule supports 160; neither isolated ML benefit nor necessity is established.",
+      "verified_result": "Requested-only 133 supported / 55 reviews; tree plus allocator 158 / 30; standalone policy 160 / 28. CAP-SIS minus standalone access −1.06 pp [−3.65, +1.49].",
+      "qualification": "Both rules appear in the headline table. The standalone policy leads on observed access and balance, while the learned pipeline preserves more explicit preferences and matches more department CRNs. The two systems use different assignment methods.",
       "achievement": "Compared the complete system with the real workflow",
       "why_it_matters": "Staff decisions provide an operational reference without misrepresenting a downstream allocator as a standalone model."
     },
@@ -78,10 +79,11 @@
         "final/results/baselines/sensitivity.json",
         "experiments/model-studies/Retrospective capacity diagnostics/input-control.json",
         "experiments/model-studies/Retrospective capacity diagnostics/complete-rerun.json",
-        "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json"
+        "experiments/model-studies/Retrospective capacity diagnostics/stronger-standalone-rule.json",
+        "final/MODEL_DEFENSE.md"
       ],
       "verified_result": "The selected pipeline beats requested-only handling, but the historical three-input tree ties its access and a stronger standalone rule supports 160. Extra fields/ML are not proven necessary.",
-      "qualification": "Retrospective diagnostics, not a new blind test. The simplest adequate candidate requires prospective assessment; no result was removed or tuned to force a selected-model win.",
+      "qualification": "The equal-input diagnostic isolates learning against one specific rule. The stronger standalone policy merits the first prospective replacement evaluation under the access-first priority.",
       "achievement": "Separated the value of learning from the available inputs",
       "why_it_matters": "The control changes the recommendation: retain the frozen study release, report its trade-offs and investigate the simpler candidate before changing the deployment."
     },
@@ -95,7 +97,7 @@
         "docs/data-split-audit.json"
       ],
       "verified_result": "930 earlier-term fitting requests; 188 Fall requests; zero request overlap; no identity input; 13 target interpretations traced.",
-      "qualification": "Testing-only use and decision-time verification are user/department-reported. Zero fitting/Fall request overlap is directly verified; replay occupancy is reconstructed and selection history is qualified.",
+      "qualification": "Fall fitting separation is verified. The dated record establishes retrospective use and prior inspection while the system evolved. Testing-only intent is team-reported, and archived starting occupancy is reconstructed.",
       "achievement": "Made the data pipeline inspectable",
       "why_it_matters": "The project identifies and removes a consequential unavailable feature, verifies fitting separation, traces label rules and checks native-to-deployed inference parity."
     },
@@ -111,10 +113,11 @@
         "final/results/baselines/sensitivity.json",
         "experiments/model-studies/Retrospective capacity diagnostics/input-control.json",
         "experiments/model-studies/Retrospective capacity diagnostics/complete-rerun.json",
-        "final/results/baselines/requested-only.json"
+        "final/results/baselines/requested-only.json",
+        "final/results/baselines/Comparison.txt"
       ],
-      "verified_result": "Selected 158 supported / 30 reviews versus naive 133 / 55. Exact CRNs 101 versus 104; occupancy gap 28.68 versus 29.19 pp. Stronger archived rule supports 160.",
-      "qualification": "Naive and selected architectures differ; course support is not accuracy or registration. The acceptance condition is not met against every stronger alternative. No prospective/labor-saving claim.",
+      "verified_result": "CAP-SIS 158 supported, 30 reviews, 101 exact CRNs and 28.68 pp imbalance. Standalone policy 160, 28, 90 and 24.73 pp. Requested-only 133, 55, 104 and 29.19 pp.",
+      "qualification": "The release beats requested-only handling. The stronger standalone policy leads on observed access and balance; paired access uncertainty includes zero. Recommendations are proposals or prior registration confirmations.",
       "achievement": "Measured the complete student-facing outcome",
       "why_it_matters": "The evaluation counts usable course placements, separates existing registrations, and preserves unresolved cases. It shows the system's value and its remaining gap against department decisions."
     },
@@ -141,7 +144,8 @@
         "docs/operating-constraint-evidence.txt",
         "docs/criterion8-constraint-experiment.txt",
         "docs/criterion8-constraint-results.json",
-        "docs/allocation-policy-evidence.json"
+        "docs/allocation-policy-evidence.json",
+        "final/STAKEHOLDER_EVIDENCE.md"
       ],
       "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms.",
       "qualification": "Approval is explicitly user-reported. Existing confirmations are not new offers. Real flagged-case trace remains deferred.",
@@ -171,7 +175,8 @@
         "docs/criterion10-working-application.txt",
         "docs/criterion10-ui-receipt.json",
         "web/scripts/prepare_review_task.py",
-        "web/scripts/verify_review_task.py"
+        "web/scripts/verify_review_task.py",
+        "final/STAKEHOLDER_EVIDENCE.md"
       ],
       "verified_result": "Fresh synthetic browser task under final policy: actual tree/allocator, disabled/selected Agree, staff override, persisted reload; all 12 stored-state checks pass.",
       "qualification": "Synthetic new database using walkthrough activation; external services not tested. Grader completes their own task; arbitrary-semester inference is not demonstrated.",
@@ -202,7 +207,8 @@
         "docs/criterion8-constraint-experiment.txt",
         "docs/criterion3-department-reference.txt",
         "docs/model-release-pr70.md",
-        "docs/allocation-policy-evidence.json"
+        "docs/allocation-policy-evidence.json",
+        "final/PROSPECTIVE_COMPARISON.md"
       ],
       "verified_result": "Preserve supervised frozen deployment and classification boundaries; compare simpler adequate candidates prospectively. Do not infer ML necessity from a naive baseline.",
       "qualification": "Naive requested-only reference uses no allocator; learned references retain the shared allocator. Earlier stronger/capacity diagnostics retain their recorded results and architectures.",
@@ -218,7 +224,8 @@
         "docs/reviewer-clean-reproduction.json",
         "docs/reviewer-reproduction.txt",
         "scripts/reproduce_fall.py",
-        "docs/allocation-policy-evidence.json"
+        "docs/allocation-policy-evidence.json",
+        "final/TEAM_CONTRIBUTIONS.md"
       ],
       "verified_result": "Current analysis/runtime reproduced from clean source 828e43c: summary, all course/CRN distributions and known-timetable checks match in a new environment/database.",
       "qualification": "Private pseudonymized packet must be shared only through authorized review. The grader's own rerun is pending; no reviewer success is fabricated.",
@@ -236,5 +243,5 @@
   "release_manifest": "final/manifest.json",
   "grade_status": "Conservative provisional self-assessment 51.6/55; final-test evidence and authorized independent grader rerun remain open.",
   "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",
-  "baseline_revision": "Naive requested-only reference; zero allocator invocations; stronger diagnostics archived"
+  "baseline_revision": "Headline comparison includes the requested-only reference and the separate stronger standalone capacity policy; original run receipts retained."
 }
