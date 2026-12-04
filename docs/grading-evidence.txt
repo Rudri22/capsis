@@ -14,10 +14,10 @@ Mean room occupancy gap: ours 28.68 pp versus department 27.29 pp; lower is more
 Unequal grant totals and differing historical evidence limit comparison.
 
 MODEL CHOICE AND BASELINES
-The same assignment/safety stage is used for all predictors. Our tree supports
+Learned predictors share assignment/safety; the naive requested-only reference has no allocator. Our tree supports
 158 courses / 30 reviews, compared with previous base tree 142/46, forest 137/51,
 boosting 135/53, always-requested 133/55, per-course majority 120/68, and random
-20-seed mean 107.85/80.15. The selected system leads those original configurations; the new three-input learned control ties its access/review counts. Neither is best on every metric. The original 26 solves completed and passed supplied
+20-seed mean 107.85/80.15. The selected system leads those original configurations; stronger archived controls remain competitive. Neither is best on every metric. The original 26 solves completed and passed supplied
 physical/timetable checks. The frozen deployed tree was not refitted or replaced.
 See final/results/baselines/Comparison.txt and results.json for recipes and limits.
 
@@ -54,13 +54,15 @@ theirs. See docs/final-review-actions.txt.
 
 Superseded versions of this guide are preserved in experiments/documentation/.
 
-CAPACITY-RULE / INFORMATION-CONTROL FOLLOW-UP
-The stronger unfitted rule is measured at 148 supported / 40 reviews, versus
-selected 158 / 30. Paired access gap +5.32 pp, interval [1.64,9.19]. A learned
-three-input control also supports 158: the extra seven fields do not add observed
-course access, and a simpler candidate should be evaluated prospectively.
-The ten-input release remains frozen; exact matching and balance trade-offs are
-reported. Department-paired group counts/rates and student-cluster intervals are
-now regenerated, not merely implemented. See final/results/baselines/ and
-final/results/fall/subgroup-analysis.md. Updated tests: 572 web passed, one skip;
-nine capacity-rule tests passed. No unmeasured staff-hours number is invented.
+
+REQUESTED-ONLY REFERENCE AND METHOD COUNTS
+Requested-only rules use no learned model, alternatives, balancing or allocator.
+Actual paired result: 133 supported / 55 reviews versus selected 158 / 30. Exact
+CRNs favor naive 104 versus 101; occupancy gap favors selected 28.68 versus 29.19 pp.
+Main table: eight method families including ours, with 31 total configurations
+including repetitions/settings. The rule has zero allocator calls, no optimality
+claim and no unsafe suggestions in the supplied physical/timetable audit.
+Stronger standalone rule (160) and three-input tree (158) remain experiments.
+Do not claim every rule fails or that this naive comparison proves ML necessary.
+Fall chronology remains retrospective; no score was assumed or retuned to lose.
+Full web check: 589 passed, one skipped. See final/results/baselines/Comparison.txt.

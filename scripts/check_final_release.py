@@ -32,12 +32,30 @@ def check():
             k: v for k, v in fall["summary"]["tree_allocator"].items()
             if k != "observed_build_seconds"}:
         raise ValueError("Baseline comparison does not reproduce the final system")
-    completed = json.loads((ROOT / "final/results/baselines/complete-rerun.json").read_bytes())
-    control = json.loads((ROOT / "final/results/baselines/input-control.json").read_bytes())
-    for name, source in (("Capacity rule + allocator", completed),
-                         ("Three-input learned tree control + allocator", control)):
-        if baseline["predictors"].get(name) != source["predictors"][name]:
-            raise ValueError("A published comparator differs from its measured run: " + name)
+    control = json.loads((ROOT / "final/results/baselines/requested-only.json").read_bytes())
+    name = "Requested-section-only rules (no allocator)"
+    if baseline["predictors"].get(name) != control["predictors"][name]:
+        raise ValueError("The standalone rule differs from its measured run")
+    recipe = control["operational_policy_control"]
+    if (recipe["allocator_invocations"] != 0
+            or control["predictors"][name]["optimizer_optimal"] is not None):
+        raise ValueError("A standalone rule must not claim allocator execution or optimality")
+    for path, field in (("web/workflow/requested_only.py", "source_sha256_normalized"),
+                        ("docs/requested-only-baseline-protocol.txt", "protocol_sha256_normalized")):
+        if hashlib.sha256((ROOT / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != recipe[field]:
+            raise ValueError("The frozen rule/protocol changed after its measured run")
+    if {"Capacity rule + allocator", "Three-input learned tree control + allocator",
+            "Department-policy rules (no allocator)"} & set(
+            baseline["predictors"]):
+        raise ValueError("Superseded diagnostic controls are still primary baselines")
+    if recipe["allows_unrequested_alternatives"] is not False:
+        raise ValueError("The naive requested-only reference cannot search alternatives")
+    deterministic = [key for key in baseline["predictors"]
+                     if not key.startswith("Training-frequency random")]
+    random_runs = len(baseline["predictors"]) - len(deterministic)
+    if (len(deterministic) != 7 or random_runs != 20
+            or baseline["method_counts"]["main_method_families_including_selected"] != 8):
+        raise ValueError("Baseline method families are confused with repeated runs")
     groups = fall["descriptive_group_outcomes"]
     if groups["uncertainty"]["method"] != "within-group student-cluster percentile bootstrap":
         raise ValueError("Subgroup uncertainty does not preserve students")

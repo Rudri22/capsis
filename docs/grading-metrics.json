@@ -326,6 +326,44 @@
       9.18918918918919
     ],
     "same_three_input_learned_control_supported": 158,
-    "unavailable_ea7482e_patch_reproduced": false
+    "unavailable_ea7482e_patch_reproduced": false,
+    "status": "Historical diagnostic, not main baseline"
+  },
+  "main_requested_only_reference": {
+    "category_correct": null,
+    "summary": {
+      "requests": 188,
+      "students": 145,
+      "offers_or_confirmations": 133,
+      "new_seat_suggestions": 125,
+      "existing_confirmations": 8,
+      "preferred_section_offers": 132,
+      "other_section_offers": 1,
+      "unresolved_reviews": 55,
+      "exact_department_crn_matches": 104,
+      "offered_by_both": 131,
+      "offer_despite_department_rejection": 2,
+      "standing_guard_cases": 1,
+      "projected_room_fill_spread_pp": 29.19155437036035,
+      "additional_physical_violations": 0
+    },
+    "timetable_audit": {
+      "new_suggestions_checked": 125,
+      "unknown_time_new_suggestions": 0,
+      "overlaps_with_supplied_existing_schedule": 0,
+      "new_suggestion_pairs_checked": 29,
+      "new_suggestion_pair_overlaps": 0,
+      "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+    },
+    "optimizer_optimal": null
+  },
+  "baseline_method_counts": {
+    "main_method_families_including_selected": 8,
+    "fitted_ml_model_families": 4,
+    "simple_or_statistical_reference_families": 4,
+    "random_seed_repetitions": 20,
+    "base_configurations": 27,
+    "additional_neighbor_settings": 4,
+    "unique_primary_configurations": 31
   }
 }

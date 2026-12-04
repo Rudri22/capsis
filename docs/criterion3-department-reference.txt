@@ -1,53 +1,32 @@
-CAP-SIS - OPERATIONAL REFERENCE | 3 December 2026
+CURRENT ALTERNATIVE AND TECHNICAL REFERENCES
 
-The current alternative is the department's existing manual review workflow.
-Recorded departmental outcomes are the historical reference for complete-system
-comparisons. They are not predictions from an allocator running independently.
-Historical agreement does not establish academic correctness or equal information.
-Staff handling time has not been measured.
+The operational alternative is the department's manual review, not a standalone
+allocator. Its 181 historical grants / seven rejections may use extra academic
+evidence. Staff handling time is unmeasured; agreement is not academic correctness.
 
-The experimental manual-rule substitute and its active code were removed at the
-project owner's request. No standalone allocator is a deployed model or a claimed
-alternative. Previous comparisons remain accessible only through Git history.
-Removing that substitute also removes its evidence of matched-input comparative
-benefit; it must not be cited as a completed current criterion check.
+The main simple reference is requested-section-only rules WITHOUT an allocator:
+give a requested CRN if it fits and has verified room; otherwise staff review.
+No unrequested alternatives, fitted model, priority score or balancing objective.
+Oldest known submission is processed first; equal/missing-time planning is not
+a verified admission order. Shared physical/new-course conflicts remain hard checks.
+It supports 133 / 55 reviews / 104 exact CRNs / 29.19 pp occupancy gap. Selected
+tree+allocator supports 158 / 30 / 101 / 28.68 pp. Access difference +13.30 pp,
+student-cluster interval [8.29,18.91]. This is a complete-system benefit over
+naive requested-only handling, not isolation of learning or proof ML is necessary.
 
-The deployed pipeline is frozen tree -> classification-preserving section
-assignment -> department review. Requested-section decisions keep their requested
-section choices. Another-section decisions receive feasible alternative CRNs.
-Rejected/new-section classifications and unresolved evidence go to staff. A
-standing guard adds a review flag without rewriting the tree classification.
-Explicit any-section consent broadens eligible section choices without changing
-the displayed tree label. Staff may override a suggestion explicitly.
+All other learned references retain the same allocator. The main table has eight
+method families including ours; 20 random seed repetitions and four neighboring
+settings yield 31 configurations, not 31 models. The naive rule calls no solver
+and has no global-optimality certificate. Both newly paired plans pass safety audits.
 
-Access, academic priority and room occupancy balance optimize only within these
-permitted routes. Balance cannot redirect a requested-section classification.
-The allocator never writes an official student registration.
+The stronger standalone rule remains a valid retrospective result: 160 supported,
+28 reviews, 90 exact CRNs and 24.73 pp gap. It was moved to experiment history to
+keep the main requested-only reference simple, not declared invalid for winning.
+The learned three-input diagnostic also supports 158. These limit necessity claims.
+See experiments/model-studies/Retrospective capacity diagnostics/ and
+final/results/baselines/Comparison.txt for every recorded result and limitation.
 
-See docs/allocation-priority-policy.txt and docs/allocation-policy-evidence.json.
-Receipts from course-balance-preference-v1 remain historical measurements of
-that earlier policy, rather than results of the replacement policy.
-
-FRESH PREDICTOR-PLUS-ASSIGNMENT BENCHMARK
-See final/results/baselines/Comparison.txt and
-results.json. Each tested upstream predictor feeds the same downstream assignment
-and safety policy. This is neither an allocator-only comparison nor a simulation
-of staff judgment. Our frozen tree + allocator supports 158 requests, compared
-with 142 for the previous base-input tree, 137 for random forest, 135 for boosting,
-133 for the always-requested category rule and 120 for per-course majority.
-Our 30 reviews are the fewest among these configurations. All plans pass supplied
-capacity/timetable checks. Balance and historical matching are reported alongside
-access; our system does not lead every metric. The experiment is retrospective,
-and the eleven-base-input reference differs from the current ten-input contract.
-
-STRONGER CAPACITY COMPARATOR: COMPLETED
-The independent three-input unfitted capacity rule now has measured full-pipeline
-results: 148 supported / 40 reviews, versus selected tree 158 / 30. Access gap
-+5.32 pp, student-cluster interval [1.64,9.19]. Exact section matching favors the
-rule (105 versus 101); occupancy gap slightly favors the selected system.
-A learned control on those same three inputs also supports 158, but it is only a
-retrospective diagnostic. The extra seven inputs are not needed for this observed
-access count; the selected release matches more historical CRNs. No causal/future
-superiority or exhaustive optimal-policy claim is made. Natural rule boundaries,
-missing-value behavior and fitting effort differences are disclosed. See
-final/results/baselines/Comparison.txt and input-control.json.
+Fall was already inspected before the new rule was designed. The requested-only
+specification/code were committed at f9a9912 before its first run; no result was
+assumed or tuned to lose. This does not make it an untouched or pre-Fall baseline.
+Use a future uninspected, cutoff-stamped cohort for prospective comparisons.

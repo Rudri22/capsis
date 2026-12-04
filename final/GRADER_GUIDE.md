@@ -58,27 +58,52 @@ registration confirmations. Exact restoration recovers the baseline.
 **158 -> 148 -> 158** on ten selected requests across ten courses.
 These are controlled tests, not fabricated real staff correction traces.
 
-## Strongest measured comparison
+## Measured comparison and method counts
 
-Read [baseline comparison](results/baselines/Comparison.txt),
-[aggregate results](results/baselines/results.json) and
-[settings/uncertainty follow-up](results/baselines/sensitivity.json).
-Every predictor shares the same fixed-category assignment/safety stage and verified
-resource evidence. The stronger capacity rule supports 148 requests / 40 reviews,
-versus the selected pipeline's 158 / 30. The access difference is +5.32 pp with a
-student-cluster 95% interval [1.64,9.19]. Capacity-rule category agreement is 130/188;
-this is not a placement count, and it does not verify the unavailable patch's 133.
+There are **eight method families including ours**: four fitted ML families and
+four simple/statistical references. Seven deterministic methods plus 20 random
+seed runs give 27 base configurations; four neighboring settings give 31 in total.
+Random seeds and parameter settings are not additional model families.
 
-The [three-input learned control](results/baselines/input-control.json) uses exactly
-the rule's three fields and also supports 158. Its same-input gain over the rule
-has interval [1.66,9.18] pp. It has better observed balance and worse exact matching
-than the selected ten-input release. Do not claim all ten fields are necessary,
-that learning is globally superior, or that this inspected cohort is a new final
-test. Four neighboring forest/boosting settings and 20 seeded random runs are also
-reported. The rule is a fixed snapshot-routing comparator; broader capacity-only
-scheduling policies are not ruled out. Training effort is not identical: the rule
-has no fitting, while learned comparators fit the same 930 training cases. All
-allocation stages share the same bounds and completed their objectives.
+The new naive rule is: **give a requested section if it fits and has verified space;
+otherwise staff review**. No unrequested alternatives, learned model, scoring,
+balance search or allocator. It processes oldest known submissions first while
+checking shared resources and conflicts; missing/equal timestamps do not establish
+a verified admission order. Explicit any-section consent is honored.
+
+| Method | Course supported | Reviews | Exact department CRNs | Imbalance ↓ |
+|---|---:|---:|---:|---:|
+| Decision tree + allocator (ours) | 158 | 30 | 101 | 28.68 pp |
+| Previous base-input tree + allocator | 142 | 46 | 73 | 28.05 pp |
+| Random forest + allocator | 137 | 51 | 97 | 27.76 pp |
+| Gradient boosting + allocator | 135 | 53 | 92 | 28.72 pp |
+| Requested-section-only rules (no allocator) | 133 | 55 | 104 | 29.19 pp |
+| Always requested + allocator | 133 | 55 | 105 | 29.08 pp |
+| Per-course majority + allocator | 120 | 68 | 78 | 27.90 pp |
+| Training-frequency random + allocator, 20-seed mean | 107.85 | 80.15 | 67.90 | 27.97 pp |
+
+The complete selected pipeline supports 25 more requests than this naive rule,
+with 25 fewer reviews. Access difference +13.30 pp, paired student-cluster 95%
+interval [8.29,18.91]. The naive rule matches three more exact department CRNs;
+the selected pipeline has a 0.51 pp smaller occupancy gap. These are complete-
+system outcomes, not evidence that learning alone caused the gain.
+
+The stronger standalone rule (160 supported / 28 reviews / 24.73 pp gap) and the
+learned three-input control remain recorded under
+`experiments/model-studies/Retrospective capacity diagnostics/`. They are excluded
+from this main simple-reference table, not invalidated or hidden for performing
+well. **Beating this naive baseline does not prove ML or all ten inputs necessary.**
+Under the stated access-then-balance goals that stronger rule remains a serious
+prospective candidate. The deployed ten-input model has not been changed.
+
+[Comparison](results/baselines/Comparison.txt),
+[actual requested-only run](results/baselines/requested-only.json),
+[base results](results/baselines/results.json),
+[settings/uncertainty](results/baselines/sensitivity.json),
+[protocol](../docs/requested-only-baseline-protocol.txt).
+Fall was inspected before this reference was designed. Its code/specification
+were frozen before its first run; that does not establish pre-Fall design or a
+new untouched evaluation. Earlier outcomes and chronology are retained.
 
 ## Responsible-ML group follow-up
 

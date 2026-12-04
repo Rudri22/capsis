@@ -77,12 +77,13 @@ add("The replay audit finds zero additional physical violations and no known "
     "room-evidence loss and recovery experiments remain historical checks of "
     "their recorded policy; a changed policy needs fresh recovery verification.")
 add("Engineering decisions backed by experiments", "ReviewHeading")
-add("The selected pipeline supports 158 requests versus 148 for an unfitted "
-    "capacity rule using the same allocator. A learned tree using the rule's same "
-    "three inputs also supports 158, with better balance and fewer exact historical "
-    "section matches. The extra seven inputs do not improve observed access here. "
-    "This inspected archive supports a prospective comparison, not silent model "
-    "replacement. The allocator preserves each predictor's classification.")
+add("The complete selected pipeline supports 158 requests versus 133 for a naive "
+    "requested-section-only rule, with 30 versus 55 reviews. That rule uses no "
+    "learned model, alternative search or allocator. Stronger archived controls "
+    "remain visible: a standalone policy supports 160 and a three-input learned "
+    "tree supports 158. Beating the naive reference does not prove ML or all ten "
+    "inputs necessary. The frozen deployment is unchanged; future assessment "
+    "must compare adequate simpler candidates honestly.")
 add("Read the achievements. Verify the evidence.", "ReviewHeading")
 add("Narrative: docs/project-achievements.txt. Criterion map: docs/final-review.json. "
     "Public integrity check: python scripts/check_review_evidence.py. Fresh UI task: "
@@ -140,7 +141,7 @@ add("The replay has reconstructed starting occupancy and prior inspection noted 
     "does not prove design influence. This latest reproduction is not a new blinded "
     "test. Future-semester guarantees, causal fairness, global balance optimality "
     "and unattended academic decisions are outside the demonstrated evidence.")
-add("Latest verified local web suite: 572 passed, 1 skipped; nine capacity-rule tests passed. "
+add("Latest verified local web suite: 589 passed, 1 skipped; nine capacity-rule tests passed. "
     "Historical PostgreSQL CI: "
     "560 passed, 2 skipped; pipeline: 75 passed; model: 145 passed. Four CI jobs "
     "passed on reviewed code 97dd902. Seventeen public evidence checks pass. "

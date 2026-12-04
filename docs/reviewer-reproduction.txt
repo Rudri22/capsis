@@ -41,15 +41,19 @@ Runtime/bundle hashes must match. Hashes establish consistency, not signatures o
 permission to share data. Receive the packet through the authorized team route.
 
 BASELINE AND SUBGROUP REPRODUCTION
-The packet README provides exact model/requirements-selected-release.txt setup,
-prepare_predictor_baselines.py flags, isolated audit_predictor_baselines command
-and audit_pipeline_evidence route. Include --include-sensitivity and
---include-capacity-control to reproduce all 32 configurations. The frozen tree is
-unchanged; fitted controls use only the earlier 930 cases. Private predictions
-remain outside Git. Compare measured outcomes to final/results/baselines/ and
-subgroup counts/rates to final/results/fall/subgroup-analysis.md. Conditional
-intervals resample students, not independent requests. Check interpretations and
-limitations as well as point estimates; no standalone allocator is evaluated.
+Use the authorized packet README and model/requirements-selected-release.txt.
+prepare_predictor_baselines.py --include-sensitivity produces the learned/simple
+reference predictions. Do not enable retrospective-control flags for the main
+table. In the fresh isolated DB run audit_predictor_baselines with
+--include-requested-only-rule; it adds the naive rule WITHOUT an allocator.
+Expected naive result: 133 supported / 55 reviews / 104 exact CRNs / 29.19 pp gap.
+The selected system stays 158 / 30 / 101. Compare to requested-only.json and the
+base/settings tables. No global-optimality or isolated ML-benefit claim is made.
+The stronger rule, old capacity rule and three-input learned control remain under
+experiments/model-studies/Retrospective capacity diagnostics/. To replay the
+stronger rule use --include-policy-rule separately; it is not the main reference.
+audit_pipeline_evidence regenerates department-paired groups and whole-student
+intervals. Keep private records/predictions outside Git. Fall remains retrospective.
 
 WHAT THE PACKET REPRODUCES
 It recreates the selected website comparison from normalized archived facts,

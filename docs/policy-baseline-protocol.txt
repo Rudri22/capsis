@@ -1,0 +1,55 @@
+NON-ML OPERATIONAL CONTROL | SPECIFICATION FROZEN BEFORE ITS NEXT RUN
+
+Purpose: replace the primary retrospective three-feature capacity rule with a
+logical operational alternative. This baseline reads no tree splits, learned
+coefficients, Fall outcomes, model predictions or engineered opening-seat inputs.
+It has no fitted thresholds. It is not the deployed system or an allocator alone:
+an explicit non-ML policy first determines a route; the common allocator assigns
+a section without changing that route, using the same safety and staff checks.
+
+Inputs: the common adapter's verified current feasible CRNs, preferred CRNs or
+explicit any-section permission, semester/class priority facts, submission times,
+current section/shared-room resources, and pair-conflict resources between one
+student's new courses. Both complete systems see the same underlying snapshot.
+The rule reads operational facts directly; the tree reads its frozen ten features.
+This is a complete-system comparison, not an identical-feature learner ablation.
+
+Fixed procedure (current-state-greedy-routing-v1):
+1. Use only candidates passing the common academic/timetable checks. Missing
+   critical evidence is held for staff, never guessed or automatically rejected.
+2. Visit requests by the existing common department priority, then oldest known
+   submission. Reference order makes equal/missing-time planning reproducible;
+   it is not an admission priority. The final shared tie checks remain active.
+3. Among currently resource-feasible CRNs choose the lowest projected physical
+   occupancy fraction, then preferred CRN, then stable CRN. This follows the
+   declared balance-before-exact-matching goal once a course can be supplied.
+4. Reserve section, shared-room and pair-conflict resources together for the
+   provisional witness. Requested chosen -> requested route; nonrequested chosen
+   -> another route. No feasible choice -> staff-review route, not rejection.
+5. Run the unchanged classification-preserving joint allocator on these routes.
+   The witness is a feasibility/planning device, not an executed registration.
+
+Protocol origin: existing department workflow, current safety contract and stated
+course-access/balance/preference goals. Historical policy code at 2c39292 (30 Oct)
+already distinguishes requested and alternative sections, schedule fit, room
+limits and crowded sections. That establishes operational roots, not proof that
+this new implementation or its complete specification existed before Fall.
+No source history or former results are rewritten to pretend otherwise.
+
+Evaluation contract: commit this specification and code before executing this
+version on Fall. Record that commit/hash in the aggregate receipt. Do not change
+the procedure based on whether it beats the selected model. Report course access,
+reviews, preferred/other placements, exact department CRNs, occupancy spread,
+hard-safety checks and paired student-cluster uncertainty. Keep all cases and
+use the same database snapshot, time/resource bounds and downstream allocator.
+Greedy routing does not guarantee globally maximum course access; the final
+optimizer is optimal only within the routes this rule permits.
+
+Chronology: Fall was already inspected before this control was designed. A clean
+specification and outcome-free implementation improve procedural fairness, but
+cannot turn its Fall rerun into a prospectively designed untouched test. A future
+uninspected cutoff-stamped cohort must compare both frozen pipelines as specified.
+
+The prior three-input capacity rule and learned three-input control remain
+retrospective diagnostics. Their results must not be deleted, relabelled as
+pre-Fall, or used as the primary proof that all ten inputs or ML are necessary.

@@ -1,0 +1,145 @@
+{
+  "term": "202710",
+  "requests": 188,
+  "allocation_policy": "tree-classification-preserved-v1",
+  "capacity_policy": "shared-physical-vacancies-v2",
+  "fitted_tree_sha256": "6145dfbcc06f988e9af6a37c3e5d97b539b4f4381aeba0973667b032d031b462",
+  "controls": {
+    "same_downstream_allocator_and_safety_checks": false,
+    "same_safety_audits": true,
+    "standalone_rule_uses_no_allocator": true,
+    "same_roster_snapshot_preferences_timetables": true,
+    "predictor_classifications_preserved": true,
+    "deployed_tree_not_refitted_or_replaced": true,
+    "ours_reproduces_current_saved_report": true,
+    "department_state_unchanged": true
+  },
+  "predictors": {
+    "Decision tree + allocator (ours)": {
+      "category_correct": 127,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 158,
+        "new_seat_suggestions": 150,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 114,
+        "other_section_offers": 44,
+        "unresolved_reviews": 30,
+        "exact_department_crn_matches": 101,
+        "offered_by_both": 153,
+        "offer_despite_department_rejection": 5,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 28.68103041156053,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 150,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 35,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": true
+    },
+    "Requested-section-only rules (no allocator)": {
+      "category_correct": null,
+      "summary": {
+        "requests": 188,
+        "students": 145,
+        "offers_or_confirmations": 133,
+        "new_seat_suggestions": 125,
+        "existing_confirmations": 8,
+        "preferred_section_offers": 132,
+        "other_section_offers": 1,
+        "unresolved_reviews": 55,
+        "exact_department_crn_matches": 104,
+        "offered_by_both": 131,
+        "offer_despite_department_rejection": 2,
+        "standing_guard_cases": 1,
+        "projected_room_fill_spread_pp": 29.19155437036035,
+        "additional_physical_violations": 0
+      },
+      "timetable_audit": {
+        "new_suggestions_checked": 125,
+        "unknown_time_new_suggestions": 0,
+        "overlaps_with_supplied_existing_schedule": 0,
+        "new_suggestion_pairs_checked": 29,
+        "new_suggestion_pair_overlaps": 0,
+        "scope": "Known supplied meetings only; not a prerequisite/transcript certificate"
+      },
+      "optimizer_optimal": null
+    }
+  },
+  "random_20_seed_summary": {},
+  "paired_course_access_ours_minus_comparator": {
+    "Requested-section-only rules (no allocator)": {
+      "method": "paired student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "offer_rate_difference_pp": 13.297872340425531,
+      "interval_95_percent_pp": [
+        8.290155440414507,
+        18.90547263681592
+      ],
+      "scope": "Variation within this retrospective cohort; not prospective generalization."
+    }
+  },
+  "matched_information_comparison": null,
+  "predictor_recipes": {
+    "Requested-section-only rules (no allocator)": {
+      "version": "requested-only-first-come-v1",
+      "fitted_parameters": false,
+      "uses_tree_features_or_predictions": false,
+      "uses_department_outcomes": false,
+      "allocator_invocations": 0,
+      "allows_unrequested_alternatives": false,
+      "comparison_role": "Naive reference",
+      "assignment": "Direct greedy witness; no joint optimizer called",
+      "provisional_witness_count": 125,
+      "source_sha256_normalized": "db3b3bfbcaa3f1bfd173a771bb70c459fd92e10f7c514be7ebd7e1c620e4d475",
+      "protocol_sha256_normalized": "97a25b88441b640eaaef86722c8002ae4ffca013799a3df84bb713d26c02bc9f",
+      "chronology": "Routing code frozen before first run; Fall already inspected"
+    }
+  },
+  "training_environment": "1.9.1",
+  "prediction_file_sha256": "99136ce85d1299adceb9a5129a03a64d543beaf61ab2051c517098c0bcb84c87",
+  "preparation_sources_sha256": {
+    "training_updated.pkl": "ca682f242be6dc6923b83eea2648edbb90345e9625f4a6a08885dc75bf35ed8c",
+    "fall_updated.pkl": "1b8eca2d72813e289c0e3ad991bf9fc84f7d1d344e1d5e2fe99d86852a318a03",
+    "training-competition-features.csv": "4f7079fb7a23cf1e069d4078a49b2829c871016208580a24ffa5f4b54f2ef135",
+    "pr70_tree.json": "43d2589110adb0fb66582906348af65817aad411826f6265e6585ceeb9f412df",
+    "fresh-paired-inputs.json": "92d10172ad495e15a0f26b1f94ffe151714f123b1bd9a22c0e3e8841c79581ae",
+    "predictor_encoder.py": "0c8b0a819892ce3c62ddeed76951b28ab9916073d44959fdaedad0789777cc88",
+    "capacity_rule.py": "a0e619b00bd99e51e346831b8d92c709e869b436a1c72ceea6d8894fb63d3479"
+  },
+  "operational_policy_control": {
+    "version": "requested-only-first-come-v1",
+    "fitted_parameters": false,
+    "uses_tree_features_or_predictions": false,
+    "uses_department_outcomes": false,
+    "allocator_invocations": 0,
+    "allows_unrequested_alternatives": false,
+    "comparison_role": "Naive reference",
+    "assignment": "Direct greedy witness; no joint optimizer called",
+    "provisional_witness_count": 125,
+    "source_sha256_normalized": "db3b3bfbcaa3f1bfd173a771bb70c459fd92e10f7c514be7ebd7e1c620e4d475",
+    "protocol_sha256_normalized": "97a25b88441b640eaaef86722c8002ae4ffca013799a3df84bb713d26c02bc9f",
+    "chronology": "Routing code frozen before first run; Fall already inspected"
+  },
+  "limits": [
+    "Retrospective comparison; Fall previously inspected.",
+    "Alternative recipes reused, not retuned on this Fall comparison.",
+    "RF/boosting use the current ten inputs; older screenshot used a different input menu.",
+    "Previous base-input tree uses eleven base fields, so is not a matched-input ablation.",
+    "Twenty seeded random runs describe variation, not prospective confidence intervals.",
+    "Classification agreement and allocated CRN agreement are different metrics.",
+    "Staff reviews are unresolved, not counted as automatic correct rejections.",
+    "No prospective selection, labor-saving or academic correctness claim."
+  ],
+  "analysis_source_commit": "d3de878",
+  "specification_commit": "f9a99122ee6caf3d69dec291c16ec7b8fe7b2390",
+  "comparison_scope": "Naive requested-only reference versus complete tree+allocator",
+  "recorded_on": "2026-12-04"
+}
