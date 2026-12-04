@@ -17,9 +17,11 @@ from workflow.management.commands.audit_pipeline_evidence import department_stat
 from workflow.physical_capacity import ledger
 from workflow.policy_baseline import NAME as POLICY_NAME
 from workflow.policy_baseline import route
+from workflow.requested_only import NAME as REQUESTED_ONLY_NAME
+from workflow.requested_only import route as requested_only_route
 
 
-def policy_baseline(term, roster, artifact, prepared, balances, pools):
+def policy_baseline(term, roster, artifact, prepared, balances, pools, *, requested_only=False):
     """Construct the control from raw common-adapter facts without scoring the tree."""
     captured = {}
 
@@ -33,7 +35,8 @@ def policy_baseline(term, roster, artifact, prepared, balances, pools):
             patch.object(pr70.subprocess, "run", side_effect=capture):
         preflight = pr70.build(term, roster, artifact, prepared,
                               existing_reviews={}, existing_recommendations={})
-    routed = route(captured) if captured else {"predictions": {}, "provisional_witness": {}}
+    router = requested_only_route if requested_only else route
+    routed = router(captured) if captured else {"predictions": {}, "provisional_witness": {}}
     sections = {section.crn: section for section in term.sections.all()}
     mapping = {}
     for ref, request in roster.items():
@@ -51,17 +54,23 @@ def policy_baseline(term, roster, artifact, prepared, balances, pools):
             preflight["allocations"][key]["review"] = (
                 "No remaining verified feasible section under the standalone rule; staff review.")
     preflight["optimizer_diagnostics"] = {"optimal": None, "allocator_invocations": 0}
-    return mapping, {"version": "current-state-greedy-routing-v1",
+    source = "requested_only.py" if requested_only else "policy_baseline.py"
+    protocol = ("requested-only-baseline-protocol.txt" if requested_only
+                else "policy-baseline-protocol.txt")
+    return mapping, {"version": ("requested-only-first-come-v1" if requested_only
+                                 else "current-state-greedy-routing-v1"),
                      "fitted_parameters": False, "uses_tree_features_or_predictions": False,
                      "uses_department_outcomes": False,
                      "allocator_invocations": 0,
+                     "allows_unrequested_alternatives": not requested_only,
+                     "comparison_role": "Naive reference" if requested_only else "Stronger control",
                      "assignment": "Direct greedy witness; no joint optimizer called",
                      "provisional_witness_count": len(routed["provisional_witness"]),
                      "source_sha256_normalized": hashlib.sha256((
-                         Path(__file__).resolve().parents[2] / "policy_baseline.py"
+                         Path(__file__).resolve().parents[2] / source
                      ).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
                      "protocol_sha256_normalized": hashlib.sha256((
-                         Path(__file__).resolve().parents[4] / "docs/policy-baseline-protocol.txt"
+                         Path(__file__).resolve().parents[4] / "docs" / protocol
                      ).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
                      "chronology": "Routing code frozen before first run; Fall already inspected"
                      }, preflight
@@ -78,8 +87,11 @@ class Command(BaseCommand):
         parser.add_argument("--expected-system-report", required=True, type=Path)
         parser.add_argument("--output", required=True, type=Path)
         parser.add_argument("--deterministic-only", action="store_true")
-        parser.add_argument("--include-policy-rule", action="store_true",
-                            help="Evaluate the operational rules directly, without any allocator")
+        rules = parser.add_mutually_exclusive_group()
+        rules.add_argument("--include-policy-rule", action="store_true",
+                           help="Replay the stronger historical operational rule without an allocator")
+        rules.add_argument("--include-requested-only-rule", action="store_true",
+                           help="Evaluate the naive requested-only reference, without an allocator")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -106,15 +118,17 @@ class Command(BaseCommand):
         facts = ledger(term, replay=True)
         balances, pools = demo_tree.section_balances(term, {}, {})
         policy_recipe = None
-        if options["include_policy_rule"]:
+        policy_name = REQUESTED_ONLY_NAME if options["include_requested_only_rule"] else POLICY_NAME
+        if options["include_policy_rule"] or options["include_requested_only_rule"]:
             policy_mapping, policy_recipe, standalone_result = policy_baseline(
-                term, roster, artifact, prepared, balances, pools)
-            predictions["predictions"][POLICY_NAME] = [policy_mapping[ref]
+                term, roster, artifact, prepared, balances, pools,
+                requested_only=options["include_requested_only_rule"])
+            predictions["predictions"][policy_name] = [policy_mapping[ref]
                                                        for ref in predictions["cohort"]]
-            predictions["recipes"][POLICY_NAME] = policy_recipe
-            predictions["category_correct"][POLICY_NAME] = sum(
+            predictions["recipes"][policy_name] = policy_recipe
+            predictions["category_correct"][policy_name] = sum(
                 prediction == truth for prediction, truth in zip(
-                    predictions["predictions"][POLICY_NAME], predictions["truth"], strict=True))
+                    predictions["predictions"][policy_name], predictions["truth"], strict=True))
         results, paired_access, case_outcomes, ours = {}, {}, {}, None
         for name, values in predictions["predictions"].items():
             if options["deterministic_only"] and name.startswith("Training-frequency random"):
@@ -128,7 +142,7 @@ class Command(BaseCommand):
                           for ref in roster}
                 if native != mapping:
                     raise CommandError("Our predictions differ from the frozen deployed tree")
-            if name == POLICY_NAME:
+            if name == policy_name:
                 result = standalone_result
             else:
                 order = iter(mapping[ref] for ref in roster)

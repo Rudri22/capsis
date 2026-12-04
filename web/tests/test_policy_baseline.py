@@ -100,7 +100,8 @@ def test_missing_resource_evidence_refuses_instead_of_inventing_capacity():
         route(payload)
 
 
-def test_standalone_assignment_never_executes_allocator_or_tree(monkeypatch):
+@pytest.mark.parametrize("requested_only", [False, True])
+def test_standalone_assignment_never_executes_allocator_or_tree(monkeypatch, requested_only):
     from workflow import demo_tree, pr70
     from workflow.management.commands.audit_predictor_baselines import policy_baseline
 
@@ -127,7 +128,7 @@ def test_standalone_assignment_never_executes_allocator_or_tree(monkeypatch):
     term = SimpleNamespace(sections=SimpleNamespace(all=lambda: [
         SimpleNamespace(crn="1", pk=99)]))
     mapping, recipe, result = policy_baseline(
-        term, {"ref": SimpleNamespace(pk=7)}, {}, {}, {}, {})
+        term, {"ref": SimpleNamespace(pk=7)}, {}, {}, {}, {}, requested_only=requested_only)
     assert mapping == {"ref": "requested section"}
     assert result["allocations"]["7"] == {"section_id": 99, "review": ""}
     assert recipe["allocator_invocations"] == 0

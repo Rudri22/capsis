@@ -1,0 +1,30 @@
+NAIVE REQUESTED-SECTION-ONLY BASELINE | NO TREE OR ALLOCATOR
+
+Rule: give a requested section if it fits the timetable and has verified room;
+otherwise send the request for staff review. Never search unrequested alternatives.
+If several CRNs were explicitly requested, use the first feasible CRN in stable
+CRN order. Explicit any-section permission authorizes the catalog's sections;
+it is not inferred from a blank preference.
+
+Process requests oldest known submission first. Equal/missing times use stable
+reference order for reproducible proposals only, not a verified admission order.
+No academic-priority score, demand feature, tree split, learned threshold, balance
+objective, optimization routine or fitted model is used. The common safety
+preflight checks verified schedules, academic holds, physical/shared seats and
+conflicting new requests. Reserve each suggested place once across all resources.
+Missing critical evidence stays with staff. Existing registrations are confirmed
+without spending a second seat. No registration, rejection or new section is executed.
+
+This deliberately naive reference measures what the complete system adds beyond
+basic requested-section handling. It is not a credible stand-in for every rule-
+based system. The stronger standalone rule's 160-result experiment and the earlier
+capacity and learned-three-input diagnostics remain preserved under experiments.
+Do not claim that beating this reference proves ML is necessary or superior to
+all rules. The comparison also differs in optimization effort: tree+allocator
+versus requested-only rules with zero allocator invocations.
+
+The rule is frozen before its first requested-only run; report the first measured
+result without tuning it to lose. Fall was already inspected before this baseline
+was designed. Neither its simplicity nor outcome-free implementation makes Fall
+an untouched prospective test. Preserve that chronology and use a future frozen
+cohort for prospective claims. No score is assumed in this protocol.
