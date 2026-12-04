@@ -60,7 +60,7 @@ Existing scaffolds are labeled as scaffolds; planned feature files live in their
 | [`web/static/css/capsis.css`](../web/static/css/capsis.css) | Shared interface | Shared application styling. | 1 / all |
 | [`web/templates/base.html`](../web/templates/base.html) | Shared interface | Navigation and shared page structure. | 1 / all |
 | [`web/templates/core/home.html`](../web/templates/core/home.html) | Reporting interface | Home counters and Admin generation controls; task 5 expands the dashboard. | 1 / 5 |
-| [`web/templates/registration/login.html`](../web/templates/registration/login.html) | Authentication interface | Login form. | 1 |
+| [`web/login_page/templates/registration/login.html`](../web/login_page/templates/registration/login.html) | Authentication interface | Login form. | 1 |
 | [`web/templates/review/queue.html`](../web/templates/review/queue.html) | Review interface | Queue page with the HTMX filter bar and search; rows open the review screen. | 1 / 6 |
 | [`web/templates/review/partials/queue_results.html`](../web/templates/review/partials/queue_results.html) | Review interface | HTMX fragment: result count, table with status badges, and pagination. | 6 |
 | [`web/templates/review/partials/sort_header.html`](../web/templates/review/partials/sort_header.html) | Review interface | Sortable column header that keeps the active filters. | 6 |
