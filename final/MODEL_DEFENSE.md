@@ -39,6 +39,9 @@ python .local/team-review-case/manage.py shell -c "exec(open('web/scripts/verify
 
 ### Three inputs versus ten on earlier terms
 
+The [input-set decision](INPUT_SET_DECISION.md) puts whole-term transfer,
+paired allocation outcomes and the next release decision side by side.
+
 In a matched five-fold test across 930 earlier-term requests, the three-input
 tree matched 631 labels (67.8%, balanced accuracy 54.9%). The ten-input tree
 matched 628 (67.5%, balanced accuracy 54.2%). Both used the same student-grouped

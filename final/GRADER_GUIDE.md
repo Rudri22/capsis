@@ -83,6 +83,9 @@ tree category, with all 150 existing proposals preserved. [Failure trace and his
 
 ## Measured comparison and method counts
 
+For criterion 4, start with the [input-set decision](INPUT_SET_DECISION.md).
+It shows what the seven extra inputs changed in the paired allocation replay.
+
 The predictor/reference suite contains **eight method families including ours**: four fitted ML families and
 four simple/statistical references. Seven deterministic methods plus 20 random
 seed runs give 27 base configurations; four neighboring settings give 31 in total.
