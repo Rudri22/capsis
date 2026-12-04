@@ -10,6 +10,23 @@ The links identify work by member across the project. Git history on `main` refl
 
 We worked closely as a team throughout the project and made key decisions together.
 
+## Estimated hours
+
+The project ran for about 12 weeks: about 6 weeks of research and data
+collection with the department, tracked in Jira Sprint 1
+([audit](../docs/jira-audit-2026-10-29.md)), then about 6 weeks of building and
+evaluation in this repository.
+
+| Member | Research & data, ~6 weeks | Build & evaluation, ~6 weeks | Total |
+|---|---:|---:|---:|
+| Rudy (`Rudri22`) | 5 h/week (~30 h) | 16 h/week (~96 h) | ~126 h |
+| Karen El Helayel (`kae44-hub`) | 5 h/week (~30 h) | 14 h/week (~84 h) | ~114 h |
+| Jad Faddoul (`JadF10`) | 5 h/week (~30 h) | 5 h/week (~30 h) | ~60 h |
+| **Team** | **15 h/week (~90 h)** | **35 h/week (~210 h)** | **~300 h** |
+
+These are self-reported estimates made by each member on 4 December 2026.
+Hours were not tracked during the project.
+
 ## Activity across all pull requests
 
 GitHub's contributor graph counts only commits on `main` that are linked to an
