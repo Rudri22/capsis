@@ -40,6 +40,12 @@ optimizer and checks the 18 actual no-section cases. The first block was:
   3 with category-compatible options but no available starting resources
   4 with category-compatible resources consumed by the joint plan
 
+A local follow-up on the nine cases with no option checked the archived
+sections against the same website preflight. Eight requests had a timetable
+clash for every candidate section. One request hit the academic eligibility
+check for every candidate section. These are screening results under the
+archived inputs. The academic screen still requires staff verification.
+
 The follow-up reserved all 150 baseline proposals and ran the genuine optimizer
 on the remaining resources. Three cases had options outside the predicted
 category and could be placed together if staff and the student authorized the
