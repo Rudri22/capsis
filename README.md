@@ -37,7 +37,7 @@ department CRN matching is 101/188 (53.7%). Category agreement is separately
 
 Raw student records, identity mappings, databases, credentials and private reviewer
 packets stay outside Git. Repository access and private evaluation inputs require
-authorized sharing. Spring investigations are not the final Fall result.
+authorized sharing.
 
 ## Source layout
 

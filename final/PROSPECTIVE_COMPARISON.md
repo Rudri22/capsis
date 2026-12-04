@@ -1,6 +1,6 @@
 # Prospective comparison with the standalone capacity rule
 
-Record this protocol before viewing outcomes for a new department cohort. Use the first subsequent term with a complete authorized intake and decision-time snapshot that the team has never scored or inspected for model development. Fall and the previously reviewed Spring dry run are historical evidence.
+Record this protocol before viewing outcomes for a new department cohort. Use the first subsequent term with a complete authorized intake and decision-time snapshot that the team has never scored or inspected for model development. The submitted Fall evaluation is retrospective.
 
 ## Freeze the two systems
 

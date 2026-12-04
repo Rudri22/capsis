@@ -110,4 +110,4 @@ The cohort is retrospective and its initial occupancy is reconstructed. Departme
 decisions may use additional information. Thirty unresolved reviews are not
 automatic rejections. No prospective accuracy, numeric labor saving or academic
 eligibility guarantee is claimed. Private student data and reviewer packets stay
-outside Git. Spring investigations remain separate from this final Fall result.
+outside Git.
