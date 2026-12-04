@@ -16,6 +16,15 @@ The output reports coverage, invalid chronology, median, range, and counts above
 
 The authorized replay fixture contains one Fall RESIS snapshot. The reconstructed occupancy and archived exports cannot establish how quickly proposals become stale. A proposed age threshold needs matched historical snapshots and direct evidence of the approved operating constraint.
 
+The filtered registration export has 7,059 rows with enrollment-add,
+section-add and registration-status dates. It supplies a recorded status and
+its date per row, including some withdrawals and drops. We found no complete,
+ordered event history covering earlier status transitions, section changes and
+registrations absent from the filtered export. Reversing the latest status
+would require assumptions about those missing events. A separate unused-override
+export also cannot establish previous enrollment. Use verified snapshots or a
+complete event ledger before reporting a historical staleness rate.
+
 For each available age cohort, run the frozen system using the earlier snapshot. Recheck its unchanged proposals on the decision-time export using current timetable, verified physical capacity, shared rooms and enrollment. Report proposals still feasible, dropped for capacity or timetable changes, and lacking enough new evidence. Keep the baseline from the actual decision-time export and use the same eligible requests in each comparison. Report bytes or hashes, capture times and exclusions. Use the observed drift to decide whether an age trigger is justified. Until that evidence exists, recheck feasibility with the refreshed snapshot before approving placements.
 
 ## Independent grader checks
