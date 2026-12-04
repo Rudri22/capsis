@@ -19,11 +19,13 @@ evaluation in this repository.
 
 | Member | Research & data, ~6 weeks | Build & evaluation, ~6 weeks | Total |
 |---|---:|---:|---:|
+| Rudy (`Rudri22`) | 5 h/week (~30 h) | 16 h/week (~96 h) | ~126 h |
 | Karen El Helayel (`kae44-hub`) | 5 h/week (~30 h) | 14 h/week (~84 h) | ~114 h |
+| Jad Faddoul (`JadF10`) | 5 h/week (~30 h) | 5 h/week (~30 h) | ~60 h |
+| **Team** | **15 h/week (~90 h)** | **35 h/week (~210 h)** | **~300 h** |
 
-Karen supplied this retrospective estimate on 4 December 2026. The team
-kept no contemporaneous time log. Rudy’s and Jad’s individual estimates await
-confirmation, so a team total is unavailable.
+These are self-reported estimates made by each member on 4 December 2026.
+Hours were not tracked during the project.
 
 ## Activity across all pull requests
 
