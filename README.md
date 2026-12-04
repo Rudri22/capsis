@@ -7,7 +7,8 @@ timetables, explainable recommendations, department decisions and Excel exports.
 `codex/final-release`, with `main` as the release integration target.
 Earlier models, allocation policies and result sets are [experiments](experiments/README.md).
 
-For assessment, use the [grader's first-ten-minutes guide](final/GRADER_GUIDE.md).
+For the 35-point team review, start with [Team review](final/TEAM_REVIEW.md).
+For the agent assessment, use the [grader's first-ten-minutes guide](final/GRADER_GUIDE.md).
 The [strict provisional self-audit](final/GRADING_REVIEW.md) separates verified
 evidence from the remaining point-of-use and independent-access checks.
 
@@ -36,7 +37,7 @@ department CRN matching is 101/188 (53.7%). Category agreement is separately
 
 Raw student records, identity mappings, databases, credentials and private reviewer
 packets stay outside Git. Repository access and private evaluation inputs require
-authorized sharing. Spring investigations are not the final Fall result.
+authorized sharing.
 
 ## Source layout
 

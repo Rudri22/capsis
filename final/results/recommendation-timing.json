@@ -1,0 +1,20 @@
+{
+  "checked_on": "2026-12-04",
+  "cohort": "Fall 2026-2027 archived local walkthrough",
+  "requests": 188,
+  "recommendations_generated_per_run": 188,
+  "runs": 3,
+  "seconds": [16.84, 15.12, 15.92],
+  "median_seconds": 15.92,
+  "range_seconds": [15.12, 16.84],
+  "environment": "Local Windows application via Django's authenticated test client and an isolated SQLite copy",
+  "start": "Authenticated submission to the real Generate decisions endpoint with ready inputs",
+  "stop": "Successful redirect and rendered course list showing Decisions generated",
+  "method": "Before timing each run, clear only recommendation and review audit entries inside a rolled-back transaction on the isolated copy. Run the deployed tree and allocator. Check that all 188 recommendations exist and the course list renders successfully. Disable email. The source database is opened read-only for the SQLite backup.",
+  "excludes": [
+    "Intake and preparation of course, room and timetable inputs",
+    "Staff review, final decisions and notifications",
+    "Network transit and browser rendering"
+  ],
+  "staff_context": "The team reports that the current-semester department queue has been under review for weeks and is still unfinished. This is a separate elapsed-time observation, without a matched manual timing trial."
+}

@@ -2,6 +2,9 @@
 
 ## Start here
 
+[Team review](TEAM_REVIEW.md) is the short entry point for the 35-point team
+assessment. It connects the demo, design follow-up, and fresh reviewer task.
+
 [Final work](README.md) is the single release entry point. CAP-SIS lets EECE
 department staff collect course requests, check schedules and shared room space,
 inspect a frozen model's recommendation, record decisions/reasons and export them.
