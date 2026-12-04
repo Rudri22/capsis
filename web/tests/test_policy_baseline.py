@@ -1,4 +1,6 @@
+import json
 from copy import deepcopy
+from types import SimpleNamespace
 
 import pytest
 
@@ -96,3 +98,35 @@ def test_missing_resource_evidence_refuses_instead_of_inventing_capacity():
                "resources": section("1")}
     with pytest.raises(ValueError, match="resource"):
         route(payload)
+
+
+def test_standalone_assignment_never_executes_allocator_or_tree(monkeypatch):
+    from workflow import demo_tree, pr70
+    from workflow.management.commands.audit_predictor_baselines import policy_baseline
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("A real solver or learned prediction must never run")
+
+    payload = {"requests": [request("7")], "options": [option("7", "1")],
+               "resources": section("1")}
+
+    def prepare_inventory(*args, **kwargs):
+        assert demo_tree.explain({}) == ("new section", [])
+        response = pr70.subprocess.run(["must-be-intercepted"], input=json.dumps(payload))
+        assert json.loads(response.stdout)["proposals"] == []
+        return {"recommendations": {"7": "new section"},
+                "tree_predictions": {"7": "new section"},
+                "allocations": {"7": {"section_id": None, "review": ""}}}
+
+    monkeypatch.setattr(pr70, "build", prepare_inventory)
+    monkeypatch.setattr(pr70.subprocess, "run", forbidden)
+    monkeypatch.setattr(demo_tree, "explain", forbidden)
+    term = SimpleNamespace(sections=SimpleNamespace(all=lambda: [
+        SimpleNamespace(crn="1", pk=99)]))
+    mapping, recipe, result = policy_baseline(
+        term, {"ref": SimpleNamespace(pk=7)}, {}, {}, {}, {})
+    assert mapping == {"ref": "requested section"}
+    assert result["allocations"]["7"] == {"section_id": 99, "review": ""}
+    assert recipe["allocator_invocations"] == 0
+    assert recipe["uses_tree_features_or_predictions"] is False
+    assert result["optimizer_diagnostics"] == {"optimal": None, "allocator_invocations": 0}

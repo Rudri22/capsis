@@ -34,6 +34,7 @@ def policy_baseline(term, roster, artifact, prepared, balances, pools):
         preflight = pr70.build(term, roster, artifact, prepared,
                               existing_reviews={}, existing_recommendations={})
     routed = route(captured) if captured else {"predictions": {}, "provisional_witness": {}}
+    sections = {section.crn: section for section in term.sections.all()}
     mapping = {}
     for ref, request in roster.items():
         key = str(request.pk)
@@ -41,9 +42,20 @@ def policy_baseline(term, roster, artifact, prepared, balances, pools):
             key].get("review", "")
         mapping[ref] = ("requested section" if existing else
                         routed["predictions"].get(key, "new section"))
+        preflight["recommendations"][key] = mapping[ref]
+        preflight["tree_predictions"][key] = mapping[ref]
+        if key in routed["provisional_witness"]:
+            selected = sections[routed["provisional_witness"][key]]
+            preflight["allocations"][key] = {"section_id": selected.pk, "review": ""}
+        elif key in routed["predictions"]:
+            preflight["allocations"][key]["review"] = (
+                "No remaining verified feasible section under the standalone rule; staff review.")
+    preflight["optimizer_diagnostics"] = {"optimal": None, "allocator_invocations": 0}
     return mapping, {"version": "current-state-greedy-routing-v1",
                      "fitted_parameters": False, "uses_tree_features_or_predictions": False,
                      "uses_department_outcomes": False,
+                     "allocator_invocations": 0,
+                     "assignment": "Direct greedy witness; no joint optimizer called",
                      "provisional_witness_count": len(routed["provisional_witness"]),
                      "source_sha256_normalized": hashlib.sha256((
                          Path(__file__).resolve().parents[2] / "policy_baseline.py"
@@ -51,7 +63,8 @@ def policy_baseline(term, roster, artifact, prepared, balances, pools):
                      "protocol_sha256_normalized": hashlib.sha256((
                          Path(__file__).resolve().parents[4] / "docs/policy-baseline-protocol.txt"
                      ).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
-                     "chronology": "Specification frozen before this run; Fall already inspected"}
+                     "chronology": "Routing code frozen before first run; Fall already inspected"
+                     }, preflight
 
 
 class Command(BaseCommand):
@@ -66,7 +79,7 @@ class Command(BaseCommand):
         parser.add_argument("--output", required=True, type=Path)
         parser.add_argument("--deterministic-only", action="store_true")
         parser.add_argument("--include-policy-rule", action="store_true",
-                            help="Evaluate the frozen operational non-ML routing control")
+                            help="Evaluate the operational rules directly, without any allocator")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -94,7 +107,7 @@ class Command(BaseCommand):
         balances, pools = demo_tree.section_balances(term, {}, {})
         policy_recipe = None
         if options["include_policy_rule"]:
-            policy_mapping, policy_recipe = policy_baseline(
+            policy_mapping, policy_recipe, standalone_result = policy_baseline(
                 term, roster, artifact, prepared, balances, pools)
             predictions["predictions"][POLICY_NAME] = [policy_mapping[ref]
                                                        for ref in predictions["cohort"]]
@@ -115,13 +128,16 @@ class Command(BaseCommand):
                           for ref in roster}
                 if native != mapping:
                     raise CommandError("Our predictions differ from the frozen deployed tree")
-            order = iter(mapping[ref] for ref in roster)
-            with patch.object(demo_tree, "explain", side_effect=lambda *_, order=order: (
-                    next(order), [])), \
-                    patch.object(demo_tree, "explanation_bullets", return_value=[]), \
-                    patch.object(demo_tree, "section_balances", return_value=(balances, pools)):
-                result = pr70.build(term, roster, artifact, prepared,
-                                    existing_reviews={}, existing_recommendations={})
+            if name == POLICY_NAME:
+                result = standalone_result
+            else:
+                order = iter(mapping[ref] for ref in roster)
+                with patch.object(demo_tree, "explain", side_effect=lambda *_, order=order: (
+                        next(order), [])), \
+                        patch.object(demo_tree, "explanation_bullets", return_value=[]), \
+                        patch.object(demo_tree, "section_balances", return_value=(balances, pools)):
+                    result = pr70.build(term, roster, artifact, prepared,
+                                        existing_reviews={}, existing_recommendations={})
             if result["recommendations"] != result["tree_predictions"]:
                 raise CommandError("Assignment changed a predictor classification")
             summary, rows = summarize(term, roster, result, department, facts)
@@ -156,7 +172,9 @@ class Command(BaseCommand):
                   "allocation_policy": pr70.ALLOCATION_POLICY,
                   "capacity_policy": pr70.CAPACITY_POLICY,
                   "fitted_tree_sha256": pr70.FITTED_SHA256,
-                  "controls": {"same_downstream_allocator_and_safety_checks": True,
+                  "controls": {"same_downstream_allocator_and_safety_checks": not bool(policy_recipe),
+                               "same_safety_audits": True,
+                               "standalone_rule_uses_no_allocator": bool(policy_recipe),
                                "same_roster_snapshot_preferences_timetables": True,
                                "predictor_classifications_preserved": True,
                                "deployed_tree_not_refitted_or_replaced": True,

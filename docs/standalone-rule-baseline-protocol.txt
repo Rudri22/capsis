@@ -1,0 +1,39 @@
+PRIMARY BASELINE: DEPARTMENT-POLICY RULES WITHOUT AN ALLOCATOR
+
+The user explicitly requested an independent rule-based system, not a rule fed
+into the optimizer. This supersedes steps 5/evaluation architecture in
+docs/policy-baseline-protocol.txt; that original frozen document is retained to
+show chronology rather than rewritten. The original routing procedure itself
+is unchanged. Its code was committed at ba7d7f8 before its first Fall run.
+
+Output: directly use the rule's capacity/schedule-checked greedy section choices.
+No optimizer/allocator runner executes for this baseline. Existing confirmed
+registrations remain confirmations; unverified/guarded/no-feasible-choice cases
+remain staff reviews. The rule never creates registrations, rejects students or
+creates new sections automatically. The arbitrary stable order for equal/missing
+submission times is reproducible planning only and requires staff judgment; this
+baseline does not claim an independently verified first-come ordering.
+
+Inputs: current course/section preferences, verified physical occupancy/room pools,
+known schedules and mutually conflicting new options, and existing department
+priority/submission facts. No learned tree features/splits, labels or predictions
+are consulted. Shared feasibility preparation is reused; inference and solver
+execution are intercepted with a no-op when collecting that raw option inventory.
+The final baseline assignments are independently audited for capacity and clashes.
+
+Comparison: standalone deterministic policy versus the frozen tree PLUS allocator.
+This is a complete-system comparison; architecture/optimization effort differ.
+It cannot isolate the contribution of ML from that of global optimization. Do not
+say that both methods have the same allocator, or that any result proves ML is
+necessary. Report all main metrics even if the rule performs better. Greedy
+assignment has no global-optimality certificate. All existing learned-predictor
+comparisons still use the same classification-preserving downstream allocator.
+
+Chronology: the previously inspected Fall cohort is retrospective. Freezing this
+procedure now cannot make it a baseline specified before the original Fall test.
+No rule is retuned using Fall outcomes. An untouched future cohort must evaluate
+the frozen baseline and selected system before any prospective superiority claim.
+
+The prior three-feature capacity rule and three-input learned control, and the
+intermediate rule-plus-allocator check, are historical diagnostics, not primary
+baselines. Preserve their results under experiments; do not deploy any of them.

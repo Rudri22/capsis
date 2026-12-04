@@ -33,7 +33,9 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--include-sensitivity", action="store_true")
     parser.add_argument("--include-capacity-control", action="store_true",
-                        help="Fit a diagnostic tree on the rule's same three inputs")
+                        help="Include historical capacity rule and three-input diagnostic")
+    parser.add_argument("--include-retrospective-controls", action="store_true",
+                        help="Include the superseded three-feature rule; never a primary baseline")
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("Choose a new private output path")
@@ -108,16 +110,19 @@ def main():
     predictions["Per-course majority + allocator"] = list(
         fall.loc[references, "course"].map(modal).fillna("requested section"))
     predictions["Always requested + allocator"] = ["requested section"] * len(references)
-    predictions["Capacity rule + allocator"] = [capacity_rule(inputs.loc[ref]) for ref in references]
-    recipes["Capacity rule + allocator"] = {
-        "inputs": list(CAPACITY_INPUTS), "fitted_parameters": False,
-        "rule": "Requested if opening room is positive or unknown; otherwise another "
-                "if a clash-free alternative exists; otherwise new-section review "
-                "if unmet room demand is positive/unknown, else rejection review.",
-        "boundaries": "Natural zero and positive-count tests; not tuned on Fall",
-        "unknown_occupancy": "Retain requested preference; downstream evidence checks still apply",
-        "provenance": "Independent implementation; unavailable commit ea7482e was not applied",
-    }
+    if args.include_retrospective_controls or args.include_capacity_control:
+        predictions["Capacity rule + allocator"] = [
+            capacity_rule(inputs.loc[ref]) for ref in references]
+        recipes["Capacity rule + allocator"] = {
+            "inputs": list(CAPACITY_INPUTS), "fitted_parameters": False,
+            "status": "Superseded retrospective diagnostic; not the primary non-ML baseline",
+            "rule": "Requested if opening room is positive or unknown; otherwise another "
+                    "if a clash-free alternative exists; otherwise new-section review "
+                    "if unmet room demand is positive/unknown, else rejection review.",
+            "boundaries": "Natural zero and positive-count tests; not tuned on Fall",
+            "unknown_occupancy": "Retain preference; downstream evidence checks still apply",
+            "provenance": "Independent implementation; unavailable ea7482e was not applied",
+        }
     if args.include_capacity_control:
         name = "Three-input learned tree control + allocator"
         predictions[name] = fit_predict(name, list(CAPACITY_INPUTS),

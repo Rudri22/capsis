@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from .pr70_vendor.priority_context import priority_context, priority_score
 
-NAME = "Department-policy rules + allocator"
+NAME = "Department-policy rules (no allocator)"
 VERSION = "current-state-greedy-routing-v1"
 
 
