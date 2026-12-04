@@ -96,10 +96,18 @@ def main():
     result["summary"]["tree_allocator"].pop("observed_build_seconds", None)
     expected = json.loads((bundle / "expected.json").read_bytes())
     checks = {name: compare(result[name], value) for name, value in expected.items()}
+    print("Recomputing requested-only and stronger standalone headline comparisons...", flush=True)
+    run([python, "manage.py", "audit_operational_comparison", "--term", manifest["term"],
+         "--prepared-inputs", bundle / "inputs.json", "--department-decisions",
+         bundle / "department.csv", "--output", output / "operational-comparison.json"],
+        "execution.log")
+    operational = json.loads((output / "operational-comparison.json").read_bytes())
+    checks["headline_operational_comparison"] = operational["all_checks_passed"]
     receipt = {"matched_expected_results": all(checks.values()), "checks": checks,
                "bundle_manifest_sha256": digest(bundle / "manifest.json"),
                "runtime_sha256": manifest["runtime_sha256"],
                "summary": result["summary"], "tolerance": "Integers exact; floats absolute 1e-8",
+               "operational_comparison": operational,
                "execution": "New venv and database; no original .env or host application credentials",
                "independent_human_reviewer_recorded": False,
                "reviewer_note": "A clean-environment self-check is not a fabricated human sign-off."}
