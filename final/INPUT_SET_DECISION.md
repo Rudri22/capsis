@@ -1,7 +1,10 @@
 # Three inputs or ten?
 
-**Advance the three-input tree to the next release trial.** The ten-input tree
-is the current deployed reference. The additional seven inputs improved
+**Decision: the three-input tree becomes the default model from the next
+release.** It replaces the ten-input tree unless the first prospective trial
+shows it is worse on course access or room balance. The ten-input tree stays
+in the current archived walkthrough so the reported Fall results remain
+reproducible. The additional seven inputs improved
 preferred-section outcomes in one retrospective replay. The three-input
 candidate matched overall course access, produced a smaller occupancy gap,
 and transferred better across the earlier terms in the classification test.
@@ -49,16 +52,22 @@ loss. [Original paired solve](../experiments/model-studies/Retrospective%20capac
 
 ## Release decision
 
-At equal observed Fall access, the project’s balance-first rule favors the
-smaller model. The preference difference is material and should be reported
-alongside that decision. The standalone capacity policy is also part of the
-next trial because it led on observed Fall access and balance.
+Our acceptance rule ranks course access first and room balance second, and
+keeps the simpler option when results are equal. The seven extra inputs
+improved neither: course access tied on Fall and balance was better with three
+inputs. On the earlier terms, three inputs matched ten in cross-validation and
+did better when each term was held out (601 vs 546 of 930). So the three-input tree becomes the default from the next
+release. We accept the cost: the ten-input tree honored 13 more requests for a
+preferred section on Fall, and that difference will be reported with every
+result.
 
-Keep all three arms frozen for the next authorized snapshot. Use the same
-eligible requests, timetable evidence, verified shared capacity and hard
-checks. Promote the three-input tree if it meets the acceptance rule against
-the deployed reference. If the standalone policy leads on access and balance
-and meets the safety conditions, consider it before either tree. The 202620
+The first release with the new default runs as a trial on the next authorized
+snapshot, with the same eligible requests, timetable evidence, verified shared
+capacity and hard checks for all arms. An arm must pass those checks to be considered for
+release. Among eligible tree arms, we switch back to ten inputs if the three-input
+tree supports fewer requests, or supports the same number with a larger occupancy gap. The standalone capacity policy runs in the
+same trial; if it leads on access and balance and passes the safety checks, it
+is considered before either tree. The 202620
 archive has room and timetable records, but the capacity inventory labels all
 181 section rows as historical and unverified at request time. The earlier
 term result therefore establishes classification transfer. Matched course

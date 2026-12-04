@@ -48,8 +48,7 @@ matched 628 (67.5%, balanced accuracy 54.2%). Both used the same student-grouped
 folds, fold-local encoding and tree settings. The script reads no Fall cases.
 The paired difference was +0.32 percentage points (three minus ten), with a
 student-bootstrap 95% interval from -2.30 to +2.88 points.
-**Recommendation for the next ML release: use the three-input tree if it meets
-the agreed acceptance condition prospectively.** It needs seven fewer inputs,
+**Decision for the next ML release: the three-input tree becomes the default.** It needs seven fewer inputs,
 with no clear category-agreement advantage for the ten-input tree on earlier
 terms. On Fall, the previously inspected comparison found 158 supported
 requests for each tree, a smaller occupancy gap for three inputs (28.01 vs.
@@ -58,9 +57,11 @@ requests for each tree, a smaller occupancy gap for three inputs (28.01 vs.
 Run the prospective comparison with the same downstream allocator and safety
 checks. Apply the course-access-first decision rule, then compare balance and
 report preference and exact-CRN trade-offs. Include the standalone policy as the
-operational comparator. If the learned candidates perform equivalently under
-the acceptance condition, choose the three-input tree. The current release
-continues to use the frozen ten-input artifact.
+operational comparator. Among tree arms that pass the safety checks, revert to
+ten inputs if the three-input tree supports fewer requests, or the same number
+with a larger occupancy gap.
+The current archived walkthrough continues to use the frozen ten-input artifact
+so the reported Fall results remain reproducible.
 
 A separate leave-one-earlier-term-out check matched **601/930** labels with three
 inputs and **546/930** with ten. Each fold trained on the other two earlier
