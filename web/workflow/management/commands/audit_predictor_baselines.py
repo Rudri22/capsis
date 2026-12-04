@@ -4,6 +4,7 @@ import hashlib
 import json
 import statistics
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.core.management.base import BaseCommand, CommandError
@@ -14,6 +15,43 @@ from workflow import demo_tree, pr70
 from workflow.application_evidence import audit_timetables, paired_student_interval, summarize
 from workflow.management.commands.audit_pipeline_evidence import department_state
 from workflow.physical_capacity import ledger
+from workflow.policy_baseline import NAME as POLICY_NAME
+from workflow.policy_baseline import route
+
+
+def policy_baseline(term, roster, artifact, prepared, balances, pools):
+    """Construct the control from raw common-adapter facts without scoring the tree."""
+    captured = {}
+
+    def capture(*args, **kwargs):
+        captured.update(json.loads(kwargs["input"]))
+        return SimpleNamespace(returncode=0, stdout='{"proposals":[],"staff_review":{}}')
+
+    with patch.object(demo_tree, "explain", return_value=("new section", [])), \
+            patch.object(demo_tree, "explanation_bullets", return_value=[]), \
+            patch.object(demo_tree, "section_balances", return_value=(balances, pools)), \
+            patch.object(pr70.subprocess, "run", side_effect=capture):
+        preflight = pr70.build(term, roster, artifact, prepared,
+                              existing_reviews={}, existing_recommendations={})
+    routed = route(captured) if captured else {"predictions": {}, "provisional_witness": {}}
+    mapping = {}
+    for ref, request in roster.items():
+        key = str(request.pk)
+        existing = "already appears in the uploaded timetable" in preflight["allocations"][
+            key].get("review", "")
+        mapping[ref] = ("requested section" if existing else
+                        routed["predictions"].get(key, "new section"))
+    return mapping, {"version": "current-state-greedy-routing-v1",
+                     "fitted_parameters": False, "uses_tree_features_or_predictions": False,
+                     "uses_department_outcomes": False,
+                     "provisional_witness_count": len(routed["provisional_witness"]),
+                     "source_sha256_normalized": hashlib.sha256((
+                         Path(__file__).resolve().parents[2] / "policy_baseline.py"
+                     ).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
+                     "protocol_sha256_normalized": hashlib.sha256((
+                         Path(__file__).resolve().parents[4] / "docs/policy-baseline-protocol.txt"
+                     ).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
+                     "chronology": "Specification frozen before this run; Fall already inspected"}
 
 
 class Command(BaseCommand):
@@ -27,6 +65,8 @@ class Command(BaseCommand):
         parser.add_argument("--expected-system-report", required=True, type=Path)
         parser.add_argument("--output", required=True, type=Path)
         parser.add_argument("--deterministic-only", action="store_true")
+        parser.add_argument("--include-policy-rule", action="store_true",
+                            help="Evaluate the frozen operational non-ML routing control")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -52,6 +92,16 @@ class Command(BaseCommand):
         before = department_state(term, roster)
         facts = ledger(term, replay=True)
         balances, pools = demo_tree.section_balances(term, {}, {})
+        policy_recipe = None
+        if options["include_policy_rule"]:
+            policy_mapping, policy_recipe = policy_baseline(
+                term, roster, artifact, prepared, balances, pools)
+            predictions["predictions"][POLICY_NAME] = [policy_mapping[ref]
+                                                       for ref in predictions["cohort"]]
+            predictions["recipes"][POLICY_NAME] = policy_recipe
+            predictions["category_correct"][POLICY_NAME] = sum(
+                prediction == truth for prediction, truth in zip(
+                    predictions["predictions"][POLICY_NAME], predictions["truth"], strict=True))
         results, paired_access, case_outcomes, ours = {}, {}, {}, None
         for name, values in predictions["predictions"].items():
             if options["deterministic_only"] and name.startswith("Training-frequency random"):
@@ -128,6 +178,7 @@ class Command(BaseCommand):
                       options["predictions"].read_bytes()).hexdigest(),
                   "preparation_sources_sha256": {
                       Path(k).name: v for k, v in predictions["source_sha256"].items()},
+                  "operational_policy_control": policy_recipe,
                   "limits": predictions["limits"] + [
                       "Classification agreement and allocated CRN agreement are different metrics.",
                       "Staff reviews are unresolved, not counted as automatic correct rejections.",
