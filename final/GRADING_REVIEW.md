@@ -30,8 +30,8 @@ endorsement or human review sign-off.
 
 The new original-source audit directly supports recurring recorded workload.
 Source-form counts differ from cleaned model-request counts and are labeled as
-such. Three-day turnaround remains department testimony. Recommendation runtime
-does not equal staff labor saved.
+such. The department reports turnaround of several days to weeks. A separate
+timing study would be needed to measure staff labor saved.
 
 The inspected Fall archive remains retrospective. No wording change or rerun
 creates an untouched test. Keep the recorded result and use the

@@ -66,7 +66,8 @@ To repeat it on the authorized original archive:
 python scripts/audit_problem_archive.py --archive PRIVATE_DEPARTMENT_ARCHIVE.zip --output NEW_SOURCE_AUDIT.json
 ```
 
-The department's reported three-day turnaround is testimony relayed by the team.
+The department reports that turnaround can take several days to weeks.
+This estimate comes from staff feedback.
 The approximately 16-second benchmark covers recommendation generation from ready
 inputs. Neither establishes a measured change in active staff handling time.
 

@@ -23,9 +23,9 @@ records, seat counts and timetables, one request at a time. With CAP-SIS they:
 - record a reason with each decision and export a finished course in one click.
 
 **What it addresses.** The department says capacity review recurs every
-registration period. Completing all 188 Fall requests took staff about three
-full days, and cases needing coordination can take longer. These figures are
-department statements relayed by the team, not a timed measurement.
+registration period. Staff report that turnaround can take several days to
+weeks, especially when cases need coordination. Active staff handling time
+remains unmeasured.
 [Stakeholder evidence and status](STAKEHOLDER_EVIDENCE.md)
 
 An independent inspection of the locally available original department archive
