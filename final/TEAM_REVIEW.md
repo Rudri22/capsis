@@ -10,7 +10,7 @@ The team reports that the department's current-semester queue has been **under r
 
 On the 188-request Fall replay, CAP-SIS supported **158 requests** (150 new proposals and eight existing-registration confirmations) and left **30 unresolved**. The requested-only reference supported **133** and left **55 unresolved**. That is 25 fewer requests for staff to resolve without a proposal. Staff still review every final decision. The gain in course access was 13.3 percentage points, with a paired student-bootstrap interval of 8.3 to 18.9 points. The department granted **181**. CAP-SIS added zero room-capacity violations and zero known timetable clashes in the supplied data. The stronger historical capacity rule supported **160**, so the result shows a benefit over requested-only handling and leaves a credible simpler alternative for future testing. [Final Fall results](results/fall/README.md) · [Baselines and stronger control](results/baselines/Comparison.txt)
 
-The remaining usefulness question is active staff handling time. The [staff timing worksheet](STAFF_TIMING_WORKSHEET.md) specifies the comparison, including how to check that faster decisions still respect the same constraints.
+EECE staff can corroborate the manual workload and the delays described above. Their experience supports the practical need for a single review queue that already brings the recommendation, timetable, and seat checks together. The local benchmark measures how soon that queue is ready. To quantify the change in active staff handling time, the [staff timing worksheet](STAFF_TIMING_WORKSHEET.md) specifies a comparison that also checks decision quality.
 
 ## Depth: keep the tree, enforce shared capacity downstream
 
