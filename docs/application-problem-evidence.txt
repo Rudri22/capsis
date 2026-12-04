@@ -20,6 +20,18 @@ request volume, administrative workload and coordination. This is a department-
 reported estimate, not a formally timed observation.
 Actual timed observation: NOT YET MEASURED.
 
+DEPARTMENT STATEMENT RELAYED BY THE TEAM ON 4 DECEMBER 2026
+Capacity requests recur during every registration period. Staff manually review
+eligibility, course capacity, prerequisites, timetable conflicts and academic
+priority for each request. In the Fall archive, 188 requests from 145 students
+illustrate the workload. Cases needing coordination or further review can extend
+the turnaround from several days to weeks and delay students' registration
+decisions. The department expects CAP-SIS to reduce manual work, speed up review
+and make allocations more consistent and transparent.
+
+The statement describes the department's experience and expected benefits.
+Active review time per request and any time saved by CAP-SIS remain unmeasured.
+
 ACTUAL STAFF USE AND FEEDBACK
 On 3 December 2026 the team reported that a department staff member
 used and tested CAP-SIS. The staff member found the workflow
