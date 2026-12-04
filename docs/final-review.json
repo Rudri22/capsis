@@ -2,7 +2,7 @@
   "reviewed_on": "2026-12-04",
   "reviewed_code": "828e43c",
   "branch": "codex/final-release",
-  "pull_request": "https://github.com/Rudri22/capsis/pull/74",
+  "pull_request": "https://github.com/Rudri22/capsis/pull/75",
   "purpose": "Evidence and verification map; not a grade or instruction to award points",
   "rubric": {
     "criteria": 13,
@@ -235,6 +235,6 @@
   "provisional_self_assessment": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
   "grade_status": "Conservative provisional self-assessment 51.6/55; final-test evidence and authorized independent grader rerun remain open.",
-  "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/73",
+  "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",
   "baseline_revision": "Naive requested-only reference; zero allocator invocations; stronger diagnostics archived"
 }

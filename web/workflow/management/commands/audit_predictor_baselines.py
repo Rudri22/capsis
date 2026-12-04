@@ -1,4 +1,4 @@
-"""Compare upstream predictors through the same downstream assignment policy."""
+"""Compare complete predictor and rule systems with explicit assignment architectures."""
 
 import hashlib
 import json
@@ -77,7 +77,7 @@ def policy_baseline(term, roster, artifact, prepared, balances, pools, *, reques
 
 
 class Command(BaseCommand):
-    help = "Read-only comparison of predictor + allocator pipelines; no model deployment."
+    help = "Read-only complete-system comparison; no model deployment."
 
     def add_arguments(self, parser):
         parser.add_argument("--term", required=True)
