@@ -1,76 +1,147 @@
 # CAP-SIS | Team review (35 points)
 
-Use this page to **see the application, run a fresh case, and trace one design decision**. Start with the synthetic task below for an independent check that needs no university credentials or student records.
+CAP-SIS helps EECE staff review course capacity requests. It puts each request,
+the student's timetable, shared room limits and a model recommendation on one
+screen. Staff make and record every decision. Nothing is registered automatically.
+
+| How to check it | Where |
+|---|---|
+| **Show it** | [Review screen after a staff decision](../output/ui-verification/final-review-agreed.png) |
+| **Run it** | One Docker command, below. It uses synthetic data and a generated local login. |
+| **Explain it** | This page, then [final results](README.md) and the [model defense](MODEL_DEFENSE.md) |
 
 ## Usefulness
 
-EECE staff described comparing records, prerequisites, seat availability, and timetable conflicts before replying to capacity requests. They estimated that the process can take several days. CAP-SIS brings the requests into a course list. For each request, staff can see the recommendation alongside the student's timetable, preview a section, decide, record a reason, and export completed decisions. After staff tried the workflow, the department vouched that CAP-SIS would save substantial time, as reported by the project team. This is qualitative staff feedback. [Stakeholder evidence and verification status](STAKEHOLDER_EVIDENCE.md) · [Department workflow and feedback](../docs/application-problem-evidence.txt)
+**What staff can do differently.** Today staff check each request by hand against
+records, seat counts and timetables, one request at a time. With CAP-SIS they:
 
-The team reports that the department's current-semester queue has been **under review for weeks and is still unfinished**. In a separate local Fall replay, once the inputs were ready, CAP-SIS generated all **188 recommendations and opened the course list in 15.1–16.8 seconds** (median 15.9 seconds). This measures how soon staff can start reviewing CAP-SIS recommendations. The report about the current queue describes elapsed time, including waiting and coordination. The timing run excludes data preparation, final staff decisions, and notifications. [Timing method and results](results/recommendation-timing.json)
+- see every request for a course in one queue, with a proposed section that fits the student's timetable;
+- see when two cross-listed courses share one room, so the same seat is not given twice;
+- see why a request needs their attention (missing timetable, no permitted section, standing hold) instead of finding out by checking it manually;
+- record a reason with each decision and export a finished course in one click.
 
-On the 188-request Fall replay, CAP-SIS supported **158 requests** (150 new proposals and eight existing-registration confirmations) and left **30 unresolved**. The requested-only reference supported **133** and left **55 unresolved**. That is 25 fewer requests for staff to resolve without a proposal. Staff still review every final decision. The gain in course access was 13.3 percentage points, with a paired student-bootstrap interval of 8.3 to 18.9 points. The department granted **181**. CAP-SIS added zero room-capacity violations and zero known timetable clashes in the supplied data. The stronger historical capacity rule supported **160**, so the result shows a benefit over requested-only handling and leaves a credible simpler alternative for future testing. [Final Fall results](results/fall/README.md) · [Baselines and stronger control](results/baselines/Comparison.txt)
+**What it addresses.** The department says capacity review recurs every
+registration period. Completing all 188 Fall requests took staff about three
+full days, and cases needing coordination can take longer. These figures are
+department statements relayed by the team, not a timed measurement.
+[Stakeholder evidence and status](STAKEHOLDER_EVIDENCE.md)
 
-EECE staff can corroborate the manual workload and the delays described above. Their experience supports the practical need for a single review queue that brings the recommendation, timetable, and seat checks together. The local benchmark measures how soon that queue is ready. A before/after measure of active staff handling time remains open. [Staff timing worksheet](STAFF_TIMING_WORKSHEET.md)
+**What we measured** on the 188-request Fall archive from 145 students:
 
-## Depth: keep the tree, enforce shared capacity downstream
+| | CAP-SIS | Requested-only handling |
+|---|---:|---:|
+| Requests with a feasible proposal or an existing registration confirmed | **158** | 133 |
+| Left for staff without a proposal | **30** | 55 |
+| Added room-capacity violations or known timetable clashes in the supplied records | 0 | 0 |
 
-1. **Initial problem.** Two cross-listed registration codes can refer to the same physical class meeting. Counting each code independently risks spending the same seats twice. With 40 physical places and 25 plus eight enrolled, both listings draw from seven available places. [Shared-capacity design check](../docs/responsible-ml-evidence.txt)
-2. **Follow-up test.** After enforcing shared physical capacity, the team rebuilt three capacity inputs and evaluated a retrained candidate. In that historical comparison, grouped validation improved from **628 to 656 matches out of 930**. On the paired Fall run, supported requests declined from **161 to 158**, unresolved reviews rose from **27 to 30**, and the average room occupancy gap narrowed by **0.31 percentage points**. Both candidates in that study used the same capacity policy. [Retraining experiment and per-section results](../experiments/model-studies/Shared%20Capacity%2010%20v1/README.md)
-3. **Decision.** Keep the frozen tree, enforce the shared seat pool in allocation and approval, and prioritize giving a feasible course place. The historical 161/158 comparison belongs to that experiment. The final release uses the later classification-preserving allocation policy and is evaluated separately in the final Fall results above. [Release model and allocator contract](../docs/model-release-pr70.md)
+The CAP-SIS plan leaves 25 fewer requests without a proposal or confirmation
+(+13.3 percentage points of course access, 95% interval 8.3 to 18.9). All 188 recommendations are ready in about
+16 seconds once inputs are loaded (3 runs: 15.1–16.8 s).
+[Results](results/fall/README.md) · [Timing](results/recommendation-timing.json)
+
+**Limits.** The department granted 181 requests. Staff may have had additional
+information beyond the inputs available in the CAP-SIS replay.
+A simpler capacity rule supported 160 (see below). Staff active time with and
+without CAP-SIS has not been measured. [Timing protocol](STAFF_TIMING_WORKSHEET.md)
+
+## Depth: do we need ten model inputs?
+
+1. **Initial result (earlier terms only, no Fall data).** We trained the same tree
+   recipe with three inputs (room vacancies at opening, course-wide shortfall,
+   timetable-compatible alternatives) and with ten. On five student-grouped folds
+   over 930 earlier-term requests, three inputs matched 631 department decisions
+   and ten matched 628 (difference +0.32 points, 95% interval −2.30 to +2.88).
+   Holding out each earlier term in turn, three inputs matched 601/930 and ten
+   matched 546/930.
+2. **Follow-up test (same 188 Fall requests, same allocator).** Both trees supported
+   158 requests. The three-input plan had a smaller average occupancy gap
+   (28.01 vs 28.68 percentage points). The ten-input plan honored 13 more
+   section preferences (95% interval for the difference: 3.5 to 10.5 points). That
+   is the measurable value of the seven extra inputs.
+3. **Decision.** Our success rule puts course access first and room balance
+   second. In this replay, the wider tree tied on access and had a larger occupancy gap. We recommend the
+   three-input tree for the next release trial and report the preference cost
+   alongside it. The deployed ten-input tree stays frozen until that trial,
+   so a future cohort can assess the candidates against the same release. [Full decision](INPUT_SET_DECISION.md) ·
+   [Training comparison](../docs/training-input-comparison.json) ·
+   [Paired Fall counts](../docs/paired-input-outcomes.json)
+
+**An earlier decision that changed how we evaluate.** The first blind Fall test
+of the tree matched 67.0% of department decisions, below the 70.3% from always
+guessing the most common decision. Investigating that showed a label bug for new
+sections. After the fix, agreement was still close to guessing. Label agreement remains a diagnostic. We assess the system on feasible course
+access, balance and unresolved requests as well.
+[Failure history](../docs/criterion7-failure-analysis.txt)
 
 ### Would a simpler method be enough?
 
-The [model defense](MODEL_DEFENSE.md) explains the specific job of the decision tree and gives six cases to walk through, including paired examples verified against the frozen scorer and capacity rule.
-
 | Fall comparison on 188 requests | Supported | Unresolved | Exact department CRNs | Occupancy gap, pp |
 |---|---:|---:|---:|---:|
-| Final CAP-SIS | 158 | 30 | 101 | 28.68 |
+| Final CAP-SIS (ten-input tree) | 158 | 30 | 101 | 28.68 |
+| Three-input tree + same allocator | 158 | 30 | 91 | 28.01 |
+| Standalone capacity rule, no model | 160 | 28 | 90 | 24.73 |
+| Three-input capacity rule + same allocator | 148 | 40 | 105 | 29.08 |
 | Requested-only rule | 133 | 55 | 104 | 29.19 |
-| Three-input capacity rule + common allocator | 148 | 40 | 105 | 29.08 |
-| Three-input tree + common allocator | 158 | 30 | 91 | 28.01 |
-| Standalone capacity policy, retrospective diagnostic | 160 | 28 | 90 | 24.73 |
 
-The standalone capacity policy led on course access and balance, the first two priorities. CAP-SIS honored **26 more preferred-section outcomes** and matched **11 more department CRNs** than that policy. CAP-SIS minus standalone access was −1.06 percentage points, with a paired student-cluster 95% interval from −3.65 to +1.49. Keep the release frozen for supervised use and test the standalone policy first as a simpler replacement candidate. The equal-input control tests where learning helped relative to a specific three-input rule. [Main comparison](results/baselines/Comparison.txt) · [Capacity and information controls](../experiments/model-studies/Retrospective%20capacity%20diagnostics/Comparison.txt)
-
-The [prospective comparison protocol](PROSPECTIVE_COMPARISON.md) records both frozen systems, the decision-time snapshot, and the evaluation order before a new cohort is available.
+Possibly. The standalone capacity rule led on access and balance. Its access
+difference, expressed as CAP-SIS minus the standalone rule, was −1.06 percentage
+points (95% interval −3.65 to +1.49). CAP-SIS kept 26 more preferred sections. Against the rule with the same
+three inputs, the learned tree supported 10 more requests (interval 1.7 to 9.2
+points), so learning helped against that specific rule. The next trial compares
+the standalone rule and both trees on a fresh cohort.
+[Main comparison](results/baselines/Comparison.txt) ·
+[Prospective protocol](PROSPECTIVE_COMPARISON.md)
 
 ## Trust: run a fresh case and challenge an assumption
 
-**Show it.** Open the [synthetic review screenshot](../output/ui-verification/final-review-agreed.png) for a quick view. The same screen is available through the local task below.
-
-**Run it.** From the repository root, use Python 3.12 in a fresh virtual environment. Run these commands with that environment's Python. Choose an output directory that does not exist yet.
+**Run it with Docker.** From the repository root:
 
 ```text
-python -m pip install -r web/requirements-reproduction.txt
-python scripts/check_final_release.py
-python scripts/check_review_evidence.py
-python web/scripts/prepare_review_task.py --output .local/team-review-case
-python .local/team-review-case/manage.py runserver 127.0.0.1:8132 --noreload
+docker compose -f compose.grader.yml run --rm --build --service-ports review
 ```
 
-Open [the local course list](http://127.0.0.1:8132/workflow/requests/?term=1), then sign in using the generated synthetic login in `.local/team-review-case/login.json`. Generate decisions, open **EECE 490**, and select **Review**. The tree recommends **Another section**, and the allocator proposes **section 2 / CRN 99002**. Preview it, then deliberately approve **section 1 / CRN 99001** and reload. Expected behavior: the department's choice persists, the original recommendation stays visible, both cross-listed views show **7 → 6** shared places, and official enrollment stays unchanged. [Fixture, expected inputs, and browser receipt](../docs/criterion10-working-application.txt)
+Open the printed local URL, sign in with the generated synthetic login and go to
+the course list (`/workflow/requests/?term=1`). Generate decisions, open
+**EECE 490** and select **Review**.
 
-From a second terminal using the same virtual environment, check the saved result:
+Expected: the tree recommends **Another section** and the allocator proposes
+**section 2 / CRN 99002**.
+Approve **section 1 / CRN 99001** instead and reload. Your choice persists, the
+original recommendation stays visible, both cross-listed courses show shared places
+going **7 → 6**, and official enrollment does not change. Press Enter in the
+terminal to check the saved state. Every check should pass.
 
-```text
-python .local/team-review-case/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"
-```
+Without Docker, use Python 3.12 and the steps in the
+[grader guide](GRADER_GUIDE.md#one-representative-interface-task).
 
-**Challenge it.** What if room confirmation changes between recommendation and approval? Run this on a second fresh synthetic database:
+**Challenge it: what if room confirmation disappears before approval?** Use
+the Python 3.12 environment from the grader guide and a new output directory.
 
 ```text
 python web/scripts/prepare_review_task.py --output .local/team-review-challenge
 python .local/team-review-challenge/manage.py shell -c "exec(open('web/scripts/challenge_team_review.py').read())"
 ```
 
-This calls the real Django endpoints using the frozen model and allocator. It marks the requested room uncertain after generation, attempts the approval, then restores confirmation and submits the approval twice. Expected: approval is refused while room evidence is missing, an unfinished export returns 409, and two submissions after restoration reserve one seat. The completed Excel file contains the requested CRN, granted CRN, and note. Official registration and the original recommendation remain unchanged. [Runnable challenge](../web/scripts/challenge_team_review.py) · [Verified result](results/team-review-challenge.json)
+Expected: approval is refused while the room is unconfirmed. After confirmation
+is restored, submitting the approval twice uses one seat, not two. An unfinished
+course cannot be exported. [Script](../web/scripts/challenge_team_review.py) ·
+[Recorded result](results/team-review-challenge.json)
 
-The project team also reproduced the challenge from a clean source archive at commit `a0ee4ff`, with a freshly generated synthetic database and the pinned Python dependencies. The two release checks passed in the same checkout.
+**What you can inspect without our private data:** the code, the synthetic tasks,
+all aggregate results and their input hashes. Rerunning the Fall comparison needs
+the pseudonymized reviewer packet, shared separately.
+[Reproduction guide](GRADER_GUIDE.md#trace-every-criterion-and-reproduce-the-result)
 
-The separate controlled Fall check falls from **158 to 103** with ten room confirmations withheld. With all room limits withheld, it retains eight existing confirmations and proposes no new seats. Restoring the room evidence brings back the original 158 outcomes and section choices. [Fall recovery report](../docs/criterion8-constraint-results.json)
-
-**Inspect limits and reproduce Fall.** The department supplied and helped verify the evaluation records, as reported by the team. The archive replay reconstructs starting occupancy. Academic eligibility still requires staff judgment. The independent historical rerun needs the separately authorized pseudonymized packet. The aggregate evidence and fresh synthetic task can be inspected without that packet. [Data validity](../docs/data-validity-check.txt) · [Reproduction guide](GRADER_GUIDE.md#trace-every-criterion-and-reproduce-the-result)
+**Known limits.** The Fall archive was studied during development, so it is not a
+blind test of the final system. Starting room occupancy in the replay is
+reconstructed. Academic eligibility still needs staff judgment. Department and
+professor statements are relayed by the team.
+[Data validity](../docs/data-validity-check.txt)
 
 ## Work completed
 
-The [team contribution record](TEAM_CONTRIBUTIONS.md) links each member to the original PRs and task records. The work can be inspected across [the staff workflow](../docs/current-workflow.txt), the [model and policy release](../docs/model-release-pr70.md), the [earlier experiments and follow-up tests](../experiments/README.md), and the [criterion-by-criterion evidence map](../docs/final-review.json). Those records show the scope and progression of the team's work. The 150 team-hours figure in the rubric is the expected workload for three members. The repository does not report a measured team-hours total.
+[Team contributions](TEAM_CONTRIBUTIONS.md) links each member to their PRs and task
+records. Earlier models and allocation policies are kept under
+[experiments](../experiments/README.md), including a retrained shared-capacity
+candidate that improved validation but was not adopted after its Fall comparison.
+The repository does not record measured team-hours.
