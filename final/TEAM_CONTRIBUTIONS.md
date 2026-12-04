@@ -5,7 +5,28 @@ The links identify work by member across the project. Git history on `main` refl
 | Team member | Contributions | Project record |
 |---|---|---|
 | **Rudy** (`Rudri22`) | Department-facing application integration, including semester setup, intake, schedule inputs, and the release walkthrough. Consolidated the final application, comparison evidence, and reproducible reviewer task. | [Department workflow and intake PR](https://github.com/Rudri22/capsis/pull/51), [semester setup PR](https://github.com/Rudri22/capsis/pull/54), [review handoff PR](https://github.com/Rudri22/capsis/pull/76) |
-| **Karen El Helayel** (`kae44-hub`) | Prepared model data, trained and evaluated decision trees, and investigated a GNN alternative. Connected tree decisions to allocation and removed a post-decision feature from the final ten-input contract. | [Demo fixtures PR](https://github.com/Rudri22/capsis/pull/11), [tree and allocation PR](https://github.com/Rudri22/capsis/pull/70), [ten-input correction](https://github.com/Rudri22/capsis/commit/7e44769a612fd332992cbc7aa419da0396b94cf2) |
+| **Karen El Helayel** (`kae44-hub`) | Built the machine-learning model. Explored a graph neural network early on, then switched to decision trees and tested variations in inputs, depth, leaf size and thresholds against random forest and gradient boosting, leading to the final ten-input tree the website uses. | [Decision tree PR](https://github.com/Rudri22/capsis/pull/49), [final tree release PR](https://github.com/Rudri22/capsis/pull/70), [model decision log](https://github.com/Rudri22/capsis/blob/8b7b0403d53c8ad3e7b1df46328eb392037636de/model/DATA_CLEANING.md) |
 | **Jad Faddoul** (`JadF10`) | Built the request review queue and decision screen, and implemented the feasibility rules engine covering rules R1–R12. | [Review queue PR](https://github.com/Rudri22/capsis/pull/12), [decision screen PR](https://github.com/Rudri22/capsis/pull/30), [feasibility rules PR](https://github.com/Rudri22/capsis/pull/43) |
+
+We worked closely as a team throughout the project and made key decisions together.
+
+## Activity across all pull requests
+
+GitHub's contributor graph counts only commits on `main` that are linked to an
+account. Most model work happened on experiment branches whose results were
+integrated into `main` later, so that graph undercounts it. The counts below
+cover every pull request in the repository (85 PRs, 429 unique commits),
+counted on 4 December 2026.
+
+| Member | Pull requests opened (merged) | Unique commits in PRs | Active |
+|---|---:|---:|---|
+| Rudy (`Rudri22`) | 57 (51) | 259 | 22 Oct – 4 Dec |
+| Karen El Helayel (`kae44-hub`) | 25 (6) | 155 | 23 Oct – 4 Dec |
+| Jad Faddoul (`JadF10`; commits as `jadfaddoul2006-eng`) | 3 (3) | 4 | 24 – 29 Oct |
+
+Eleven further commits were made with an AI coding assistant. Commit counts do not
+measure effort or hours. [Karen's PRs](https://github.com/Rudri22/capsis/pulls?q=is%3Apr+author%3Akae44-hub) ·
+[Jad's PRs](https://github.com/Rudri22/capsis/pulls?q=is%3Apr+author%3AJadF10) ·
+[Rudy's PRs](https://github.com/Rudri22/capsis/pulls?q=is%3Apr+author%3ARudri22)
 
 [Sprint 2 tasks and ownership](../docs/tasks/sprint-2/README.md) · [Selected model and workflow](../docs/model-release-pr70.md)
