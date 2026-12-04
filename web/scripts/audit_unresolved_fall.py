@@ -8,8 +8,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
-
-NO_SECTION = "No proposed section under the supplied constraints; review seat capacity and alternatives."
+NO_SECTION = (
+    "No proposed section under the supplied constraints; review seat capacity and alternatives."
+)
 
 
 def resources_for(option):
@@ -71,7 +72,9 @@ def audit(payload, baseline, runner):
         "resources": {
             key: {
                 **resource, "remaining": remaining[key],
-                **({"occupied": resource["occupied"] + used[key]} if "occupied" in resource else {}),
+                **(
+                    {"occupied": resource["occupied"] + used[key]} if "occupied" in resource else {}
+                ),
             }
             for key, resource in payload["resources"].items()
         },
@@ -94,7 +97,10 @@ def audit(payload, baseline, runner):
         "possible_only_outside_tree_category_after_baseline": len(consent_candidates),
         "jointly_feasible_with_hypothetical_staff_and_student_permission": len(result["proposals"]),
         "remaining_cases": len(group) - len(result["proposals"]),
-        "scope": "Diagnostic on residual resources. Model predictions, actual permissions and registrations stayed unchanged.",
+        "scope": (
+            "Diagnostic on residual resources. Model predictions, actual permissions "
+            "and registrations stayed unchanged."
+        ),
     }
 
 
