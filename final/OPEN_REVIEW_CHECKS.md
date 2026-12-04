@@ -14,6 +14,12 @@ The output reports coverage, invalid chronology, median, range, and counts above
 
 ## Snapshot age and decision-time validity
 
+On 4 December, the team relayed the department's confirmation that the Fall
+source data came directly from its real-time exports. That establishes the
+reported source of the records. The replay still uses reconstructed starting
+occupancy, and a capture log linking each original export to its decision cutoff
+is unavailable in the submitted evidence.
+
 The authorized replay fixture contains one Fall RESIS snapshot. The reconstructed occupancy and archived exports cannot establish how quickly proposals become stale. A proposed age threshold needs matched historical snapshots and direct evidence of the approved operating constraint.
 
 The filtered registration export has 7,059 rows with enrollment-add,

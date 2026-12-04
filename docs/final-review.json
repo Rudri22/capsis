@@ -85,7 +85,7 @@
         "docs/training-input-comparison.json"
       ],
       "verified_result": "The selected pipeline beats requested-only handling, but the historical three-input tree ties its access and a stronger standalone rule supports 160. Extra fields/ML are not proven necessary.",
-      "qualification": "Earlier-term grouped validation: 631/930 matches for three inputs, 628/930 for ten. The paired interval includes zero. The simpler tree is a candidate for prospective evaluation of the complete system.",
+      "qualification": "Earlier-term grouped validation: 631/930 matches for three inputs, 628/930 for ten. The paired interval includes zero. The simpler tree is a candidate for prospective evaluation of the complete system. Leave-one-earlier-term-out category agreement was 601/930 versus 546/930. Matched allocation outcomes remain open.",
       "achievement": "Separated the value of learning from the available inputs",
       "why_it_matters": "The control changes the recommendation: retain the frozen study release, report its trade-offs and investigate the simpler candidate before changing the deployment."
     },
@@ -151,9 +151,10 @@
         "docs/criterion8-constraint-results.json",
         "docs/allocation-policy-evidence.json",
         "final/STAKEHOLDER_EVIDENCE.md",
-        "final/OPEN_REVIEW_CHECKS.md"
+        "final/OPEN_REVIEW_CHECKS.md",
+        "docs/archived-schedule-correction-audit.json"
       ],
-      "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms.",
+      "verified_result": "Current policy: baseline 158 -> partial room loss 103 -> all room loss 8 existing confirmations -> restored 158; zero new seats without verified rooms. Three archived corrections exposed two timing holds and one missing preference; no added placements.",
       "qualification": "The team relayed professor acceptance. Written confirmation and a real staff correction remain open.",
       "achievement": "Found the operating boundary through evidence",
       "why_it_matters": "Partial and complete room-evidence loss quantify how much automation remains safe. The result gives staff a concrete rule for continued use, escalation and recovery."

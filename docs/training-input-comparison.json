@@ -61,5 +61,49 @@
     -2.2951447429780822,
     2.883848550101709
   ],
+  "leave_one_earlier_term_out": {
+    "202520": {
+      "requests": 182,
+      "training_requests": 748,
+      "results": {
+        "three": {
+          "matches": 115,
+          "balanced_accuracy": 0.4519812462189957
+        },
+        "ten": {
+          "matches": 105,
+          "balanced_accuracy": 0.3885275929286819
+        }
+      }
+    },
+    "202610": {
+      "requests": 463,
+      "training_requests": 467,
+      "results": {
+        "three": {
+          "matches": 297,
+          "balanced_accuracy": 0.38584198598332287
+        },
+        "ten": {
+          "matches": 251,
+          "balanced_accuracy": 0.3202350379977583
+        }
+      }
+    },
+    "202620": {
+      "requests": 285,
+      "training_requests": 645,
+      "results": {
+        "three": {
+          "matches": 189,
+          "balanced_accuracy": 0.5732368896925859
+        },
+        "ten": {
+          "matches": 190,
+          "balanced_accuracy": 0.5335292344786016
+        }
+      }
+    }
+  },
   "limit": "Category agreement only; does not select a deployed allocator or prove access."
 }

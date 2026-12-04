@@ -64,6 +64,13 @@ Compare with docs/unresolved-fall-audit.json. The probe keeps all 150 original
 proposals unreassigned and measures what another category might allow on the
 remaining verified resources. The output contains aggregate counts only.
 
+ARCHIVED SCHEDULE CORRECTIONS
+Use the same isolated reviewer database and environment as the unresolved audit.
+The private guided demo folder supplies the original workbook and correction CSVs.
+  python web/scripts/audit_archived_schedule_corrections.py --demo ABS_PRIVATE_DEMO --bundle ABS_PRIVATE_CORE --output ABS_NEW_AGGREGATE_JSON
+Compare with docs/archived-schedule-correction-audit.json. The audit links the
+source files to the replay by request reference and publishes aggregate counts.
+
 WHAT THE PACKET REPRODUCES
 It recreates the selected website comparison from normalized archived facts,
 not a new live university export. Runtime sections, room pools, restrictions,

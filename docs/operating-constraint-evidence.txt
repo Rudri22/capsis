@@ -70,7 +70,18 @@ workflow is valid; the historical evaluation retains its documented caveat.
 
 EARLIER CRITERION 8 SELF-ASSESSMENT
 REAL STAFF CORRECTION FOLLOW-UP
-A real flagged case with a recorded staff correction remains an open check.
+A replay of the three archived schedule correction files verified that the
+original registration workbook omitted all three students. Each file linked to
+one request and the corrected files supplied eight registration rows. Two
+students still had a timing review. For the one schedule that cleared the
+timing check, the next blocker was missing section preference or permission.
+Even assuming the two timing holds were resolved, none of the three received
+a proposal. Whole-cohort support stayed at 158 and the replay found no known
+conflicts. Before-and-after checks use recorded source files on an isolated
+snapshot. A dated record of the staff action and written approval remain open.
+
+Aggregate result: docs/archived-schedule-correction-audit.json.
+See docs/reviewer-reproduction.txt for the private reproduction command.
 When supplied, record: input defect -> system flag/refusal -> authorized staff
 correction -> rerun outcome, plus affected and unresolved request counts.
 

@@ -1,0 +1,34 @@
+{
+  "correction_students": 3,
+  "rows": 8,
+  "students_with_open_timing_review": 2,
+  "phases": {
+    "before": {
+      "whole_cohort_supported": 158,
+      "selected_supported": 0,
+      "selected_review_reasons": {
+        "Link the student's timetable first.": 3
+      },
+      "known_conflicts": 0
+    },
+    "verified_only": {
+      "whole_cohort_supported": 158,
+      "selected_supported": 0,
+      "selected_review_reasons": {
+        "Link the student's timetable first.": 2,
+        "No preferred CRN or explicit permission for any section is recorded.": 1
+      },
+      "known_conflicts": 0
+    },
+    "timing_assumed": {
+      "whole_cohort_supported": 158,
+      "selected_supported": 0,
+      "selected_review_reasons": {
+        "No proposed section under the supplied constraints; review seat capacity and alternatives.": 1,
+        "No preferred CRN or explicit permission for any section is recorded.": 2
+      },
+      "known_conflicts": 0
+    }
+  },
+  "scope": "Archived-source counterfactual with frozen model features. timing_assumed is a sensitivity test without staff timing confirmation. Department records unchanged."
+}

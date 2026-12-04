@@ -59,6 +59,13 @@ operational comparator. If the learned candidates perform equivalently under
 the acceptance condition, choose the three-input tree. The current release
 continues to use the frozen ten-input artifact.
 
+A separate leave-one-earlier-term-out check matched **601/930** labels with three
+inputs and **546/930** with ten. Each fold trained on the other two earlier
+terms. The three-input tree led on two terms and trailed by one match on
+202620. These are category predictions on archived inputs. A matched allocator
+replay on a verified earlier-term snapshot is still needed for course access
+and balance.
+
 [Aggregate training result](../docs/training-input-comparison.json) · [Reproduction script](../model/scripts/compare_training_input_sets.py)
 
 Run with the pinned selected-release model environment and trusted private baseline
