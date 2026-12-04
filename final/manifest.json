@@ -54,7 +54,7 @@
   "verified_and_open_checks": "final/GRADING_REVIEW.md",
   "awarded_grade": null,
   "files_sha256_normalized": {
-    ".github/workflows/reviewer-checks.yml": "4d5cc7bfd33ab679d208bfd7712de2968436b5f9ef073246449a990459e4f127",
+    ".github/workflows/reviewer-checks.yml": "14db05b7cf47479508ad3408c8b27193482c70d5f786b3bb11fcb3ffa768ae6c",
     "README.md": "b9f80c51501663a2a3e7434c041d363af06340c008caab769fa81e8a85eb777e",
     "compose.grader.yml": "5103b6b5a552ee62c93d45765f9321b00d5fdf54dabf8f35a213849093ca8be0",
     "docs/allocation-priority-policy.txt": "cd48d50fa049601121e0264856e7774756cdf2de169c32f6a7bac9daa1f70250",
@@ -141,7 +141,7 @@
     "web/scripts/audit_review_scenarios.py": "0a538841f36fd41f507b9472346f83cb53a8d2c95efff62148a90f025cf64310",
     "web/scripts/audit_unresolved_fall.py": "daf9102fbccb36cd1df600f314de879b3a40c82380f8d8300c17743f07bafc49",
     "web/scripts/challenge_team_review.py": "64b669ff84415990ead79a7077305381a0a5ef872e75d7cbbe3495c73799073c",
-    "web/scripts/reviewer_browser.mjs": "abbf706d5d556cf528a269fb2a297de3f9eb7ff2a0fe21ce2345ab1bed3ec7f5",
+    "web/scripts/reviewer_browser.mjs": "23779b89d2615ad7b1eff6b39c26201a5e6add28f066af7802434cea8a721e4a",
     "web/scripts/run_grader_task.py": "e97914d649c3eb29b04164a4def99bf352e6bc5e3f5992930b54753efb268f43",
     "web/scripts/verify_model_defense_cases.py": "f71a0f83c32232ca1d6ef9df69db97945979d96df5d0d43eb307114ab8c473be",
     "web/scripts/verify_operational_comparison.py": "e9e1144be5e6b90bb41d0d45467a8e9aa11f57391a665a61bb747bdf756818b0",

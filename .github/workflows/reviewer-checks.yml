@@ -46,6 +46,7 @@ jobs:
           else
             web/browser/node_modules/.bin/playwright install --with-deps chromium
           fi
+          web/browser/node_modules/.bin/playwright install ffmpeg
           python web/scripts/prepare_review_task.py --output .local/ci-browser
       - name: Complete the real interface task and verify the saved state
         run: |
@@ -64,7 +65,7 @@ jobs:
           else:
               raise SystemExit('Reviewer server did not become ready')
           PY
-          CAPSIS_SLOW_MO=350 node web/scripts/reviewer_browser.mjs .local/ci-browser
+          CAPSIS_SLOW_MO=350 CAPSIS_RECORD_VIDEO=1 node web/scripts/reviewer_browser.mjs .local/ci-browser
           python .local/ci-browser/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"
       - name: Preserve aggregate verification receipts
         if: always()

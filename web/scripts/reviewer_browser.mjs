@@ -20,8 +20,10 @@ const viewport = {width: 1440, height: 1000};
 const browser = await chromium.launch({headless: true,
   channel: process.env.CAPSIS_BROWSER_CHANNEL || undefined,
   slowMo: Number(process.env.CAPSIS_SLOW_MO || 0)});
+// Video needs Playwright's ffmpeg; it is opt-in so local runs without it still work.
+const recordVideo = process.env.CAPSIS_RECORD_VIDEO === '1';
 const context = await browser.newContext({baseURL: base, viewport,
-  recordVideo: {dir: evidence, size: viewport}});
+  ...(recordVideo ? {recordVideo: {dir: evidence, size: viewport}} : {})});
 const page = await context.newPage();
 page.setDefaultTimeout(30000);
 const checks = {};
@@ -83,7 +85,7 @@ try {
   video = page.video();
   const receipt = {synthetic: true, checks, all_checks_passed: Object.values(checks).every(Boolean),
     browser: await browser.version(),
-    evidence: {folder: 'evidence', screenshots, video: 'reviewer-task.webm'},
+    evidence: {folder: 'evidence', screenshots, video: recordVideo ? 'reviewer-task.webm' : null},
     scope: 'Automated fresh browser task on the real frozen scorer and allocator. '
       + 'The separate stored-state verifier checks seat accounting and registrations. '
       + 'This is not a staff-use study or a historical-comparison rerun.'};
