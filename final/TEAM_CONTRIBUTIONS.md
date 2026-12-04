@@ -15,7 +15,7 @@ We worked closely as a team throughout the project and made key decisions togeth
 GitHub's contributor graph counts only commits on `main` that are linked to an
 account. Most model work happened on experiment branches whose results were
 integrated into `main` later, so that graph undercounts it. The counts below
-cover every pull request in the repository (85 PRs, 429 unique commits),
+cover the team’s snapshot of the first 85 pull requests (429 unique commits),
 counted on 4 December 2026.
 
 | Member | Pull requests opened (merged) | Unique commits in PRs | Active |

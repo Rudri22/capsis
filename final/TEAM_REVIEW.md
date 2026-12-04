@@ -7,7 +7,7 @@ screen. Staff make and record every decision. Nothing is registered automaticall
 | How to check it | Where |
 |---|---|
 | **Show it** | [Review screen after a staff decision](../output/ui-verification/final-review-agreed.png) |
-| **Run it** | One Docker command, below. It uses synthetic data, no university records and no credentials. |
+| **Run it** | One Docker command, below. It uses synthetic data and a generated local login. |
 | **Explain it** | This page, then [final results](README.md) and the [model defense](MODEL_DEFENSE.md) |
 
 ## Usefulness
@@ -30,16 +30,17 @@ department statements relayed by the team, not a timed measurement.
 
 | | CAP-SIS | Requested-only handling |
 |---|---:|---:|
-| Requests given a feasible section or confirmed | **158** | 133 |
+| Requests with a feasible proposal or an existing registration confirmed | **158** | 133 |
 | Left for staff without a proposal | **30** | 55 |
-| Added room-capacity violations or known timetable clashes | 0 | 0 |
+| Added room-capacity violations or known timetable clashes in the supplied records | 0 | 0 |
 
-That is 25 fewer requests staff must solve from scratch (+13.3 points of course
-access, 95% interval 8.3 to 18.9). All 188 recommendations are ready in about
+The CAP-SIS plan leaves 25 fewer requests without a proposal or confirmation
+(+13.3 percentage points of course access, 95% interval 8.3 to 18.9). All 188 recommendations are ready in about
 16 seconds once inputs are loaded (3 runs: 15.1–16.8 s).
 [Results](results/fall/README.md) · [Timing](results/recommendation-timing.json)
 
-**Limits.** The department granted 181 using information CAP-SIS does not have.
+**Limits.** The department granted 181 requests. Staff may have had additional
+information beyond the inputs available in the CAP-SIS replay.
 A simpler capacity rule supported 160 (see below). Staff active time with and
 without CAP-SIS has not been measured. [Timing protocol](STAFF_TIMING_WORKSHEET.md)
 
@@ -52,25 +53,24 @@ without CAP-SIS has not been measured. [Timing protocol](STAFF_TIMING_WORKSHEET.
    and ten matched 628 (difference +0.32 points, 95% interval −2.30 to +2.88).
    Holding out each earlier term in turn, three inputs matched 601/930 and ten
    matched 546/930.
-2. **Follow-up test (same 188 Fall requests, same allocator).** Both trees gave
-   158 students a course. The three-input plan spread students more evenly across
-   rooms (28.01 vs 28.68 points). The ten-input plan kept 13 more students in their
-   preferred section (95% interval for the difference: 3.5 to 10.5 points). That
+2. **Follow-up test (same 188 Fall requests, same allocator).** Both trees supported
+   158 requests. The three-input plan had a smaller average occupancy gap
+   (28.01 vs 28.68 percentage points). The ten-input plan honored 13 more
+   section preferences (95% interval for the difference: 3.5 to 10.5 points). That
    is the measurable value of the seven extra inputs.
 3. **Decision.** Our success rule puts course access first and room balance
-   second. On both, the extra inputs add nothing measurable. We recommend the
+   second. In this replay, the wider tree tied on access and had a larger occupancy gap. We recommend the
    three-input tree for the next release trial and report the preference cost
    alongside it. The deployed ten-input tree stays frozen until that trial,
-   because changing it after studying Fall would make the Fall result
-   uninterpretable. [Full decision](INPUT_SET_DECISION.md) ·
+   so a future cohort can assess the candidates against the same release. [Full decision](INPUT_SET_DECISION.md) ·
    [Training comparison](../docs/training-input-comparison.json) ·
    [Paired Fall counts](../docs/paired-input-outcomes.json)
 
 **An earlier decision that changed how we evaluate.** The first blind Fall test
 of the tree matched 67.0% of department decisions, below the 70.3% from always
 guessing the most common decision. Investigating that showed a label bug for new
-sections. After the fix, agreement was still close to guessing. That is why we
-judge the system on course access, balance and staff workload, not label accuracy.
+sections. After the fix, agreement was still close to guessing. Label agreement remains a diagnostic. We assess the system on feasible course
+access, balance and unresolved requests as well.
 [Failure history](../docs/criterion7-failure-analysis.txt)
 
 ### Would a simpler method be enough?
@@ -84,8 +84,8 @@ judge the system on course access, balance and staff workload, not label accurac
 | Requested-only rule | 133 | 55 | 104 | 29.19 |
 
 Possibly. The standalone capacity rule led on access and balance. Its access
-difference from CAP-SIS (−1.06 points, interval −3.65 to +1.49) is within
-noise. CAP-SIS kept 26 more preferred sections. Against the rule with the same
+difference, expressed as CAP-SIS minus the standalone rule, was −1.06 percentage
+points (95% interval −3.65 to +1.49). CAP-SIS kept 26 more preferred sections. Against the rule with the same
 three inputs, the learned tree supported 10 more requests (interval 1.7 to 9.2
 points), so learning helped against that specific rule. The next trial compares
 the standalone rule and both trees on a fresh cohort.
@@ -104,7 +104,8 @@ Open the printed local URL, sign in with the generated synthetic login and go to
 the course list (`/workflow/requests/?term=1`). Generate decisions, open
 **EECE 490** and select **Review**.
 
-Expected: the tree says **Another section** and proposes **section 2 / CRN 99002**.
+Expected: the tree recommends **Another section** and the allocator proposes
+**section 2 / CRN 99002**.
 Approve **section 1 / CRN 99001** instead and reload. Your choice persists, the
 original recommendation stays visible, both cross-listed courses show shared places
 going **7 → 6**, and official enrollment does not change. Press Enter in the
@@ -113,7 +114,8 @@ terminal to check the saved state. Every check should pass.
 Without Docker, use Python 3.12 and the steps in the
 [grader guide](GRADER_GUIDE.md#one-representative-interface-task).
 
-**Challenge it: what if room confirmation disappears before approval?**
+**Challenge it: what if room confirmation disappears before approval?** Use
+the Python 3.12 environment from the grader guide and a new output directory.
 
 ```text
 python web/scripts/prepare_review_task.py --output .local/team-review-challenge
