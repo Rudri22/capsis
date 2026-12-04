@@ -11,14 +11,27 @@ inspect a frozen model's recommendation, record decisions/reasons and export the
 The final system is **ten-input tree + downstream allocator**, not an allocator-only
 model. Historical alternatives are explicitly under `experiments/`.
 
+**Website model vs. recommendation.** The website runs the frozen 10-input tree so
+the Fall results stay reproducible; the recommendation for the next release is the
+3-input tree (PR #90, [input-set decision](INPUT_SET_DECISION.md)). The standalone
+capacity policy runs in the same prospective trial and is considered before either
+tree if it leads on access and balance and passes the safety checks
+([prospective protocol](PROSPECTIVE_COMPARISON.md)).
+
 From a clean checkout of `main`, run:
 
 ```text
 python scripts/check_final_release.py
 python scripts/check_review_evidence.py
+python scripts/check_tree_offline.py
 ```
 
-Both should pass. These check integrity and consistency, not an awarded grade.
+All three should pass. The first two check integrity and consistency, not an
+awarded grade. The third needs only the Python standard library (no Django,
+Docker or private data): it walks the frozen tree on the committed synthetic
+[model-defense cases](results/model-defense-cases.json) and checks each expected
+label against the tree and the unfitted capacity rule. It does not rerun the Fall
+comparison, which needs the authorized private packet.
 [manifest.json](manifest.json) pins the model, policy and release artifacts.
 
 [Open review checks](OPEN_REVIEW_CHECKS.md) records what still needs direct evidence and how to collect it.
@@ -163,6 +176,27 @@ and obtain the authorized private reviewer packet from the team. The packet is
 not committed because it contains pseudonymized student schedules; hashes and
 aggregate evidence are in Git. If packet access is unavailable, keep that check
 open rather than assuming reproduction succeeded or failed.
+
+## What Fall was and was not used for
+
+- **Tree fitting:** the checked fitting tables contain zero Fall requests
+  ([split audit](../docs/data-split-audit.json)). 81 students appear in both
+  earlier terms and Fall; the tree has no student or request identity input.
+- **Tree tuning and selection:** the team reports that Fall outcomes were not used.
+  Fall had been inspected in earlier experiments, so this is a team report, not a
+  blind-test guarantee ([dated record](../docs/data-validity-check.txt)).
+- **Allocator policy:** policy revisions were evaluated on the previously inspected
+  Fall replay. The superseded `course-balance-preference-v1` policy scored
+  161 supported / 27 reviews / 111 exact CRNs, more than the released
+  `tree-classification-preserved-v1` (158 / 30 / 101). It was replaced because it
+  allowed departures from the tree's category, not because it scored lower
+  ([policy record](../docs/allocation-priority-policy.txt)).
+- **Three inputs versus ten:** the earlier-term evidence never touches Fall
+  (five-fold agreement 631 vs. 628 of 930; whole-term holdouts 601 vs. 546).
+  The access and balance comparison uses the previously inspected Fall replay
+  ([input-set decision](INPUT_SET_DECISION.md)).
+- **Reported results:** the Fall replay is a retrospective evaluation with
+  reconstructed starting occupancy, not an untouched prospective test.
 
 ## Material limits
 

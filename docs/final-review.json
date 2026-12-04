@@ -250,7 +250,7 @@
   "verification_status": "Current evidence includes the Fall failure audit, individual preflight counts, comparison controls, and clean-source reproduction.",
   "release_entry": "final/README.md",
   "grader_entry": "final/GRADER_GUIDE.md",
-  "provisional_self_assessment": "final/GRADING_REVIEW.md",
+  "verified_and_open_checks": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
   "grade_status": "Conservative estimate 46.5/55; 49.9/55 if the reviewer completes both independent checks.",
   "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",

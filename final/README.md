@@ -13,6 +13,13 @@ receive feasible alternatives. Explicit any-section permission is respected.
 Missing evidence, new-section/rejection predictions and standing concerns go to
 staff. No official registrations are written automatically.
 
+**Website model vs. recommendation.** The website runs the frozen 10-input tree so
+the Fall results stay reproducible; the recommendation for the next release is the
+3-input tree (PR #90, [input-set decision](INPUT_SET_DECISION.md)). The standalone
+capacity policy runs in the same prospective trial and is considered before either
+tree if it leads on access and balance and passes the safety checks
+([prospective protocol](PROSPECTIVE_COMPARISON.md)).
+
 - Model: [`pr70_tree.json`](../web/workflow/model_artifacts/pr70_tree.json)
 - Adapter: [`pr70.py`](../web/workflow/pr70.py)
 - Allocation policy: **`tree-classification-preserved-v1`**
@@ -60,7 +67,7 @@ balance search or allocator. It processes oldest known submissions first while
 checking shared resources and conflicts; missing/equal timestamps do not establish
 a verified admission order. Explicit any-section consent is honored.
 
-| Method | Course supported | Reviews | Exact department CRNs | Imbalance â†“ |
+| Method | Course supported | Reviews | Exact department CRNs | Imbalance ↓ |
 |---|---:|---:|---:|---:|
 | Decision tree + allocator (deployed) | 158 | 30 | 101 | 28.68 pp |
 | **Standalone capacity policy (no allocator)** | **160** | **28** | 90 | **24.73 pp** |
@@ -98,7 +105,7 @@ new untouched evaluation. Earlier outcomes and chronology are retained.
 ## Application, demo and review
 
 - [Grader's first-ten-minutes guide](GRADER_GUIDE.md)
-- [Strict provisional grading self-audit](GRADING_REVIEW.md)
+- [Verified and open evidence checks](GRADING_REVIEW.md)
 - [Run the website](../README.md#run-it-locally)
 - [Current workflow](../docs/current-workflow.txt)
 - [Student form, package and model inputs](../docs/ml-inputs.md)

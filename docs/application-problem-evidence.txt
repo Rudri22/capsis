@@ -19,6 +19,11 @@ The department reports that overall turnaround can be several days because of
 request volume, administrative workload and coordination. This is a department-
 reported estimate, not a formally timed observation.
 Actual timed observation: NOT YET MEASURED.
+Turnaround cannot be computed from the archived records: the request workbooks have
+submission times, but the department outcome file has no decision timestamps, and
+registration-event dates do not show when a decision was made or communicated.
+See final/OPEN_REVIEW_CHECKS.md (Staff turnaround) for the checked records and the
+department extract that would allow it.
 
 DEPARTMENT STATEMENT RELAYED BY THE TEAM ON 4 DECEMBER 2026
 Capacity requests recur during every registration period. Staff manually review
