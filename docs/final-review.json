@@ -252,7 +252,7 @@
   "grader_entry": "final/GRADER_GUIDE.md",
   "verified_and_open_checks": "final/GRADING_REVIEW.md",
   "release_manifest": "final/manifest.json",
-  "grade_status": "Conservative estimate 46.5/55; 49.9/55 if the reviewer completes both independent checks.",
+  "grade_status": "Pending assessment. See the verified and open evidence checks.",
   "prior_release_pull_request": "https://github.com/Rudri22/capsis/pull/74",
   "baseline_revision": "Headline comparison includes the requested-only reference and the separate stronger standalone capacity policy; original run receipts retained.",
   "verified_main_ci": {

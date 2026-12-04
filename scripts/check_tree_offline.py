@@ -5,7 +5,7 @@ No Django, Docker, database or private data is needed. The script:
 2. walks the frozen tree with the same encoding as web/workflow/demo_tree.py
    (float32 split values, one-hot major, missing values follow missing_goes_left);
 3. runs the unfitted requested-first capacity rule from model/capsis_model/capacity_rule.py;
-4. compares both labels and the decisive feature with final/results/model-defense-cases.json.
+4. compares both labels and checks the named split appears on the route with final/results/model-defense-cases.json.
 
 It reproduces the synthetic model-defense cases only. It does not rerun the Fall
 comparison, which needs the authorized private packet (see final/OPEN_REVIEW_CHECKS.md).
@@ -79,13 +79,16 @@ def tree_shape(artifact, index=0, depth=0):
 
 def main():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    expected_hash = manifest["files_sha256_normalized"]["web/workflow/model_artifacts/pr70_tree.json"]
+    hashes = manifest["files_sha256_normalized"]
     artifact = json.loads(ARTIFACT.read_text(encoding="utf-8"))
     fixture = json.loads(CASES.read_text(encoding="utf-8"))
     depth, leaves = tree_shape(artifact)
 
-    checks = {"artifact_hash_matches_manifest": normalized_sha256(ARTIFACT) == expected_hash,
-              "fixture_is_synthetic": fixture.get("synthetic") is True}
+    checks = {
+        "artifact_hash_matches_manifest": normalized_sha256(ARTIFACT) == hashes[ARTIFACT.relative_to(ROOT).as_posix()],
+        "fixture_hash_matches_manifest": normalized_sha256(CASES) == hashes[CASES.relative_to(ROOT).as_posix()],
+        "fixture_is_synthetic": fixture.get("synthetic") is True,
+    }
     results = []
     for case in fixture["cases"]:
         features = fixture["base_features"] | case["changes"]
@@ -98,7 +101,7 @@ def main():
         results.append({"case": case["id"], "tree": tree_label, "expected_tree": case["expected_tree"],
                         "capacity_rule": rule_label, "passed": ok})
 
-    checks["all_cases_match"] = all(r["passed"] for r in results)
+    checks["all_cases_match"] = bool(results) and all(r["passed"] for r in results)
     report = {
         "scope": "Synthetic model-defense cases only; the Fall comparison needs the private packet.",
         "model": artifact["model_name"],
