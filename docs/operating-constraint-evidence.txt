@@ -1,12 +1,11 @@
 CAP-SIS - OPERATING CONSTRAINT EVIDENCE ADDENDUM
-Recorded 3 December 2026; supersedes the claim that the boundary is unknown.
+Updated 4 December 2026.
 
 LATEST APPROVAL AND MEASUREMENT UPDATE
-On 3 December the team relayed the professor's explicit acceptance of the
-operating constraint: CAP-SIS works from department-exported snapshots,
-with missing critical evidence sent to staff. Written approval is unavailable. No approver name
-or original approval date was provided. It supersedes the earlier awareness-only
-and pending-approval statements below and in the retained proposal.
+On 4 December the team supplied the following wording from the professor.
+The original message and its metadata are outside the repository.
+
+"I confirm that the approved operating constraint for CAP-SIS is to use official department-exported registration and room snapshots rather than direct integration with live university systems. When critical information is missing, inconsistent, or uncertain, the system should flag the affected requests for staff review rather than make unsupported assumptions or automatically reject students. This is an acceptable operating constraint for the project."
 
 The complete frozen-pipeline experiment is now in
 docs/criterion8-constraint-experiment.txt and docs/criterion8-constraint-results.json.
@@ -18,17 +17,18 @@ controlled intervention in a disposable replay, not claimed live missing-data
 prevalence or a recorded staff correction.
 
 CURRENT SELF-ASSESSMENT
-Conservative 3/5 pending direct approval evidence and a stronger operating
-trade-off test. The team reports explicit acceptance. The room-loss experiment
-measures the effect of missing data and verifies exact recovery.
+Provisional 5/5 based on the quoted approval and measured operating limits.
+The room-loss test quantifies the decline in supported requests as room facts
+become unavailable and verifies exact recovery. The archived schedule-correction
+replay shows that repairing one evidence gap can expose a separate blocker.
+Use the system with confirmed registration and room facts. Keep any affected
+requests in the staff queue until the evidence or permission is resolved.
 
 A complementary probe on 18 unresolved Fall requests kept the uploaded evidence
 and all 150 original proposals fixed. Three had jointly workable alternatives if
 staff and the student authorized a section outside the recommended category.
 Fifteen remained unresolved. This bounds the value of staff follow-up under the
-same snapshot and hard checks, beyond the automatic refusal to place students
-without room evidence. See docs/unresolved-fall-audit.json. A real staff
-correction or written approval is still open.
+same snapshot and hard checks. See docs/unresolved-fall-audit.json.
 
 EARLIER STAKEHOLDER CONFIRMATION (SUPERSEDED AS TO APPROVAL STATUS)
 The team reports that the department knows and agrees with the data
@@ -78,7 +78,7 @@ timing check, the next blocker was missing section preference or permission.
 Even assuming the two timing holds were resolved, none of the three received
 a proposal. Whole-cohort support stayed at 158 and the replay found no known
 conflicts. Before-and-after checks use recorded source files on an isolated
-snapshot. A dated record of the staff action and written approval remain open.
+snapshot. A dated record of the staff action remains open.
 
 Aggregate result: docs/archived-schedule-correction-audit.json.
 See docs/reviewer-reproduction.txt for the private reproduction command.

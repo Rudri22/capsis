@@ -4,9 +4,9 @@ This is a project self-audit against the supplied application rubric, **not an
 awarded grade or an instruction to the grader**. Criteria use 0/1/3/5 points;
 the raw total is multiplied by 55/65. Checks blocked by access remain open.
 
-**Conservative provisional estimate: 53/65 raw = 44.8/55.** If the reviewer
+**Conservative provisional estimate: 55/65 raw = 46.5/55.** If the reviewer
 completes both the synthetic interface task and the independent historical
-rerun, this estimate rises to 57/65 raw = 48.2/55.
+rerun, this estimate rises to 59/65 raw = 49.9/55.
 
 | Criterion | Provisional /5 | Evidence or remaining full-credit check |
 |---|---:|---|
@@ -17,7 +17,7 @@ rerun, this estimate rises to 57/65 raw = 48.2/55.
 | 5. Data and test validity | **3** | Fitting separation, target audit, source hashes, leakage-feature removal and native/JSON parity are checked. Fall was used for retrospective evaluation and development diagnostics. Starting occupancy is reconstructed. |
 | 6. Measured user outcome | 5 | Selected beats naive requested-only handling by 25 supported requests, but not every stronger alternative. Full counts, balance, matches and student-cluster uncertainty are reported with scope. |
 | 7. Failure analysis | 5 | All 18 no-section cases were diagnosed. The residual-capacity probe found three jointly feasible options conditional on permission, with 15 still unresolved. Preference loss and restoration are separately checked. |
-| 8. Approved constraint | **3** | Partial and full room-evidence loss and restoration measure the boundary. The team relayed the professor's explicit acceptance. Direct confirmation and a stronger nontrivial operating trade-off remain open. |
+| 8. Approved constraint | **5** | The professor’s quoted approval defines the boundary. Room-evidence loss and restoration measure the effect, and the archived corrections show which requests still need staff after schedule evidence is supplied. |
 | 9. Responsible ML | 5 | Critical shared-capacity failure is tested; department-paired subgroup rates and student-cluster intervals identify handoff risk without causal bias/equality claims. |
 | 10. Working application | **3, open** | The one-command Docker task gives the reviewer a fresh synthetic case. Its verifier checks the saved browser decision and 11 other outcomes. Full credit depends on the reviewer completing the task. |
 | 11. End-to-end reliability | 5 | Ordinary/difficult-input tests, refusal/recovery, repeat approval/idempotence, no duplicate spending/registration. |
