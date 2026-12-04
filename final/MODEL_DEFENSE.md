@@ -57,8 +57,9 @@ requests for each tree, a smaller occupancy gap for three inputs (28.01 vs.
 Run the prospective comparison with the same downstream allocator and safety
 checks. Apply the course-access-first decision rule, then compare balance and
 report preference and exact-CRN trade-offs. Include the standalone policy as the
-operational comparator. Revert to the ten-input tree only if the three-input
-tree supports fewer requests, or the same number with a larger occupancy gap.
+operational comparator. Among tree arms that pass the safety checks, revert to
+ten inputs if the three-input tree supports fewer requests, or the same number
+with a larger occupancy gap.
 The current archived walkthrough continues to use the frozen ten-input artifact
 so the reported Fall results remain reproducible.
 

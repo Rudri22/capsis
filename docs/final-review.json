@@ -87,7 +87,7 @@
         "docs/paired-input-outcomes.json"
       ],
       "verified_result": "Both Fall arms supported 158 requests, including 157 in common. Three inputs reduced the occupancy gap from 28.68 to 28.01 pp. Ten inputs honored 13 more preferences.",
-      "qualification": "Three inputs led the earlier-term holdouts 601/930 versus 546/930. The Fall replay is retrospective. Decision: the three-input tree becomes the default from the next release unless the first trial shows worse access or balance; matched earlier-term allocation is still open.",
+      "qualification": "Three inputs led the earlier-term holdouts 601/930 versus 546/930. The Fall replay is retrospective. Decision: the three-input tree becomes the default from the next release subject to the prospective trial's safety, course access and room balance checks; matched earlier-term allocation is still open.",
       "achievement": "Separated the value of learning from the available inputs",
       "why_it_matters": "The control changes the recommendation: retain the frozen study release, report its trade-offs and investigate the simpler candidate before changing the deployment."
     },

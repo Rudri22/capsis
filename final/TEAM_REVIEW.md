@@ -61,9 +61,9 @@ without CAP-SIS has not been measured. [Timing protocol](STAFF_TIMING_WORKSHEET.
 3. **Decision.** Our success rule puts course access first and room balance
    second. In this replay, the wider tree tied on access and had a larger occupancy gap. So the
    three-input tree becomes the default from the next release, with its
-   preference cost reported alongside every result. We switch back only if the
-   first trial shows it gives fewer students a course or spreads them less
-   evenly. The current walkthrough keeps the ten-input tree so the Fall results
+   preference cost reported alongside every result. Among candidates that pass the safety checks, we switch back if the
+   three-input tree supports fewer requests, or supports as many with a
+   larger occupancy gap. The current walkthrough keeps the ten-input tree so the Fall results
    stay reproducible. [Full decision](INPUT_SET_DECISION.md) ·
    [Training comparison](../docs/training-input-comparison.json) ·
    [Paired Fall counts](../docs/paired-input-outcomes.json)
