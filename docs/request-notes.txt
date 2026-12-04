@@ -46,6 +46,7 @@ updates only its small status message, keeping the timetable and scroll position
 in place; a refused save is shown explicitly and preserves the previous reason.
 The full web suite passed 566 tests, with one platform-dependent skip. After the
 popup style adjustment, 23 focused note/questionnaire checks passed; lint passed.
-The complete model audit still produces 161 supported outcomes, 27 reviews and
-111 exact department CRNs. Private reproduction packets continue to strip notes,
+The earlier note-feature audit produced 161 supported outcomes, 27 reviews and
+111 exact department CRNs under its historical policy. The current release has
+158 / 30 / 101; see final/results/fall/results.json. Private reproduction packets continue to strip notes,
 contacts and actual user accounts rather than publishing supporting free text.

@@ -18,7 +18,7 @@
   },
   "audit_source_sha256": {
     "audit_pipeline_evidence.py": "20293dabaa20353f5e177d2f459fa92cfa3d8d5ec99672464911cd220ca14612",
-    "application_evidence.py": "02a56c6d6a542b27830027708d852a9a547456a3786767ffec0d7c1b9a309fa0"
+    "application_evidence.py": "3c9f0362f95785cd861ad9e732745d14e58043bef29ece5729863d002a327184"
   },
   "summary": {
     "tree_allocator": {
@@ -36,7 +36,7 @@
       "standing_guard_cases": 1,
       "projected_room_fill_spread_pp": 28.68103041156053,
       "additional_physical_violations": 0,
-      "observed_build_seconds": 10.6395
+      "observed_build_seconds": 33.6208
     },
     "recorded_department": {
       "requests": 188,
@@ -67,26 +67,209 @@
           {
             "group": "CCE",
             "requests": 85,
+            "students": 71,
             "offers_or_confirmations": 76,
             "unresolved_reviews": 9,
             "exact_department_crn_matches": 41,
-            "standing_guard_cases": 0
+            "standing_guard_cases": 0,
+            "department_accepted": 84,
+            "department_rejected": 1,
+            "offered_by_both": 75,
+            "offered_despite_department_rejection": 1,
+            "department_accepted_but_unresolved": 9,
+            "department_rejected_and_unresolved": 0,
+            "rates_percent": {
+              "offers_or_confirmations": 89.41176470588235,
+              "unresolved_reviews": 10.588235294117647,
+              "exact_department_crn_matches": 48.23529411764706,
+              "standing_guard_cases": 0.0,
+              "department_accepted": 98.82352941176471,
+              "department_rejected": 1.1764705882352942,
+              "offered_by_both": 88.23529411764706,
+              "offered_despite_department_rejection": 1.1764705882352942,
+              "department_accepted_but_unresolved": 10.588235294117647,
+              "department_rejected_and_unresolved": 0.0
+            },
+            "rate_intervals_95_percent": {
+              "offers_or_confirmations": [
+                81.52173913043478,
+                96.3855421686747
+              ],
+              "unresolved_reviews": [
+                3.6144578313253013,
+                18.39080459770115
+              ],
+              "exact_department_crn_matches": [
+                37.34939759036145,
+                58.888888888888886
+              ],
+              "standing_guard_cases": [
+                0.0,
+                0.0
+              ],
+              "department_accepted": [
+                96.34146341463415,
+                100.0
+              ],
+              "department_rejected": [
+                0.0,
+                3.658536585365854
+              ],
+              "offered_by_both": [
+                80.24691358024691,
+                95.34883720930233
+              ],
+              "offered_despite_department_rejection": [
+                0.0,
+                3.658536585365854
+              ],
+              "department_accepted_but_unresolved": [
+                3.6144578313253013,
+                18.39080459770115
+              ],
+              "department_rejected_and_unresolved": [
+                0.0,
+                0.0
+              ]
+            }
           },
           {
             "group": "CSE",
             "requests": 51,
+            "students": 36,
             "offers_or_confirmations": 42,
             "unresolved_reviews": 9,
             "exact_department_crn_matches": 27,
-            "standing_guard_cases": 0
+            "standing_guard_cases": 0,
+            "department_accepted": 46,
+            "department_rejected": 5,
+            "offered_by_both": 38,
+            "offered_despite_department_rejection": 4,
+            "department_accepted_but_unresolved": 8,
+            "department_rejected_and_unresolved": 1,
+            "rates_percent": {
+              "offers_or_confirmations": 82.3529411764706,
+              "unresolved_reviews": 17.647058823529413,
+              "exact_department_crn_matches": 52.94117647058823,
+              "standing_guard_cases": 0.0,
+              "department_accepted": 90.19607843137256,
+              "department_rejected": 9.803921568627452,
+              "offered_by_both": 74.50980392156863,
+              "offered_despite_department_rejection": 7.8431372549019605,
+              "department_accepted_but_unresolved": 15.686274509803921,
+              "department_rejected_and_unresolved": 1.9607843137254901
+            },
+            "rate_intervals_95_percent": {
+              "offers_or_confirmations": [
+                70.45454545454545,
+                92.3076923076923
+              ],
+              "unresolved_reviews": [
+                7.6923076923076925,
+                29.545454545454547
+              ],
+              "exact_department_crn_matches": [
+                38.297872340425535,
+                66.0
+              ],
+              "standing_guard_cases": [
+                0.0,
+                0.0
+              ],
+              "department_accepted": [
+                83.01886792452831,
+                97.72727272727273
+              ],
+              "department_rejected": [
+                2.272727272727273,
+                16.9811320754717
+              ],
+              "offered_by_both": [
+                63.265306122448976,
+                84.90566037735849
+              ],
+              "offered_despite_department_rejection": [
+                2.0,
+                14.0
+              ],
+              "department_accepted_but_unresolved": [
+                6.25,
+                27.5
+              ],
+              "department_rejected_and_unresolved": [
+                0.0,
+                6.25
+              ]
+            }
           },
           {
             "group": "ECE",
             "requests": 46,
+            "students": 33,
             "offers_or_confirmations": 38,
             "unresolved_reviews": 8,
             "exact_department_crn_matches": 31,
-            "standing_guard_cases": 1
+            "standing_guard_cases": 1,
+            "department_accepted": 45,
+            "department_rejected": 1,
+            "offered_by_both": 38,
+            "offered_despite_department_rejection": 0,
+            "department_accepted_but_unresolved": 7,
+            "department_rejected_and_unresolved": 1,
+            "rates_percent": {
+              "offers_or_confirmations": 82.6086956521739,
+              "unresolved_reviews": 17.391304347826086,
+              "exact_department_crn_matches": 67.3913043478261,
+              "standing_guard_cases": 2.1739130434782608,
+              "department_accepted": 97.82608695652173,
+              "department_rejected": 2.1739130434782608,
+              "offered_by_both": 82.6086956521739,
+              "offered_despite_department_rejection": 0.0,
+              "department_accepted_but_unresolved": 15.217391304347826,
+              "department_rejected_and_unresolved": 2.1739130434782608
+            },
+            "rate_intervals_95_percent": {
+              "offers_or_confirmations": [
+                72.34042553191489,
+                92.3076923076923
+              ],
+              "unresolved_reviews": [
+                7.6923076923076925,
+                27.659574468085108
+              ],
+              "exact_department_crn_matches": [
+                51.16279069767442,
+                80.95238095238095
+              ],
+              "standing_guard_cases": [
+                0.0,
+                6.818181818181818
+              ],
+              "department_accepted": [
+                93.18181818181819,
+                100.0
+              ],
+              "department_rejected": [
+                0.0,
+                6.818181818181818
+              ],
+              "offered_by_both": [
+                72.34042553191489,
+                92.3076923076923
+              ],
+              "offered_despite_department_rejection": [
+                0.0,
+                0.0
+              ],
+              "department_accepted_but_unresolved": [
+                6.521739130434782,
+                25.0
+              ],
+              "department_rejected_and_unresolved": [
+                0.0,
+                6.818181818181818
+              ]
+            }
           }
         ],
         "suppressed_small_groups": 4
@@ -96,32 +279,222 @@
           {
             "group": "E2",
             "requests": 32,
+            "students": 25,
             "offers_or_confirmations": 31,
             "unresolved_reviews": 1,
             "exact_department_crn_matches": 13,
-            "standing_guard_cases": 1
+            "standing_guard_cases": 1,
+            "department_accepted": 31,
+            "department_rejected": 1,
+            "offered_by_both": 31,
+            "offered_despite_department_rejection": 0,
+            "department_accepted_but_unresolved": 0,
+            "department_rejected_and_unresolved": 1,
+            "rates_percent": {
+              "offers_or_confirmations": 96.875,
+              "unresolved_reviews": 3.125,
+              "exact_department_crn_matches": 40.625,
+              "standing_guard_cases": 3.125,
+              "department_accepted": 96.875,
+              "department_rejected": 3.125,
+              "offered_by_both": 96.875,
+              "offered_despite_department_rejection": 0.0,
+              "department_accepted_but_unresolved": 0.0,
+              "department_rejected_and_unresolved": 3.125
+            },
+            "rate_intervals_95_percent": {
+              "offers_or_confirmations": [
+                90.3225806451613,
+                100.0
+              ],
+              "unresolved_reviews": [
+                0.0,
+                9.67741935483871
+              ],
+              "exact_department_crn_matches": [
+                23.333333333333332,
+                58.064516129032256
+              ],
+              "standing_guard_cases": [
+                0.0,
+                9.67741935483871
+              ],
+              "department_accepted": [
+                90.3225806451613,
+                100.0
+              ],
+              "department_rejected": [
+                0.0,
+                9.67741935483871
+              ],
+              "offered_by_both": [
+                90.3225806451613,
+                100.0
+              ],
+              "offered_despite_department_rejection": [
+                0.0,
+                0.0
+              ],
+              "department_accepted_but_unresolved": [
+                0.0,
+                0.0
+              ],
+              "department_rejected_and_unresolved": [
+                0.0,
+                9.67741935483871
+              ]
+            }
           },
           {
             "group": "E3",
             "requests": 73,
+            "students": 55,
             "offers_or_confirmations": 58,
             "unresolved_reviews": 15,
             "exact_department_crn_matches": 40,
-            "standing_guard_cases": 0
+            "standing_guard_cases": 0,
+            "department_accepted": 68,
+            "department_rejected": 5,
+            "offered_by_both": 54,
+            "offered_despite_department_rejection": 4,
+            "department_accepted_but_unresolved": 14,
+            "department_rejected_and_unresolved": 1,
+            "rates_percent": {
+              "offers_or_confirmations": 79.45205479452055,
+              "unresolved_reviews": 20.54794520547945,
+              "exact_department_crn_matches": 54.794520547945204,
+              "standing_guard_cases": 0.0,
+              "department_accepted": 93.15068493150685,
+              "department_rejected": 6.8493150684931505,
+              "offered_by_both": 73.97260273972603,
+              "offered_despite_department_rejection": 5.47945205479452,
+              "department_accepted_but_unresolved": 19.17808219178082,
+              "department_rejected_and_unresolved": 1.36986301369863
+            },
+            "rate_intervals_95_percent": {
+              "offers_or_confirmations": [
+                68.83116883116882,
+                88.0
+              ],
+              "unresolved_reviews": [
+                12.0,
+                31.08108108108108
+              ],
+              "exact_department_crn_matches": [
+                42.857142857142854,
+                66.21621621621621
+              ],
+              "standing_guard_cases": [
+                0.0,
+                0.0
+              ],
+              "department_accepted": [
+                87.83783783783784,
+                98.46153846153847
+              ],
+              "department_rejected": [
+                1.5384615384615385,
+                12.162162162162161
+              ],
+              "offered_by_both": [
+                63.513513513513516,
+                82.43243243243244
+              ],
+              "offered_despite_department_rejection": [
+                1.3513513513513513,
+                10.126582278481013
+              ],
+              "department_accepted_but_unresolved": [
+                10.81081081081081,
+                29.41176470588235
+              ],
+              "department_rejected_and_unresolved": [
+                0.0,
+                4.3478260869565215
+              ]
+            }
           },
           {
             "group": "E4",
             "requests": 75,
+            "students": 58,
             "offers_or_confirmations": 65,
             "unresolved_reviews": 10,
             "exact_department_crn_matches": 44,
-            "standing_guard_cases": 0
+            "standing_guard_cases": 0,
+            "department_accepted": 74,
+            "department_rejected": 1,
+            "offered_by_both": 64,
+            "offered_despite_department_rejection": 1,
+            "department_accepted_but_unresolved": 10,
+            "department_rejected_and_unresolved": 0,
+            "rates_percent": {
+              "offers_or_confirmations": 86.66666666666667,
+              "unresolved_reviews": 13.333333333333334,
+              "exact_department_crn_matches": 58.666666666666664,
+              "standing_guard_cases": 0.0,
+              "department_accepted": 98.66666666666667,
+              "department_rejected": 1.3333333333333333,
+              "offered_by_both": 85.33333333333333,
+              "offered_despite_department_rejection": 1.3333333333333333,
+              "department_accepted_but_unresolved": 13.333333333333334,
+              "department_rejected_and_unresolved": 0.0
+            },
+            "rate_intervals_95_percent": {
+              "offers_or_confirmations": [
+                77.33333333333333,
+                94.5945945945946
+              ],
+              "unresolved_reviews": [
+                5.405405405405405,
+                22.666666666666668
+              ],
+              "exact_department_crn_matches": [
+                46.3768115942029,
+                69.33333333333333
+              ],
+              "standing_guard_cases": [
+                0.0,
+                0.0
+              ],
+              "department_accepted": [
+                95.65217391304348,
+                100.0
+              ],
+              "department_rejected": [
+                0.0,
+                4.3478260869565215
+              ],
+              "offered_by_both": [
+                75.67567567567568,
+                93.42105263157895
+              ],
+              "offered_despite_department_rejection": [
+                0.0,
+                4.3478260869565215
+              ],
+              "department_accepted_but_unresolved": [
+                5.405405405405405,
+                22.666666666666668
+              ],
+              "department_rejected_and_unresolved": [
+                0.0,
+                0.0
+              ]
+            }
           }
         ],
         "suppressed_small_groups": 2
       }
     },
-    "interpretation": "Descriptive rates; not proof of equal eligibility or causal bias."
+    "uncertainty": {
+      "method": "within-group student-cluster percentile bootstrap",
+      "draws": 2000,
+      "seed": 0,
+      "estimand": "request-weighted rates on the same group requests",
+      "single_student_group_interval": null
+    },
+    "interpretation": "Department-paired descriptive rates show disagreements, not their cause. Intervals describe conditional cohort variation; overlap does not establish equality or a significance test. Small student-cluster counts limit uncertainty estimates."
   },
   "section_distributions": {
     "EECE 310": {
@@ -456,7 +829,7 @@
       "score"
     ],
     "stopped_at": null,
-    "elapsed_seconds": 0.266,
+    "elapsed_seconds": 1.203,
     "objective_values": {
       "placements": 150.0,
       "priority": 11049.0,
@@ -480,5 +853,7 @@
     "Bootstrap intervals describe this cohort, not a fresh future-semester test.",
     "Subgroup differences are descriptive; eligibility and course mix may explain them.",
     "All suggestions still require department review. No automatic model replacement."
-  ]
+  ],
+  "analysis_revision": "828e43c",
+  "followup_recorded_on": "2026-12-04"
 }

@@ -81,16 +81,19 @@ These are workflow consequences, not measured monetary costs or newly observed
 student harms. No unmeasured cost is assigned a fabricated numeric weight.
 
 WHAT THE SAVED RESULTS SAY UNDER THIS DEFINITION
-Current tree: 161 offers/confirmations, 27 unresolved placement reviews.
-Retrained candidate: 158 offers/confirmations, 30 reviews; projected room-fill
-spread improves only from 28.35 to 28.04 percentage points. The candidate loses
-on the first priority, so retain the current tree. Higher grouped validation
-accuracy does not override fewer course offers.
-The recorded department granted 181 courses versus the model's 161. That raw
-historical comparison does not establish equal or superior access by our model;
-a prospective outcome comparison remains needed. The removed manual-rule substitute is not current evidence. See docs/criterion3-department-reference.txt.
-The accepted-request distribution gap of 6.52 pp is not projected classroom fill
-and is not the balance score used by this comparison rule.
+Current classification-preserving release: 158 supported outcomes, 30 reviews,
+28.68 pp projected room-fill spread and 101 exact department CRNs.
+The capacity rule supports 148 / 40 reviews / 29.08 pp. A same-three-input learned
+control supports 158 / 30 reviews / 28.01 pp, but only 91 exact department CRNs.
+Under the declared access-then-balance order that simpler control merits further
+review; exact matching does not override its better observed balance. It is not
+automatically deployed on the basis of repeatedly inspected Fall. The older
+shared-capacity candidate and 161/27 policy studies remain historical experiments.
+The department granted 181 courses versus the model's 158; this is not proof of
+equal/superior course access to staff. No snapshot-routing rule comparison rules
+out every possible alternative scheduling policy. See
+final/results/baselines/Comparison.txt and docs/criterion3-department-reference.txt.
+Request-count distribution spread is not projected classroom occupancy balance.
 
 RUBRIC STATUS
 The agreed user outcome, observable comparison condition and error consequences

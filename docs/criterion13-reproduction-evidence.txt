@@ -1,5 +1,5 @@
 FINAL CLEAN-SOURCE REPRODUCTION
-Current verified runtime commit: 11a7816 (classification-preserving policy).
+Current verified runtime commit: 828e43c (classification-preserving policy).
 Receipt: docs/reviewer-clean-reproduction.json.
 
 A clean source archive, new pinned Python environment and new database reproduce

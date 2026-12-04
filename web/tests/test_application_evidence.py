@@ -23,7 +23,8 @@ def test_paired_variation_keeps_multi_request_students_together():
 
 
 def test_small_groups_and_student_identifiers_are_not_shared():
-    row = {"offered": True, "exact_crn": True, "standing_guard": False}
+    row = {"offered": True, "exact_crn": True, "standing_guard": False,
+           "department_accepted": True}
     rows = [{**row, "student": f"private-{n}", "major": "ECE", "standing": "E4"}
             for n in range(10)]
     rows += [{**row, "student": f"private-small-{n}", "major": "SmallGroup", "standing": "E1"}
@@ -33,8 +34,33 @@ def test_small_groups_and_student_identifiers_are_not_shared():
     assert report["by"]["major"]["suppressed_small_groups"] == 1
     assert "SmallGroup" not in json.dumps(report)
     assert "private-" not in json.dumps(report)
+    group = report["by"]["major"]["groups"][0]
+    assert group["department_accepted"] == 10
+    assert group["rates_percent"]["department_accepted"] == 100
+    assert group["rate_intervals_95_percent"]["unresolved_reviews"] == [0, 0]
     with pytest.raises(ValueError, match="at least ten"):
         grouped_outcomes(rows, minimum=1)
+
+
+def test_subgroup_pairs_department_outcomes_and_resamples_students_together():
+    row = {"major": "ECE", "standing": "E3", "exact_crn": False, "standing_guard": False}
+    rows = [{**row, "student": "private-repeat", "offered": False,
+             "department_accepted": True} for _ in range(9)]
+    rows.append({**row, "student": "private-other", "offered": True,
+                 "department_accepted": False})
+    result = grouped_outcomes(rows, draws=500)
+    group = result["by"]["major"]["groups"][0]
+    assert group["requests"] == 10 and group["students"] == 2
+    assert group["department_accepted_but_unresolved"] == 9
+    assert group["offered_despite_department_rejection"] == 1
+    assert group["rates_percent"]["unresolved_reviews"] == 90
+    assert group["rates_percent"]["offered_despite_department_rejection"] == 10
+    assert group["rate_intervals_95_percent"]["unresolved_reviews"] == [0, 100]
+    assert result == grouped_outcomes(rows, draws=500)
+    assert "private-" not in json.dumps(result)
+    assert "not their cause" in result["interpretation"]
+    with pytest.raises(ValueError, match="positive bootstrap"):
+        grouped_outcomes(rows, draws=0)
 
 
 @pytest.mark.django_db

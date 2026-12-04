@@ -32,6 +32,21 @@ def check():
             k: v for k, v in fall["summary"]["tree_allocator"].items()
             if k != "observed_build_seconds"}:
         raise ValueError("Baseline comparison does not reproduce the final system")
+    completed = json.loads((ROOT / "final/results/baselines/complete-rerun.json").read_bytes())
+    control = json.loads((ROOT / "final/results/baselines/input-control.json").read_bytes())
+    for name, source in (("Capacity rule + allocator", completed),
+                         ("Three-input learned tree control + allocator", control)):
+        if baseline["predictors"].get(name) != source["predictors"][name]:
+            raise ValueError("A published comparator differs from its measured run: " + name)
+    groups = fall["descriptive_group_outcomes"]
+    if groups["uncertainty"]["method"] != "within-group student-cluster percentile bootstrap":
+        raise ValueError("Subgroup uncertainty does not preserve students")
+    for dimension in groups["by"].values():
+        for group in dimension["groups"]:
+            if (group["department_accepted"] + group["department_rejected"] != group["requests"]
+                    or group["offered_by_both"] + group["department_accepted_but_unresolved"]
+                    != group["department_accepted"]):
+                raise ValueError("Department-paired subgroup counts do not reconcile")
     distribution = json.loads((ROOT / "final/results/fall/section-distribution.json").read_bytes())
     if (sum(r["department"] for rows in distribution.values() for r in rows) != 181
             or sum(r["model"] for rows in distribution.values() for r in rows) != 158):

@@ -39,3 +39,15 @@ Our 30 reviews are the fewest among these configurations. All plans pass supplie
 capacity/timetable checks. Balance and historical matching are reported alongside
 access; our system does not lead every metric. The experiment is retrospective,
 and the eleven-base-input reference differs from the current ten-input contract.
+
+STRONGER CAPACITY COMPARATOR: COMPLETED
+The independent three-input unfitted capacity rule now has measured full-pipeline
+results: 148 supported / 40 reviews, versus selected tree 158 / 30. Access gap
++5.32 pp, student-cluster interval [1.64,9.19]. Exact section matching favors the
+rule (105 versus 101); occupancy gap slightly favors the selected system.
+A learned control on those same three inputs also supports 158, but it is only a
+retrospective diagnostic. The extra seven inputs are not needed for this observed
+access count; the selected release matches more historical CRNs. No causal/future
+superiority or exhaustive optimal-policy claim is made. Natural rule boundaries,
+missing-value behavior and fitting effort differences are disclosed. See
+final/results/baselines/Comparison.txt and input-control.json.

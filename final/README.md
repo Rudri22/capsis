@@ -1,7 +1,7 @@
 # CAP-SIS final work
 
 **Authoritative release: `codex/final-release`, consolidated into `main`.**
-Release identity: `capsis-final-2026-12-03`. This directory identifies the final
+Current evidence release: `capsis-final-evidence-2026-12-04` (original release tag preserved). This directory identifies the final
 selected system and its results. Earlier studies are [experiments](../experiments/README.md).
 
 ## Selected system
@@ -51,24 +51,36 @@ These different metrics must not be substituted for one another.
 Every tested upstream predictor feeds the same downstream assignment and safety
 checks. The allocator is never evaluated as a standalone predictor.
 
-| Predictor + same allocator | Course supported | Staff reviews | Exact department CRNs | Imbalance ↓ |
+| Predictor + same allocator | Course supported | Staff reviews | Exact department CRNs | Imbalance â†“ |
 |---|---:|---:|---:|---:|
-| **Our frozen tree** | **158** | **30** | 101 | 28.68 pp |
+| Our frozen ten-input tree | 158 | 30 | 101 | 28.68 pp |
+| Unfitted capacity rule | 148 | 40 | 105 | 29.08 pp |
+| Three-input learned control (not deployed) | 158 | 30 | 91 | 28.01 pp |
 | Previous base-input tree | 142 | 46 | 73 | 28.05 pp |
 | Random forest | 137 | 51 | 97 | 27.76 pp |
 | Gradient boosting | 135 | 53 | 92 | 28.72 pp |
 | Always requested | 133 | 55 | 105 | 29.08 pp |
 | Per-course majority | 120 | 68 | 78 | 27.90 pp |
-| Training-frequency random, 20-seed mean | 107.85 | 80.15 | 67.9 | 27.97 pp |
 
-Our pipeline supports the most courses and leaves the fewest unresolved reviews
-among these configurations. It does not lead every metric. Given course access
-first, then balance and exact matching, this observed trade-off favors our system.
-All 26 runs passed supplied physical-capacity and timetable checks; all solves
-completed their objectives. The frozen deployed model was not refitted or replaced.
+The stronger capacity-rule comparison is 158 versus 148 supported requests,
+with 30 versus 40 reviews. Student-cluster access difference: +5.32 pp, 95%
+conditional cohort interval [1.64,9.19]. This is a measured result, not a future
+guarantee or an isolated causal claim about learning.
 
-- [Comparison and exact reproduction instructions](results/baselines/Comparison.txt)
-- [Aggregate baseline results and recipes](results/baselines/results.json)
+A learned three-input control also supports 158 requests using the rule's same
+three fields. It has a smaller occupancy gap but ten fewer exact department CRNs
+than the frozen ten-input release. The extra seven inputs do not increase observed
+course access in this diagnostic. The simpler control is a candidate for a new
+prospective evaluation; it has not replaced the frozen selected artifact.
+
+[Comparison and reproduction](results/baselines/Comparison.txt),
+[base results](results/baselines/results.json),
+[settings and paired uncertainty](results/baselines/sensitivity.json),
+[same-information control](results/baselines/input-control.json).
+All 32 unique configurations passed supplied safety checks and completed their
+allocation objectives. Earlier category-only and old-policy numbers remain
+experiments. The capacity rule is independently implemented; unavailable commit
+ea7482e and its claimed 133/188 are not treated as reproduced.
 
 ## Application, demo and review
 
