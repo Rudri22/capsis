@@ -20,6 +20,8 @@ EECE staff can corroborate the manual workload and the delays described above. T
 
 ### Would a simpler method be enough?
 
+The [model defense](MODEL_DEFENSE.md) explains the specific job of the decision tree and gives six cases to walk through, including paired examples verified against the frozen scorer and capacity rule.
+
 | Fall comparison on 188 requests | Supported | Unresolved | Exact department CRNs | Occupancy gap, pp |
 |---|---:|---:|---:|---:|
 | Final CAP-SIS | 158 | 30 | 101 | 28.68 |

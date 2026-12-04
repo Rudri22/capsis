@@ -1,0 +1,60 @@
+{
+  "synthetic": true,
+  "scope": "Frozen category predictions from illustrative feature inputs. No live placement is inferred.",
+  "base_features": {
+    "major": "ECE",
+    "class_level": 4,
+    "submit_rank": 0.4,
+    "course_total_requests_per_seat": 0.4,
+    "asked_fill_rank": 0.2,
+    "asked_room_seats_left_at_open": 7,
+    "course_unmet_room": -8,
+    "requested_crn_requests": 8,
+    "higher_priority_competitors": 0,
+    "clash_free_alternatives": 1
+  },
+  "cases": [
+    {
+      "id": "fill-low",
+      "changes": {},
+      "expected_tree": "requested section",
+      "expected_capacity_rule": "requested section",
+      "decisive_feature": "asked_fill_rank"
+    },
+    {
+      "id": "fill-high",
+      "changes": {"asked_fill_rank": 0.8},
+      "expected_tree": "another section",
+      "expected_capacity_rule": "requested section",
+      "decisive_feature": "asked_fill_rank"
+    },
+    {
+      "id": "competition-lower",
+      "changes": {"asked_room_seats_left_at_open": 12, "requested_crn_requests": 18},
+      "expected_tree": "requested section",
+      "expected_capacity_rule": "requested section",
+      "decisive_feature": "requested_crn_requests"
+    },
+    {
+      "id": "competition-higher",
+      "changes": {"asked_room_seats_left_at_open": 12, "requested_crn_requests": 25},
+      "expected_tree": "another section",
+      "expected_capacity_rule": "requested section",
+      "decisive_feature": "requested_crn_requests"
+    },
+    {
+      "id": "shortage-one-alternative",
+      "changes": {"course_unmet_room": 12, "asked_room_seats_left_at_open": 4, "asked_fill_rank": 0.8},
+      "expected_tree": "new section",
+      "expected_capacity_rule": "requested section",
+      "decisive_feature": "clash_free_alternatives"
+    },
+    {
+      "id": "shortage-two-alternatives",
+      "changes": {"course_unmet_room": 12, "asked_room_seats_left_at_open": 4, "asked_fill_rank": 0.8, "clash_free_alternatives": 2},
+      "expected_tree": "another section",
+      "expected_capacity_rule": "requested section",
+      "decisive_feature": "clash_free_alternatives"
+    }
+  ]
+}
