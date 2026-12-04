@@ -64,7 +64,7 @@ jobs:
           else:
               raise SystemExit('Reviewer server did not become ready')
           PY
-          node web/scripts/reviewer_browser.mjs .local/ci-browser
+          CAPSIS_SLOW_MO=350 node web/scripts/reviewer_browser.mjs .local/ci-browser
           python .local/ci-browser/manage.py shell -c "exec(open('web/scripts/verify_review_task.py').read())"
       - name: Preserve aggregate verification receipts
         if: always()
@@ -78,3 +78,12 @@ jobs:
             .local/ci-browser/browser-verification.json
             .local/ci-browser/verification.json
           if-no-files-found: warn
+      - name: Preserve screenshots and video of the browser task
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reviewer-browser-evidence
+          include-hidden-files: true
+          path: .local/ci-browser/evidence/
+          if-no-files-found: warn
+          retention-days: 90

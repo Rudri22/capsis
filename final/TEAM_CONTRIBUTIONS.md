@@ -42,7 +42,13 @@ counted on 4 December 2026.
 | Jad Faddoul (`JadF10`; commits as `jadfaddoul2006-eng`) | 3 (3) | 4 | 24 – 29 Oct |
 
 Eleven further commits were made with an AI coding assistant. Commit counts do not
-measure effort or hours. [Karen's PRs](https://github.com/Rudri22/capsis/pulls?q=is%3Apr+author%3Akae44-hub) ·
+measure effort or hours.
+
+**Correction after the snapshot.** The two commits in PR #91 (`b182056`, `b473335`)
+were written by an AI coding assistant (Claude) and pushed from the `kae44-hub`
+account. They show Rudy's name as author only because the assistant set that name;
+they are not Rudy's work. The follow-up PR that added this note was also written
+by the assistant, under an assistant author name. [Karen's PRs](https://github.com/Rudri22/capsis/pulls?q=is%3Apr+author%3Akae44-hub) ·
 [Jad's PRs](https://github.com/Rudri22/capsis/pulls?q=is%3Apr+author%3AJadF10) ·
 [Rudy's PRs](https://github.com/Rudri22/capsis/pulls?q=is%3Apr+author%3ARudri22)
 
