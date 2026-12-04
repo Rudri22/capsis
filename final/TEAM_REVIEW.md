@@ -4,13 +4,13 @@ Use this page to **see the application, run a fresh case, and trace one design d
 
 ## Usefulness
 
-EECE staff described comparing records, prerequisites, seat availability, and timetable conflicts before replying to capacity requests. They estimated that the process can take several days. CAP-SIS brings the requests into a course list. For each request, staff can see the recommendation alongside the student's timetable, preview a section, decide, record a reason, and export completed decisions. An EECE staff member tried the workflow and expected it to save time. Handling time was not measured. [Department workflow and feedback](../docs/application-problem-evidence.txt)
+EECE staff described comparing records, prerequisites, seat availability, and timetable conflicts before replying to capacity requests. They estimated that the process can take several days. CAP-SIS brings the requests into a course list. For each request, staff can see the recommendation alongside the student's timetable, preview a section, decide, record a reason, and export completed decisions. After staff tried the workflow, the department vouched that CAP-SIS would save substantial time, as reported by the project team. This is qualitative staff feedback. [Department workflow and feedback](../docs/application-problem-evidence.txt)
 
 The team reports that the department's current-semester queue has been **under review for weeks and is still unfinished**. In a separate local Fall replay, once the inputs were ready, CAP-SIS generated all **188 recommendations and opened the course list in 15.1–16.8 seconds** (median 15.9 seconds). This measures how soon staff can start reviewing CAP-SIS recommendations. The report about the current queue describes elapsed time, including waiting and coordination. The timing run excludes data preparation, final staff decisions, and notifications. [Timing method and results](results/recommendation-timing.json)
 
 On the 188-request Fall replay, CAP-SIS supported **158 requests** (150 new proposals and eight existing-registration confirmations) and left **30 unresolved**. The requested-only reference supported **133** and left **55 unresolved**. That is 25 fewer requests for staff to resolve without a proposal. Staff still review every final decision. The gain in course access was 13.3 percentage points, with a paired student-bootstrap interval of 8.3 to 18.9 points. The department granted **181**. CAP-SIS added zero room-capacity violations and zero known timetable clashes in the supplied data. The stronger historical capacity rule supported **160**, so the result shows a benefit over requested-only handling and leaves a credible simpler alternative for future testing. [Final Fall results](results/fall/README.md) · [Baselines and stronger control](results/baselines/Comparison.txt)
 
-EECE staff can corroborate the manual workload and the delays described above. Their experience supports the practical need for a single review queue that already brings the recommendation, timetable, and seat checks together. The local benchmark measures how soon that queue is ready. To quantify the change in active staff handling time, the [staff timing worksheet](STAFF_TIMING_WORKSHEET.md) specifies a comparison that also checks decision quality.
+EECE staff can corroborate the manual workload and the delays described above. Their experience supports the practical need for a single review queue that brings the recommendation, timetable, and seat checks together. The local benchmark measures how soon that queue is ready. A before/after measure of active staff handling time remains open. [Staff timing worksheet](STAFF_TIMING_WORKSHEET.md)
 
 ## Depth: keep the tree, enforce shared capacity downstream
 
@@ -31,6 +31,8 @@ The [model defense](MODEL_DEFENSE.md) explains the specific job of the decision 
 | Standalone capacity policy, retrospective diagnostic | 160 | 28 | 90 | 24.73 |
 
 The three-input tree matched the final system on supported requests and had a smaller occupancy gap. The final system matched ten more department CRNs. The standalone capacity policy supported two more requests with a smaller gap and deserves testing on a fresh cohort. These are separate historical controls, so the requested-only comparison supports the workflow benefit, while the stronger controls limit claims about when the selected model is needed. [Main comparison](results/baselines/Comparison.txt) · [Capacity and information controls](../experiments/model-studies/Retrospective%20capacity%20diagnostics/Comparison.txt)
+
+The [prospective comparison protocol](PROSPECTIVE_COMPARISON.md) records both frozen systems, the decision-time snapshot, and the evaluation order before a new cohort is available.
 
 ## Trust: run a fresh case and challenge an assumption
 

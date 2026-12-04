@@ -1,5 +1,5 @@
 CAP-SIS - APPLICATION CRITERION 1: USER AND PROBLEM
-Updated 3 December 2026
+Updated 4 December 2026
 
 CLAIM
 EECE department staff need to review capacity requests while considering academic
@@ -29,6 +29,11 @@ used and tested CAP-SIS. The user reports that the staff member found the workfl
 clear and smooth, gave positive feedback, and said it would save them time.
 This is reported firsthand-user testing and qualitative expected-benefit feedback,
 not merely a team claim that staff might find the tool useful.
+
+On 4 December 2026 the project user confirmed that the department vouches for
+substantial time savings from CAP-SIS. This records the department's qualitative
+assessment as relayed by the team. The separate recommendation benchmark measures
+system runtime from ready inputs. Staff handling time still needs a paired measure.
 
 No staff identity, test date, application version, exact case list or timed saving
 was supplied; none is invented here. The date above records the user's report,
