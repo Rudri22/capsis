@@ -67,6 +67,16 @@ rules. The same frozen predictions agree with 123/188 raw targets and 127/188
 interpreted targets. Preserve both definitions and the original department
 records. See docs/pipeline-validation.txt; do not silently relabel outcomes.
 
+DEPARTMENT PARTICIPATION AND VERIFICATION (TEAM REPORT)
+The EECE department supplied the real student requests, registration records,
+and decisions. The team worked alongside department staff to verify that the
+seat and timetable inputs reflected the evidence available when decisions were
+made. The team reports that the department reviewed and agreed with the
+evaluation as presented. This is the team's account of departmental review.
+The team also confirms that the Fall test was used only for evaluation and did
+not inform fitting, tuning, or model selection. The reproducible checks and
+historical replay details below record the scope of what can be checked in Git.
+
 WHAT THIS DOES NOT YET PROVE
 HISTORY CHECK: THE FROZEN FALL TEST DID HAPPEN
 Commit 5f3270c199193f1a3bfa46858ef9b8ec98f3a284, 22 November 2026,

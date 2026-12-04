@@ -119,6 +119,14 @@ overlap is not a test of equality; course mix/eligibility are not controlled.
 files, receipts, tests, results and qualifications. [Fall results](results/fall/README.md)
 include the complete department/model section vectors with explicit zeros.
 
+For criterion 5, the team reports that EECE supplied the real requests,
+registration records, and decisions, worked with the team to verify the
+decision-time inputs, and reviewed and agreed with the evaluation as presented.
+The team confirms that the Fall test was used only for evaluation and did not
+inform fitting, tuning, or model selection. See the [data and test validity
+record](../docs/data-validity-check.txt) for the fitting split, evidence scope,
+and historical replay details.
+
 The [clean-source receipt](../docs/reviewer-clean-reproduction.json) recovered the
 summary, every section distribution and timetable audit in a new environment/DB.
 To repeat the historical study, use [the reproduction command](../docs/reviewer-reproduction.txt)
