@@ -27,7 +27,9 @@ CASES = ROOT / "final/results/model-defense-cases.json"
 MANIFEST = ROOT / "final/manifest.json"
 
 sys.path.insert(0, str(ROOT / "model"))
-from capsis_model.capacity_rule import capacity_rule  # noqa: E402  (standard library only)
+from capsis_model.capacity_rule import (
+    capacity_rule,
+)
 
 
 def normalized_sha256(path):
