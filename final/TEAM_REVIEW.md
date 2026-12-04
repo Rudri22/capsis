@@ -21,8 +21,9 @@ records, seat counts and timetables, one request at a time. With CAP-SIS they:
 - record a reason with each decision and export a finished course in one click.
 
 **What it addresses.** The department says capacity review recurs every
-registration period and can take days to weeks when cases need coordination.
-This is a statement relayed by the team, not a measurement.
+registration period. Completing all 188 Fall requests took staff about three
+full days, and cases needing coordination can take longer. These figures are
+department statements relayed by the team, not a timed measurement.
 [Stakeholder evidence and status](STAKEHOLDER_EVIDENCE.md)
 
 **What we measured** on the 188-request Fall archive from 145 students:
