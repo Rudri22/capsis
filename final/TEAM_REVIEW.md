@@ -59,10 +59,12 @@ without CAP-SIS has not been measured. [Timing protocol](STAFF_TIMING_WORKSHEET.
    section preferences (95% interval for the difference: 3.5 to 10.5 points). That
    is the measurable value of the seven extra inputs.
 3. **Decision.** Our success rule puts course access first and room balance
-   second. In this replay, the wider tree tied on access and had a larger occupancy gap. We recommend the
-   three-input tree for the next release trial and report the preference cost
-   alongside it. The deployed ten-input tree stays frozen until that trial,
-   so a future cohort can assess the candidates against the same release. [Full decision](INPUT_SET_DECISION.md) ·
+   second. In this replay, the wider tree tied on access and had a larger occupancy gap. So the
+   three-input tree becomes the default from the next release, with its
+   preference cost reported alongside every result. We switch back only if the
+   first trial shows it gives fewer students a course or spreads them less
+   evenly. The current walkthrough keeps the ten-input tree so the Fall results
+   stay reproducible. [Full decision](INPUT_SET_DECISION.md) ·
    [Training comparison](../docs/training-input-comparison.json) ·
    [Paired Fall counts](../docs/paired-input-outcomes.json)
 
