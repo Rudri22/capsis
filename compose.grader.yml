@@ -1,0 +1,8 @@
+services:
+  review:
+    build: ./web
+    ports:
+      - "127.0.0.1:8132:8132"
+    stdin_open: true
+    tty: true
+    entrypoint: ["python", "scripts/run_grader_task.py"]
