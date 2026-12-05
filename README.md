@@ -129,7 +129,12 @@ web/
 
 ## Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md): one branch per task, pull request, one review, squash-merge.
+## Team Contributions
 
+- **Karen El Helayel:** Prepared the data and trained the final decision-tree model.
+  Also developed and trained a GNN experiment to assess whether it was suitable
+  for the course-placement problem.
+  
 ## Data and privacy
 Keep raw student data, ID mappings, local databases and secrets outside Git.
 The shareable walkthrough uses student codes; private source workbooks remain local.
